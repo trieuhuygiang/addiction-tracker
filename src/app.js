@@ -18,6 +18,7 @@ const usersRoutes = require('./routes/users');
 const adminRoutes = require('./routes/admin');
 const clockRoutes = require('./routes/clock');
 const settingsRoutes = require('./routes/settings');
+const congPhapRoutes = require('./routes/congphap');
 const { getStreakSummary } = require('./utils/streakCalculator');
 const { getTodayString, DEFAULT_TIMEZONE } = require('./utils/dateUtils');
 const GlobalSettings = require('./models/GlobalSettings');
@@ -112,6 +113,9 @@ app.use('/', clockRoutes);
 
 // Settings API routes (protected)
 app.use('/api/settings', settingsRoutes);
+
+// Công pháp routes (protected)
+app.use('/', congPhapRoutes);
 
 // Test session route
 app.get('/test-session', (req, res) => {

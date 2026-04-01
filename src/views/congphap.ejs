@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Pháp | Cố Tinh Đạo Tông</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script src="/js/theme-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=EB+Garamond:wght@400;500;600;700&family=Crimson+Text:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .cp-container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .cp-header {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            padding: 2rem 2.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .cp-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-family: var(--font-display);
+            letter-spacing: 2px;
+        }
+
+        .cp-header p {
+            margin: 0.3rem 0 0;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.55rem 1.2rem;
+            border-radius: 7px;
+            font-family: var(--font-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--sect-jade);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.75rem;
+            font-size: 0.82rem;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 0.9rem 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: rgba(31, 90, 58, 0.15);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .alert-danger {
+            background: rgba(139, 26, 26, 0.12);
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        /* Grid of cards */
+        .cp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .cp-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .cp-card:hover {
+            box-shadow: 0 6px 20px var(--shadow-color);
+            transform: translateY(-2px);
+        }
+
+        .cp-card-header {
+            background: linear-gradient(120deg, var(--gradient-start), var(--gradient-end));
+            padding: 1rem 1.3rem 0.7rem;
+            color: #fff;
+        }
+
+        .cp-card-header h3 {
+            margin: 0 0 0.3rem;
+            font-size: 1.1rem;
+            font-family: var(--font-display);
+            letter-spacing: 1px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-cap {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .badge-loai {
+            background: rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .cp-card-body {
+            padding: 1rem 1.3rem;
+            flex: 1;
+        }
+
+        .cp-card-body .mo-ta {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-bottom: 0.7rem;
+            font-style: italic;
+        }
+
+        .cp-card-body .noi-dung {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .cp-card-footer {
+            padding: 0.7rem 1.3rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            margin: 0 0 1.5rem;
+            font-family: var(--font-display);
+            color: var(--info-color);
+            font-size: 1.4rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--danger-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.55rem 0.8rem;
+            border: 1px solid var(--input-border);
+            border-radius: 7px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-family: var(--font-primary);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--sect-jade);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.7rem;
+            justify-content: flex-end;
+            margin-top: 1.3rem;
+        }
+    </style>
+</head>
+
+<body>
+    <%- include('partials/header') %>
+
+        <main class="cp-container">
+            <div class="cp-header">
+                <div>
+                    <h1>📜 Công Pháp</h1>
+                    <p>Tổng hợp các công pháp tu luyện của Tông Môn</p>
+                </div>
+                <% if (isAdmin) { %>
+                    <button class="btn btn-primary" onclick="openAddModal()">✚ Thêm công pháp</button>
+                    <% } %>
+            </div>
+
+            <% if (success) { %>
+                <div class="alert alert-success">✅ <%= success %>
+                </div>
+                <% } %>
+                    <% if (error) { %>
+                        <div class="alert alert-danger">⚠️ <%= error %>
+                        </div>
+                        <% } %>
+
+                            <% if (list.length===0) { %>
+                                <div class="empty-state">
+                                    <span class="icon">📜</span>
+                                    <p>Chưa có công pháp nào được ghi lại.</p>
+                                    <% if (isAdmin) { %>
+                                        <br>
+                                        <button class="btn btn-primary" onclick="openAddModal()">✚ Thêm công pháp đầu
+                                            tiên</button>
+                                        <% } %>
+                                </div>
+                                <% } else { %>
+                                    <div class="cp-grid">
+                                        <% list.forEach(function(cp) { %>
+                                            <div class="cp-card">
+                                                <div class="cp-card-header">
+                                                    <h3><%- cp.ten %></h3>
+                                                    <div class="badges">
+                                                        <span class="badge badge-loai">📂 <%= cp.loai %></span>
+                                                    </div>
+                                                </div>
+                                                <div class="cp-card-body">
+                                                    <% if (cp.mo_ta) { %>
+                                                        <p class="mo-ta"><%- cp.mo_ta %></p>
+                                                        <% } %>
+                                                            <% if (cp.noi_dung) { %>
+                                                                <p class="noi-dung"><%- cp.noi_dung %></p>
+                                                                <% } %>
+                                                </div>
+                                                <% if (isAdmin) { %>
+                                                    <div class="cp-card-footer">
+                                                        <button class="btn btn-secondary btn-sm"
+                                                            onclick="openEditModal(<%= cp.id %>, `<%= cp.ten.replace(/`/g, '\\`') %>`, `<%= (cp.mo_ta || '').replace(/`/g, '\\`') %>`, `<%= (cp.noi_dung || '').replace(/`/g, '\\`') %>`, `<%= cp.loai %>`, <%= cp.thu_tu %>)">
+                                                            ✏️ Sửa
+                                                        </button>
+                                                        <form method="POST" action="/cong-phap/<%= cp.id %>/delete"
+                                                            style="display:inline;"
+                                                            onsubmit="return confirm('Xoá công pháp này?')">
+                                                            <button type="submit" class="btn btn-danger btn-sm">🗑️
+                                                                Xoá</button>
+                                                        </form>
+                                                    </div>
+                                                    <% } %>
+                                            </div>
+                                            <% }); %>
+                                    </div>
+                                    <% } %>
+        </main>
+
+        <!-- Modal Thêm Công Pháp -->
+        <div class="modal-overlay" id="addModal">
+            <div class="modal">
+                <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+                <h2>✚ Thêm Công Pháp Mới</h2>
+                <form method="POST" action="/cong-phap/create">
+                    <div class="form-group">
+                        <label>Tên công pháp *</label>
+                        <input type="text" name="ten" class="form-control" placeholder="VD: Tịnh Tâm Quyết" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loại</label>
+                        <select name="loai" class="form-control">
+                            <option value="Tổng hợp">Tổng hợp</option>
+                            <option value="Tâm pháp">Tâm pháp</option>
+                            <option value="Thân pháp">Thân pháp</option>
+                            <option value="Kiếm pháp">Kiếm pháp</option>
+                            <option value="Phòng thủ">Phòng thủ</option>
+                            <option value="Hỗ trợ">Hỗ trợ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả ngắn</label>
+                        <input type="text" name="mo_ta" class="form-control" placeholder="Một câu mô tả ngắn gọn...">
+                    </div>
+                    <div class="form-group">
+                        <label>Nội dung chi tiết</label>
+                        <textarea name="noi_dung" class="form-control" rows="6"
+                            placeholder="Nội dung, bước tu luyện, lưu ý..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Thứ tự hiển thị</label>
+                        <input type="number" name="thu_tu" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">Huỷ</button>
+                        <button type="submit" class="btn btn-primary">✚ Thêm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Sửa Công Pháp -->
+        <div class="modal-overlay" id="editModal">
+            <div class="modal">
+                <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+                <h2>✏️ Sửa Công Pháp</h2>
+                <form method="POST" id="editForm" action="">
+                    <div class="form-group">
+                        <label>Tên công pháp *</label>
+                        <input type="text" name="ten" id="editTen" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loại</label>
+                        <select name="loai" id="editLoai" class="form-control">
+                            <option value="Tổng hợp">Tổng hợp</option>
+                            <option value="Tâm pháp">Tâm pháp</option>
+                            <option value="Thân pháp">Thân pháp</option>
+                            <option value="Kiếm pháp">Kiếm pháp</option>
+                            <option value="Phòng thủ">Phòng thủ</option>
+                            <option value="Hỗ trợ">Hỗ trợ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả ngắn</label>
+                        <input type="text" name="mo_ta" id="editMoTa" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Nội dung chi tiết</label>
+                        <textarea name="noi_dung" id="editNoiDung" class="form-control" rows="6"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Thứ tự hiển thị</label>
+                        <input type="number" name="thu_tu" id="editThuTu" class="form-control" min="0">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">Huỷ</button>
+                        <button type="submit" class="btn btn-primary">💾 Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <%- include('partials/footer') %>
+
+            <script>
+                function openAddModal() {
+                    document.getElementById('addModal').classList.add('open');
+                }
+
+                function closeModal(id) {
+                    document.getElementById(id).classList.remove('open');
+                }
+
+                function openEditModal(id, ten, moTa, noiDung, loai, thuTu) {
+                    document.getElementById('editForm').action = '/cong-phap/' + id + '/edit';
+                    document.getElementById('editTen').value = ten;
+                    document.getElementById('editMoTa').value = moTa;
+                    document.getElementById('editNoiDung').value = noiDung;
+                    document.getElementById('editThuTu').value = thuTu;
+
+                    const loaiSelect = document.getElementById('editLoai');
+                    for (let opt of loaiSelect.options) {
+                        opt.selected = opt.value === loai;
+                    }
+
+                    document.getElementById('editModal').classList.add('open');
+                }
+
+                // Close modal on overlay click
+                ['addModal', 'editModal'].forEach(function (id) {
+                    document.getElementById(id).addEventListener('click', function (e) {
+                        if (e.target === this) closeModal(id);
+                    });
+                });
+            </script>
+</body>
+
+</html>

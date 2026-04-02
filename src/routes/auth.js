@@ -28,6 +28,14 @@ router.post('/signup', requireLogout, async (req, res) => {
       });
     }
 
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      return res.render('signup', {
+        title: 'Đăng ký',
+        formAction: '/signup',
+        error: 'Tên đăng nhập chỉ được chứa chữ cái, số và dấu gạch dưới (_), không có khoảng cách hoặc ký tự đặc biệt'
+      });
+    }
+
     if (password !== confirmPassword) {
       return res.render('signup', {
         title: 'Đăng ký',

@@ -133,10 +133,27 @@
             transform: translateY(-2px);
         }
 
+        .cp-card {
+            cursor: pointer;
+        }
+
         .cp-card-header {
             background: linear-gradient(120deg, var(--gradient-start), var(--gradient-end));
             padding: 1rem 1.3rem 0.7rem;
             color: #fff;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .cp-card:hover .cp-card-header {
+            filter: brightness(1.08);
+        }
+
+        .cp-card-header-left {
+            flex: 1;
+            min-width: 0;
         }
 
         .cp-card-header h3 {
@@ -144,6 +161,13 @@
             font-size: 1.1rem;
             font-family: var(--font-display);
             letter-spacing: 1px;
+        }
+
+        .cp-read-icon {
+            font-size: 0.85rem;
+            opacity: 0.75;
+            margin-top: 0.15rem;
+            flex-shrink: 0;
         }
 
         .badges {
@@ -172,30 +196,66 @@
         }
 
         .cp-card-body {
-            padding: 1rem 1.3rem;
+            padding: 0.8rem 1.3rem 1rem;
             flex: 1;
         }
 
         .cp-card-body .mo-ta {
             color: var(--text-secondary);
-            font-size: 0.92rem;
-            margin-bottom: 0.7rem;
+            font-size: 0.9rem;
+            margin: 0;
             font-style: italic;
         }
 
-        .cp-card-body .noi-dung {
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            white-space: pre-wrap;
-            line-height: 1.7;
+        .cp-card-body .no-desc {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin: 0;
         }
 
-        .cp-card-footer {
-            padding: 0.7rem 1.3rem;
-            border-top: 1px solid var(--border-color);
+        /* Detail modal */
+        .detail-loai {
+            display: inline-block;
+            font-size: 0.78rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            background: rgba(var(--sect-jade-rgb, 31, 90, 58), 0.12);
+            color: var(--sect-jade);
+            border: 1px solid var(--sect-jade);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .detail-mo-ta {
+            font-style: italic;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-noi-dung {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+            line-height: 1.85;
+        }
+
+        .detail-empty {
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .detail-admin-bar {
             display: flex;
-            gap: 0.5rem;
+            gap: 0.6rem;
             justify-content: flex-end;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
         }
 
         .empty-state {
@@ -349,35 +409,23 @@
                                 <% } else { %>
                                     <div class="cp-grid">
                                         <% list.forEach(function(cp) { %>
-                                            <div class="cp-card">
+                                            <div class="cp-card" onclick="openDetail(<%= cp.id %>)">
                                                 <div class="cp-card-header">
-                                                    <h3><%- cp.ten %></h3>
-                                                    <div class="badges">
-                                                        <span class="badge badge-loai">📂 <%= cp.loai %></span>
+                                                    <div class="cp-card-header-left">
+                                                        <h3><%- cp.ten %></h3>
+                                                        <div class="badges">
+                                                            <span class="badge badge-loai">📂 <%= cp.loai %></span>
+                                                        </div>
                                                     </div>
+                                                    <span class="cp-read-icon">📖</span>
                                                 </div>
                                                 <div class="cp-card-body">
                                                     <% if (cp.mo_ta) { %>
                                                         <p class="mo-ta"><%- cp.mo_ta %></p>
-                                                        <% } %>
-                                                            <% if (cp.noi_dung) { %>
-                                                                <p class="noi-dung"><%- cp.noi_dung %></p>
-                                                                <% } %>
+                                                        <% } else { %>
+                                                            <p class="no-desc">Nhấn để xem nội dung...</p>
+                                                            <% } %>
                                                 </div>
-                                                <% if (isAdmin) { %>
-                                                    <div class="cp-card-footer">
-                                                        <button class="btn btn-secondary btn-sm"
-                                                            onclick="openEditModal(<%= cp.id %>, `<%= cp.ten.replace(/`/g, '\\`') %>`, `<%= (cp.mo_ta || '').replace(/`/g, '\\`') %>`, `<%= (cp.noi_dung || '').replace(/`/g, '\\`') %>`, `<%= cp.loai %>`, <%= cp.thu_tu %>)">
-                                                            ✏️ Sửa
-                                                        </button>
-                                                        <form method="POST" action="/cong-phap/<%= cp.id %>/delete"
-                                                            style="display:inline;"
-                                                            onsubmit="return confirm('Xoá công pháp này?')">
-                                                            <button type="submit" class="btn btn-danger btn-sm">🗑️
-                                                                Xoá</button>
-                                                        </form>
-                                                    </div>
-                                                    <% } %>
                                             </div>
                                             <% }); %>
                                     </div>
@@ -469,7 +517,56 @@
 
         <%- include('partials/footer') %>
 
+            <!-- Modal Xem Chi Tiết -->
+            <div class="modal-overlay" id="detailModal">
+                <div class="modal" style="max-width:700px">
+                    <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+                    <div id="detailContent"></div>
+                </div>
+            </div>
+
+            <div id="cp-data"
+                data-list="<%= JSON.stringify(list.map(function(cp){ return {id:cp.id,ten:cp.ten,loai:cp.loai,mo_ta:cp.mo_ta||'',noi_dung:cp.noi_dung||'',thu_tu:cp.thu_tu}; })) %>"
+                data-admin="<%= isAdmin ? 'true' : 'false' %>" style="display:none"></div>
             <script>
+                const cpList = JSON.parse(document.getElementById('cp-data').dataset.list);
+                const isAdmin = document.getElementById('cp-data').dataset.admin === 'true';
+
+                function escapeHtml(str) {
+                    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                }
+
+                function openDetail(id) {
+                    const cp = cpList.find(function (c) { return c.id === id; });
+                    if (!cp) return;
+                    let html = '<h2>' + escapeHtml(cp.ten) + '</h2>';
+                    html += '<span class="detail-loai">📂 ' + escapeHtml(cp.loai) + '</span>';
+                    if (cp.mo_ta) {
+                        html += '<p class="detail-mo-ta">' + escapeHtml(cp.mo_ta) + '</p>';
+                    }
+                    if (cp.noi_dung) {
+                        html += '<div class="detail-noi-dung">' + escapeHtml(cp.noi_dung) + '</div>';
+                    } else {
+                        html += '<p class="detail-empty">Chưa có nội dung chi tiết.</p>';
+                    }
+                    if (isAdmin) {
+                        html += '<div class="detail-admin-bar">';
+                        html += '<button class="btn btn-secondary btn-sm" onclick="openEditFromDetail(' + cp.id + ')">✏️ Sửa</button>';
+                        html += '<form method="POST" action="/cong-phap/' + cp.id + '/delete" style="display:inline" onsubmit="return confirm(\'Xoá công pháp này?\')">';
+                        html += '<button type="submit" class="btn btn-danger btn-sm">🗑️ Xoá</button></form>';
+                        html += '</div>';
+                    }
+                    document.getElementById('detailContent').innerHTML = html;
+                    document.getElementById('detailModal').classList.add('open');
+                }
+
+                function openEditFromDetail(id) {
+                    const cp = cpList.find(function (c) { return c.id === id; });
+                    if (!cp) return;
+                    closeModal('detailModal');
+                    openEditModal(cp.id, cp.ten, cp.mo_ta, cp.noi_dung, cp.loai, cp.thu_tu);
+                }
+
                 function openAddModal() {
                     document.getElementById('addModal').classList.add('open');
                 }
@@ -484,17 +581,15 @@
                     document.getElementById('editMoTa').value = moTa;
                     document.getElementById('editNoiDung').value = noiDung;
                     document.getElementById('editThuTu').value = thuTu;
-
                     const loaiSelect = document.getElementById('editLoai');
                     for (let opt of loaiSelect.options) {
                         opt.selected = opt.value === loai;
                     }
-
                     document.getElementById('editModal').classList.add('open');
                 }
 
                 // Close modal on overlay click
-                ['addModal', 'editModal'].forEach(function (id) {
+                ['addModal', 'editModal', 'detailModal'].forEach(function (id) {
                     document.getElementById(id).addEventListener('click', function (e) {
                         if (e.target === this) closeModal(id);
                     });

@@ -19,7 +19,9 @@
                     <form method="POST" action="<%= formAction || '/' + title.toLowerCase().replace(' ', '') %>">
                         <div class="form-group">
                             <label for="username">Tên đăng nhập</label>
-                            <input type="text" id="username" name="username" required>
+                            <input type="text" id="username" name="username" required <% if (formAction==='/signup' ) {
+                                %> pattern="[a-zA-Z0-9_]+" title="Chỉ được chứa chữ cái, số và dấu gạch dưới (_), không
+                            có khoảng cách hoặc ký tự đặc biệt" <% } %>>
                         </div>
 
                         <div class="form-group">

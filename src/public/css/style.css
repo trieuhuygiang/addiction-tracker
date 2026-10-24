@@ -8,35 +8,27 @@
 
 /* ===== THEME VARIABLES ===== */
 :root {
-    /* Light Theme (default) - Tông Môn: Giấy cổ & mực tàu */
-    --bg-primary: #f2ead7;
-    --bg-secondary: #fbf6ea;
-    --bg-tertiary: #e2d7c2;
-    --text-primary: #1b1510;
-    --text-secondary: #3a3026;
-    --text-muted: #6a5c4a;
-    --border-color: #9a7b51;
-    --shadow-color: rgba(58, 48, 38, 0.25);
-    --card-bg: #fbf6ea;
-    --input-bg: #fffdf7;
-    --input-border: #9a7b51;
-
-    /* Accents: ngọc bích / ấn đỏ / vàng đồng */
-    --success-color: #1f5a3a;
-    /* ngọc bích */
-    --danger-color: #8b1a1a;
-    /* ấn đỏ */
-    --warning-color: #b07a1b;
-    /* đồng */
-    --info-color: #2f3b44;
-    /* mực tàu */
-
-    --gradient-start: #2f3b44;
-    --gradient-end: #9a7b51;
-
-    --sect-seal: #8b1a1a;
-    --sect-jade: #1f5a3a;
-    --sect-ink: #2f3b44;
+    /* Light blue theme */
+    --bg-primary: #eaf5ff;
+    --bg-secondary: #f7fbff;
+    --bg-tertiary: #d9ebfa;
+    --text-primary: #183247;
+    --text-secondary: #294b64;
+    --text-muted: #56748b;
+    --border-color: #a8c6dc;
+    --shadow-color: rgba(35, 83, 119, 0.16);
+    --card-bg: #f7fbff;
+    --input-bg: #ffffff;
+    --input-border: #a8c6dc;
+    --success-color: #237a57;
+    --danger-color: #b42332;
+    --warning-color: #a56800;
+    --info-color: #24618a;
+    --gradient-start: #3988c4;
+    --gradient-end: #71bde8;
+    --sect-seal: #b42332;
+    --sect-jade: #237a57;
+    --sect-ink: #24618a;
 
     /* Typography */
     --font-primary: 'EB Garamond', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -82,7 +74,7 @@ body {
     letter-spacing: 0.3px;
 }
 
-/* ===== TÔNG MÔN BACKDROP (paper + ink wash) ===== */
+/* ===== LIGHT BLUE BACKDROP ===== */
 body::before {
     content: "";
     position: fixed;
@@ -90,12 +82,10 @@ body::before {
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(1200px 800px at 15% 15%, rgba(47, 59, 68, 0.06), transparent 60%),
-        radial-gradient(900px 600px at 85% 25%, rgba(139, 26, 26, 0.05), transparent 65%),
-        radial-gradient(1000px 700px at 30% 85%, rgba(31, 90, 58, 0.05), transparent 65%),
-        repeating-linear-gradient(0deg, rgba(27, 21, 16, 0.02), rgba(27, 21, 16, 0.02) 1px, transparent 1px, transparent 6px);
-    mix-blend-mode: multiply;
-    opacity: 0.9;
+        radial-gradient(1200px 800px at 15% 15%, rgba(95, 174, 225, 0.16), transparent 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(185, 223, 248, 0.3), transparent 65%),
+        radial-gradient(1000px 700px at 30% 85%, rgba(123, 192, 230, 0.12), transparent 65%);
+    opacity: 1;
 }
 
 [data-theme="dark"] body::before {
@@ -137,7 +127,7 @@ body::before {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(215, 236, 255, 0.48);
     z-index: 1;
 }
 
@@ -581,15 +571,16 @@ main {
 
 /* ===== NAVBAR ===== */
 .navbar {
-    background: linear-gradient(135deg, rgba(31, 31, 46, 0.75) 0%, rgba(74, 22, 22, 0.75) 100%);
-    color: #d4c8b8;
+    background: linear-gradient(135deg, rgba(36, 107, 155, 0.62) 0%, rgba(53, 127, 171, 0.56) 100%);
+    color: #ffffff;
     padding: 1rem 0;
-    box-shadow: 0 2px 8px rgba(139, 0, 0, 0.4);
+    box-shadow: 0 2px 10px rgba(35, 83, 119, 0.2);
     position: sticky;
     top: 0;
     z-index: 1000;
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(61, 52, 40, 0.6);
+    backdrop-filter: blur(14px) saturate(125%);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .navbar-container {
@@ -604,7 +595,7 @@ main {
 .logo a {
     font-size: 1.5rem;
     font-weight: bold;
-    color: #d4c8b8;
+    color: #ffffff;
     text-decoration: none;
     display: flex;
     align-items: center;
@@ -612,15 +603,15 @@ main {
     transition: all 0.3s ease;
     padding: 0.5rem 1rem;
     border-radius: 8px;
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(139, 0, 0, 0.2));
-    box-shadow: 0 0 15px rgba(139, 0, 0, 0.4), inset 0 0 10px rgba(212, 200, 184, 0.1);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 12px rgba(18, 58, 88, 0.15);
     letter-spacing: 0.5px;
 }
 
 .logo a:hover {
     transform: scale(1.05);
-    box-shadow: 0 0 25px rgba(139, 0, 0, 0.6), inset 0 0 15px rgba(212, 200, 184, 0.15);
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(139, 0, 0, 0.3));
+    box-shadow: 0 4px 16px rgba(18, 58, 88, 0.22);
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .nav-menu {
@@ -640,7 +631,7 @@ main {
 
 .nav-menu a,
 .logout-link {
-    color: #d4c8b8;
+    color: #ffffff;
     text-decoration: none;
     padding: 0.5rem 1rem;
     border-radius: 5px;
@@ -650,7 +641,7 @@ main {
 
 .nav-menu a:hover,
 .logout-link:hover {
-    background-color: rgba(212, 175, 55, 0.2);
+    background-color: rgba(255, 255, 255, 0.18);
     opacity: 0.95;
 }
 
@@ -662,7 +653,7 @@ main {
     font-weight: 500;
     font-family: inherit;
     padding: 0.5rem 1rem;
-    color: #d4c8b8;
+    color: #ffffff;
 }
 
 .hamburger {
@@ -696,21 +687,20 @@ main {
 .hero {
     text-align: center;
     padding: 4rem 2rem;
-    background: linear-gradient(135deg, rgba(31, 31, 46, 0.75) 0%, rgba(74, 22, 22, 0.75) 100%);
-    color: #d4c8b8;
+    background: linear-gradient(135deg, #d7ecfb 0%, #f7fbff 100%);
+    color: var(--text-primary);
     border-radius: 10px;
     margin-bottom: 3rem;
     backdrop-filter: blur(10px);
-    box-shadow: 0 8px 32px rgba(139, 0, 0, 0.4);
-    border: 2px solid rgba(61, 52, 40, 0.6);
+    box-shadow: 0 8px 28px rgba(35, 83, 119, 0.14);
+    border: 1px solid var(--border-color);
 }
 
 .hero h1 {
     font-size: 3rem;
     margin-bottom: 1rem;
     font-weight: 700;
-    text-shadow: 2px 2px 8px rgba(139, 0, 0, 0.6);
-    color: #d4c8b8;
+    color: var(--text-primary);
     letter-spacing: 0.05em;
 }
 
@@ -718,8 +708,7 @@ main {
     font-size: 1.25rem;
     margin-bottom: 2rem;
     opacity: 0.95;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
-    color: #a39888;
+    color: var(--text-secondary);
 }
 
 .cta-buttons {
@@ -748,32 +737,32 @@ main {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, rgba(31, 31, 46, 0.75) 0%, rgba(74, 22, 22, 0.75) 100%);
-    color: #d4c8b8;
-    border: 2px solid rgba(61, 52, 40, 0.6);
+    background: linear-gradient(135deg, #246b9b 0%, #357fab 100%);
+    color: #ffffff;
+    border: 2px solid #2876ad;
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    background: #fff !important;
+    background: var(--bg-tertiary) !important;
     background-image: none !important;
-    color: #667eea;
-    border: 2px solid #fff;
+    color: var(--info-color);
+    border: 2px solid var(--info-color);
 }
 
 .btn-secondary {
-    background: linear-gradient(135deg, rgba(31, 31, 46, 0.75) 0%, rgba(74, 22, 22, 0.75) 100%);
-    color: #d4c8b8;
-    border: 2px solid rgba(61, 52, 40, 0.6);
+    background: linear-gradient(135deg, #46677f 0%, #55768e 100%);
+    color: #ffffff;
+    border: 2px solid #6489a3;
 }
 
 .btn-secondary:hover {
-    background: white !important;
+    background: var(--bg-tertiary) !important;
     background-image: none !important;
-    color: #667eea;
+    color: var(--info-color);
     transform: translateY(-2px);
-    border: 2px solid white;
+    border: 2px solid var(--info-color);
 }
 
 /* ===== FEATURES SECTION ===== */
@@ -795,39 +784,33 @@ main {
 }
 
 .feature-card {
-    background: var(--card-bg);
     padding: 2rem;
     border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(139, 0, 0, 0.4);
+    box-shadow: 0 2px 10px var(--shadow-color);
     transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
     backdrop-filter: blur(10px);
-    background: rgba(31, 31, 46, 0.75);
-    border: 2px solid rgba(61, 52, 40, 0.6);
-}
-
-[data-theme="dark"] .feature-card {
-    background: rgba(31, 31, 46, 0.75);
+    border: 1px solid var(--border-color);
 }
 
 .feature-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 4px 16px rgba(139, 0, 0, 0.6);
+    box-shadow: 0 6px 18px rgba(35, 83, 119, 0.2);
 }
 
 .feature-card h3 {
     font-size: 1.5rem;
     margin-bottom: 1rem;
-    color: #d4c8b8;
+    color: var(--text-primary);
 }
 
 .feature-card p {
-    color: #a39888;
+    color: var(--text-secondary);
     line-height: 1.6;
 }
 
 /* ===== FOOTER ===== */
 .footer {
-    background-color: #2c3e50;
+    background-color: #246b9b;
     color: white;
     padding: 2rem 0;
     margin-top: 4rem;
@@ -876,7 +859,7 @@ main {
         top: 100%;
         left: 0;
         right: 0;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #246b9b 0%, #357fab 100%);
         flex-direction: column;
         max-height: 0;
         overflow: hidden;
@@ -1263,12 +1246,14 @@ main {
 
 /* ===== REWIRING DAY COUNTER - CIRCULAR WATCH ===== */
 .rewiring-clock {
-    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    background: rgba(247, 251, 255, 0.48);
     padding: 2rem;
     border-radius: 15px;
     box-shadow: 0 4px 20px var(--shadow-color);
     margin-bottom: 2rem;
     text-align: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     transition: background 0.3s ease;
 }
 

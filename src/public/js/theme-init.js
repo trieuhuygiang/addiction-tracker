@@ -1,4 +1,4 @@
-// Force dark theme only - crusader mode
+// Apply the site's light blue theme before stylesheets render.
 (function () {
-    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-theme', 'light');
 })();

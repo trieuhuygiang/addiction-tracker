@@ -199,6 +199,16 @@ router.post('/forgot-password', requireLogout, async (req, res) => {
       });
     }
 
+    // Block admin accounts from using forgot password
+    if (user.is_admin) {
+      return res.render('forgot-password', {
+        title: 'Quên mật khẩu',
+        error: 'Tài khoản quản trị không thể đặt lại mật khẩu theo cách này.',
+        message: null,
+        resetToken: null
+      });
+    }
+
     // Generate reset token
     const resetToken = crypto.randomBytes(32).toString('hex');
     const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now

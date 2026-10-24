@@ -344,7 +344,7 @@ sudo certbot --nginx -d YOUR_SUBDOMAIN.duckdns.org --non-interactive --agree-tos
 **Full example:**
 
 ```bash
-sudo certbot --nginx -d huygiang.duckdns.org --non-interactive --agree-tos --email your.email@gmail.com --redirect
+sudo certbot --nginx -d trackingapp.duckdns.org --non-interactive --agree-tos --email your.email@gmail.com --redirect
 ```
 
 **Command Explanation:**

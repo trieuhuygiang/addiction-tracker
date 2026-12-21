@@ -22,5 +22,5 @@
  <div id="toast" role="status" hidden></div>
 </section>
 <script type="application/json" id="atlas"><%- JSON.stringify({...catalog,ranks,kilns,frames,motion,account:user.id,thresholds:ranks.map((r,i)=>catalog.tier(i))}).replace(/</g,'\\u003c') %></script>
-<script type="module" src="/sect/game.js"></script>
+<script type="module" src="/sect/game.js?v=7.3.4"></script>
 <%- include('partials/footer') %>

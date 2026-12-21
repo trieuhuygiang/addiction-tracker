@@ -4,202 +4,289 @@
     "title": "Luyện Khí - Tầng 1",
     "subtitle": "Bắt đầu tụ khí",
     "art": "canh-gioi/01-tu-khi",
-    "alt": "Giọt linh khí xanh vừa tụ trên mặt nước, lan ra những gợn sóng đồng tâm"
+    "alt": "Giọt linh khí xanh vừa tụ trên mặt nước, lan ra những gợn sóng đồng tâm",
+    "crest": "/art/huy-hieu/01-tu-khi.webp",
+    "sigil": "Nhất Tích Linh Khí",
+    "lore": "Biển linh khí khởi từ một giọt. Giữ trọn một lời hứa nhỏ hôm nay là đủ để mặt hồ chuyển động."
   },
   {
     "days": 2,
     "title": "Luyện Khí - Tầng 2",
     "subtitle": "Hô hấp điều hòa, tâm dần tĩnh",
     "art": "canh-gioi/02-tuan-hoan",
-    "alt": "Hai luồng khí xanh và bạc đan thành một vòng tuần hoàn"
+    "alt": "Hai luồng khí xanh và bạc đan thành một vòng tuần hoàn",
+    "crest": "/art/huy-hieu/02-tuan-hoan.webp",
+    "sigil": "Song Khí Tuần Hoàn",
+    "lore": "Khí thanh đi lên, khí trọc lắng xuống. Giữa hai nhịp thở, người tu học cách trở về với chính mình."
   },
   {
     "days": 4,
     "title": "Luyện Khí - Tầng 3",
     "subtitle": "Khí mạch thông suốt hơn",
     "art": "canh-gioi/03-thong-mach",
-    "alt": "Từ một điểm sáng, những mạch khí xanh tỏa ra như sông nhánh"
+    "alt": "Từ một điểm sáng, những mạch khí xanh tỏa ra như sông nhánh",
+    "crest": "/art/huy-hieu/03-thong-mach.webp",
+    "sigil": "Linh Mạch Sơ Khai",
+    "lore": "Một nguồn sáng tỏa ra trăm mạch. Từ một việc lành đều đặn, những lối đi mới dần khai mở."
   },
   {
     "days": 7,
     "title": "Luyện Khí - Tầng 4",
     "subtitle": "Ý chí bén, thói quen hình thành",
     "art": "canh-gioi/04-tinh-nguyet",
-    "alt": "Vầng trăng khuyết tím soi xuống mặt hồ phẳng lặng"
+    "alt": "Vầng trăng khuyết tím soi xuống mặt hồ phẳng lặng",
+    "crest": "/art/huy-hieu/04-tinh-nguyet.webp",
+    "sigil": "Tĩnh Nguyệt",
+    "lore": "Trăng khuyết vẫn soi trọn đáy hồ. Dẫu đường tu còn dài, một khắc tĩnh tâm cũng đủ thấy rõ lòng mình."
   },
   {
     "days": 10,
     "title": "Luyện Khí - Tầng 5",
     "subtitle": "Tạp niệm giảm, tự chủ tăng",
     "art": "canh-gioi/05-pha-chap",
-    "alt": "Một luồng sáng sắc như kiếm chém tan khối tinh thể đỏ"
+    "alt": "Một luồng sáng sắc như kiếm chém tan khối tinh thể đỏ",
+    "crest": "/art/huy-hieu/05-pha-chap.webp",
+    "sigil": "Trảm Chấp Kiếm",
+    "lore": "Lưỡi kiếm cắt đứt khối chấp niệm đỏ rực. Khi một ý nghĩ cũ trở lại, hãy để nó qua đi trước khi hành động."
   },
   {
     "days": 14,
     "title": "Luyện Khí - Tầng 6",
     "subtitle": "Khí tức ổn định, tâm không loạn",
     "art": "canh-gioi/06-dinh-khi",
-    "alt": "Tinh thể băng sáu cánh đứng yên giữa các vòng gió"
+    "alt": "Tinh thể băng sáu cánh đứng yên giữa các vòng gió",
+    "crest": "/art/huy-hieu/06-dinh-khi.webp",
+    "sigil": "Lục Hoa Định Tâm",
+    "lore": "Gió cuốn quanh sáu cánh băng mà tâm tuyết vẫn trong. Giữ lấy một điểm tĩnh giữa lúc lòng xao động."
   },
   {
     "days": 18,
     "title": "Luyện Khí - Tầng 7",
     "subtitle": "Giữ giới vững, lòng bền",
     "art": "canh-gioi/07-tinh-tru",
-    "alt": "Trụ thạch anh tím vững vàng trong dòng linh lực xoắn ốc"
+    "alt": "Trụ thạch anh tím vững vàng trong dòng linh lực xoắn ốc",
+    "crest": "/art/huy-hieu/07-tinh-tru.webp",
+    "sigil": "Tử Tinh Trụ",
+    "lore": "Linh lực xoay vần quanh trụ thạch anh tím. Giữa những ngày đổi thay, giờ tu quen thuộc là cột mốc để trở về."
   },
   {
     "days": 23,
     "title": "Luyện Khí - Tầng 8",
     "subtitle": "Khí tụ dày, tinh thần sáng",
     "art": "canh-gioi/08-ngung-khi",
-    "alt": "Muôn sợi khí vàng cuộn thành xoáy và hội tụ ở một điểm"
+    "alt": "Muôn sợi khí vàng cuộn thành xoáy và hội tụ ở một điểm",
+    "crest": "/art/huy-hieu/08-ngung-khi.webp",
+    "sigil": "Kim Khí Quy Nguyên",
+    "lore": "Trăm luồng khí cùng quy về một tâm điểm. Thu lại sự chú ý đang tản mác và làm trọn việc trước mắt."
   },
   {
     "days": 30,
     "title": "Luyện Khí - Tầng 9",
     "subtitle": "Viên mãn luyện khí, chuẩn bị trúc cơ",
     "art": "canh-gioi/09-cuu-khi",
-    "alt": "Chín điểm sáng khép thành vòng quanh xoáy linh khí"
+    "alt": "Chín điểm sáng khép thành vòng quanh xoáy linh khí",
+    "crest": "/art/huy-hieu/09-cuu-khi.webp",
+    "sigil": "Cửu Khí Liên Châu",
+    "lore": "Tám viên ngọc vây quanh luồng khí thứ chín. Những ngày giữ giới đã gom thành một dòng sức mạnh, sẵn sàng dựng đạo cơ."
   },
   {
     "days": 40,
     "title": "Trúc Cơ - Sơ Kỳ",
     "subtitle": "Căn cơ dựng lập, tâm ổn định",
     "art": "canh-gioi/10-ngoc-co",
-    "alt": "Phiến ngọc xanh kết thành nền móng đầu tiên giữa hư không"
+    "alt": "Phiến ngọc xanh kết thành nền móng đầu tiên giữa hư không",
+    "crest": "/art/huy-hieu/10-ngoc-co.webp",
+    "sigil": "Thanh Ngọc Cơ",
+    "lore": "Phiến ngọc đầu tiên đứng vững giữa hư không. Đạo tâm có chỗ tựa từ những nếp sống nhỏ đã bền thành thói quen."
   },
   {
     "days": 55,
     "title": "Trúc Cơ - Trung Kỳ",
     "subtitle": "Căn cơ vững chắc, tiến bộ rõ rệt",
     "art": "canh-gioi/11-ngoc-giai",
-    "alt": "Các bậc ngọc nối nhau vươn lên dọc theo trục sáng vàng"
+    "alt": "Các bậc ngọc nối nhau vươn lên dọc theo trục sáng vàng",
+    "crest": "/art/huy-hieu/11-ngoc-giai.webp",
+    "sigil": "Đăng Vân Giai",
+    "lore": "Bậc ngọc nâng dần người tu về phía ánh sáng. Chỉ cần đặt chân vững trên bậc kế tiếp."
   },
   {
     "days": 70,
     "title": "Trúc Cơ - Hậu Kỳ",
     "subtitle": "Nền tảng kiên cố, ít dao động",
     "art": "canh-gioi/12-dao-co",
-    "alt": "Đài ngọc bát giác được gia cố bằng lưới vàng và những rễ sáng"
+    "alt": "Đài ngọc bát giác được gia cố bằng lưới vàng và những rễ sáng",
+    "crest": "/art/huy-hieu/12-dao-co.webp",
+    "sigil": "Bát Phương Đạo Đài",
+    "lore": "Đài ngọc trấn tám phương, rễ vàng ăn sâu vào linh mạch. Hãy nhớ những điều đã nâng đỡ mình khi gặp gió ngược."
   },
   {
     "days": 90,
     "title": "Kim Đan - Sơ Kỳ",
     "subtitle": "Ngưng tụ kim đan, khí tức thâm hậu",
     "art": "canh-gioi/13-ket-dan",
-    "alt": "Những giọt linh lực vàng bắt đầu kết thành viên đan"
+    "alt": "Những giọt linh lực vàng bắt đầu kết thành viên đan",
+    "crest": "/art/huy-hieu/13-ket-dan.webp",
+    "sigil": "Sơ Kết Kim Đan",
+    "lore": "Từng giọt chân nguyên kết thành hạt đan đầu tiên. Công phu thầm lặng nay đã thành hình."
   },
   {
     "days": 110,
     "title": "Kim Đan - Trung Kỳ",
     "subtitle": "Đan lực tăng, tâm càng vững",
     "art": "canh-gioi/14-duong-dan",
-    "alt": "Các quỹ đạo linh lực ôm lấy viên kim đan tròn sáng"
+    "alt": "Các quỹ đạo linh lực ôm lấy viên kim đan tròn sáng",
+    "crest": "/art/huy-hieu/14-duong-dan.webp",
+    "sigil": "Tinh Quỹ Dưỡng Đan",
+    "lore": "Tinh quỹ ôm lấy kim đan như ngày và đêm nối tiếp. Sự đều đặn nuôi dưỡng điều vừa thành tựu."
   },
   {
     "days": 130,
     "title": "Kim Đan - Hậu Kỳ",
     "subtitle": "Đan thành viên mãn, đạo tâm sáng",
     "art": "canh-gioi/15-dan-thanh",
-    "alt": "Kim đan hiện vân vàng giữa quầng lửa rực như mặt trời"
+    "alt": "Kim đan hiện vân vàng giữa quầng lửa rực như mặt trời",
+    "crest": "/art/huy-hieu/15-dan-thanh.webp",
+    "sigil": "Đan Dương",
+    "lore": "Đan hỏa đã thuần, viên đan bừng sáng như mặt trời. Khi tự chủ thành nếp, ánh sáng ấy lan sang cả việc nhỏ thường ngày."
   },
   {
     "days": 150,
     "title": "Nguyên Anh - Sơ Kỳ",
     "subtitle": "Tâm pháp tinh thuần, nguyên anh thành",
     "art": "canh-gioi/16-pha-dan",
-    "alt": "Vỏ kim đan vỡ ra, để lộ ngọn lửa tím của nguyên thần"
+    "alt": "Vỏ kim đan vỡ ra, để lộ ngọn lửa tím của nguyên thần",
+    "crest": "/art/huy-hieu/16-pha-dan.webp",
+    "sigil": "Phá Đan Sinh Anh",
+    "lore": "Vỏ kim đan nứt mở, lửa tím nguyên thần thức dậy. Buông lớp vỏ cũ để một tâm niệm mới được sinh ra."
   },
   {
     "days": 180,
     "title": "Nguyên Anh - Trung Kỳ",
     "subtitle": "Thần niệm mạnh, tự chủ cao",
     "art": "canh-gioi/17-linh-bao",
-    "alt": "Ánh sáng nguyên thần được nuôi dưỡng trong nụ sen thạch anh"
+    "alt": "Ánh sáng nguyên thần được nuôi dưỡng trong nụ sen thạch anh",
+    "crest": "/art/huy-hieu/17-linh-bao.webp",
+    "sigil": "Tử Liên Hàm Anh",
+    "lore": "Nụ tử liên khép cánh che chở nguyên thần non trẻ. Điều quý giá vừa nảy nở cần thời gian và lòng kiên nhẫn."
   },
   {
     "days": 210,
     "title": "Nguyên Anh - Hậu Kỳ",
     "subtitle": "Chống tâm ma tốt, kiên định",
     "art": "canh-gioi/18-linh-lien",
-    "alt": "Đóa sen tím nở trọn và nâng ngọn lửa linh hồn"
+    "alt": "Đóa sen tím nở trọn và nâng ngọn lửa linh hồn",
+    "crest": "/art/huy-hieu/18-linh-lien.webp",
+    "sigil": "Liên Hoa Hiển Thần",
+    "lore": "Sen tím nở trọn, nâng ngọn linh hỏa lên khỏi mặt nước. Tâm đã vững có thể mở lòng mà vẫn giữ được ngọn lửa bên trong."
   },
   {
     "days": 240,
     "title": "Hóa Thần - Sơ Kỳ",
     "subtitle": "Thần niệm khai mở, khí thần hợp",
     "art": "canh-gioi/19-khai-than",
-    "alt": "Ánh sao khai mở giữa những vòng sáng giao nhau"
+    "alt": "Ánh sao khai mở giữa những vòng sáng giao nhau",
+    "crest": "/art/huy-hieu/19-khai-than.webp",
+    "sigil": "Thiên Xu Khai Nhãn",
+    "lore": "Sao Thiên Xu hiện giữa những vòng thiên quỹ. Khi có nhiều lối rẽ, hãy nhớ điều đã khiến mình lên đường."
   },
   {
     "days": 270,
     "title": "Hóa Thần - Trung Kỳ",
     "subtitle": "Ý chí bền, dục vọng suy",
     "art": "canh-gioi/20-than-moc",
-    "alt": "Cây ánh sáng vươn cành và rễ qua các chòm sao"
+    "alt": "Cây ánh sáng vươn cành và rễ qua các chòm sao",
+    "crest": "/art/huy-hieu/20-than-moc.webp",
+    "sigil": "Tinh Hà Thần Mộc",
+    "lore": "Rễ bám vào tĩnh lặng, cành chạm tới tinh hà. Nội lực càng sâu, bóng mát dành cho người khác càng rộng."
   },
   {
     "days": 300,
     "title": "Hóa Thần - Hậu Kỳ",
     "subtitle": "Tâm sáng như gương, định lực sâu",
     "art": "canh-gioi/21-minh-kinh",
-    "alt": "Gương tròn phản chiếu cả tinh hà trên mặt nước tĩnh lặng"
+    "alt": "Gương tròn phản chiếu cả tinh hà trên mặt nước tĩnh lặng",
+    "crest": "/art/huy-hieu/21-minh-kinh.webp",
+    "sigil": "Minh Tâm Kính",
+    "lore": "Mặt gương trong đủ soi cả tinh hà. Nhìn thẳng vào điều vừa xảy ra, rồi chọn bước tiếp theo với lòng sáng suốt."
   },
   {
     "days": 330,
     "title": "Luyện Hư",
     "subtitle": "Hư thực tương dung, tâm cảnh rộng mở",
     "art": "canh-gioi/22-hu-vo",
-    "alt": "Tinh hà tím uốn quanh một khoảng không đen thẳm"
+    "alt": "Tinh hà tím uốn quanh một khoảng không đen thẳm",
+    "crest": "/art/huy-hieu/22-hu-vo.webp",
+    "sigil": "Hư Không Tinh Tuyền",
+    "lore": "Tinh hà chảy quanh khoảng không tĩnh lặng. Giữa thôi thúc và hành động luôn có một khoảng để lựa chọn."
   },
   {
     "days": 365,
     "title": "Hợp Thể",
     "subtitle": "Tâm-thân hợp nhất, đạo tâm vững vàng",
-    "art": "canh-gioi/23-thai-cuc",
-    "alt": "Hai dòng sao sáng và tối hợp thành đồ hình âm dương"
+    "art": "canh-gioi/23-hop-chau",
+    "alt": "Hai dòng linh khí lam và vàng hội tụ thành một viên ngọc chứa tinh hà",
+    "crest": "/art/huy-hieu/23-hop-chau.webp",
+    "sigil": "Song Khí Hợp Châu",
+    "lore": "Linh khí từ hai phương kết thành một viên minh châu. Khi ý nguyện và hành động hòa làm một, thân và tâm cùng bước trên tiên lộ."
   },
   {
     "days": 420,
     "title": "Đại Thừa",
     "subtitle": "Đạo hạnh sâu dày, khí thế như sơn",
     "art": "canh-gioi/24-dao-son",
-    "alt": "Các tầng núi ánh vàng hội tụ thành đỉnh cao vượt biển mây"
+    "alt": "Các tầng núi ánh vàng hội tụ thành đỉnh cao vượt biển mây",
+    "crest": "/art/huy-hieu/24-dao-son.webp",
+    "sigil": "Vạn Nhạc Triều Tông",
+    "lore": "Muôn đỉnh núi hợp thành một dãy vượt biển mây. Từ trên cao mới thấy từng bước nhỏ đã nối liền cả chặng đường."
   },
   {
     "days": 500,
     "title": "Độ Kiếp - Nhất Trọng",
     "subtitle": "Vượt chướng ngại đầu tiên",
     "art": "canh-gioi/25-tu-loi",
-    "alt": "Một đạo sét tím giáng xuống tinh thể kim cương"
+    "alt": "Một đạo sét tím giáng xuống tinh thể kim cương",
+    "crest": "/art/huy-hieu/25-tu-loi.webp",
+    "sigil": "Tử Lôi Vấn Tâm",
+    "lore": "Một đạo tử lôi thử độ trong của kim cương. Trước thử thách đầu tiên, hãy gọi đúng tên điều đang lay động mình."
   },
   {
     "days": 600,
     "title": "Độ Kiếp - Nhị Trọng",
     "subtitle": "Tâm ma khó, vẫn không lùi",
     "art": "canh-gioi/26-song-loi",
-    "alt": "Hai luồng sét đỏ va chạm khiến tinh thể đỏ nứt vỡ"
+    "alt": "Hai luồng sét đỏ va chạm khiến tinh thể đỏ nứt vỡ",
+    "crest": "/art/huy-hieu/26-song-loi.webp",
+    "sigil": "Song Lôi Phá Chướng",
+    "lore": "Hai luồng xích lôi phá vỡ lớp đá đỏ. Khi thử thách cũ trở lại, hãy thử một cách ứng phó mới."
   },
   {
     "days": 730,
     "title": "Độ Kiếp - Tam Trọng",
     "subtitle": "Kiên trì lâu dài, khí vận mở",
     "art": "canh-gioi/27-kim-loi",
-    "alt": "Cột sét vàng trắng phá tan vòng kiếp giữa biển động"
+    "alt": "Cột sét vàng trắng phá tan vòng kiếp giữa biển động",
+    "crest": "/art/huy-hieu/27-kim-loi.webp",
+    "sigil": "Tam Lôi Khai Thiên",
+    "lore": "Ba đạo kim lôi xé tan vòng kiếp, để lộ trời quang. Sau cơn giông, giữ lấy bài học rồi nhẹ bước đi tiếp."
   },
   {
     "days": 850,
     "title": "Tiên Vương",
     "subtitle": "Danh chấn tứ phương, đạo lực hùng hậu",
     "art": "canh-gioi/28-vuong-mien",
-    "alt": "Vương miện vàng khảm lam ngọc lơ lửng giữa trời sao"
+    "alt": "Vương miện vàng khảm lam ngọc lơ lửng giữa trời sao",
+    "crest": "/art/huy-hieu/28-vuong-mien.webp",
+    "sigil": "Lam Ngọc Vương Miện",
+    "lore": "Vương miện lam ngọc dành cho người làm chủ được lòng mình. Mỗi quyết định sáng suốt là một lần xứng với ngôi vị ấy."
   },
   {
     "days": 1000,
     "title": "Tiên Đế",
     "subtitle": "Ngàn ngày kiên trì, bước vào cảnh giới tối thượng",
     "art": "canh-gioi/29-de-an",
-    "alt": "Đế ấn vàng chứa cả tinh hà, bên trên là mặt trời ngự trên đài sen"
+    "alt": "Đế ấn vàng chứa cả tinh hà, bên trên là mặt trời ngự trên đài sen",
+    "crest": "/art/huy-hieu/29-de-an.webp",
+    "sigil": "Vạn Cổ Đế Ấn",
+    "lore": "Một nghìn ngày khắc thành đế ấn. Khi đã đi qua cả tinh hà, người tu vẫn gìn giữ lời nguyện của ngày đầu tiên."
   }
 ]

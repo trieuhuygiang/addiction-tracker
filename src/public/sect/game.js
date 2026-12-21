@@ -1,6 +1,6 @@
 import { tr, en } from '/js/language.js';
 import { bindKilnSearch } from '../js/kiln-search.js';
-import { createScene, climates } from './scene.js';
+import { createScene, climates } from './scene.js?v=7.3.4';
 import { createSound } from './sound.js';
 const $ = (s) => document.querySelector(s),
   root = $('#realm'),
@@ -66,6 +66,8 @@ const cmd = (act, label, i = '', cls = '', off = false) =>
 const action = (act, label, i = '', cls = '') =>
   tag(label, `data-action="${act}" data-index="${i}"`, cls);
 const dest = (i, label = sites[i]) => tag(label, 'data-go="' + i + '"');
+const rankLabel = (r) =>
+  `<span class="rank-label" title="${esc(r.sigil)}"><img src="${esc(r.crest)}" class="crest" alt="" loading="lazy"><span>${esc(r.title)}</span></span>`;
 const row = (l, r) => `<div class="row"><span>${l}</span><b>${r}</b></div>`;
 const p = (x) => `<p>${x}</p>`,
   h = (x) => `<h3>${x}</h3>`,
@@ -158,9 +160,9 @@ function present(e) {
       : festival
         ? tr('Mười đạo hữu · Ba mươi ngày')
         : tr('Linh lực hội tụ');
-  $('#omen strong').textContent = rank
-    ? ranks[e.id].title
-    : pet
+  if (rank) $('#omen strong').innerHTML = rankLabel(ranks[e.id]);
+  else
+    $('#omen strong').textContent = pet
       ? beasts[e.id].name
       : festival
         ? tr('Tử Khí Đông Lai')
@@ -381,11 +383,11 @@ function cultivation(ritual = false) {
     next = ranks[me.rank + 1];
   return (
     hero('/art/' + r.art + '.webp') +
-    h(r.title) +
+    h(rankLabel(r)) +
     p(r.subtitle) +
     (me.clock ? '<time id="duration"></time>' : p(tr('Hãy khởi động bộ đếm trong Đạo tràng.'))) +
     (next
-      ? row(next.title, next.days + tr(' ngày')) +
+      ? row(rankLabel(next), next.days + tr(' ngày')) +
         bar(me.clock ? (time() - Date.parse(me.clock)) / 86400000 : 0, next.days)
       : p(tr('Viên mãn Tiên Đế.'))) +
     (ritual
@@ -610,7 +612,7 @@ function merits() {
       .join('') +
     (me.chests ? cmd('chest', tr('Mở 1 trong ') + me.chests + tr(' rương'), 0, 'main') : '') +
     h(tr('Dị tượng đã chứng kiến')) +
-    range(me.record + 1, (i) => row(ranks[i].title, action('replay', omens[thresholds[i]], i))) +
+    range(me.record + 1, (i) => row(rankLabel(ranks[i]), action('replay', omens[thresholds[i]], i))) +
     festival()
   );
 }
@@ -755,8 +757,8 @@ function panel() {
     case 9:
       return (
         hero(art('site9')) +
-        row(tr('Cảnh giới hiện tại'), ranks[me.rank].title) +
-        row(tr('Cao nhất đã thấy'), ranks[me.record].title) +
+        row(tr('Cảnh giới hiện tại'), rankLabel(ranks[me.rank])) +
+        row(tr('Cao nhất đã thấy'), rankLabel(ranks[me.record])) +
         row(tr('Chuỗi Thanh tịnh gần đây'), daysLabel(me.streak)) +
         p(tr('Chỉ bạn xem được các ghi chép này.')) +
         actions(

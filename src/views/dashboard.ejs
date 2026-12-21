@@ -9,7 +9,13 @@
     <%- include('partials/timer',{parts,running}) %>
     <div class="dial">
       <div class="eyebrow"><%=tr("Đạo tràng ·")%> <%=user.username%></div>
-      <h1 id="rank-title" aria-live="polite"><%=rank.title%></h1>
+      <div class="rank-heading">
+        <button type="button" id="rank-crest" aria-haspopup="dialog" aria-controls="crest-dialog"
+                aria-label="<%=en?'View insignia':'Xem huy hiệu'%> · <%=rank.sigil%>" title="<%=rank.sigil%>">
+          <img class="crest" src="<%=rank.crest%>" alt="" width="70" height="70">
+        </button>
+        <h1 id="rank-title" aria-live="polite"><%=rank.title%></h1>
+      </div>
       <div class="clock-controls">
         <div class="clock-switch" role="group" aria-label="<%=tr("Kiểu đồng hồ")%>">
           <button type="button" data-face="kiln" aria-pressed="<%=user.counter_face==='kiln'%>"><%=!en && Object.hasOwn(kilns,user.counter_kiln)?'Lò ':''%><%=designs[user.counter_kiln]%></button>
@@ -19,7 +25,7 @@
         <small id="appearance-error" role="alert" hidden></small>
       </div>
       <a class="stage-track" href="/canh-gioi#bac-<%=idx+1%>">
-        <span class="stage-label"><span id="target"><%=next?tr('Tiếp theo · ')+next.title:tr('Cảnh giới tối thượng')%></span><strong id="percent"><%=Math.floor(100*passed/span)%>%</strong></span>
+        <span class="stage-label"><span id="target"><% if(next){ %><%=tr('Tiếp theo · ')%><img class="crest" src="<%=next.crest%>" alt=""><span><%=next.title%></span><% }else{ %><%=tr('Cảnh giới tối thượng')%><% } %></span><strong id="percent"><%=Math.floor(100*passed/span)%>%</strong></span>
         <progress aria-label="<%=tr("Tiến độ cảnh giới")%>" max="<%=span%>" value="<%=passed%>"></progress>
         <span class="stage-label"><span id="remaining"><%=next?(en?dayText(next.days-parts[0])+' left':'Còn '+(next.days-parts[0])+' ngày'):tr('Đã đạt Tiên Đế')%></span><span><%=tr("Xem cảnh giới ›")%></span></span>
       </a>
@@ -52,6 +58,14 @@
   </div>
 </div>
 <%- include('partials/kilns') %>
+<dialog id="crest-dialog" aria-labelledby="crest-name" aria-describedby="crest-lore">
+  <button class="close" aria-label="<%=tr('Đóng')%>">×</button>
+  <div class="crest-display"><img class="crest" alt="" width="182" height="182"></div>
+  <small id="crest-rank"></small>
+  <h2 id="crest-name"></h2>
+  <p id="crest-lore"></p>
+  <a class="outline" id="crest-link" href="/canh-gioi"><%=tr('Xem cảnh giới ›')%></a>
+</dialog>
 <dialog id="clock">
   <button class="close" aria-label="<%=tr("Đóng")%>">×</button>
   <h2><%=tr("Bộ đếm tu luyện")%></h2>

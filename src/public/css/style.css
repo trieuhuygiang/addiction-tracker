@@ -1194,8 +1194,9 @@ progress::-webkit-progress-value {
     gap: 5px;
   }
   .brand img {
+    flex: none;
     width: 36px;
-    height: 38px;
+    height: auto;
   }
   .account {
     gap: 7px;
@@ -1484,10 +1485,21 @@ progress::-webkit-progress-value {
   padding: 20px 0;
   min-width: 0;
 }
+.rank-heading {
+  container-type: inline-size;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2.6%;
+  margin: 13px 0 18px;
+  min-width: 0;
+}
 .dial h1 {
-  font-size: clamp(32px, 3.23vw, 50px);
-  letter-spacing: -0.02em;
-  margin: 14px 0 20px;
+  font-size: clamp(23px, 9.8cqw, 46px);
+  letter-spacing: -0.025em;
+  margin: 0;
+  text-wrap: balance;
+  line-height: 1.06;
   text-shadow: 0 2px 15px #06101d;
 }
 .dial .eyebrow {
@@ -1739,7 +1751,7 @@ progress::-webkit-progress-value {
   padding-bottom: 20px;
   scroll-margin: 16vh;
 }
-.realm img {
+.realm > img {
   width: 100%;
   aspect-ratio: 1.5;
   object-fit: cover;
@@ -1780,7 +1792,7 @@ progress::-webkit-progress-value {
   width: min(94vw, 1030px);
   padding: 0;
 }
-#painting img {
+#painting > img {
   width: 100%;
   display: block;
   max-height: 69dvh;
@@ -1870,10 +1882,9 @@ progress::-webkit-progress-value {
     gap: 10px 20px;
     padding: 18px 4% 24px;
   }
-  .dial h1 {
+  .rank-heading {
     grid-area: 2/1;
     margin: 0;
-    font-size: clamp(26px, 3.6vw, 34px);
   }
   .dial .clock-controls {
     grid-area: 3/1;
@@ -1920,8 +1931,8 @@ progress::-webkit-progress-value {
     padding: 0;
     text-align: center;
   }
-  .dial h1 {
-    font-size: clamp(28px, 7.2vw, 42px);
+  .rank-heading {
+    justify-content: center;
     margin: 6px 0 12px;
   }
   .dial .eyebrow {
@@ -2574,8 +2585,9 @@ progress::-webkit-progress-value {
   }
 }
 @media (max-width: 480px) {
-  .brand img {
-    display: none;
+  .brand {
+    white-space: normal;
+    text-wrap: balance;
   }
   .account {
     gap: 4px;
@@ -2775,4 +2787,146 @@ progress::-webkit-progress-value {
   --dial-y: 47.9%;
   --diameter: 53.81%;
   --kiln-light: #ffe3ad;
+}
+
+/* Huy hiệu cảnh giới */
+.crest {
+  display: block;
+  flex: none;
+  width: 1.55em;
+  height: 1.55em;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #0007);
+}
+#rank-crest {
+  flex: none;
+  position: relative;
+  width: clamp(46px, 16cqw, 74px);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #d5c79525, transparent);
+  transition: transform 0.24s ease;
+}
+#rank-crest .crest {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 9px #e8b65835);
+}
+#rank-crest:is(:hover, :focus-visible) {
+  transform: scale(1.09);
+}
+#target,
+.rank-label,
+.realm-title,
+#painting-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  min-width: 0;
+}
+#target {
+  text-align: left;
+  white-space: nowrap;
+}
+#target > span {
+  white-space: normal;
+  text-wrap: balance;
+}
+#target .crest {
+  width: 1.7em;
+  height: 1.7em;
+}
+#percent {
+  flex: none;
+}
+.rank-label {
+  vertical-align: middle;
+}
+#realm .rank-label {
+  gap: 0.52em;
+}
+#realm .rank-label .crest {
+  width: 1.9em;
+  height: 1.9em;
+}
+.realm-title {
+  max-width: calc(100% - 34px);
+  text-wrap: balance;
+}
+.realm-title .crest {
+  width: 1.65em;
+  height: 1.65em;
+}
+#painting-title {
+  justify-content: center;
+  text-wrap: balance;
+  line-height: 1.12;
+}
+#painting > img {
+  max-height: 54dvh;
+}
+.painting-lore {
+  margin: 0 auto;
+  padding: 14px 5% 21px;
+  text-align: center;
+  color: #d6e1e9;
+  border-top: 1px solid var(--line);
+  text-wrap: pretty;
+}
+.painting-lore strong {
+  color: var(--gold);
+  display: block;
+  margin-bottom: 4px;
+  font: 600 21px/1.2 var(--serif);
+}
+#crest-dialog {
+  width: min(92vw, 450px);
+  text-align: center;
+  border-color: #b7995f99;
+  background: radial-gradient(ellipse at 50% 28%, #193950, #091b2b 54%, #06121e);
+}
+.crest-display {
+  width: min(47vw, 188px, 34dvh);
+  margin: 0 auto 16px;
+  background: radial-gradient(closest-side, #f3cc7426, transparent);
+}
+.crest-display .crest {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 12px #010c1bac);
+}
+#crest-rank {
+  color: #bfcedb;
+}
+#crest-name {
+  color: var(--gold);
+  margin-top: 5px;
+  font-size: 35px;
+}
+#crest-lore {
+  margin: 12px auto 0;
+  max-width: 36ch;
+  text-wrap: pretty;
+}
+#crest-link {
+  display: inline-flex;
+}
+@media (max-width: 700px) {
+  .rank-heading {
+    max-width: 420px;
+  }
+  #target {
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  #painting-title {
+    font-size: 19px;
+  }
+  .painting-lore {
+    font-size: 14px;
+  }
+  #painting-title .crest {
+    width: 35px;
+    height: 35px;
+  }
 }

@@ -12,7 +12,7 @@
       <button id="bac-<%=k+1%>" class="realm" aria-haspopup="dialog" <% if(k===current){ %>aria-current="step"<% } %>>
         <img src="/art/<%=r.art%>.webp" alt="<%=r.alt%>" loading="<%=k<3||k===current?'eager':'lazy'%>">
         <span class="realm-tag"><%=k===current?tr('Hiện tại · '):''%><%=dayText(r.days)%></span>
-        <span class="realm-title"><%=r.title%></span>
+        <span class="realm-title" data-sigil="<%=r.sigil%>" data-lore="<%=r.lore%>"><img class="crest" src="<%=r.crest%>" alt="" loading="<%=k<3||k===current?'eager':'lazy'%>"><span><%=r.title%></span></span>
         <small><%=r.subtitle%></small>
       </button>
     <% }) %>
@@ -24,8 +24,12 @@
   <img alt="">
   <div class="painting-nav">
     <button class="outline" id="before-art" aria-label="<%=tr("Tranh trước")%>">‹</button>
-    <div aria-live="polite"><h2 id="painting-title"></h2><small></small></div>
+    <div aria-live="polite">
+      <h2 id="painting-title"></h2>
+      <small></small>
+    </div>
     <button class="outline" id="after-art" aria-label="<%=tr('Tranh sau')%>">›</button>
   </div>
+  <p class="painting-lore"><strong></strong> <span></span></p>
 </dialog>
 <%- include('partials/footer') %>

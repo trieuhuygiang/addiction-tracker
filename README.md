@@ -1,4 +1,8 @@
-# Lưu Tinh Thánh Tông v7.3.2
+# Lưu Tinh Thánh Tông v7.3.4
+
+Bản 7.3.4 có 29 huy hiệu cảnh giới. Hợp Thể có huy hiệu Song Khí Hợp Châu, tranh mới và dị tượng hai dòng linh khí kết châu. Nhấn huy hiệu ngay trước tên cảnh giới ở Đạo tràng để xem hình lớn và đọc ý nghĩa. Trong mục Cảnh giới, mở từng tranh để xem huy hiệu kèm lời giải bằng ngôn ngữ của tài khoản.
+
+Bản 7.3.3 sử dụng huy hiệu Tịnh Tâm Liên trên thanh điều hướng máy tính, điện thoại và thẻ trình duyệt.
 
 Bản 7.3.2 giữ nguyên tranh Vân Hải và thay bốn tranh còn lại ở đầu trang bằng bản vẽ mới 1.942 × 809 px. Từng tranh được tải khi chọn. Các ảnh bìa nhỏ trong Công pháp vẫn dùng tệp riêng.
 
@@ -22,7 +26,7 @@ Select **English** in the header, or **EN** on mobile. On the map, open **Sect �
 Nếu đang dùng bản cũ, dừng máy chủ bằng Ctrl+C, sao lưu dữ liệu và đặt tệp ZIP mới ngay trong thư mục đang chứa `package.json`. Chạy lệnh sau trong thư mục đó.
 
 ```sh
-unzip -o Luu-Tinh-Thanh-Tong-v7.3.2.zip && npm run setup
+unzip -o Luu-Tinh-Thanh-Tong-v7.3.4.zip && npm run setup
 ```
 
 Khi nâng cấp từ v6 hoặc v7, giữ nguyên thư mục dự án, tệp cấu hình và cơ sở dữ liệu. Nếu đã giải nén đè, chỉ cần chạy `npm run setup`. Bản này giải nén trực tiếp vào thư mục hiện tại. Các tệp mã nguồn cùng tên sẽ được thay thế. Thư mục `data/` và tệp `.env` của bạn được giữ nguyên. Nếu từng tự sửa mã nguồn, hãy sao lưu các thay đổi riêng trước khi cập nhật.

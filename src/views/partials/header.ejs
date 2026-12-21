@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title><%=tr(title)%> · <%=brand.name%></title>
-  <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/css/style.css?v=7.3.2">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=7.3.3">
+  <link rel="stylesheet" href="/css/style.css?v=7.3.4">
   <% if(route==='/tong-mon'){ %><link rel="stylesheet" href="/sect/mountain.css"><% } %>
   <% if(en){ %><script type="application/json" id="translations"><%- JSON.stringify(clientText).replace(/</g,'\\u003c') %></script><% } %>
-  <script defer src="/js/main.js?v=7.3.2"></script>
+  <script defer src="/js/main.js?v=7.3.4"></script>
 </head>
 <body data-signed-in="<%=!!user%>" class="<%= route==='/'?'home':'inner' %> <%= motion?'motion':'' %>">
 <header>
   <div class="wrap mast">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="52" height="52"><%=brand.name%></a>
+    <a class="brand" href="/"><img src="/favicon.svg?v=7.3.3" alt="" width="52" height="52"><%=brand.name%></a>
     <% const nav=user?[['/dashboard',tr('Đạo tràng')],['/entries',tr('Nhật ký')],['/calendar',tr('Lịch')],['/summary',tr('Thống kê')],['/cong-phap',tr('Công pháp')]]:
        [['/',tr('Trang chủ')],['/#phap-mon',tr('Pháp môn')],['/canh-gioi',tr('Cảnh giới')]];
        if(user?.is_admin) nav.push(['/admin',tr('Quản trị')]);

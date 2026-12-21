@@ -1027,18 +1027,27 @@ export function createScene(canvas, data, audio, time, go, petClick, stop) {
         g.restore();
       }
     if (k === 6) {
-      g.save();
-      g.rotate(t);
-      disk(0, 0, r * 0.86, '#0b1530');
-      g.beginPath();
-      g.arc(0, 0, r * 0.86, PI, TAU);
-      g.fillStyle = '#fffaca';
-      g.fill();
-      for (const j of [-1, 1]) {
-        disk(j * r * 0.43, 0, r * 0.43, j === 1 ? '#fffaca' : '#0b1530');
-        disk(j * r * 0.43, 0, r * 0.11, j === 1 ? '#0b1530' : '#fffaca');
+      // Two currents descend from the sides and gather in the pearl.
+      for (const side of [-1, 1]) {
+        const color = side < 0 ? '#55caff' : '#ffd16c';
+        const current = (u) => [
+          side * r * 2.45 * (1 - u),
+          r * (-0.76 * (1 - u) + sin(PI * u) * (0.86 + 0.08 * sin(2 * t + 6 * u))),
+        ];
+        const points = [];
+        for (let j = 0; j <= 40; j++) points.push(...current(j / 40));
+        path(points, color + '23', r * 0.09);
+        path(points, color + 'a8', r * 0.011);
+        if (!light)
+          for (let j = 0; j < 10; j++) {
+            const u = (j / 10 + elapsed * 0.49) % 1;
+            const [px, py] = current(u);
+            glow(px, py, r * 0.14, color, 0.8);
+            disk(px, py, r * 0.012, '#fff8da');
+          }
       }
-      g.restore();
+      glow(0, 0, r * 0.96, '#6fddff', 0.52);
+      draw(data.ranks[e.id].crest, 0, 0, r * 1.64);
     }
     if (k === 7) for (const j of [-1, 1]) draw('site17', j * r * a, -r * 0.15, r * 1.6);
     if (e.kind === 'rank' && k !== 6) {

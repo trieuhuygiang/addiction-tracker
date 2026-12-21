@@ -162,7 +162,7 @@ const omens = [
   'Tử liên khai hoa',
   'Tinh tú kết trận',
   'Hư không nứt vỡ',
-  'Lưỡng nghi hợp nhất',
+  'Song khí kết châu',
   'Thiên môn khai mở',
   'Cửu thiên lôi kiếp',
   'Vương miện giáng thế',

@@ -36,7 +36,13 @@ test('29 cảnh giới và ngày nhuận', () => {
 test('Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD', () => {
   const template = fs.readFileSync(path.join(__dirname, '../src/views/index.ejs'), 'utf8');
   const images = new Set();
-  for (const name of ['van-hai', 'banners/meditate', 'banners/dragon', 'banners/sunset', 'banners/ascend']) {
+  for (const name of [
+    'van-hai',
+    'banners/meditate',
+    'banners/dragon',
+    'banners/sunset',
+    'banners/ascend',
+  ]) {
     assert.ok(template.includes("'" + name + "'"));
     const file = path.join(__dirname, '../src/public/art', name + '.webp');
     const buf = fs.readFileSync(file);
@@ -64,6 +70,22 @@ test('31 lò và 20 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riên
     }
     assert.equal(frames.size, 51);
   }
+});
+test('29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ', () => {
+  const { getLanguage } = require('../src/i18n');
+  const english = getLanguage('en').ranks;
+  const images = new Set();
+  for (const [index, rank] of ranks.entries()) {
+    assert.equal(english[index].crest, rank.crest);
+    assert.ok(rank.sigil && rank.lore);
+    assert.notEqual(english[index].sigil, rank.sigil);
+    assert.notEqual(english[index].lore, rank.lore);
+    const bytes = fs.readFileSync(path.join(__dirname, '../src/public', rank.crest));
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    images.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
+  }
+  assert.equal(images.size, 29);
+  assert.equal(new Set(ranks.map((r) => r.sigil)).size, 29);
 });
 test('Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày', () => {
   const pictures = new Set();
@@ -287,6 +309,12 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     const html = await send('/dashboard');
     assert.ok(html.includes('class="realm-art" src="/art/' + rank.art + '.webp"'));
     assert.ok(html.includes('aria-live="polite">' + rank.title + '</h1>'));
+    const crest = 'class="crest" src="' + rank.crest + '"';
+    assert.ok(html.includes(crest) && html.indexOf(crest) < html.indexOf('id="rank-title"'));
+    const target = html.match(/<span id="target">(.*?)<strong id="percent"/)[1];
+    const nextRank = ranks[ranks.indexOf(rank) + 1];
+    if (nextRank) assert.ok(target.includes(nextRank.crest) && target.includes(nextRank.title));
+    else assert.ok(!target.includes('<img'));
     assert.ok(html.includes('role="timer"'));
     assert.ok(html.includes('data-face="kiln"') && html.includes('data-face="circle"'));
     assert.ok(html.includes('class="seconds-hand"'));

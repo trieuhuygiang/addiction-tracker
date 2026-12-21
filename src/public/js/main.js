@@ -96,6 +96,19 @@ if (timer) {
   const units = timer.querySelectorAll('.unit b');
   const bar = find('.stage-track progress');
   let lastRank = -1;
+  const seal = find('#rank-crest');
+  const details = find('#crest-dialog');
+  function describe(rank) {
+    details.querySelector('img').src = rank.crest;
+    find('#crest-name').textContent = rank.sigil;
+    find('#crest-rank').textContent = rank.title;
+    find('#crest-lore').textContent = rank.lore;
+    find('#crest-link').href = '/canh-gioi#bac-' + (lastRank + 1);
+  }
+  seal.onclick = () => {
+    describe(ranks[lastRank]);
+    details.showModal();
+  };
   function refreshRank(index) {
     const rank = ranks[index],
       next = ranks[index + 1];
@@ -106,16 +119,25 @@ if (timer) {
       img.alt = rank.alt;
     }
     find('#rank-title').textContent = rank.title;
-    find('#target').textContent = next
-      ? (isEnglish ? 'Next · ' : 'Tiếp theo · ') + next.title
-      : isEnglish
-        ? 'Highest realm'
-        : 'Cảnh giới tối thượng';
+    lastRank = index;
+    seal.querySelector('img').src = rank.crest;
+    seal.title = rank.sigil;
+    seal.setAttribute('aria-label', (isEnglish ? 'View insignia · ' : 'Xem huy hiệu · ') + rank.sigil);
+    if (details.open) describe(rank);
+    const target = find('#target');
+    if (next) {
+      const icon = new Image();
+      icon.className = 'crest';
+      icon.alt = '';
+      icon.src = next.crest;
+      const label = document.createElement('span');
+      label.textContent = next.title;
+      target.replaceChildren(isEnglish ? 'Next · ' : 'Tiếp theo · ', icon, label);
+    } else target.textContent = isEnglish ? 'Highest realm' : 'Cảnh giới tối thượng';
     const link = find('#rank-link');
     link.querySelector('span').textContent = index + 1 + ' / ' + ranks.length + ' ›';
     link.href = find('.stage-track').href = '/canh-gioi#bac-' + (index + 1);
     bar.max = next ? (next.days - rank.days) * day : 1;
-    lastRank = index;
   }
   function drawTime(clock, parts) {
     clock.querySelectorAll('.unit b').forEach((node, i) => {
@@ -191,11 +213,16 @@ if (painting) {
   function show(k) {
     index = (k + cards.length) % cards.length;
     const card = cards[index],
-      source = card.querySelector('img'),
-      large = painting.querySelector('img');
+      source = card.querySelector(':scope > img'),
+      large = painting.querySelector(':scope > img');
     large.src = source.src;
     large.alt = source.alt;
-    find('#painting-title').textContent = card.querySelector('.realm-title').textContent;
+    const title = card.querySelector('.realm-title');
+    const crest = title.querySelector('.crest').cloneNode();
+    crest.loading = 'eager';
+    find('#painting-title').replaceChildren(crest, title.querySelector('span').cloneNode(true));
+    find('.painting-lore strong').textContent = title.dataset.sigil;
+    find('.painting-lore span').textContent = title.dataset.lore;
     painting.querySelector('small').textContent =
       card.querySelector('.realm-tag').textContent + ' · ' + source.alt;
     if (!painting.open) painting.showModal();

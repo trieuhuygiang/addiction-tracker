@@ -48,14 +48,29 @@ for (const picker of all('[data-day]'))
   picker.onchange = () => {
     if (picker.value && picker.validity.valid) location.href = '/entries/' + picker.value;
   };
-const scenes = ['van-hai', 'meditate', 'dragon', 'sunset', 'ascend'];
-for (const btn of all('[data-slide]'))
-  btn.onclick = () => {
-    for (const b of all('[data-slide]')) b.setAttribute('aria-pressed', b === btn);
-    const scene = find('.scenery');
-    scene.style.backgroundImage = 'url(/art/' + scenes[btn.dataset.slide] + '.webp)';
-    scene.classList.toggle('other', btn.dataset.slide !== '0');
-  };
+const scenery = find('.scenery');
+if (scenery) {
+  const slides = all('[data-slide]');
+  let requested;
+  for (const btn of slides) {
+    btn.onclick = async () => {
+      requested = btn;
+      if (btn.getAttribute('aria-pressed') === 'true') return;
+      // Keep the current painting visible until the requested panorama is ready.
+      const image = new Image();
+      image.src = btn.dataset.image;
+      try {
+        await image.decode();
+      } catch {
+        return;
+      }
+      if (requested !== btn) return;
+      scenery.style.backgroundImage = 'url("' + btn.dataset.image + '")';
+      scenery.classList.toggle('other', btn.dataset.slide !== '0');
+      for (const slide of slides) slide.setAttribute('aria-pressed', slide === btn);
+    };
+  }
+}
 if (find('.motion .motes') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   for (let i = 0; i < 34; i++) {
     const speck = document.createElement('i');

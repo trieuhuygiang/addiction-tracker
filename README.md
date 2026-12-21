@@ -1,4 +1,6 @@
-# Lưu Tinh Thánh Tông v7.3.1
+# Lưu Tinh Thánh Tông v7.3.2
+
+Bản 7.3.2 giữ nguyên tranh Vân Hải và thay bốn tranh còn lại ở đầu trang bằng bản vẽ mới 1.942 × 809 px. Từng tranh được tải khi chọn. Các ảnh bìa nhỏ trong Công pháp vẫn dùng tệp riêng.
 
 Thanh điều hướng luôn hiển thị ở đầu màn hình khi cuộn trang. Trên màn hình nhỏ, nhấn nút trình đơn để mở danh sách và vuốt trong danh sách để xem các mục cuối. Bản đồ Tông Môn giữ giao diện toàn màn hình.
 
@@ -20,7 +22,7 @@ Select **English** in the header, or **EN** on mobile. On the map, open **Sect �
 Nếu đang dùng bản cũ, dừng máy chủ bằng Ctrl+C, sao lưu dữ liệu và đặt tệp ZIP mới ngay trong thư mục đang chứa `package.json`. Chạy lệnh sau trong thư mục đó.
 
 ```sh
-unzip -o Luu-Tinh-Thanh-Tong-v7.3.1.zip && npm run setup
+unzip -o Luu-Tinh-Thanh-Tong-v7.3.2.zip && npm run setup
 ```
 
 Khi nâng cấp từ v6 hoặc v7, giữ nguyên thư mục dự án, tệp cấu hình và cơ sở dữ liệu. Nếu đã giải nén đè, chỉ cần chạy `npm run setup`. Bản này giải nén trực tiếp vào thư mục hiện tại. Các tệp mã nguồn cùng tên sẽ được thay thế. Thư mục `data/` và tệp `.env` của bạn được giữ nguyên. Nếu từng tự sửa mã nguồn, hãy sao lưu các thay đổi riêng trước khi cập nhật.

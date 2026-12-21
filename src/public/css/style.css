@@ -355,6 +355,9 @@ nav a[aria-current]:before {
   background:
     linear-gradient(0deg, var(--bg), transparent 19%), linear-gradient(90deg, #030f1d50, transparent 61%);
 }
+.scenery.other {
+  background-position: 94% 14%;
+}
 .scenery.other:after {
   background:
     linear-gradient(0deg, var(--bg), transparent 20%),
@@ -1126,6 +1129,13 @@ progress::-webkit-progress-value {
   }
   .intro {
     min-height: 470px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1120px) {
+  .scenery.other:after {
+    background:
+      linear-gradient(0deg, var(--bg), transparent 20%),
+      linear-gradient(90deg, #040f20f5, #051321b8 43%, transparent 72%);
   }
 }
 @media (max-width: 850px) {

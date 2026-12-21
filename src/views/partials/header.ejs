@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title><%=tr(title)%> · <%=brand.name%></title>
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=7.3.2">
   <% if(route==='/tong-mon'){ %><link rel="stylesheet" href="/sect/mountain.css"><% } %>
   <% if(en){ %><script type="application/json" id="translations"><%- JSON.stringify(clientText).replace(/</g,'\\u003c') %></script><% } %>
-  <script defer src="/js/main.js"></script>
+  <script defer src="/js/main.js?v=7.3.2"></script>
 </head>
 <body data-signed-in="<%=!!user%>" class="<%= route==='/'?'home':'inner' %> <%= motion?'motion':'' %>">
 <header>

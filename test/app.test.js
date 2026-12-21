@@ -33,6 +33,21 @@ test('29 cảnh giới và ngày nhuận', () => {
   assert.equal(validDate('2024-02-29'), true);
   assert.equal(validDate('2025-02-29'), false);
 });
+test('Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD', () => {
+  const template = fs.readFileSync(path.join(__dirname, '../src/views/index.ejs'), 'utf8');
+  const images = new Set();
+  for (const name of ['van-hai', 'banners/meditate', 'banners/dragon', 'banners/sunset', 'banners/ascend']) {
+    assert.ok(template.includes("'" + name + "'"));
+    const file = path.join(__dirname, '../src/public/art', name + '.webp');
+    const buf = fs.readFileSync(file);
+    assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ');
+    const width = buf.readUInt16LE(26) & 0x3fff;
+    const height = buf.readUInt16LE(28) & 0x3fff;
+    assert.ok(width >= 1920 && height >= 800, name);
+    images.add(require('node:crypto').createHash('sha256').update(buf).digest('hex'));
+  }
+  assert.equal(images.size, 5);
+});
 test('31 lò và 20 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
   const kilns = require('../src/kilns.json');
   assert.equal(Object.keys(kilns).length, 31);

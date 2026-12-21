@@ -8,8 +8,14 @@
     <p><%=tr("Rèn tâm, giữ giới, vững bước trên tiên lộ.")%><br><%=tr("Ghi lại hành trình tự chủ của bạn mỗi ngày.")%></p>
     <a class="gold start" href="/signup"><%=tr("Bắt đầu tu luyện")%> <span class="arrow"></span></a>
     <div class="slides" aria-label="<%=tr("Chọn tranh nền")%>">
-      <% [tr('Vân hải'),tr('Tĩnh tâm'),tr('Ngự kiếm'),tr('Phượng minh'),tr('Độ kiếp')].forEach((name,i)=>{ %>
-        <button data-slide="<%=i%>" aria-label="<%=name%>" title="<%=name%>" aria-pressed="<%=i===0%>"></button>
+      <% [
+        ['van-hai', tr('Vân hải')],
+        ['banners/meditate', tr('Tĩnh tâm')],
+        ['banners/dragon', tr('Ngự kiếm')],
+        ['banners/sunset', tr('Phượng minh')],
+        ['banners/ascend', tr('Độ kiếp')]
+      ].forEach(([art,name],i)=>{ %>
+        <button data-slide="<%=i%>" data-image="/art/<%=art%>.webp" aria-label="<%=name%>" title="<%=name%>" aria-pressed="<%=i===0%>"></button>
       <% }) %>
     </div>
   </div>

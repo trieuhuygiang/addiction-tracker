@@ -4,7 +4,7 @@ async function start() {
   await db.open();
   const app = require('./app');
   const host = process.env.HOST || (db.local ? '127.0.0.1' : '0.0.0.0');
-  const server = app.listen(Number(process.env.PORT || 3001), host, (err) => {
+  const server = app.listen(Number(process.env.PORT || 3000), host, (err) => {
     if (err) {
       console.error(err.message);
       stop();

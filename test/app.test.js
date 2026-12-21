@@ -170,6 +170,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.match(html, /name="remember"/);
       assert.doesNotMatch(html, /name="remember"\s+checked/);
     }
+    assert.doesNotMatch(await send('/'), /href="\/admin"/);
     assert.doesNotMatch(await send('/forgot-password'), /name="remember"/);
     await send('/login', { ...account, remember: 'on' }, 200);
     assert.equal(setCookie, '');
@@ -219,7 +220,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   assert.doesNotMatch(setCookie, /Expires=|Max-Age=/);
   await send('/admin', null, 403);
   await send('/users', null, 403);
-  assert.doesNotMatch(await send('/dashboard'), /login-detail|data-member=/);
+  assert.doesNotMatch(await send('/dashboard'), /login-detail|data-member=|href="\/admin"/);
   const date = getTodayString('Asia/Ho_Chi_Minh');
   await send('/entries', { date, note: 'Dòng ghi chú', failureLevel: 1 });
   await send('/entries/quick', { date, failureLevel: 0 });
@@ -330,7 +331,12 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   await send('/logout', {}, 302);
   await db.query('UPDATE users SET is_admin=true');
   await send('/login', account);
-  assert.doesNotMatch(await send('/admin'), /minlength=/);
+  await t.test('Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng', async () => {
+    const html = await send('/dashboard');
+    assert.equal(html.match(/href="\/admin"/g)?.length, 1);
+    assert.match(html, /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/);
+    assert.doesNotMatch(await send('/admin'), /minlength=/);
+  });
 
   await send('/cong-phap/create', { ten: 'Tâm pháp', noi_dung: 'Thử nghiệm' });
   assert.match(await send('/cong-phap'), /Thử nghiệm/);

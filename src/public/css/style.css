@@ -602,10 +602,21 @@ small {
 .card:hover img {
   transform: scale(1.07);
 }
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 0 22px;
+  white-space: nowrap;
+}
+.footer-links a {
+  padding-block: 10px;
+}
 footer {
+  flex-wrap: wrap;
+  row-gap: 4px;
   margin-top: 35px;
   border-top: 1px solid var(--line);
-  padding: 25px 0;
+  padding: 15px 0;
   color: #a1b1bc;
   font-size: 13px;
 }

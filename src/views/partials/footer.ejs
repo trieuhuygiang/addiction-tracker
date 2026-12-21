@@ -1,3 +1,11 @@
 </main>
-<footer class="wrap"><span><%=brand.name%></span><a href="<%=user?'/canh-gioi':'/login'%>"><%=user?tr('Cảnh giới'):tr('Đăng nhập')%></a></footer>
+<footer class="wrap">
+  <span><%=brand.name%></span>
+  <div class="footer-links">
+    <a href="<%=user?'/canh-gioi':'/login'%>"><%=user?tr('Cảnh giới'):tr('Đăng nhập')%></a>
+    <% if(user?.is_admin){ %>
+      <a href="/admin" <% if(route==='/admin'){ %>aria-current="page"<% } %>><%=tr('Quản trị')%></a>
+    <% } %>
+  </div>
+</footer>
 </body></html>

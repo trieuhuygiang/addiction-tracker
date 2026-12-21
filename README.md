@@ -1,4 +1,4 @@
-# Lưu Tinh Thánh Tông v7.3.4
+# Lưu Tinh Thánh Tông v7.3.5
 
 Bản 7.3.4 có 29 huy hiệu cảnh giới. Hợp Thể có huy hiệu Song Khí Hợp Châu, tranh mới và dị tượng hai dòng linh khí kết châu. Nhấn huy hiệu ngay trước tên cảnh giới ở Đạo tràng để xem hình lớn và đọc ý nghĩa. Trong mục Cảnh giới, mở từng tranh để xem huy hiệu kèm lời giải bằng ngôn ngữ của tài khoản.
 
@@ -26,7 +26,7 @@ Select **English** in the header, or **EN** on mobile. On the map, open **Sect �
 Nếu đang dùng bản cũ, dừng máy chủ bằng Ctrl+C, sao lưu dữ liệu và đặt tệp ZIP mới ngay trong thư mục đang chứa `package.json`. Chạy lệnh sau trong thư mục đó.
 
 ```sh
-unzip -o Luu-Tinh-Thanh-Tong-v7.3.4.zip && npm run setup
+unzip -o Luu-Tinh-Thanh-Tong-v7.3.5.zip && npm run setup
 ```
 
 Khi nâng cấp từ v6 hoặc v7, giữ nguyên thư mục dự án, tệp cấu hình và cơ sở dữ liệu. Nếu đã giải nén đè, chỉ cần chạy `npm run setup`. Bản này giải nén trực tiếp vào thư mục hiện tại. Các tệp mã nguồn cùng tên sẽ được thay thế. Thư mục `data/` và tệp `.env` của bạn được giữ nguyên. Nếu từng tự sửa mã nguồn, hãy sao lưu các thay đổi riêng trước khi cập nhật.
@@ -100,7 +100,7 @@ Mật khẩu mới được lưu bằng scrypt. Tài khoản cũ vẫn đăng nh
 
 Không tạo sẵn tài khoản quản trị. Đăng ký tài khoản của bạn trước. Khi dùng PGlite, dừng web trước khi chạy lệnh quản trị và mở lại bằng `npm start` sau đó.
 
-- Cấp quyền quản trị cho tài khoản đã đăng ký bằng `npm run admin -- TenDangNhap`. Đăng nhập lại để thấy mục **Quản trị**.
+- Cấp quyền quản trị cho tài khoản đã đăng ký bằng `npm run admin -- TenDangNhap`. Đăng nhập lại và cuộn xuống chân trang để thấy **Quản trị** bên cạnh **Cảnh giới**.
 - Tạo mã đặt lại mật khẩu bằng `npm run recover -- TenDangNhap`. Nhập mã cùng tên đăng nhập và mật khẩu mới ở **Quên mật khẩu** trong 15 phút. Chỉ chuyển mã cho chính chủ sau khi xác minh.
 - Quản trị viên có thể quản lý thành viên, viết công pháp, bật tắt hiệu ứng và điểm danh hàng loạt. Ba bài nhập môn được tích hợp sẵn trong giao diện.
 

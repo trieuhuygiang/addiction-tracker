@@ -1,0 +1,9 @@
+<section class="panel">
+  <div class="row"><h2><%=tr("Nhật ký gần đây")%></h2><a href="/calendar"><%=tr("Mở lịch")%></a></div>
+  <% if(!entries.length){ %><p><%=tr("Chưa có ghi chép.")%> <a href="/entries"><%=tr("Viết nhật ký hôm nay")%></a></p><% } %>
+  <% entries.slice(0,10).forEach(e=>{ %>
+    <a class="line" href="/entries/<%=e.date%>"><div><%=display(e.date)%>
+      <small><%=showNote(e.note).slice(0,140)%></small></div><span class="tone<%=level(e)%>"><%=labels[level(e)]%></span>
+    </a>
+  <% }) %>
+</section>

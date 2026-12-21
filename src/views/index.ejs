@@ -1,66 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>
-        <%= title %>
-    </title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <script src="/js/theme-init.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=EB+Garamond:wght@400;500;600;700&family=Crimson+Text:wght@400;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-
-<body>
-    <%- include('partials/header') %>
-
-        <main class="container">
-            <section class="hero" style="margin-top: 2.5rem;">
-                <h1>Chastity Revive Center</h1>
-                <p>Track your journey to a healthier, addiction-free life.</p>
-
-                <% if (!isAuthenticated) { %>
-                    <div class="cta-buttons">
-                        <a href="/signup" class="btn btn-primary">Get Started</a>
-                        <a href="/login" class="btn btn-secondary">Login</a>
-                    </div>
-                    <% } else { %>
-                        <div class="cta-buttons">
-                            <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
-                        </div>
-                        <% } %>
-            </section>
-
-            <section class="features">
-                <h2>Features</h2>
-                <div class="feature-grid">
-                    <div class="feature-card">
-                        <h3>📊 Daily Tracking</h3>
-                        <p>Log your progress every day with simple yes/no entries and optional notes.</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>🔥 Streak Counter</h3>
-                        <p>See your current streak and longest streak. Stay motivated!</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>📅 Calendar View</h3>
-                        <p>Visualize your progress with a color-coded calendar.</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>📈 Statistics</h3>
-                        <p>View comprehensive summaries of your achievements and progress.</p>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <%- include('partials/footer') %>
-</body>
-
-</html>
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="scenery" aria-hidden="true"></div>
+  <div class="motes" aria-hidden="true"></div>
+  <div class="wrap intro">
+    <div class="eyebrow"><%=tr("Nhật ký tu luyện")%></div>
+    <h1 aria-label="<%=brand.name%>"><%=brand.firstLine%><br><em><%=brand.secondLine%></em><span class="seal" aria-hidden="true">聖<br>宗</span></h1>
+    <p><%=tr("Rèn tâm, giữ giới, vững bước trên tiên lộ.")%><br><%=tr("Ghi lại hành trình tự chủ của bạn mỗi ngày.")%></p>
+    <a class="gold start" href="/signup"><%=tr("Bắt đầu tu luyện")%> <span class="arrow"></span></a>
+    <div class="slides" aria-label="<%=tr("Chọn tranh nền")%>">
+      <% [tr('Vân hải'),tr('Tĩnh tâm'),tr('Ngự kiếm'),tr('Phượng minh'),tr('Độ kiếp')].forEach((name,i)=>{ %>
+        <button data-slide="<%=i%>" aria-label="<%=name%>" title="<%=name%>" aria-pressed="<%=i===0%>"></button>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<section class="wrap features" id="phap-mon">
+  <h2 class="ornate"><i></i><%=tr("Pháp Môn Tu Luyện")%><i></i></h2>
+  <div class="cards">
+    <% const cards=[
+      ['scroll',tr('Nhật ký tu luyện'),tr('Ghi lại từng ngày'),tr('Mỗi ngày, chọn Thanh tịnh, Sơ suất hoặc Thất thủ. Viết vài dòng về điều đã giúp bạn giữ vững ý chí hôm nay.')],
+      ['lotus',tr('Tĩnh tâm'),tr('Giữ vững đạo tâm'),tr('Khi thấy tâm trí xao động, mở Tĩnh tâm ở Đạo tràng để đọc một lời nhắc và chọn một việc nhỏ giúp bạn vượt qua cơn thôi thúc.')],
+      ['moon',tr('Lịch tu luyện'),tr('Nhìn lại hành trình'),tr('Xem lại các ngày đã điểm danh theo tháng hoặc năm. Chọn một ngày để đọc, bổ sung hoặc chỉnh sửa ghi chép của bạn.')],
+      [ranks[ranks.length-1].art,tr('Cảnh giới'),tr('Đột phá từng tầng'),tr('Bật bộ đếm để bắt đầu ở Luyện Khí. Sau 40 ngày bạn bước vào Trúc Cơ, sau 90 ngày là Kim Đan. Tiên Đế chờ bạn ở mốc 1.000 ngày.')]
+    ]; cards.forEach(([image,name,desc,body],i)=>{ %>
+      <button class="card" data-open="feature<%=i%>" aria-haspopup="dialog">
+        <img alt="" src="/art/<%=image%>.webp">
+        <span><strong><%=name%></strong><small><%=desc%></small></span>
+      </button>
+      <dialog id="feature<%=i%>">
+        <img class="cover" alt="" loading="lazy" src="/art/<%=image%>.webp">
+        <button class="close" aria-label="<%=tr("Đóng")%>">×</button>
+        <h2><%=name%></h2><p><%=body%></p>
+        <a class="gold" href="<%=i===3?'/canh-gioi':'/signup'%>"><%=i===3?tr('Xem 29 cảnh giới'):tr('Bắt đầu tu luyện')%></a>
+      </dialog>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

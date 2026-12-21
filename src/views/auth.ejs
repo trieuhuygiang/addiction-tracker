@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<% const login=route==='/login',reset=route==='/forgot-password'; %>
+<div class="auth">
+  <div class="wrap">
+    <form method="post" class="panel stack">
+      <div class="eyebrow"><%=brand.name%></div><h1><%=tr(title)%></h1>
+      <% if(error){ %><p class="error" role="alert"><%=tr(error)%></p><% } %>
+      <% if(reset){ %><p><%=tr("Liên hệ quản trị viên để nhận mã dùng một lần. Mã có hiệu lực trong 15 phút.")%></p>
+        <label><%=tr("Mã khôi phục")%><input name="code" autocomplete="one-time-code" required></label><% } %>
+      <label><%=tr("Tên đăng nhập")%><input name="username" autocomplete="username" maxlength="100" required placeholder="<%=login?tr('Tên đăng nhập'):tr('Chữ không dấu, số và dấu _')%>"></label>
+      <label><%=reset?tr('Mật khẩu mới'):tr('Mật khẩu')%><input name="password" type="password" autocomplete="<%=login?'current-password':'new-password'%>" required placeholder="<%=tr("Nhập mật khẩu")%>"></label>
+      <% if(!login){ %><label><%=tr("Xác nhận mật khẩu")%><input name="confirmPassword" type="password" required autocomplete="new-password"></label><% } %>
+      <% if(!reset){ %>
+        <label class="remember">
+          <input type="checkbox" name="remember" <%=remember?'checked':''%>>
+          <span><%=tr("Ghi nhớ đăng nhập")%> <small><%=tr("30 ngày")%></small></span>
+        </label>
+      <% } %>
+      <button class="gold"><%=tr(title)%> <span class="arrow"></span></button>
+      <div class="row"><a href="<%=login?'/signup':'/login'%>"><%=login?tr('Tạo tài khoản'):tr('Quay lại đăng nhập')%></a>
+        <% if(login){ %><a href="/forgot-password"><%=tr("Quên mật khẩu?")%></a><% } %>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

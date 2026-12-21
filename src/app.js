@@ -1,248 +1,148 @@
-require('dotenv').config();
 const express = require('express');
-const path = require('path');
+const path = require('node:path');
 const session = require('express-session');
-const pgSession = require('connect-pg-simple')(session);
-const cookieParser = require('cookie-parser');
-const { pool } = require('./config/db');
-const { requireLogin, setUserData } = require('./middleware/auth');
-const Entry = require('./models/Entry');
-const User = require('./models/User');
-const StreakHistory = require('./models/StreakHistory');
-const ClockHistory = require('./models/ClockHistory');
-const authRoutes = require('./routes/auth');
-const entriesRoutes = require('./routes/entries');
-const calendarRoutes = require('./routes/calendar');
-const summaryRoutes = require('./routes/summary');
-const usersRoutes = require('./routes/users');
-const adminRoutes = require('./routes/admin');
-const clockRoutes = require('./routes/clock');
-const settingsRoutes = require('./routes/settings');
-const { getStreakSummary } = require('./utils/streakCalculator');
+const Store = require('connect-pg-simple')(session);
+const db = require('./config/db');
 const { getTodayString, DEFAULT_TIMEZONE } = require('./utils/dateUtils');
-const GlobalSettings = require('./models/GlobalSettings');
-
+const { localize } = require('./i18n');
 const app = express();
-
-// View engine setup
+app.locals.brand = require('./config/brand').vi;
+const sessionName = 'connect.sid';
+const cookieOptions = { secure: process.env.USE_HTTPS === 'true', httpOnly: true, sameSite: 'lax' };
+app.disable('x-powered-by');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-
-// Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(cookieParser());
-
-// Trust proxy for Render/Heroku (required for secure cookies behind proxy)
-if (process.env.NODE_ENV === 'production') {
-  app.set('trust proxy', 1);
+for (const font of ['eb-garamond', 'be-vietnam-pro']) {
+  app.use(
+    '/fonts/' + font,
+    express.static(path.join(__dirname, '../node_modules/@fontsource', font, 'files')),
+  );
 }
-
-// Timezone middleware - read timezone from cookie on every request
-app.use((req, res, next) => {
-  req.timezone = req.cookies.timezone || DEFAULT_TIMEZONE;
-  res.locals.timezone = req.timezone;
-  next();
-});
-
-// Session configuration with PostgreSQL store
-app.use(session({
-  store: new pgSession({
-    pool: pool,
-    tableName: 'session'
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+app.use(require('cookie-parser')());
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+app.use(
+  session({
+    name: sessionName,
+    store: new Store({ pool: db }),
+    secret: db.secret(),
+    resave: false,
+    saveUninitialized: false,
+    // Keep the browser and database expiry in sync on each visit.
+    rolling: true,
+    cookie: cookieOptions,
   }),
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.NODE_ENV === 'production' && process.env.USE_HTTPS === 'true',
-    httpOnly: true,
-    sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
-    maxAge: 24 * 60 * 60 * 1000 // 24 hours
-  }
-}));
-
-// User data middleware
-app.use(setUserData);
-
-// Global settings middleware - make background video setting available to all views
+);
+Object.assign(app.locals, require('./utils/progress'), {
+  // Existing clients use counter_kiln as the identifier for any illustrated clock.
+  designs: { ...require('./frames.json'), ...require('./kilns.json') },
+  themes: {
+    ancient: 'Kim quang',
+    modern: 'Bạch ngọc',
+    neon: 'Tử điện',
+    minimal: 'Ngân sương',
+    ocean: 'Bích hải',
+    forest: 'Thanh trúc',
+    fire: 'Xích diễm',
+  },
+});
 app.use(async (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  const guestLanguage = req.cookies.guest_language === 'en' ? 'en' : 'vi';
+  localize(res, guestLanguage);
+  if (req.method === 'POST' && req.get('sec-fetch-site') === 'cross-site') return res.sendStatus(403);
+  let zone = DEFAULT_TIMEZONE;
   try {
-    const backgroundVideoEnabled = await GlobalSettings.getSetting('background_video_enabled');
-    res.locals.backgroundVideoEnabled = backgroundVideoEnabled === 'true';
-  } catch (error) {
-    console.error('Error getting background video setting:', error);
-    res.locals.backgroundVideoEnabled = true; // Default to enabled on error
+    if (req.cookies.timezone)
+      zone = new Intl.DateTimeFormat('vi', { timeZone: req.cookies.timezone }).resolvedOptions()
+        .timeZone;
+  } catch {}
+  const prefs = await db.one(
+    "SELECT setting_value FROM global_settings WHERE setting_key='background_video_enabled'",
+  );
+  Object.assign(res.locals, {
+    user: null,
+    zone,
+    today: getTodayString(zone),
+    route: req.path.replace(/\/$/, '') || '/',
+    error: null,
+    notice: req.session.notice || null,
+    motion: prefs?.setting_value !== 'false',
+  });
+  if (req.session.notice) delete req.session.notice;
+  res.go = (url, msg) => {
+    if (msg) req.session.notice = msg;
+    res.redirect(303, url);
+  };
+  res.fail = (msg, status = 400) =>
+    res.status(status).render('error', { title: 'Không thể thực hiện', error: msg });
+  res.endSession = (url) => {
+    res.clearCookie(sessionName, cookieOptions);
+    req.session.destroy((err) => (err ? next(err) : res.redirect(url)));
+  };
+  if (req.session.userId) {
+    const u = await db.one(
+      `SELECT id,username,is_admin,clock_start,counter_theme,counter_face,counter_kiln,
+              auth_version,time_zone,language FROM users WHERE id=$1`,
+      [req.session.userId],
+    );
+    if (u && u.auth_version === req.session.version) {
+      if (!Object.hasOwn(app.locals.designs, u.counter_kiln)) u.counter_kiln = 'chu-tuoc';
+      if (u.counter_face !== 'circle') u.counter_face = 'kiln';
+      res.locals.user = req.user = u;
+      localize(res, u.language);
+      if (u.time_zone !== zone)
+        await db.query('UPDATE users SET time_zone=$1 WHERE id=$2', [zone, u.id]);
+    } else {
+      // The account was removed or its credentials changed.
+      res.clearCookie(sessionName, cookieOptions);
+      return req.session.regenerate(next);
+    }
   }
   next();
 });
-
-// Routes
-app.get('/', (req, res) => {
-  // Redirect to dashboard if already logged in
-  if (req.session.userId) {
-    return res.redirect('/dashboard');
-  }
-  res.render('index', {
-    title: 'Chastity Revive Center'
-  });
-});
-
-// Auth routes
-app.use('/', authRoutes);
-
-// Users routes (protected)
-app.use('/', usersRoutes);
-
-// Entries routes (protected)
-app.use('/', entriesRoutes);
-
-// Calendar routes (protected)
-app.use('/', calendarRoutes);
-
-// Summary routes (protected)
-app.use('/', summaryRoutes);
-
-// Admin routes (protected)
-app.use('/', adminRoutes);
-
-// Clock routes (protected)
-app.use('/', clockRoutes);
-
-// Settings API routes (protected)
-app.use('/api/settings', settingsRoutes);
-
-// Test session route
-app.get('/test-session', (req, res) => {
-  console.log('Test session route - Session data:', req.session);
-  res.json({
-    sessionId: req.sessionID,
-    userId: req.session.userId,
-    userEmail: req.session.userEmail,
-    isAuthenticated: !!req.session.userId
-  });
-});
-
-// Set timezone from client
-app.post('/api/timezone', (req, res) => {
-  const { timezone } = req.body;
-  if (timezone) {
-    req.session.timezone = timezone;
-    req.session.save();
-    res.json({ success: true, timezone });
-  } else {
-    res.status(400).json({ success: false, error: 'Timezone required' });
-  }
-});
-
-// History page (protected)
-app.get('/history', requireLogin, async (req, res) => {
-  try {
-    const userId = req.session.userId;
-    console.log('History page - userId:', userId);
-    const streakHistory = await StreakHistory.findByUser(userId);
-    console.log('History page - streakHistory:', streakHistory);
-
-    res.render('history', {
-      title: 'Record History',
-      streakHistory
-    });
-  } catch (error) {
-    console.error('History page error:', error);
-    res.render('history', {
-      title: 'Record History',
-      streakHistory: []
-    });
-  }
-});
-
-// Dashboard (protected)
-app.get('/dashboard', requireLogin, async (req, res) => {
-  try {
-    console.log('Dashboard route - timezone:', req.timezone);
-    const userId = req.session.userId;
-    const userName = req.session.userName;
-    const userTimezone = req.timezone;
-
-    if (!userId) {
-      console.log('No userId in session, redirecting to login');
-      return res.redirect('/login');
-    }
-    const streakSummary = await getStreakSummary(userId, userTimezone);
-
-    // Get today's date in user's timezone
-    const today = getTodayString(userTimezone);
-
-    // Check if today has been logged
-    const todayEntry = await Entry.findByUserAndDate(userId, today);
-
-    // Fetch all progress entries for this user
-    const result = await pool.query(
-      'SELECT id, date, had_leakage, note FROM entries WHERE user_id = $1 ORDER BY date DESC',
-      [userId]
+// The guest cookie never overrides a signed-in account. Reject stale tabs.
+app.post('/language', async (req, res) => {
+  const { language, account, back } = req.body || {};
+  if (!['vi', 'en'].includes(language)) return res.fail('Ngôn ngữ không hợp lệ.');
+  if (account !== String(req.user?.id || 'guest'))
+    return res.fail('Tài khoản đã thay đổi. Hãy tải lại trang.', 409);
+  if (req.user) {
+    const updated = await db.query(
+      'UPDATE users SET language=$1 WHERE id=$2 AND auth_version=$3 RETURNING id',
+      [language, req.user.id, req.user.auth_version],
     );
-    const progressEntries = result.rows.map(e => ({
-      ...e,
-      date: new Date(e.date)
-    }));
-
-    // Get streak history
-    const streakHistory = await StreakHistory.findByUser(userId);
-
-    // Check for deleted entry feedback message
-    let deleteMessage = null;
-    if (req.query.deleted && req.query.date) {
-      deleteMessage = `Deleted ${req.query.deleted} entry for ${req.query.date}. Day count updated.`;
-    }
-
-    // Get clock start time for NoFap counter
-    const clockStartTime = await User.getClockStart(userId);
-
-    res.render('dashboard', {
-      title: 'Dashboard',
-      streakSummary,
-      userName,
-      progressEntries,
-      streakHistory,
-      todayEntry,
-      today,
-      deleteMessage,
-      clockStartTime
-    });
-  } catch (error) {
-    console.error('Dashboard error:', error);
-    res.render('dashboard', {
-      title: 'Dashboard',
-      streakSummary: {
-        currentStreak: 0,
-        totalDays: 0,
-        cleanDays: 0,
-        slipDays: 0,
-        successRate: 0
-      },
-      userName: req.session.userName,
-      progressEntries: [],
-      streakHistory: [],
-      todayEntry: null,
-      today: getTodayString(req.timezone),
-      clockStartTime: null
-    });
+    if (!updated.rows.length) return res.fail('Hãy đăng nhập lại.', 401);
+  } else {
+    res.cookie('guest_language', language, { ...cookieOptions, maxAge: 365 * 86400000 });
   }
+  const safe = typeof back === 'string' && /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/.test(back);
+  res.redirect(303, safe ? back : '/');
 });
-
-// 404 handler
-app.use((req, res) => {
-  res.status(404).render('404', { title: 'Page Not Found' });
-});
-
-// Error handler
+app.get('/', (req, res) =>
+  req.user ? res.redirect('/dashboard') : res.render('index', { title: 'Trang chủ' }),
+);
+app.get('/canh-gioi', (req, res) => res.render('ranks', { title: 'Cảnh giới' }));
+app.use(require('./routes/auth'));
+app.use((req, res, next) => (req.user ? next() : res.redirect('/login')));
+app.use(require('./routes/journal'));
+app.use(require('./routes/mountain'));
+app.use(require('./routes/sect'));
+app.use((req, res) => res.fail('Không tìm thấy trang.', 404));
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).render('error', {
-    title: 'Error',
-    error: process.env.NODE_ENV === 'production' ? {} : err
-  });
+  console.error(err.message);
+  if (res.headersSent) return next(err);
+  if (!res.fail)
+    return res
+      .status(500)
+      .send(res.locals.tr?.('Không thể kết nối dữ liệu.') || 'Không thể kết nối dữ liệu.');
+  res.fail(
+    err.code === '23505'
+      ? 'Tên đăng nhập hoặc email đã được dùng.'
+      : 'Có lỗi khi xử lý yêu cầu. Hãy thử lại.',
+    500,
+  );
 });
-
 module.exports = app;

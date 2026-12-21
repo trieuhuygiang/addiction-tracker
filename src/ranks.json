@@ -1,0 +1,205 @@
+[
+  {
+    "days": 0,
+    "title": "Luyện Khí - Tầng 1",
+    "subtitle": "Bắt đầu tụ khí",
+    "art": "canh-gioi/01-tu-khi",
+    "alt": "Giọt linh khí xanh vừa tụ trên mặt nước, lan ra những gợn sóng đồng tâm"
+  },
+  {
+    "days": 2,
+    "title": "Luyện Khí - Tầng 2",
+    "subtitle": "Hô hấp điều hòa, tâm dần tĩnh",
+    "art": "canh-gioi/02-tuan-hoan",
+    "alt": "Hai luồng khí xanh và bạc đan thành một vòng tuần hoàn"
+  },
+  {
+    "days": 4,
+    "title": "Luyện Khí - Tầng 3",
+    "subtitle": "Khí mạch thông suốt hơn",
+    "art": "canh-gioi/03-thong-mach",
+    "alt": "Từ một điểm sáng, những mạch khí xanh tỏa ra như sông nhánh"
+  },
+  {
+    "days": 7,
+    "title": "Luyện Khí - Tầng 4",
+    "subtitle": "Ý chí bén, thói quen hình thành",
+    "art": "canh-gioi/04-tinh-nguyet",
+    "alt": "Vầng trăng khuyết tím soi xuống mặt hồ phẳng lặng"
+  },
+  {
+    "days": 10,
+    "title": "Luyện Khí - Tầng 5",
+    "subtitle": "Tạp niệm giảm, tự chủ tăng",
+    "art": "canh-gioi/05-pha-chap",
+    "alt": "Một luồng sáng sắc như kiếm chém tan khối tinh thể đỏ"
+  },
+  {
+    "days": 14,
+    "title": "Luyện Khí - Tầng 6",
+    "subtitle": "Khí tức ổn định, tâm không loạn",
+    "art": "canh-gioi/06-dinh-khi",
+    "alt": "Tinh thể băng sáu cánh đứng yên giữa các vòng gió"
+  },
+  {
+    "days": 18,
+    "title": "Luyện Khí - Tầng 7",
+    "subtitle": "Giữ giới vững, lòng bền",
+    "art": "canh-gioi/07-tinh-tru",
+    "alt": "Trụ thạch anh tím vững vàng trong dòng linh lực xoắn ốc"
+  },
+  {
+    "days": 23,
+    "title": "Luyện Khí - Tầng 8",
+    "subtitle": "Khí tụ dày, tinh thần sáng",
+    "art": "canh-gioi/08-ngung-khi",
+    "alt": "Muôn sợi khí vàng cuộn thành xoáy và hội tụ ở một điểm"
+  },
+  {
+    "days": 30,
+    "title": "Luyện Khí - Tầng 9",
+    "subtitle": "Viên mãn luyện khí, chuẩn bị trúc cơ",
+    "art": "canh-gioi/09-cuu-khi",
+    "alt": "Chín điểm sáng khép thành vòng quanh xoáy linh khí"
+  },
+  {
+    "days": 40,
+    "title": "Trúc Cơ - Sơ Kỳ",
+    "subtitle": "Căn cơ dựng lập, tâm ổn định",
+    "art": "canh-gioi/10-ngoc-co",
+    "alt": "Phiến ngọc xanh kết thành nền móng đầu tiên giữa hư không"
+  },
+  {
+    "days": 55,
+    "title": "Trúc Cơ - Trung Kỳ",
+    "subtitle": "Căn cơ vững chắc, tiến bộ rõ rệt",
+    "art": "canh-gioi/11-ngoc-giai",
+    "alt": "Các bậc ngọc nối nhau vươn lên dọc theo trục sáng vàng"
+  },
+  {
+    "days": 70,
+    "title": "Trúc Cơ - Hậu Kỳ",
+    "subtitle": "Nền tảng kiên cố, ít dao động",
+    "art": "canh-gioi/12-dao-co",
+    "alt": "Đài ngọc bát giác được gia cố bằng lưới vàng và những rễ sáng"
+  },
+  {
+    "days": 90,
+    "title": "Kim Đan - Sơ Kỳ",
+    "subtitle": "Ngưng tụ kim đan, khí tức thâm hậu",
+    "art": "canh-gioi/13-ket-dan",
+    "alt": "Những giọt linh lực vàng bắt đầu kết thành viên đan"
+  },
+  {
+    "days": 110,
+    "title": "Kim Đan - Trung Kỳ",
+    "subtitle": "Đan lực tăng, tâm càng vững",
+    "art": "canh-gioi/14-duong-dan",
+    "alt": "Các quỹ đạo linh lực ôm lấy viên kim đan tròn sáng"
+  },
+  {
+    "days": 130,
+    "title": "Kim Đan - Hậu Kỳ",
+    "subtitle": "Đan thành viên mãn, đạo tâm sáng",
+    "art": "canh-gioi/15-dan-thanh",
+    "alt": "Kim đan hiện vân vàng giữa quầng lửa rực như mặt trời"
+  },
+  {
+    "days": 150,
+    "title": "Nguyên Anh - Sơ Kỳ",
+    "subtitle": "Tâm pháp tinh thuần, nguyên anh thành",
+    "art": "canh-gioi/16-pha-dan",
+    "alt": "Vỏ kim đan vỡ ra, để lộ ngọn lửa tím của nguyên thần"
+  },
+  {
+    "days": 180,
+    "title": "Nguyên Anh - Trung Kỳ",
+    "subtitle": "Thần niệm mạnh, tự chủ cao",
+    "art": "canh-gioi/17-linh-bao",
+    "alt": "Ánh sáng nguyên thần được nuôi dưỡng trong nụ sen thạch anh"
+  },
+  {
+    "days": 210,
+    "title": "Nguyên Anh - Hậu Kỳ",
+    "subtitle": "Chống tâm ma tốt, kiên định",
+    "art": "canh-gioi/18-linh-lien",
+    "alt": "Đóa sen tím nở trọn và nâng ngọn lửa linh hồn"
+  },
+  {
+    "days": 240,
+    "title": "Hóa Thần - Sơ Kỳ",
+    "subtitle": "Thần niệm khai mở, khí thần hợp",
+    "art": "canh-gioi/19-khai-than",
+    "alt": "Ánh sao khai mở giữa những vòng sáng giao nhau"
+  },
+  {
+    "days": 270,
+    "title": "Hóa Thần - Trung Kỳ",
+    "subtitle": "Ý chí bền, dục vọng suy",
+    "art": "canh-gioi/20-than-moc",
+    "alt": "Cây ánh sáng vươn cành và rễ qua các chòm sao"
+  },
+  {
+    "days": 300,
+    "title": "Hóa Thần - Hậu Kỳ",
+    "subtitle": "Tâm sáng như gương, định lực sâu",
+    "art": "canh-gioi/21-minh-kinh",
+    "alt": "Gương tròn phản chiếu cả tinh hà trên mặt nước tĩnh lặng"
+  },
+  {
+    "days": 330,
+    "title": "Luyện Hư",
+    "subtitle": "Hư thực tương dung, tâm cảnh rộng mở",
+    "art": "canh-gioi/22-hu-vo",
+    "alt": "Tinh hà tím uốn quanh một khoảng không đen thẳm"
+  },
+  {
+    "days": 365,
+    "title": "Hợp Thể",
+    "subtitle": "Tâm-thân hợp nhất, đạo tâm vững vàng",
+    "art": "canh-gioi/23-thai-cuc",
+    "alt": "Hai dòng sao sáng và tối hợp thành đồ hình âm dương"
+  },
+  {
+    "days": 420,
+    "title": "Đại Thừa",
+    "subtitle": "Đạo hạnh sâu dày, khí thế như sơn",
+    "art": "canh-gioi/24-dao-son",
+    "alt": "Các tầng núi ánh vàng hội tụ thành đỉnh cao vượt biển mây"
+  },
+  {
+    "days": 500,
+    "title": "Độ Kiếp - Nhất Trọng",
+    "subtitle": "Vượt chướng ngại đầu tiên",
+    "art": "canh-gioi/25-tu-loi",
+    "alt": "Một đạo sét tím giáng xuống tinh thể kim cương"
+  },
+  {
+    "days": 600,
+    "title": "Độ Kiếp - Nhị Trọng",
+    "subtitle": "Tâm ma khó, vẫn không lùi",
+    "art": "canh-gioi/26-song-loi",
+    "alt": "Hai luồng sét đỏ va chạm khiến tinh thể đỏ nứt vỡ"
+  },
+  {
+    "days": 730,
+    "title": "Độ Kiếp - Tam Trọng",
+    "subtitle": "Kiên trì lâu dài, khí vận mở",
+    "art": "canh-gioi/27-kim-loi",
+    "alt": "Cột sét vàng trắng phá tan vòng kiếp giữa biển động"
+  },
+  {
+    "days": 850,
+    "title": "Tiên Vương",
+    "subtitle": "Danh chấn tứ phương, đạo lực hùng hậu",
+    "art": "canh-gioi/28-vuong-mien",
+    "alt": "Vương miện vàng khảm lam ngọc lơ lửng giữa trời sao"
+  },
+  {
+    "days": 1000,
+    "title": "Tiên Đế",
+    "subtitle": "Ngàn ngày kiên trì, bước vào cảnh giới tối thượng",
+    "art": "canh-gioi/29-de-an",
+    "alt": "Đế ấn vàng chứa cả tinh hà, bên trên là mặt trời ngự trên đài sen"
+  }
+]

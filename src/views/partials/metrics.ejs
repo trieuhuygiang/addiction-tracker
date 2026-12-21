@@ -1,0 +1,5 @@
+<div class="metrics">
+  <% [en?'Days logged':tr('Ngày ghi chép'),...labels].forEach((name,i)=>{ %>
+  <div class="metric tone<%=i-1%>"><small><%=name%></small><b><%=[info.total,...info.counts][i]%></b></div>
+  <% }) %>
+</div>

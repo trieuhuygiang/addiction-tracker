@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<div class="wrap page">
+  <div class="eyebrow"><%=tr("Tàng kinh các")%></div>
+  <div class="row"><h1><%=tr("Công pháp")%></h1>
+    <% if(user.is_admin){ %><button class="gold" data-open="book0"><%=tr("Thêm công pháp")%></button><% } %>
+  </div>
+  <% const basics=[
+    [tr('Tĩnh tâm'),tr('Khi tâm trí xao động'),tr('Rời khỏi điều vừa khiến bạn mất tập trung. Đứng dậy và đi bộ một vòng. Khi quay lại, hãy chọn một việc có thể làm ngay trong năm phút.'),'lotus'],
+    [tr('Nhật khóa'),tr('Trước khi nghỉ đêm'),tr('Mở nhật ký và chọn trạng thái hôm nay. Điều gì đã khiến bạn dao động? Điều gì đã giúp bạn dừng lại? Viết một câu cho ngày mai.'),'scroll'],
+    [tr('Lập chí'),tr('Khởi đầu một hành trình'),tr('Viết lý do bạn muốn giữ giới. Chọn một thay đổi cụ thể cho tối nay, chẳng hạn để điện thoại ngoài phòng ngủ. Đọc lại lời nhắc đó khi cần.'),'sword']
+  ].map(([ten,mo_ta,noi_dung,img])=>({ten,mo_ta,noi_dung,img,loai:tr('Nhập môn')})); %>
+  <div class="books">
+    <% [...books,...basics].forEach((b,i)=>{ %>
+      <article class="panel">
+        <img src="/art/<%=b.img||['dragon','sunset','ascend','meditate'][i%4]%>.webp" alt="" class="cover">
+        <small><%=b.loai%><%=b.cap_do?' · '+b.cap_do:''%></small>
+        <h2><%=b.ten%></h2><p><%=b.mo_ta%></p>
+        <details><summary><%=tr("Đọc công pháp")%></summary><div class="prose"><%=b.noi_dung%></div></details>
+        <% if(user.is_admin&&b.id){ %><div class="actions">
+          <button class="outline" data-open="book<%=b.id%>"><%=tr("Sửa")%></button>
+          <form action="/cong-phap/<%=b.id%>/delete" method="post" data-confirm="<%=tr("Xóa công pháp này?")%>"><button class="danger"><%=tr("Xóa")%></button></form>
+        </div><% } %>
+      </article>
+    <% }) %>
+  </div>
+  <% if(user.is_admin){for(const b of [{},...books]){ %>
+  <dialog id="book<%=b.id||0%>">
+    <button class="close" aria-label="<%=tr("Đóng")%>">×</button>
+    <h2><%=b.id?tr('Sửa công pháp'):tr('Thêm công pháp')%></h2>
+    <form class="stack" method="post" action="/cong-phap/<%=b.id?b.id+'/edit':'create'%>">
+      <label><%=tr("Tên")%><input name="ten" required maxlength="200" value="<%=b.ten%>"></label>
+      <div class="row times">
+        <label><%=tr("Phân loại")%><input name="loai" maxlength="100" value="<%=b.loai%>"></label>
+        <label><%=tr("Cấp độ")%><input name="cap_do" maxlength="50" value="<%=b.cap_do%>"></label>
+        <label><%=tr("Thứ tự")%><input name="thu_tu" type="number" value="<%=b.thu_tu||0%>"></label>
+      </div>
+      <label><%=tr("Mô tả")%><input name="mo_ta" value="<%=b.mo_ta%>"></label>
+      <label><%=tr("Nội dung")%><textarea name="noi_dung" rows="7" required><%=b.noi_dung%></textarea></label>
+      <button class="gold"><%=tr("Lưu công pháp")%></button>
+    </form>
+  </dialog>
+  <% }} %>
+</div>
+<%- include('partials/footer') %>

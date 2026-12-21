@@ -1,0 +1,9 @@
+<% const targetLang=en?'vi':'en', languageName=en?'Tiếng Việt':'English'; %>
+<form class="language-switch" action="/language" method="post">
+  <input type="hidden" name="account" value="<%=user?.id || 'guest'%>">
+  <input type="hidden" name="back" value="<%=error && !['/login','/signup','/forgot-password'].includes(route) ? '/' : route%>">
+  <button type="submit" lang="<%=targetLang%>" name="language" value="<%=targetLang%>"
+    title="<%=languageName%>" aria-label="<%=languageName%>">
+    <span><%=languageName%></span><span aria-hidden="true"><%=targetLang.toUpperCase()%></span>
+  </button>
+</form>

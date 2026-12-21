@@ -1,13 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <style>
-      @keyframes shimmer {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.7; }
-      }
-      .sparkle { animation: shimmer 2s infinite; }
-    </style>
-  </defs>
-  <circle cx="50" cy="50" r="48" fill="none" stroke="#9370DB" stroke-width="2" opacity="0.3"/>
-  <text y=".9em" font-size="90" class="sparkle">✨</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff1bb"/><stop offset="1" stop-color="#c59045"/></linearGradient></defs>
+<g fill="none" stroke="url(#g)" stroke-width="2">
+<path d="M31 11A31 31 0 1 0 49 11M28 17A26 26 0 0 0 15 49M52 17A26 26 0 0 1 65 49"/>
+<path d="M40 2 44 13 41 51 40 55 38 51 36 13Z" fill="url(#g)"/>
+<path d="M20 55 32 34 40 53 48 34 60 55 48 44 40 58 32 44Z" fill="url(#g)"/>
+<path d="M7 44Q23 62 40 61T73 44M21 62 40 67 59 62M40 56V74M3 37h10m54 0h10"/>
+</g></svg>

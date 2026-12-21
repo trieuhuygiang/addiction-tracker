@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<section id="realm" aria-label="<%=tr("Bản đồ tông môn")%>">
+ <canvas id="land" tabindex="0" aria-label="<%=tr("Kéo để đi, cuộn để phóng to. Dùng Sơn đồ để chọn công trình bằng bàn phím.")%>"></canvas>
+ <div id="loading"><%=tr("Đang mở sơn môn…")%></div>
+ <div id="hud" hidden>
+  <button id="banner" data-go="0"><small id="degree"></small><strong id="title"></strong><span class="gauge"><i id="progress"></i></span></button>
+  <button id="stock" data-go="12"></button>
+  <div id="atmo"></div>
+  <div id="lens"><button data-action="in" aria-label="<%=tr("Phóng to")%>">＋</button><button data-action="fit"><%=tr("Toàn cảnh")%></button><button data-action="out" aria-label="<%=tr("Thu nhỏ")%>">−</button></div>
+  <div id="dock">
+   <a href="/dashboard"><%=tr("Đạo tràng")%></a><button data-go="map"><%=tr("Sơn đồ")%></button>
+   <button data-go="5"><%=tr("Thần thú")%></button><button data-go="10"><%=tr("Nhiệm vụ")%></button><button data-go="15"><%=tr("Động phủ")%></button><button data-go="options"><%=tr("Thiết lập")%></button>
+  </div>
+ </div>
+ <div id="scout" hidden><span></span> <button data-action="return"><%=tr("Về tông môn")%></button></div>
+ <div id="omen" hidden><small></small><strong></strong><button data-action="skip"><%=tr("Bỏ qua")%></button></div>
+ <dialog id="sheet" aria-labelledby="heading">
+  <div id="headingBox"><div><small id="subtitle"></small><h2 id="heading"></h2></div><button data-action="back"><%=tr("Trở về")%></button></div>
+  <div id="map-language" hidden><span><%=en?"Language":"Ngôn ngữ"%></span><%- include('partials/language') %></div>
+  <div id="content"></div>
+ </dialog>
+ <div id="toast" role="status" hidden></div>
+</section>
+<script type="application/json" id="atlas"><%- JSON.stringify({...catalog,ranks,kilns,frames,motion,account:user.id,thresholds:ranks.map((r,i)=>catalog.tier(i))}).replace(/</g,'\\u003c') %></script>
+<script type="module" src="/sect/game.js"></script>
+<%- include('partials/footer') %>

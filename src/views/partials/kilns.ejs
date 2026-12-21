@@ -1,0 +1,35 @@
+<dialog id="kiln-gallery" aria-labelledby="kiln-title" aria-describedby="kiln-help">
+  <button type="button" class="close" aria-label="<%=tr("Đóng")%>">×</button>
+  <h2 id="kiln-title"><%=tr("Giao diện đồng hồ")%></h2>
+  <small id="kiln-help"><%=tr("Mẫu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%></small>
+  <div class="kiln-layout">
+    <div class="kiln-showcase">
+      <div id="kiln-preview" aria-hidden="true"></div>
+      <div class="kiln-caption">
+        <h3 id="kiln-name" aria-live="polite"></h3>
+        <button type="button" class="gold" id="apply-kiln"><%=tr("Áp dụng")%></button>
+        <small id="kiln-error" role="alert" hidden></small>
+      </div>
+    </div>
+    <div class="kiln-library">
+      <div class="design-groups" role="group" aria-label="<%=tr("Nhóm giao diện")%>">
+        <button type="button" data-filter="all" aria-pressed="true"><%=tr('Tất cả')%></button>
+        <button type="button" data-filter="frame" aria-pressed="false"><%=tr('Tiên cảnh')%> · <%=Object.keys(frames).length%></button>
+        <button type="button" data-filter="kiln" aria-pressed="false"><%=tr('Lò đan')%> · <%=Object.keys(kilns).length%></button>
+      </div>
+      <input id="kiln-search" type="search" autocomplete="off" aria-label="<%=tr('Tìm mẫu theo tên')%>" placeholder="<%=tr('Tìm mẫu theo tên')%>">
+      <p id="kiln-empty" role="status" hidden><%=tr("Không có mẫu phù hợp. Hãy thử tên khác.")%></p>
+      <div class="kiln-options" role="group" aria-label="<%=tr("Mẫu đồng hồ")%>">
+        <% for (const [id,name] of Object.entries({...designs, circle:tr('Mặt tròn')})) { %>
+          <button type="button" class="kiln-option" data-kind="<%=id==='circle'?'circle':Object.hasOwn(frames,id)?'frame':'kiln'%>" data-kiln="<%=id%>" aria-pressed="false">
+            <span class="miniature" aria-hidden="true">
+              <% if(id!=='circle'){ %><img loading="lazy" src="/art/kilns/<%=id%>.webp" alt="" width="160" height="160"><% } %>
+            </span>
+            <span><%=name%></span>
+          </button>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="/js/kilns.js"></script>

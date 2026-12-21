@@ -1,20 +1,17 @@
 {
   "name": "addiction-tracker",
-  "version": "1.0.0",
-  "description": "A web app to track your addiction recovery progress with daily logs, streaks, and calendar views",
+  "version": "7.3.1",
+  "description": "Lưu Tinh Thánh Tông v7.3.1 · Nhật ký tu luyện và tông môn tương tác",
   "main": "src/server.js",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22"
   },
   "scripts": {
-    "dev": "node src/server.js",
+    "setup": "npm ci --no-audit --no-fund && node src/server.js",
     "start": "node src/server.js",
-    "setup": "node src/config/init.js",
-    "setup-admin": "node src/config/setupAdmin.js",
-    "build": "npm run setup",
-    "setup-all": "node scripts/setup-all.js",
-    "init": "npm run setup-all",
-    "check-db": "node scripts/check-db.js"
+    "admin": "node scripts/account.js admin",
+    "recover": "node scripts/account.js recover",
+    "test": "node --test"
   },
   "keywords": [
     "addiction",
@@ -26,12 +23,15 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.0.0",
     "ejs": "^3.1.9",
-    "express": "^4.22.1",
+    "express": "^5.3.0",
     "express-session": "^1.17.3",
     "pg": "^8.11.0"
   }

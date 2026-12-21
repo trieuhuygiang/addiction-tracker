@@ -1,0 +1,151 @@
+import { tr, en } from '/js/language.js';
+import { bindKilnSearch } from './kiln-search.js';
+(() => {
+  const clock = document.querySelector('.sanctum .timer');
+  const dialog = document.getElementById('kiln-gallery');
+  const open = document.getElementById('choose-kiln');
+  const apply = document.getElementById('apply-kiln');
+  const preview = document.getElementById('kiln-preview');
+  const caption = document.getElementById('kiln-name');
+  const switches = document.querySelectorAll('[data-face]');
+  const options = new Map(
+    [...dialog.querySelectorAll('.kiln-option')].map((el) => [el.dataset.kiln, el]),
+  );
+  const search = dialog.querySelector('#kiln-search');
+  let selected;
+  let saving = false;
+  let revision = 0;
+  const current = () => (clock.dataset.style === 'circle' ? 'circle' : clock.dataset.kiln);
+  const filter = bindKilnSearch(
+    search,
+    dialog.querySelector('.kiln-options'),
+    dialog.querySelector('#kiln-empty'),
+    () => {
+      apply.disabled = saving || selected === current() || !!options.get(selected)?.hidden;
+    },
+  );
+  const status = document.getElementById('appearance-error');
+  const modalError = document.getElementById('kiln-error');
+  const endpoint = '/api/clock-appearance';
+  const name = (id) => options.get(id).textContent.trim();
+
+  function display(element, face, kiln) {
+    element.dataset.style = face;
+    if (kiln !== element.dataset.kiln) {
+      element.dataset.kiln = kiln;
+      element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp';
+    }
+  }
+
+  function reflect(data) {
+    if (String(data.account) !== clock.dataset.account) {
+      location.reload();
+      return;
+    }
+    if (!options.has(data.kiln) || data.kiln === 'circle') throw new Error();
+    display(clock, data.face, data.kiln);
+    for (const button of switches) {
+      button.setAttribute('aria-pressed', button.dataset.face === data.face);
+      if (button.dataset.face === 'kiln')
+        button.textContent =
+          (en || options.get(data.kiln).dataset.kind !== 'kiln' ? '' : tr('Lò ')) + name(data.kiln);
+    }
+  }
+
+  function choose(id) {
+    selected = id;
+    modalError.hidden = true;
+    for (const [key, tile] of options) {
+      tile.setAttribute('aria-pressed', key === id);
+      tile.classList.toggle('in-use', key === current());
+    }
+    const round = id === 'circle';
+    display(preview.firstElementChild, round ? 'circle' : 'kiln', round ? clock.dataset.kiln : id);
+    caption.textContent = name(id);
+    apply.disabled = id === current();
+    apply.textContent = apply.disabled ? tr('Đang dùng') : tr('Áp dụng');
+  }
+
+  function reportError(message) {
+    const field = dialog.open ? modalError : status;
+    field.textContent = message;
+    field.hidden = false;
+  }
+
+  async function save(face, kiln) {
+    if (saving) return;
+    saving = true;
+    revision++;
+    status.hidden = modalError.hidden = true;
+    const controls = [
+      open,
+      apply,
+      search,
+      ...dialog.querySelectorAll('[data-filter]'),
+      ...switches,
+      ...options.values(),
+    ];
+    controls.forEach((el) => (el.disabled = true));
+    apply.textContent = tr('Đang lưu…');
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account: clock.dataset.account, face, kiln }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.redirected || response.status === 409) {
+        location.reload();
+        return;
+      }
+      if (!response.ok) throw new Error();
+      reflect(await response.json());
+      if (dialog.open) dialog.close();
+    } catch {
+      reportError(tr('Chưa xác nhận được thay đổi. Hãy thử lại.'));
+    } finally {
+      saving = false;
+      controls.forEach((el) => (el.disabled = false));
+      apply.textContent = tr('Áp dụng');
+    }
+  }
+
+  open.onclick = () => {
+    search.value = '';
+    filter('all');
+    const copy = clock.cloneNode(true);
+    copy.removeAttribute('role');
+    preview.replaceChildren(copy);
+    choose(current());
+    dialog.showModal();
+    dialog.querySelector('[data-filter="all"]').focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+  };
+  dialog.addEventListener('close', () => preview.replaceChildren());
+  for (const [key, option] of options) option.onclick = () => choose(key);
+  apply.onclick = () => (selected === 'circle' ? save('circle') : save('kiln', selected));
+  for (const button of switches) {
+    button.onclick = () => {
+      if (clock.dataset.style !== button.dataset.face) save(button.dataset.face);
+    };
+  }
+
+  // A different device may have updated this account while this tab was hidden.
+  async function refresh() {
+    if (document.hidden || saving || dialog.open) return;
+    const request = ++revision;
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store' });
+      if (response.redirected) return location.reload();
+      if (!response.ok) return;
+      const data = await response.json();
+      if (request === revision && !dialog.open) reflect(data);
+    } catch {
+      // Keep the last confirmed appearance when the connection is unavailable.
+    }
+  }
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) refresh();
+  });
+})();

@@ -1,0 +1,672 @@
+body.inner:has(#realm) {
+  overflow: hidden;
+  background: #071c24;
+}
+body:has(#realm) > header,
+body:has(#realm) > footer,
+body:has(#realm) main > .notice {
+  display: none;
+}
+#realm {
+  --ink: #071d24;
+  --gold: #f6d79c;
+  --jade: #8de7cf;
+  --line: #dbbd7e73;
+  --script: 'EB Garamond', Georgia, serif;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  color: #fff4d7;
+  font-size: 14px;
+  line-height: 1.5;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+}
+#realm [hidden] {
+  display: none !important;
+}
+#land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#04172977, transparent 16%, transparent 84%, #031d28ba);
+}
+#hud > * {
+  position: absolute;
+  pointer-events: auto;
+}
+#realm :is(button, a) {
+  font:
+    600 13px/1.35 'Be Vietnam Pro',
+    sans-serif;
+  min-height: 38px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 9px 14px;
+  text-align: center;
+  background: linear-gradient(#1b4847, #102c35);
+  color: #fff0c9;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #031a2380;
+  text-decoration: none;
+  cursor: pointer;
+  letter-spacing: normal;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    box-shadow 0.18s;
+}
+#realm :is(button, a):is(:hover, :focus-visible, .selected) {
+  background: linear-gradient(#28766a, #164b4c);
+  box-shadow:
+    inset 0 0 0 2px #0b2431,
+    0 0 12px #8fffe645;
+  color: white;
+  border-color: #d6ffdc;
+}
+#realm :is(button, a).main {
+  background: linear-gradient(#ffe5a7, #c79a59);
+  color: #30261b;
+  border-color: #ffe7ac;
+  text-shadow: 0 1px #ffffff38;
+}
+#realm :is(button, a):disabled {
+  opacity: 0.66;
+  cursor: default;
+  box-shadow: none;
+}
+#realm #banner {
+  left: 24px;
+  top: 18px;
+  min-width: 265px;
+  max-width: 43vw;
+  flex-direction: column;
+  padding: 11px 30px 14px;
+  border-radius: 40px 3px;
+  background: radial-gradient(ellipse at bottom, #184741f5, #061b26ed);
+  box-shadow:
+    inset 0 0 0 3px #051924,
+    inset 0 0 0 4px #eec4745c,
+    0 7px 20px #00172550;
+}
+#realm strong {
+  font: 600 29px/1.08 var(--script);
+  display: block;
+  overflow-wrap: anywhere;
+}
+#banner strong {
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: 4px;
+}
+#realm small,
+#atmo {
+  font:
+    600 10px/1.6 'Be Vietnam Pro',
+    sans-serif;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+#realm .gauge {
+  height: 4px;
+  background: #061719;
+  border-radius: 2px;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #59c7bb, #edffc8);
+  box-shadow: 0 0 6px #aff;
+}
+#realm #stock {
+  right: 24px;
+  top: 20px;
+  gap: 20px;
+  border-radius: 2px 24px;
+  padding: 8px 24px;
+  background: #071f29e8;
+  box-shadow:
+    0 4px 20px #0514265c,
+    inset 0 0 0 2px #071f29,
+    inset 0 0 0 3px #a685515e;
+}
+#stock span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#stock b {
+  font: 600 21px/1 var(--script);
+  color: #fff;
+}
+#atmo {
+  top: 73px;
+  right: 32px;
+  color: white;
+  text-shadow:
+    1px 1px 4px #00171c,
+    0 0 6px black;
+  pointer-events: none;
+}
+#lens,
+#dock {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 2px;
+  background: #061e2afb;
+  border: 1px solid #ebc788;
+  border-radius: 4px 26px;
+  box-shadow:
+    0 3px 20px #0218216e,
+    inset 0 0 0 2px #061a23,
+    inset 0 0 0 3px #d4ae6c60;
+}
+#dock {
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#realm #dock :is(a, button),
+#realm #lens button {
+  font: 600 19px/1.2 var(--script);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  position: relative;
+  padding: 11px 20px;
+}
+#realm #dock :is(a, button):hover,
+#realm #lens button:hover {
+  background: radial-gradient(ellipse, #287462, transparent 75%);
+  color: white;
+}
+#dock > * + *:before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: #d5b171;
+  position: absolute;
+  left: -4px;
+  transform: rotate(45deg);
+}
+#lens {
+  right: 20px;
+  bottom: 23px;
+  border-radius: 20px;
+}
+#realm #lens button {
+  padding: 6px 10px;
+  font:
+    600 12px 'Be Vietnam Pro',
+    sans-serif;
+  min-height: 34px;
+}
+#realm #lens button:not(:nth-child(2)) {
+  font-size: 19px;
+}
+#loading,
+#toast,
+#omen {
+  position: fixed;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  padding: 20px;
+  text-align: center;
+  font: 600 24px var(--script);
+  text-shadow: 0 2px 5px #001;
+  z-index: 20;
+}
+#toast {
+  font:
+    400 14px/1.5 'Be Vietnam Pro',
+    sans-serif;
+  background: #06232cf5;
+  color: #fff1c7;
+  border: 1px solid #e5bd7c;
+  box-shadow: 0 6px 23px #08161d9c;
+  border-radius: 4px 20px;
+  top: auto;
+  bottom: 94px;
+  max-width: min(90vw, 560px);
+  width: max-content;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 11px 21px;
+}
+#sheet #toast {
+  position: sticky;
+  bottom: 14px;
+  left: auto;
+  transform: none;
+  margin: -50px auto 8px;
+  max-width: 95%;
+}
+#omen {
+  top: auto;
+  bottom: 6%;
+  transform: translateX(-50%);
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #031924dc 40%, #031924dc 60%, transparent);
+}
+#omen strong {
+  font-size: clamp(26px, 4vw, 54px);
+  margin: 7px;
+}
+#realm #sheet {
+  position: fixed;
+  inset: 14px 16px 14px auto;
+  margin: auto 0;
+  padding: 0;
+  width: min(466px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 28px);
+  color: #f6edd8;
+  background: radial-gradient(ellipse at 30% 0, #184c48, #0a2932 36%, #061c27 81%);
+  box-shadow:
+    0 20px 90px #00142099,
+    inset 0 0 0 3px #051820,
+    inset 0 0 0 4px #997e536e;
+  border: 1px solid #e3c083;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bfa371 #0e2731;
+  border-radius: 5px 35px 5px 35px;
+  text-align: left;
+  user-select: text;
+}
+#sheet::backdrop {
+  background: linear-gradient(90deg, #081a271a, #00172599);
+}
+#sheet[open] {
+  animation: unfold 0.3s ease-out;
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+#headingBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 22px 14px;
+  background: linear-gradient(110deg, #164844, #0a2530);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--line);
+}
+#realm h2,
+#realm h3 {
+  font: 600 32px/1.1 var(--script);
+  letter-spacing: normal;
+  color: #fff1ce;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+#headingBox button {
+  flex-shrink: 0;
+}
+#realm h3 {
+  font-size: 24px;
+  margin-block: 12px 2px;
+  color: var(--gold);
+}
+#content {
+  padding: 16px 22px 25px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#content > * {
+  min-width: 0;
+}
+#content p,
+#content label {
+  font-size: 14px;
+  color: #cfdbd5;
+  line-height: 1.65;
+  margin: 0;
+}
+#content em {
+  font: 500 23px/1.3 var(--script);
+  color: #ffe6b0;
+}
+#content b {
+  font-weight: 600;
+  color: #a0eed1;
+}
+#content :is(input, textarea, select) {
+  background: #051d27;
+  padding: 10px;
+  border: 1px solid #a48b6177;
+  color: #fff1ce;
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  border-radius: 4px;
+}
+#content input[type='checkbox'] {
+  width: auto;
+  accent-color: #239481;
+}
+#content form,
+#content details {
+  display: grid;
+  gap: 10px;
+}
+#content details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+#content summary {
+  cursor: pointer;
+  color: #ffe2a6;
+  font-weight: 600;
+}
+#content .row,
+#content .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#content .row {
+  padding-block: 6px;
+  border-bottom: 1px solid #dcbe8240;
+}
+#content .actions {
+  justify-content: start;
+}
+#content .actions > * {
+  flex: 1 1 auto;
+}
+#content .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#content .grid.palaces {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#content .grid button {
+  font-size: 12px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 2px;
+  background-color: #0b2a36;
+}
+#content .grid button:not(.selected, :hover) {
+  background: linear-gradient(0deg, #1b4349, #0c242e);
+}
+#content .grid img {
+  width: 100%;
+  height: 77px;
+  object-fit: contain;
+}
+#content .palaces button {
+  flex-direction: row;
+  justify-content: start;
+  text-align: left;
+}
+#content .palaces img {
+  height: 52px;
+  width: 29%;
+}
+#content .hero {
+  position: relative;
+  width: 100%;
+  height: clamp(155px, 25dvh, 248px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px 24px;
+  background: radial-gradient(ellipse at center, #bfefff4d, transparent 65%), #09212f;
+}
+#content .hero img {
+  object-fit: contain;
+  height: 97%;
+  width: 100%;
+  filter: drop-shadow(0 8px 8px #02172170);
+}
+#content .hero.scenic {
+  background:
+    linear-gradient(#06212f3b, #0a20299c),
+    var(--art) center/cover;
+}
+#content .hero img.panorama {
+  object-fit: cover;
+  height: 100%;
+}
+#content .hero .seal {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  text-align: center;
+  color: #ffd69b;
+  background: #732b21df;
+  border: 1px solid #dcba7a;
+  padding: 5px 3px;
+  writing-mode: vertical-rl;
+  font: 600 14px var(--script);
+}
+#content .caption {
+  text-align: center;
+  color: #b7c8c8;
+  font-size: 12px;
+}
+#content time {
+  font: 600 24px var(--script);
+  font-variant-numeric: tabular-nums;
+  color: #ffdea5;
+}
+#content .ledger {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 7px;
+}
+@media (max-width: 1120px) {
+  #lens {
+    bottom: 92px;
+    right: 14px;
+  }
+}
+@media (max-width: 730px) {
+  #realm #banner {
+    top: 9px;
+    left: 9px;
+    min-width: 0;
+    width: 47vw;
+    max-width: 47vw;
+    padding: 8px 9px;
+    border-radius: 20px 3px;
+  }
+  #banner strong {
+    font-size: 21px;
+  }
+  #realm small,
+  #atmo {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+  #realm #stock {
+    top: 9px;
+    right: 9px;
+    padding: 7px 9px;
+    gap: 8px;
+    border-radius: 3px 18px;
+  }
+  #stock span {
+    flex-flow: column-reverse;
+    gap: 2px;
+    font-size: 9px;
+  }
+  #stock b {
+    font-size: 16px;
+  }
+  #atmo {
+    top: 72px;
+    right: 14px;
+  }
+  #dock {
+    width: calc(100vw - 12px);
+    justify-content: space-evenly;
+    bottom: max(9px, env(safe-area-inset-bottom));
+    padding: 3px 6px;
+  }
+  #realm #dock :is(a, button) {
+    padding: 7px 4px;
+    font-size: clamp(12px, 3.65vw, 18px);
+  }
+  #dock > * + *:before {
+    display: none;
+  }
+  #lens {
+    bottom: 70px;
+    right: 9px;
+  }
+  #realm #lens button {
+    min-height: 29px;
+  }
+  #realm #sheet {
+    inset: auto 5px 5px;
+    width: calc(100% - 10px);
+    margin: 0;
+    max-height: 88dvh;
+    border-radius: 24px 24px 4px 4px;
+  }
+  #content {
+    padding: 14px 15px 22px;
+  }
+  #headingBox {
+    padding: 12px 16px;
+  }
+  #realm h2 {
+    font-size: 27px;
+  }
+  #sheet #content :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  #realm #sheet #toast {
+    bottom: 5px;
+  }
+}
+@media (max-height: 500px) {
+  #realm #banner {
+    top: 4px;
+    padding: 5px 13px;
+  }
+  #banner strong {
+    font-size: 20px;
+  }
+  #dock {
+    bottom: 4px;
+  }
+  #lens {
+    bottom: 64px;
+  }
+  #realm #dock :is(a, button) {
+    padding: 5px 12px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sheet[open] {
+    animation: none;
+  }
+}
+#sheet::backdrop {
+  backdrop-filter: none;
+}
+@media (max-width: 730px) {
+  #realm #dock {
+    padding-inline: 4px;
+    gap: 0;
+  }
+  #realm #dock :is(a, button) {
+    font-size: clamp(11px, 3.39vw, 18px);
+    padding-inline: 2px;
+  }
+  #realm #banner strong {
+    font-size: clamp(13px, 4.05vw, 21px);
+  }
+  #realm #lens {
+    bottom: 73px;
+    flex-direction: column;
+    border-radius: 20px 3px;
+    background: #092631e6;
+    padding: 3px;
+    width: 46px;
+  }
+  #realm #lens button {
+    min-height: 31px;
+    font-size: 10px;
+    padding: 2px 5px;
+    line-height: 1.3;
+  }
+  #realm #lens button:not(:nth-child(2)) {
+    font-size: 19px;
+  }
+}
+#scout {
+  position: absolute;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 6px 8px 6px 20px;
+  background: #071d28ed;
+  border: 1px solid var(--gold);
+  border-radius: 20px 4px;
+  font: 600 19px var(--script);
+}
+#scout button {
+  flex-shrink: 0;
+}
+#map-language {
+  padding: 14px 22px 0;
+}
+#map-language:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (max-width: 540px) {
+  html[lang='en'] #realm #lens [data-action='fit'] {
+    padding-inline: 3px;
+    font-size: 10px;
+  }
+}

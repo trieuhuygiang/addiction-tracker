@@ -1,0 +1,42 @@
+<div class="timer <%=user.counter_theme%>" role="timer" aria-label="<%=tr("Thời gian tu luyện")%>"
+     data-account="<%=user.id%>" data-style="<%=user.counter_face%>" data-kiln="<%=user.counter_kiln%>"
+     data-server="<%=Date.now()%>" data-start="<%=running?new Date(running).getTime():''%>">
+  <img class="kiln" src="/art/<%=user.counter_kiln%>-clock.webp" width="900" height="900" alt="" fetchpriority="high">
+  <div class="face">
+    <svg class="time-ring" viewBox="0 0 300 300" fill="none" stroke="currentColor" aria-hidden="true">
+      <g class="celestial">
+        <circle cx="150" cy="150" r="149" opacity=".55"/>
+        <circle cx="150" cy="150" r="142" opacity=".32"/>
+        <% for(let i=0;i<8;i++){ %>
+          <g transform="rotate(<%=i*45%> 150 150)">
+            <path d="M150 1l6 7-6 7-6-7Z" fill="#0b2034"/>
+            <path d="M150 5l2.5 3-2.5 3-2.5-3Z" fill="currentColor"/>
+            <path d="M99 23Q119 12 142 8M158 8Q181 12 201 23" opacity=".65"/>
+          </g>
+        <% } %>
+      </g>
+      <circle cx="150" cy="150" r="133" stroke-width="2" opacity=".21"/>
+      <circle class="seconds-arc" cx="150" cy="150" r="133" pathLength="60" stroke-dasharray="60"
+        stroke-dashoffset="<%=60-parts[3]%>" transform="rotate(-90 150 150)" stroke-width="3"/>
+      <% for(let i=0;i<60;i++){ %>
+        <path transform="rotate(<%=i*6%> 150 150)" d="M150 23v<%=i%5?4:10%>"
+          stroke-width="<%=i%5?1.2:2.2%>" opacity="<%=i % 5 ? .44 : .93%>"/>
+      <% } %>
+      <g class="seconds-hand" transform="rotate(<%=parts[3]*6%> 150 150)">
+        <circle cx="150" cy="17" r="4.6" fill="currentColor"/>
+        <circle cx="150" cy="17" r="2.4" fill="#fffbea" stroke="none"/>
+      </g>
+      <path d="M59 167h80m22 0h80" opacity=".58"/>
+      <path d="M150 163l4 4-4 4-4-4Z" fill="currentColor"/>
+    </svg>
+    <div class="unit days">
+      <b data-length="<%=String(parts[0]).length%>"><%=parts[0]%></b>
+      <small><%=en?"Days":tr("Ngày")%></small>
+    </div>
+    <div class="hms">
+      <% parts.slice(1).forEach((n,i)=>{ %>
+        <div class="unit"><b><%=String(n).padStart(2,'0')%></b><small><%=(en?['Hrs','Min','Sec']:[tr('Giờ'),tr('Phút'),tr('Giây')])[i]%></small></div>
+      <% }) %>
+    </div>
+  </div>
+</div>

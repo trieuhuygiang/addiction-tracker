@@ -1,4 +1,8 @@
-# Lưu Tinh Thánh Tông v8.0.0 · Vạn Sơn Quy Tông
+# Lưu Tinh Thánh Tông v8.2.0 · Vạn Sơn Quy Tông
+
+Bản 8.2.0 thêm sương và linh khí cho 29 tranh cảnh giới trong Đạo tràng, danh sách và chế độ xem lớn. Hiệu ứng tự dừng khi tranh ngoài màn hình, khi ẩn trang hoặc khi bật giảm chuyển động trong hệ điều hành. Quản trị viên có thể tắt chuyển động chung. Không thay đổi cơ sở dữ liệu.
+
+Bản 8.1.0 bổ sung 11 khung đồng hồ Tiên cảnh. Vào **Đạo tràng → Đổi mẫu → Tiên cảnh** để xem 11 mẫu đầu tiên. Chọn mẫu rồi nhấn **Áp dụng**. Mẫu được lưu theo tài khoản và giữ nguyên mốc bắt đầu đếm. Bản 8.1.0 dùng chung cơ sở dữ liệu với bản 8.0.0.
 
 ## Cài đặt trên Windows hoặc Ubuntu
 
@@ -10,7 +14,7 @@ npm run setup
 
 Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
 
-## Nâng cấp từ v7.3.5
+## Nâng cấp từ v7.3.5, v8.0.0 hoặc v8.1.0
 
 1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
 2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.
@@ -20,7 +24,7 @@ Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2,
 
 ## Khôi phục
 
-Dừng v8 và sao lưu dữ liệu phát sinh từ sau khi nâng cấp. Chạy lại đúng mã nguồn v7.3.5 cùng .env và bản sao lưu trước nâng cấp. Dùng thư mục data dự phòng riêng hoặc khôi phục bản pg_dump vào một cơ sở dữ liệu riêng rồi đặt lại kết nối. Các bản ghi mới sau thời điểm sao lưu sẽ không có trong bản sao cũ. Không xóa hoặc ghi đè dữ liệu v8 khi chưa kiểm tra xong.
+Dừng v8 và sao lưu dữ liệu phát sinh từ sau khi nâng cấp. Chạy lại đúng mã nguồn của phiên bản đã sao lưu cùng .env và bản sao lưu trước nâng cấp. Dùng thư mục data dự phòng riêng hoặc khôi phục bản pg_dump vào một cơ sở dữ liệu riêng rồi đặt lại kết nối. Các bản ghi mới sau thời điểm sao lưu sẽ không có trong bản sao cũ. Không xóa hoặc ghi đè dữ liệu v8 khi chưa kiểm tra xong.
 
 ## Tông Môn
 
@@ -74,7 +78,7 @@ Mở **Quản trị → Đăng nhập gần nhất** bằng tài khoản quản 
 
 ## Giao diện đồng hồ
 
-Trong **Đạo tràng → Đổi mẫu**, chọn **Tiên cảnh** để xem 20 khung mới, **Lò đan** để xem 31 mẫu lò, hoặc **Tất cả** để xem cả 52 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
+Trong **Đạo tràng → Đổi mẫu**, chọn **Tiên cảnh** để xem 31 khung, **Lò đan** để xem 31 mẫu lò, hoặc **Tất cả** để xem cả 63 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
 
 
 - Mẫu đồng hồ được lưu theo tài khoản. Khi đăng nhập cùng tài khoản trên máy khác, bạn sẽ thấy mẫu đã chọn. Tải lại trang nếu tab trên máy khác đang mở.

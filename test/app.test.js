@@ -54,11 +54,16 @@ test('Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD', 
   }
   assert.equal(images.size, 5);
 });
-test('31 lò và 20 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
+test('31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
   const kilns = require('../src/kilns.json');
   assert.equal(Object.keys(kilns).length, 31);
   const artwork = require('../src/frames.json');
-  assert.equal(Object.keys(artwork).length, 20);
+  const english = require('../src/i18n').getLanguage('en').frames;
+  for (const [id, name] of Object.entries(artwork)) {
+    assert.ok(!Object.hasOwn(kilns, id));
+    assert.ok(english[id] && english[id] !== name, id);
+  }
+  assert.equal(Object.keys(artwork).length, 31);
   const all = { ...kilns, ...artwork };
   for (const thumb of [false, true]) {
     const frames = new Set();
@@ -68,7 +73,7 @@ test('31 lò và 20 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riên
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
       frames.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
     }
-    assert.equal(frames.size, 51);
+    assert.equal(frames.size, 62);
   }
 });
 test('29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ', () => {
@@ -265,7 +270,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         new RegExp('class="kiln" src="/art/' + kiln + '-clock.webp"'),
       );
     }
-    await t.test('20 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò', async () => {
+    await t.test('31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò', async () => {
       const frames = require('../src/frames.json');
       for (const [id, label] of Object.entries(frames)) {
         await send(preferences, { face: 'kiln', kiln: id, account: 1 }, 200);
@@ -273,7 +278,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         assert.ok(dashboard.includes('src="/art/' + id + '-clock.webp"'));
         assert.ok(dashboard.includes('>' + label + '</button>'));
         assert.ok(!dashboard.includes('>Lò ' + label + '</button>'));
-        assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 20);
+        assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 31);
       }
       await send(preferences, { face: 'circle' }, 200);
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');
@@ -519,7 +524,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(englishPage, />Tĩnh tâm<\/textarea>/);
     const dashboard = await send('/dashboard');
     assert.match(dashboard, /Clock designs/);
-    assert.match(dashboard, /Enchanted · 20/);
+    assert.match(dashboard, /Enchanted · 31/);
     assert.match(dashboard, /Jade Dragon/);
     assert.match(dashboard, /Ink Landscape/);
     assert.match(await send('/tong-mon'), /Violet Mists from the East/);

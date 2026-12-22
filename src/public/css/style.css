@@ -2941,3 +2941,80 @@ progress::-webkit-progress-value {
     height: 35px;
   }
 }
+
+/* Tiên cảnh · 8.1 */
+[data-kiln='van-khuyet'] {
+  --dial-x: 49.56%;
+  --dial-y: 47.69%;
+  --diameter: 59.71%;
+  --kiln-light: #ffe3a2;
+}
+[data-kiln='linh-trach'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #d6efff;
+}
+[data-kiln='thuy-vu'] {
+  --dial-x: 49.96%;
+  --dial-y: 49.96%;
+  --diameter: 52.30%;
+  --kiln-light: #98ffec;
+}
+[data-kiln='tuyet-ho'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #d7f6ff;
+}
+[data-kiln='hai-nguyet'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #9ff9fe;
+}
+[data-kiln='da-huynh'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #e5ffac;
+}
+[data-kiln='dang-hoa'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #ffcf91;
+}
+[data-kiln='tu-diep'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #f4c6ff;
+}
+[data-kiln='van-kinh'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #ffe6b2;
+}
+[data-kiln='tinh-khai'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #c6d5ff;
+}
+[data-kiln='kim-que'] {
+  --dial-x: 49.96%;
+  --dial-y: 58.37%;
+  --diameter: 55.28%;
+  --kiln-light: #ffe594;
+}
+
+.realm-air {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.sanctum > .realm-air {
+  z-index: -3;
+}

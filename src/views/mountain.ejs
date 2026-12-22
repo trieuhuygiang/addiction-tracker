@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="<%=language%>">
+<html lang="<%=language%>"<% if(user){ %> data-world="<%=user.site_theme%>"<% } %>>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,6 +7,7 @@
   <title><%=tr(title)%> · <%=name%></title>
   <link rel="icon" href="/favicon.svg?v=7.3.3">
   <link rel="stylesheet" href="/sect/gallery.css?v=8">
+  <% if(user){ %><%- include('partials/world-colors') %><% } %>
 </head>
 <body>
 <% const t=(vi,eng)=>en?eng:vi; %>

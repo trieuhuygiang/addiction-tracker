@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="<%=language%>">
+<html lang="<%=language%>"<% if(user){ %> data-world="<%=user.site_theme%>"<% } %>>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,6 +9,7 @@
   <% if(en){ %><script type="application/json" id="translations"><%- JSON.stringify(clientText).replace(/</g,'\\u003c') %></script><% } %>
   <script defer src="/js/main.js?v=8.0.0"></script>
   <% if(motion && (route==="/dashboard" || route==="/canh-gioi")){ %><script defer src="/js/realm-air.js?v=8.2.0"></script><% } %>
+  <% if(user){ %><%- include('world-colors') %><% } %>
 </head>
 <body data-signed-in="<%=!!user%>" class="<%= route==='/'?'home':'inner' %> <%= motion?'motion':'' %>">
 <header>
@@ -21,8 +22,18 @@
       <% nav.forEach(([url,name])=>{ %>
         <a href="<%=url%>" <%= (url===route||route.startsWith(url+'/'))?'aria-current=page':'' %>><%=name%></a>
       <% }) %>
+      <% if(user){ %><button type="button" class="theme-menu" data-world-open aria-haspopup="dialog"><%=en?'Themes':'Giao diện'%></button><% } %>
     </nav>
     <div class="account">
+      <% if(user){ %>
+        <button class="theme-trigger" type="button" data-world-open aria-haspopup="dialog" aria-label="<%=en?'Themes':'Giao diện'%>" title="<%=en?'Themes':'Giao diện'%>">
+          <svg width="26" height="25" viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M20 29 2 12Q19-7 38 12L20 29ZM9 18Q20 7 31 18M20 29 9 6M20 29 16 3M20 29 24 3M20 29 31 6M16 33 20 29 24 33"/>
+            <path d="M5 12Q20-3 35 12" stroke-width="2.5"/><circle cx="20" cy="29" r="2" fill="currentColor"/>
+          </svg>
+          <span><%=en?'Themes':'Giao diện'%></span>
+        </button>
+      <% } %>
       <%- include('language') %>
       <% if(user){ %>
         <form action="/logout" method="post"><button class="outline"><%=tr("Đăng xuất")%></button></form>
@@ -33,5 +44,14 @@
     </div>
   </div>
 </header>
+<% if(user){ %>
+  <div class="world-weather" aria-hidden="true"></div>
+  <% if(route==='/dashboard'){ const w=landscapes[user.site_theme]; %>
+    <div class="wrap landscape-caption">
+      <div class="landscape-name"><%=en?w.en:w.vi%></div>
+      <p><%=en?w.poem:w.verse%></p>
+    </div>
+  <% } %>
+<% } %>
 <main>
 <% if(notice){ %><p class="notice wrap" role="status"><%=tr(notice)%></p><% } %>

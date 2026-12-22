@@ -166,6 +166,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     });
     await db.query("UPDATE mountain SET data='{}' WHERE id=1");
   });
+  await send('/api/site-theme', { account: 1, theme: 'dragon' }, 302);
   await send('/api/clock-appearance', null, 302);
   await send('/api/clock-appearance', { face: 'kiln', kiln: 'tu-loi' }, 302);
   const account = { username: 'DaoHuu', password: 'example-for-testing' };
@@ -255,6 +256,42 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   ])
     await send(url);
   await send('/clock/start', {});
+  await t.test(
+    '16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu',
+    async () => {
+      const catalog = require('../src/landscapes');
+      const route = '/api/site-theme';
+      const before = await db.one('SELECT * FROM users WHERE id=1');
+      assert.equal(before.site_theme, 'classic');
+      assert.equal(Object.keys(catalog).length, 17);
+      const images = new Set();
+      for (const [theme, info] of Object.entries(catalog)) {
+        if (theme === 'classic') continue;
+        assert.ok(info.vi && info.en && info.verse && info.poem);
+        for (const dir of ['small', 'paintings']) {
+          assert.ok(
+            fs.existsSync(path.join(__dirname, '../src/public/sect', dir, info.art + '.webp')),
+          );
+        }
+        images.add(info.art);
+        assert.deepEqual(JSON.parse(await send(route, { account: 1, theme }, 200)), {
+          account: '1',
+          theme,
+        });
+        assert.ok((await send('/dashboard')).includes('data-world="' + theme + '"'));
+      }
+      assert.equal(images.size, 16);
+      await send(route, { account: 2, theme: 'fox' }, 409);
+      await send(route, { theme: 'fox' }, 409);
+      for (const theme of ['constructor', '../bad', '__proto__', '']) {
+        await send(route, { account: 1, theme }, 400);
+      }
+      assert.match(await send('/tong-mon'), /data-world="thunder"/);
+      assert.match(await send('/entries'), /data-world="thunder"/);
+      await send(route, { account: 1, theme: 'classic' }, 200);
+      assert.deepEqual(await db.one('SELECT * FROM users WHERE id=1'), before);
+    },
+  );
   const preferences = '/api/clock-appearance';
   await t.test('Đổi lò theo tài khoản và giữ nguyên bộ đếm', async (t) => {
     const before = await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1');
@@ -284,7 +321,10 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');
       await send(preferences, { face: 'kiln' }, 200);
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');
-      assert.deepEqual(await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'), before);
+      assert.deepEqual(
+        await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'),
+        before,
+      );
     });
     await send(preferences, { face: 'kiln', kiln: 'van-kiem' }, 200);
     for (const body of [
@@ -307,7 +347,10 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(await send('/dashboard'), /data-style="circle" data-kiln="van-kiem"/);
     await send(preferences, { face: 'kiln' }, 200);
     assert.equal(JSON.parse(await send(preferences)).kiln, 'van-kiem');
-    assert.deepEqual(await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'), before);
+    assert.deepEqual(
+      await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'),
+      before,
+    );
     await send(preferences, { face: 'kiln', kiln: 'chu-tuoc' }, 200);
   });
   for (const rank of ranks) {
@@ -336,15 +379,18 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   await send('/logout', {}, 302);
   await db.query('UPDATE users SET is_admin=true');
   await send('/login', account);
-  await t.test('Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng', async () => {
-    const html = await send('/dashboard');
-    assert.equal(html.match(/href="\/admin"/g)?.length, 1);
-    assert.match(
-      html,
-      /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/,
-    );
-    assert.doesNotMatch(await send('/admin'), /minlength=/);
-  });
+  await t.test(
+    'Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng',
+    async () => {
+      const html = await send('/dashboard');
+      assert.equal(html.match(/href="\/admin"/g)?.length, 1);
+      assert.match(
+        html,
+        /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/,
+      );
+      assert.doesNotMatch(await send('/admin'), /minlength=/);
+    },
+  );
 
   await send('/cong-phap/create', { ten: 'Tâm pháp', noi_dung: 'Thử nghiệm' });
   assert.match(await send('/cong-phap'), /Thử nghiệm/);
@@ -508,13 +554,13 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   });
   await t.test('Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân', async () => {
     const selection = { language: 'en', account: '1', back: '/entries/2024-04-04' };
-    assert.match(await send('/dashboard'), /<html lang="vi">/);
+    assert.match(await send('/dashboard'), /<html lang="vi"[^>]*>/);
     await send('/language', { ...selection, language: 'fr' }, 400);
     await send('/language', { ...selection, account: 'guest' }, 409);
     await send('/entries', { date: '2024-04-04', failureLevel: 0, note: 'Tĩnh tâm' });
     await send('/language', selection);
     const englishPage = await send(selection.back);
-    assert.match(englishPage, /<html lang="en">/);
+    assert.match(englishPage, /<html lang="en"[^>]*>/);
     assert.match(englishPage, /Save entry/);
     assert.match(englishPage, /<title>Journal · Sect of the Pure Heart<\/title>/);
     assert.doesNotMatch(englishPage, /Cố Tinh|Lưu Tinh Thánh Tông/);
@@ -533,14 +579,14 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(await send('/calendar/2024/4'), /April · 2024/);
     await send('/logout', {}, 302);
     await send('/login', { username, password: 'old-password' });
-    assert.match(await send('/dashboard'), /<html lang="vi">/);
+    assert.match(await send('/dashboard'), /<html lang="vi"[^>]*>/);
     await send('/language', selection, 409);
     await send('/logout', {}, 302);
     cookie = '';
     await send('/login', account);
-    assert.match(await send('/dashboard'), /<html lang="en">/);
+    assert.match(await send('/dashboard'), /<html lang="en"[^>]*>/);
     await send('/language', { ...selection, language: 'vi' });
-    assert.match(await send('/dashboard'), /<html lang="vi">/);
+    assert.match(await send('/dashboard'), /<html lang="vi"[^>]*>/);
   });
   await send('/logout', {}, 302);
   await t.test('Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn', async () => {
@@ -549,13 +595,16 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(await send('/'), /Sect of the<br><em>Pure Heart<\/em>/);
     for (const path of ['/login', '/signup', '/forgot-password']) {
       const html = await send(path);
-      assert.match(html, /<html lang="en">/);
+      assert.match(html, /<html lang="en"[^>]*>/);
       assert.match(html, /Sect of the Pure Heart/);
       assert.doesNotMatch(html, /Lưu Tinh Thánh Tông/);
     }
     await send('/signup', { username: 'NewGuest', password: 'new!', confirmPassword: 'new!' });
-    assert.match(await send('/dashboard'), /<html lang="en">/);
-    assert.equal((await db.one("SELECT language FROM users WHERE username='NewGuest'")).language, 'en');
+    assert.match(await send('/dashboard'), /<html lang="en"[^>]*>/);
+    assert.equal(
+      (await db.one("SELECT language FROM users WHERE username='NewGuest'")).language,
+      'en',
+    );
     await send('/logout', {}, 302);
   });
 });
@@ -572,7 +621,9 @@ test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần
       assert.notEqual(vi[id].verse, en[id].verse);
     }
     for (const folder of id === 0 || id >= 31 ? ['paintings'] : ['paintings', 'small']) {
-      const bytes = fs.readFileSync(path.join(__dirname, '../src/public/sect', folder, id + '.webp'));
+      const bytes = fs.readFileSync(
+        path.join(__dirname, '../src/public/sect', folder, id + '.webp'),
+      );
       assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8 ');
       const w = bytes.readUInt16LE(26) & 0x3fff,
         h = bytes.readUInt16LE(28) & 0x3fff;

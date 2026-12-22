@@ -1,4 +1,8 @@
-# Lưu Tinh Thánh Tông v8.2.0 · Vạn Sơn Quy Tông
+# Lưu Tinh Thánh Tông v8.3.0 · Mười sáu tiên cảnh
+
+Bản 8.3.0 thêm 16 giao diện và giữ tùy chọn Nguyên bản. Sau khi đăng nhập, chọn chiếc quạt trên thanh điều hướng hoặc mục Giao diện ở cuối trang. Trên điện thoại, mở thực đơn rồi chọn Giao diện. Nhấn vào một bức tranh để thử, dùng hai mũi tên để chuyển cảnh. Nhấn Lưu để áp dụng cho tài khoản hoặc Hủy để trở lại giao diện trước. Bạn có thể đổi giao diện khi đang viết nhật ký. Trên máy khác, đăng nhập cùng tài khoản hoặc tải lại trang đang mở để thấy thay đổi.
+
+Khi khởi động, máy chủ tự thêm cột users.site_theme. Tài khoản cũ dùng giao diện Nguyên bản cho tới khi tự chọn. Tranh nền dùng lại các tệp WebP của Tông Môn. Giao diện đổi màu thanh công cụ trong Tông Môn và giữ nguyên tranh trưng bày, đồng hồ cùng tùy chọn ngôn ngữ. Có thể tắt chuyển động trong hệ điều hành hoặc mục quản trị.
 
 Bản 8.2.0 thêm sương và linh khí cho 29 tranh cảnh giới trong Đạo tràng, danh sách và chế độ xem lớn. Hiệu ứng tự dừng khi tranh ngoài màn hình, khi ẩn trang hoặc khi bật giảm chuyển động trong hệ điều hành. Quản trị viên có thể tắt chuyển động chung. Không thay đổi cơ sở dữ liệu.
 
@@ -14,7 +18,7 @@ npm run setup
 
 Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
 
-## Nâng cấp từ v7.3.5, v8.0.0 hoặc v8.1.0
+## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0 hoặc v8.2.0
 
 1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
 2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.

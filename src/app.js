@@ -6,6 +6,8 @@ const db = require('./config/db');
 const { getTodayString, DEFAULT_TIMEZONE } = require('./utils/dateUtils');
 const { localize } = require('./i18n');
 const app = express();
+const landscapes = require('./landscapes');
+app.locals.landscapes = landscapes;
 app.locals.brand = require('./config/brand').vi;
 const sessionName = 'connect.sid';
 const cookieOptions = { secure: process.env.USE_HTTPS === 'true', httpOnly: true, sameSite: 'lax' };
@@ -85,12 +87,13 @@ app.use(async (req, res, next) => {
   if (req.session.userId) {
     const u = await db.one(
       `SELECT id,username,is_admin,clock_start,counter_theme,counter_face,counter_kiln,
-              auth_version,time_zone,language FROM users WHERE id=$1`,
+              auth_version,time_zone,language,site_theme FROM users WHERE id=$1`,
       [req.session.userId],
     );
     if (u && u.auth_version === req.session.version) {
       if (!Object.hasOwn(app.locals.designs, u.counter_kiln)) u.counter_kiln = 'chu-tuoc';
       if (u.counter_face !== 'circle') u.counter_face = 'kiln';
+      if (!Object.hasOwn(landscapes, u.site_theme)) u.site_theme = 'classic';
       res.locals.user = req.user = u;
       localize(res, u.language);
       if (u.time_zone !== zone)
@@ -127,6 +130,17 @@ app.get('/', (req, res) =>
 app.get('/canh-gioi', (req, res) => res.render('ranks', { title: 'Cảnh giới' }));
 app.use(require('./routes/auth'));
 app.use((req, res, next) => (req.user ? next() : res.redirect('/login')));
+app.post('/api/site-theme', async (req, res) => {
+  const { account, theme } = req.body || {};
+  if (account !== String(req.user.id)) return res.sendStatus(409);
+  if (typeof theme !== 'string' || !Object.hasOwn(landscapes, theme)) return res.sendStatus(400);
+  const saved = await db.one(
+    'UPDATE users SET site_theme=$1 WHERE id=$2 AND auth_version=$3 RETURNING site_theme',
+    [theme, req.user.id, req.user.auth_version],
+  );
+  if (!saved) return res.sendStatus(401);
+  res.json({ account, theme: saved.site_theme });
+});
 app.use(require('./routes/journal'));
 app.use(require('./routes/mountain'));
 app.use(require('./routes/sect'));

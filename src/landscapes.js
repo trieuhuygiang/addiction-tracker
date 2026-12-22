@@ -1,6 +1,6 @@
 // Keys are permanent account settings. Painting IDs share the Sect's local WebP catalogue.
 const worlds = [
-  // key, artwork, focus (x/y), base, panel, highlight, accent, movement, VI, EN, inscriptions
+  // key, artwork, focus (x/y), base, panel, highlight, accent, movement, VI, EN
   [
     'classic',
     0,
@@ -13,8 +13,6 @@ const worlds = [
     'none',
     'Nguyên bản',
     'Classic',
-    '',
-    '',
   ],
   [
     'dragon',
@@ -28,8 +26,6 @@ const worlds = [
     'mist',
     'Thanh Long Vân Hải',
     'Azure Dragon',
-    'Long ẩn tầng mây, một tiếng động trời.',
-    'A dragon stirs beyond the clouds.',
   ],
   [
     'fox',
@@ -43,8 +39,6 @@ const worlds = [
     'blossoms',
     'Đào Hoa Hồ Ảnh',
     'Peach Blossom Fox',
-    'Trăng vướng cành đào, hồ ly vừa ngủ.',
-    'The moon rests in peach branches above a sleeping fox.',
   ],
   [
     'bamboo',
@@ -58,8 +52,6 @@ const worlds = [
     'leaves',
     'Trúc Lâm Thính Vũ',
     'Rain on Bamboo',
-    'Mưa gõ lá trúc, lòng thôi vướng trần.',
-    'Rain taps the bamboo. The mind falls quiet.',
   ],
   [
     'violet',
@@ -73,8 +65,6 @@ const worlds = [
     'mist',
     'Tử Khí Đông Lai',
     'Violet Dawn',
-    'Một dải mây tím mở lối vào tiên môn.',
-    'Violet mist reveals the gates of heaven.',
   ],
   [
     'vermilion',
@@ -88,8 +78,6 @@ const worlds = [
     'embers',
     'Chu Tước Phần Thiên',
     'Vermilion Skies',
-    'Cánh đỏ lướt qua, núi sông bừng sáng.',
-    'A scarlet wing sets the mountains alight.',
   ],
   [
     'stars',
@@ -103,8 +91,6 @@ const worlds = [
     'stars',
     'Tinh Hà Lưu Quang',
     'River of Stars',
-    'Cúi nhìn đáy nước, bắt gặp trời sao.',
-    'A second sky shimmers beneath the water.',
   ],
   [
     'snow',
@@ -118,8 +104,6 @@ const worlds = [
     'snow',
     'Bạch Hổ Tuyết Sơn',
     'Snowpeak Tiger',
-    'Dấu chân trên tuyết dẫn về đỉnh vắng.',
-    'Paw prints lead to a silent peak.',
   ],
   [
     'phoenix',
@@ -133,8 +117,6 @@ const worlds = [
     'embers',
     'Kim Phượng Triều Dương',
     'Golden Phoenix',
-    'Sớm mai, nắng đậu trên từng cánh phượng.',
-    'Morning gilds each phoenix feather.',
   ],
   [
     'jade',
@@ -148,8 +130,6 @@ const worlds = [
     'mist',
     'Bích Ngọc Động Thiên',
     'Jade Grotto',
-    'Giọt nước chạm ngọc, ngân tận đáy hồ.',
-    'One drop rings through the jade pool.',
   ],
   [
     'lights',
@@ -163,8 +143,6 @@ const worlds = [
     'lanterns',
     'Vạn Đăng Dạ Nguyệt',
     'Moonlit Lanterns',
-    'Đêm buông nghìn ngọn đèn trôi về đâu?',
-    'Where will a thousand lanterns drift tonight?',
   ],
   [
     'kunpeng',
@@ -178,8 +156,6 @@ const worlds = [
     'stars',
     'Côn Bằng Du Thiên',
     'Kunpeng in Flight',
-    'Biển mây nâng cánh vượt trùng thiên.',
-    'A sea of clouds lifts vast wings.',
   ],
   [
     'peony',
@@ -193,8 +169,6 @@ const worlds = [
     'blossoms',
     'Dao Trì Xuân Sắc',
     'Peony Spring',
-    'Một đóa vừa nở, cả thung lũng vào xuân.',
-    'One bloom brings spring to the valley.',
   ],
   [
     'sun',
@@ -208,8 +182,6 @@ const worlds = [
     'embers',
     'Kim Ô Nhật Luân',
     'Solar Crow',
-    'Kim Ô rẽ sóng mây, ngày mới sang.',
-    'The sun crow parts the clouds at dawn.',
   ],
   [
     'moon',
@@ -223,8 +195,6 @@ const worlds = [
     'snow',
     'Bạch Trạch Ngân Nguyệt',
     'Bai Ze by Moonlight',
-    'Bên dòng suối bạc, trăng soi bóng linh thú.',
-    'Moonlight silvers the guardian by the stream.',
   ],
   [
     'tortoise',
@@ -238,8 +208,6 @@ const worlds = [
     'leaves',
     'Huyền Vũ Trường Sinh',
     'Evergreen Xuanwu',
-    'Ngàn năm rêu phủ trên lưng thần quy.',
-    'A thousand years of moss cloak the ancient shell.',
   ],
   [
     'thunder',
@@ -253,13 +221,11 @@ const worlds = [
     'stars',
     'Cửu Thiên Lôi Đình',
     'Thunder Above',
-    'Chớp vừa lóe, chín tầng trời chợt gần.',
-    'Lightning draws the nine heavens close.',
   ],
 ];
 module.exports = Object.fromEntries(
-  worlds.map(([id, art, x, y, ink, panel, light, accent, motion, vi, en, verse, poem]) => [
+  worlds.map(([id, art, x, y, ink, panel, light, accent, motion, vi, en]) => [
     id,
-    { art, x, y, ink, panel, light, accent, motion, vi, en, verse, poem },
+    { art, x, y, ink, panel, light, accent, motion, vi, en },
   ]),
 );

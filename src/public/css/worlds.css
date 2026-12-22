@@ -7,6 +7,12 @@ html[data-world]:not([data-world='classic']) {
   --soft: color-mix(in srgb, #c6cbd4 74%, var(--light));
   --line: color-mix(in srgb, var(--light) 34%, transparent);
   --edge: color-mix(in srgb, var(--accent) 51%, transparent);
+  --glass: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--panel) 60%, transparent),
+    color-mix(in srgb, var(--ink) 71%, transparent)
+  );
+  --frost: blur(2px);
   --wash: linear-gradient(
     125deg,
     color-mix(in srgb, var(--panel) 94%, transparent),
@@ -25,7 +31,7 @@ html[data-world]:not([data-world='classic']) {
   color: var(--paper);
 }
 html:not([data-world='classic']) body.inner:before,
-html:not([data-world='classic']) body.inner:has(.realms, .sanctum):before {
+html:not([data-world='classic']) body.inner:has(.realms):before {
   position: fixed;
   opacity: 1;
   z-index: -2;
@@ -33,71 +39,20 @@ html:not([data-world='classic']) body.inner:has(.realms, .sanctum):before {
     linear-gradient(
       180deg,
       var(--shade),
-      color-mix(in srgb, var(--ink) 66%, transparent) 56%,
-      var(--ink)
+      color-mix(in srgb, var(--ink) 42%, transparent) 48%,
+      color-mix(in srgb, var(--ink) 62%, transparent)
     ),
     var(--landscape) var(--focus) / cover;
 }
-html:not([data-world='classic']) body.inner:has(.landscape-caption):before {
+html:not([data-world='classic']) body.inner:has(.sanctum):before {
   background:
     linear-gradient(
-      to bottom,
-      transparent 8%,
-      color-mix(in srgb, var(--ink) 12%, transparent) 18%,
-      var(--shade) 65%,
-      var(--ink)
+      180deg,
+      color-mix(in srgb, var(--ink) 18%, transparent),
+      color-mix(in srgb, var(--ink) 29%, transparent) 58%,
+      color-mix(in srgb, var(--ink) 43%, transparent)
     ),
-    linear-gradient(90deg, var(--shade), transparent 65%),
     var(--landscape) var(--focus) / cover;
-}
-.landscape-caption {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: clamp(162px, 15vw, 244px);
-  padding-top: 14px;
-  text-shadow:
-    0 2px 8px #000c,
-    0 0 32px var(--ink);
-}
-[data-world='classic'] .landscape-caption {
-  display: none;
-}
-.landscape-name {
-  font: 600 clamp(34px, 3.1vw, 57px)/1.1 var(--serif);
-  color: var(--paper);
-}
-.landscape-caption p {
-  color: var(--paper);
-  font: 500 clamp(18px, 1.35vw, 24px)/1.35 var(--serif);
-  margin: 9px 0 0;
-  max-width: 32ch;
-}
-.landscape-name:before {
-  content: '';
-  display: block;
-  width: 128px;
-  height: 12px;
-  margin-bottom: 12px;
-  background: linear-gradient(to right, var(--light), var(--accent), transparent);
-  clip-path: polygon(
-    0 50%,
-    5% 0,
-    10% 50%,
-    5% 100%,
-    0 50%,
-    13% 48%,
-    17% 15%,
-    21% 43%,
-    100% 48%,
-    100% 55%,
-    21% 59%,
-    17% 85%,
-    13% 54%
-  );
-}
-html:not([data-world='classic']) .landscape-caption ~ main > .page {
-  margin-top: 14px;
 }
 html:not([data-world='classic']) header {
   background: linear-gradient(
@@ -108,8 +63,8 @@ html:not([data-world='classic']) header {
   );
   box-shadow: 0 7px 24px #0003;
 }
-html:not([data-world='classic'])
-  :is(.panel, .metric, .notice, .realm, dialog, #kiln-gallery, #crest-dialog) {
+html:not([data-world='classic']) :is(.panel, .metric, .notice, .realm),
+html:not([data-world='classic']) :is(dialog, #kiln-gallery, #crest-dialog) {
   background: var(--wash);
   border-color: var(--line);
   box-shadow:
@@ -117,19 +72,42 @@ html:not([data-world='classic'])
     inset 0 0 0 5px color-mix(in srgb, var(--light) 9%, transparent),
     0 8px 22px #0002;
 }
+/* Frost the surface behind the content, leaving the dial, labels and controls sharp. */
+html:not([data-world='classic']) .inner main :is(.panel, .metric, .realm, .sanctum) {
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+html:not([data-world='classic']) .inner main :is(.panel, .metric, .realm) {
+  background: var(--glass);
+  --soft: color-mix(in srgb, var(--light) 21%, #e2e9f0);
+}
+html:not([data-world='classic']) .dates span {
+  color: color-mix(in srgb, var(--soft) 78%, var(--ink));
+}
+html:not([data-world='classic']) .inner :is(.panel, .metric, .dial, .realm) {
+  text-shadow: 0 1px 4px #000a;
+}
+html:not([data-world='classic']) .inner :is(.gold, .choice, .clock-switch, .realm-tag) {
+  text-shadow: none;
+}
 html:not([data-world='classic']) .sanctum {
-  background: radial-gradient(
-    ellipse at 17% 47%,
-    color-mix(in srgb, var(--panel) 59%, transparent),
-    var(--ink) 48%
+  --art-fade: linear-gradient(90deg, transparent 1%, #000 45%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--panel) 33%, transparent) 19%,
+    color-mix(in srgb, var(--ink) 66%, transparent) 43% 69%,
+    color-mix(in srgb, var(--ink) 42%, transparent)
   );
   border-color: var(--edge);
   box-shadow: 0 18px 50px #0004;
 }
+/* Fade the edge of the painting and its matching particle canvas together. */
 html:not([data-world='classic']) .sanctum:before {
-  background:
-    linear-gradient(90deg, transparent 32%, var(--ink) 65%, var(--shade) 70%, transparent 79%),
-    linear-gradient(0deg, var(--shade), transparent 27%);
+  background: none;
+}
+html:not([data-world='classic']) .sanctum > :is(.realm-art, .realm-air) {
+  -webkit-mask-image: var(--art-fade);
+  mask-image: var(--art-fade);
 }
 html:not([data-world='classic']) .sanctum:after {
   content: '';
@@ -599,24 +577,18 @@ body:has(#world-trial:not([hidden])) {
   html:not([data-world='classic']) nav.open {
     background: var(--ink);
   }
-  html:not([data-world='classic']) .sanctum:before {
-    background: linear-gradient(
-      90deg,
-      transparent 32%,
-      var(--ink) 68%,
-      var(--shade) 73%,
-      transparent 82%
-    );
-  }
 }
 @media (max-width: 920px) {
   .world-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  html:not([data-world='classic']) .sanctum:before {
-    background:
-      linear-gradient(90deg, transparent 30%, var(--ink) 43%, transparent 57%),
-      linear-gradient(0deg, var(--ink) 36%, transparent 53%);
+  html:not([data-world='classic']) .sanctum {
+    --art-fade: radial-gradient(ellipse 100% 100% at 100% 0%, #000 63%, transparent 100%);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 35%, transparent) 43%,
+      color-mix(in srgb, var(--ink) 69%, transparent) 70%
+    );
   }
 }
 @media (max-width: 700px) {
@@ -626,18 +598,8 @@ body:has(#world-trial:not([hidden])) {
   .theme-trigger {
     padding: 2px;
   }
-  .landscape-caption {
-    min-height: 160px;
-  }
-  .landscape-name {
-    font-size: clamp(26px, 6vw, 36px);
-  }
-  .landscape-caption p {
-    font-size: 17px;
-    max-width: 24ch;
-  }
-  html:not([data-world='classic']) .sanctum:before {
-    background: linear-gradient(0deg, var(--ink), transparent 28%);
+  html:not([data-world='classic']) .sanctum {
+    --art-fade: linear-gradient(0deg, transparent, #000 27%);
   }
   .world-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -698,12 +660,6 @@ body:has(#world-trial:not([hidden])) {
   .world-grid button {
     min-height: 112px;
   }
-  html:not([data-world='classic']) body.inner:has(.landscape-caption):before {
-    background:
-      linear-gradient(90deg, var(--shade), transparent 95%),
-      linear-gradient(transparent 12%, var(--shade) 45%, var(--ink)),
-      var(--landscape) var(--focus) / cover;
-  }
 }
 @media (max-width: 435px) {
   .theme-trigger {
@@ -718,5 +674,12 @@ body:has(#world-trial:not([hidden])) {
   .world-grid img,
   .theme-trigger svg {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html:not([data-world='classic']) .inner main :is(.sanctum, .panel, .metric, .realm) {
+    background: var(--ink);
+    --frost: none;
   }
 }

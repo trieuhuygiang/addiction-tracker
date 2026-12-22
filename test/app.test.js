@@ -267,7 +267,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       const images = new Set();
       for (const [theme, info] of Object.entries(catalog)) {
         if (theme === 'classic') continue;
-        assert.ok(info.vi && info.en && info.verse && info.poem);
+        assert.ok(info.vi && info.en);
         for (const dir of ['small', 'paintings']) {
           assert.ok(
             fs.existsSync(path.join(__dirname, '../src/public/sect', dir, info.art + '.webp')),
@@ -278,7 +278,9 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
           account: '1',
           theme,
         });
-        assert.ok((await send('/dashboard')).includes('data-world="' + theme + '"'));
+        const dashboard = await send('/dashboard');
+        assert.doesNotMatch(dashboard, /landscape-caption|landscape-name|data-verse=/);
+        assert.ok(dashboard.includes('data-world="' + theme + '"'));
       }
       assert.equal(images.size, 16);
       await send(route, { account: 2, theme: 'fox' }, 409);

@@ -1,4 +1,8 @@
-# Lưu Tinh Thánh Tông v8.3.0 · Mười sáu tiên cảnh
+# Lưu Tinh Thánh Tông v8.3.2 · Mười sáu tiên cảnh
+
+Bản 8.3.2 làm nền khung đồng hồ, điểm danh, nhật ký, lịch và thống kê trong hơn trên 16 giao diện tiên cảnh. Giao diện Nguyên bản giữ nguyên. Trình duyệt hỗ trợ tùy chọn giảm độ trong suốt sẽ dùng nền đặc khi bật tùy chọn này.
+
+Bản 8.3.1 bỏ tên cảnh, câu thơ và đường trang trí phía trên đồng hồ. Cả 16 giao diện dùng cùng bố cục Đạo tràng với Nguyên bản. Tên cảnh vẫn hiển thị trong phần chọn giao diện.
 
 Bản 8.3.0 thêm 16 giao diện và giữ tùy chọn Nguyên bản. Sau khi đăng nhập, chọn chiếc quạt trên thanh điều hướng hoặc mục Giao diện ở cuối trang. Trên điện thoại, mở thực đơn rồi chọn Giao diện. Nhấn vào một bức tranh để thử, dùng hai mũi tên để chuyển cảnh. Nhấn Lưu để áp dụng cho tài khoản hoặc Hủy để trở lại giao diện trước. Bạn có thể đổi giao diện khi đang viết nhật ký. Trên máy khác, đăng nhập cùng tài khoản hoặc tải lại trang đang mở để thấy thay đổi.
 
@@ -18,7 +22,7 @@ npm run setup
 
 Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
 
-## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0 hoặc v8.2.0
+## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0, v8.2.0, v8.3.0 hoặc v8.3.1
 
 1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
 2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.

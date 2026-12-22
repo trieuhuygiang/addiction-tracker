@@ -46,12 +46,6 @@
 </header>
 <% if(user){ %>
   <div class="world-weather" aria-hidden="true"></div>
-  <% if(route==='/dashboard'){ const w=landscapes[user.site_theme]; %>
-    <div class="wrap landscape-caption">
-      <div class="landscape-name"><%=en?w.en:w.vi%></div>
-      <p><%=en?w.poem:w.verse%></p>
-    </div>
-  <% } %>
 <% } %>
 <main>
 <% if(notice){ %><p class="notice wrap" role="status"><%=tr(notice)%></p><% } %>

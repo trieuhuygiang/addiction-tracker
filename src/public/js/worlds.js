@@ -6,7 +6,6 @@
   const trial = get('world-trial');
   const choices = [...picker.querySelectorAll('[data-pick]')];
   const buttons = [...document.querySelectorAll('[data-world-open]')];
-  const caption = document.querySelector('.landscape-caption');
   const weather = document.querySelector('.world-weather');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const account = picker.dataset.account;
@@ -36,10 +35,6 @@
     const b = choice(key);
     selected = key;
     root.dataset.world = key;
-    if (caption) {
-      caption.querySelector('.landscape-name').textContent = name(b);
-      caption.querySelector('p').textContent = b.dataset.verse;
-    }
     get('trial-name').textContent = name(b);
     get('world-error').textContent = '';
     get('world-notice').textContent = '';

@@ -273,3 +273,27 @@ if (memberFilter) {
         : 'Không tìm thấy tài khoản';
   };
 }
+
+// The one-minute practice lives with the personal reminders. No server rewards.
+const minuteButton = find('#minute');
+if (minuteButton) {
+  const output = find('#still-time');
+  let interval;
+  function finishMinute(done) {
+    clearInterval(interval);
+    minuteButton.disabled = false;
+    output.textContent = done ? (isEnglish ? 'Complete' : 'Hoàn tất') : '';
+  }
+  find('#peace').addEventListener('close', () => finishMinute(false));
+  minuteButton.onclick = () => {
+    minuteButton.disabled = true;
+    const end = performance.now() + 60000;
+    function tick() {
+      const s = Math.ceil((end - performance.now()) / 1000);
+      if (s <= 0) return finishMinute(true);
+      output.textContent = s === 60 ? '01:00' : '00:' + String(s).padStart(2, '0');
+    }
+    tick();
+    interval = setInterval(tick, 250);
+  };
+}

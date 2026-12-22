@@ -7,7 +7,6 @@ router.get(['/dashboard', '/summary'], async (req, res) => {
     'SELECT date,had_leakage,failure_level,note FROM entries WHERE user_id=$1 ORDER BY date DESC',
     [req.user.id],
   );
-  if (req.path === '/dashboard') await require('../sect/world').run(req.user, res.locals.zone, {}, true);
   const summary = req.path === '/summary';
   const best = summary
     ? await db.one('SELECT MAX(duration_seconds) AS best FROM clock_history WHERE user_id=$1', [
@@ -37,7 +36,7 @@ router.post(['/entries', '/entries/quick'], async (req, res) => {
   if (!/^[012]$/.test(String(req.body.failureLevel))) return res.fail('Hãy chọn trạng thái.');
   const code = Number(req.body.failureLevel),
     quick = req.path === '/entries/quick';
-  // Keep the automatic marker stable so changing language never earns a writing reward.
+  // Keep the automatic marker stable across language changes.
   let note = req.body.note;
   const automatic = 'Tự động ghi nhận';
   if (!quick && res.locals.en && note === res.locals.tr(automatic)) {
@@ -53,8 +52,6 @@ router.post(['/entries', '/entries/quick'], async (req, res) => {
     had_leakage=$3,failure_level=$4,updated_at=NOW()${quick ? '' : ',note=$5'}`,
     [req.user.id, day, code > 0, code, note || null],
   );
-  if (day === res.locals.today)
-    await require('../sect/world').run(req.user, res.locals.zone, { fresh: true }, true);
   res.go(quick ? '/dashboard' : '/entries/' + day, 'Đã lưu ghi chép.');
 });
 router.post('/entries/:id/delete', async (req, res) => {

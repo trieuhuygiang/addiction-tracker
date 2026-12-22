@@ -1,0 +1,626 @@
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-400-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-400-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/eb-garamond/eb-garamond-vietnamese-500-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-500-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/eb-garamond/eb-garamond-vietnamese-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --gold: #f3d69b;
+  --line: #edcb8557;
+  --silk: #ffefd0;
+  --ink: #061926;
+  --serif: 'EB Garamond', Georgia, serif;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--silk);
+  font:
+    15px 'Be Vietnam Pro',
+    sans-serif;
+  background: #05131e;
+}
+#viewer,
+#stage,
+#plane,
+#air,
+picture,
+#painting,
+#old,
+.controls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#viewer {
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #183441, #04121c);
+  user-select: none;
+}
+#stage {
+  overflow: hidden;
+  touch-action: none;
+  outline-offset: -3px;
+}
+#plane {
+  transform-origin: 0 0;
+}
+#painting,
+#old {
+  pointer-events: none;
+  display: block;
+}
+#old {
+  z-index: 1;
+  object-fit: contain;
+  transition: opacity 1.5s ease;
+  background: #04131f;
+}
+#air {
+  pointer-events: none;
+}
+#hover,
+#status {
+  position: fixed;
+  pointer-events: none;
+  background: #071d2aec;
+  color: var(--silk);
+  font: 500 21px var(--serif);
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+#status {
+  left: 50%;
+  top: 12%;
+  transform: translateX(-50%);
+  font: inherit;
+}
+#status:empty,
+[hidden] {
+  display: none !important;
+}
+button,
+a {
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  padding: 0 13px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  transition:
+    color 0.2s,
+    background 0.2s;
+  white-space: nowrap;
+}
+button:hover,
+a:hover,
+button[aria-pressed='true'] {
+  color: var(--gold);
+  background: #ffebb010;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 2px solid #ffe9ad;
+  outline-offset: 1px;
+}
+.controls {
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.controls > * {
+  pointer-events: auto;
+}
+.asleep .controls:not(:focus-within),
+.asleep #pause {
+  opacity: 0;
+}
+.asleep .controls:not(:focus-within) > *,
+.asleep #pause {
+  pointer-events: none;
+}
+@media (max-width: 360px) {
+  #viewer #bar > * {
+    padding: 0 3px;
+  }
+  #viewer #bar {
+    font-size: 11px;
+  }
+  #viewer #browse {
+    font-size: 16px;
+  }
+}
+.asleep #stage {
+  cursor: none !important;
+}
+#bar,
+#zoom,
+#pause {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  background: linear-gradient(#102f3ef2, #061725f5);
+  box-shadow:
+    inset 0 0 0 3px #071b26,
+    inset 0 0 0 4px #d2af641f,
+    0 7px 22px #00122654;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffe4a895;
+  border-radius: 6px;
+  padding: 4px 8px;
+  gap: 3px;
+  font-size: 14px;
+}
+#bar,
+#pause {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#bar:before,
+#bar:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: #e9cc88;
+  position: absolute;
+  left: -4px;
+  box-shadow: 0 0 0 2px #142b32;
+}
+#bar:after {
+  left: auto;
+  right: -4px;
+}
+#browse {
+  font: 600 23px var(--serif);
+  color: var(--gold);
+  gap: 7px;
+}
+#browse img {
+  width: 29px;
+  height: 29px;
+}
+#browse:before,
+#browse:after {
+  content: '';
+  width: 1px;
+  height: 25px;
+  background: linear-gradient(transparent, #dfbf80, transparent);
+  margin: 0 6px;
+}
+#zoom {
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+}
+#zoom #in,
+#zoom #out {
+  font-size: 22px;
+  padding: 0 10px;
+}
+.edge {
+  position: absolute;
+  top: 46%;
+  background: #0318269e;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.edge:hover {
+  background: #031826df;
+}
+.edge svg {
+  width: 25px;
+}
+#prev {
+  left: 2%;
+  transform: rotate(180deg);
+}
+#next {
+  right: 2%;
+}
+dialog {
+  padding: 0;
+  color: inherit;
+  max-width: none;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #01111e55;
+}
+#collection {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-height: 96dvh;
+  margin: 0;
+  background: linear-gradient(105deg, #092939f7, #071725fa 52%, #102c35fa);
+  border: none;
+  border-top: 1px solid var(--gold);
+  box-shadow:
+    inset 0 5px 0 #0b1a22,
+    inset 0 6px 0 var(--line),
+    0 -12px 54px #07141f33;
+}
+#collection section {
+  padding: 22px 0 max(12px, env(safe-area-inset-bottom));
+  max-width: 2000px;
+  margin: auto;
+}
+.heading,
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto clamp(18px, 4.5vw, 84px);
+}
+h1,
+h2 {
+  font: 500 36px/1.1 var(--serif);
+  color: var(--gold);
+  margin: 0;
+}
+.tabs {
+  display: flex;
+  gap: 12px;
+}
+.tabs button {
+  border-bottom: 1px solid transparent;
+}
+.tabs button[aria-pressed='true'] {
+  border-bottom-color: var(--gold);
+  background: linear-gradient(transparent, #ebc98214);
+}
+.close,
+#left,
+#right {
+  font: 400 32px var(--serif);
+  color: var(--gold);
+}
+#row {
+  display: grid;
+  grid-template-columns: 4.5% 91% 4.5%;
+  align-items: center;
+}
+#left,
+#right {
+  font-size: 46px;
+  padding: 0;
+  height: 80%;
+}
+#silk {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 16px 3px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #e6c47d66 transparent;
+}
+.tile {
+  position: relative;
+  flex: none;
+  display: block;
+  padding: 0;
+  width: clamp(210px, 20vw, 360px);
+  height: auto;
+  scroll-snap-align: start;
+  text-align: left;
+}
+.tile:hover {
+  background: none;
+}
+.tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border: 1px solid #deb97587;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+}
+.tile:is(:hover, [aria-current='true']) img {
+  outline-color: var(--gold);
+}
+.tile span {
+  display: block;
+  font: 500 22px/1.2 var(--serif);
+  margin: 12px 0 3px;
+  white-space: normal;
+}
+.tile small,
+#count,
+.panel small {
+  font-size: 12px;
+  color: #a4bbc0;
+  letter-spacing: 0.03em;
+}
+.foot {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-size: 14px;
+}
+.foot button {
+  padding: 0;
+  color: var(--gold);
+}
+.panel {
+  width: min(410px, 92vw);
+  padding: 38px 30px 25px;
+  text-align: center;
+  background: linear-gradient(140deg, #133743fa, #051827fc);
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--line);
+  outline-offset: -7px;
+  border-radius: 5px;
+  max-height: 94dvh;
+}
+.panel h2 {
+  font-size: 32px;
+  margin: 10px 0 15px;
+}
+.panel p {
+  line-height: 1.8;
+  font: italic 23px/1.5 var(--serif);
+  margin: 20px 0;
+}
+.panel .close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.panel button:not(.close) {
+  color: var(--gold);
+  white-space: normal;
+}
+.panel .gold {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  border-bottom: 1px solid var(--line);
+}
+.item label {
+  flex: 1;
+  text-align: left;
+  line-height: 46px;
+}
+input {
+  accent-color: var(--gold);
+  width: 19px;
+  height: 19px;
+}
+.language-switch span + span {
+  display: none;
+}
+.panel output {
+  display: block;
+  color: #96e7d5;
+  font-size: 14px;
+  margin-top: 8px;
+}
+@media (max-width: 850px) {
+  #bar {
+    font-size: 13px;
+    gap: 0;
+    padding: 3px 6px;
+  }
+  #bar > * {
+    padding: 0 7px;
+  }
+  #browse {
+    font-size: 20px;
+    gap: 3px;
+  }
+  #browse:before,
+  #browse:after {
+    margin: 0 2px;
+  }
+  #browse img {
+    width: 24px;
+    height: 24px;
+  }
+  .tile {
+    width: clamp(190px, 52vw, 270px);
+  }
+  #row {
+    grid-template-columns: 7% 86% 7%;
+  }
+  .heading h1 {
+    font-size: 26px;
+  }
+  .tabs {
+    gap: 3px;
+  }
+  .tabs button {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  .close {
+    padding: 0 6px;
+  }
+  #left,
+  #right {
+    font-size: 34px;
+  }
+}
+@media (max-width: 410px) {
+  #bar {
+    font-size: 12px;
+  }
+  #bar > * {
+    padding: 0 5px;
+  }
+  #browse {
+    font-size: 18px;
+  }
+  #browse img {
+    display: none;
+  }
+  #count {
+    font-size: 11px;
+  }
+  .tile span {
+    font-size: 20px;
+  }
+}
+@media (max-height: 520px) {
+  .tile {
+    width: clamp(160px, 48vh, 230px);
+  }
+  #collection section {
+    padding: 10px 0 2px;
+  }
+  #silk {
+    padding: 7px 4px;
+  }
+  .tile span {
+    margin: 6px 0 0;
+    font-size: 19px;
+  }
+  .foot {
+    padding-top: 0;
+  }
+  #bar {
+    bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

@@ -1,52 +1,39 @@
-# Lưu Tinh Thánh Tông v7.3.5
+# Lưu Tinh Thánh Tông v8.0.0 · Vạn Sơn Quy Tông
 
-Bản 7.3.4 có 29 huy hiệu cảnh giới. Hợp Thể có huy hiệu Song Khí Hợp Châu, tranh mới và dị tượng hai dòng linh khí kết châu. Nhấn huy hiệu ngay trước tên cảnh giới ở Đạo tràng để xem hình lớn và đọc ý nghĩa. Trong mục Cảnh giới, mở từng tranh để xem huy hiệu kèm lời giải bằng ngôn ngữ của tài khoản.
+## Cài đặt trên Windows hoặc Ubuntu
 
-Bản 7.3.3 sử dụng huy hiệu Tịnh Tâm Liên trên thanh điều hướng máy tính, điện thoại và thẻ trình duyệt.
-
-Bản 7.3.2 giữ nguyên tranh Vân Hải và thay bốn tranh còn lại ở đầu trang bằng bản vẽ mới 1.942 × 809 px. Từng tranh được tải khi chọn. Các ảnh bìa nhỏ trong Công pháp vẫn dùng tệp riêng.
-
-Thanh điều hướng luôn hiển thị ở đầu màn hình khi cuộn trang. Trên màn hình nhỏ, nhấn nút trình đơn để mở danh sách và vuốt trong danh sách để xem các mục cuối. Bản đồ Tông Môn giữ giao diện toàn màn hình.
-
-Website và tên tông môn mặc định trên bản đồ hiển thị **Lưu Tinh Thánh Tông** khi dùng tiếng Việt và **Sect of the Pure Heart** khi dùng tiếng Anh. Tên riêng do quản trị viên đặt và thông báo của tông môn được giữ nguyên.
-
-## Chuyển ngôn ngữ
-
-- Chọn **English** hoặc **Tiếng Việt** trên thanh đầu trang. Trên điện thoại, nút này hiển thị **EN** hoặc **VI**. Trong bản đồ, vào **Tông Môn → Thiết lập**.
-- Khi đã đăng nhập, ngôn ngữ được lưu riêng cho tài khoản trên máy chủ. Các tab đã mở nhận thay đổi khi tải lại trang. Tài khoản cũ mặc định dùng tiếng Việt đến khi bạn đổi.
-- Khi chưa đăng nhập, lựa chọn chỉ áp dụng trên trình duyệt hiện tại. Tài khoản mới đăng ký sẽ dùng ngôn ngữ đó. Khi đăng nhập vào tài khoản đã có, website sẽ dùng cài đặt của tài khoản.
-- Tên riêng, nhật ký, công pháp và thông báo do thành viên soạn vẫn giữ nguyên văn. Khi nâng cấp, máy chủ tự thêm cột `users.language` vào cơ sở dữ liệu.
-
-## Sect of the Pure Heart
-
-Select **English** in the header, or **EN** on mobile. On the map, open **Sect → Settings**. To return to Vietnamese, select **Tiếng Việt** or **VI**. Once you sign in, the site remembers your choice across devices. Refresh any open tabs to see the change. Before sign-in, the choice applies to this browser and any new account you register here. Existing accounts keep their own preference. Your entries, custom techniques and announcements stay in their original language.
-
-## Cập nhật trên Ubuntu
-
-Nếu đang dùng bản cũ, dừng máy chủ bằng Ctrl+C, sao lưu dữ liệu và đặt tệp ZIP mới ngay trong thư mục đang chứa `package.json`. Chạy lệnh sau trong thư mục đó.
-
-```sh
-unzip -o Luu-Tinh-Thanh-Tong-v7.3.5.zip && npm run setup
-```
-
-Khi nâng cấp từ v6 hoặc v7, giữ nguyên thư mục dự án, tệp cấu hình và cơ sở dữ liệu. Nếu đã giải nén đè, chỉ cần chạy `npm run setup`. Bản này giải nén trực tiếp vào thư mục hiện tại. Các tệp mã nguồn cùng tên sẽ được thay thế. Thư mục `data/` và tệp `.env` của bạn được giữ nguyên. Nếu từng tự sửa mã nguồn, hãy sao lưu các thay đổi riêng trước khi cập nhật.
-
-## Chạy trên máy cá nhân
-
-Cài Node.js 22 trở lên kèm npm. Giải nén, mở Terminal hoặc PowerShell trong thư mục có `package.json` và chạy một lệnh.
+Cài Node.js 22 trở lên có npm. Cần mạng khi npm tải các gói lần đầu. Giải nén vào thư mục riêng. Trong PowerShell hoặc Terminal, mở thư mục chứa package.json rồi chạy
 
 ```sh
 npm run setup
 ```
 
-Lần đầu cần Internet để cài thư viện. Mở [http://127.0.0.1:3000](http://127.0.0.1:3000) khi địa chỉ hiện trong Terminal. Chọn **Bắt đầu tu luyện** để đăng ký, rồi **Bắt đầu đếm** trong Đạo tràng. Giữ cửa sổ Terminal mở khi dùng web.
+Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
 
-Lệnh trên cài đúng phiên bản thư viện trong tệp khóa, tạo cơ sở dữ liệu PGlite và khóa phiên trên máy, cập nhật các bảng còn thiếu rồi chạy máy chủ. Không cần tạo tệp cấu hình khi cài mới trên máy cá nhân. Hình ảnh và phông chữ được phục vụ từ máy chủ của bạn.
+## Nâng cấp từ v7.3.5
 
-- Dừng bằng Ctrl+C. Lần sau chạy nhanh bằng `npm start` hoặc dùng lại `npm run setup` sau khi đã dừng.
-- Dữ liệu cục bộ nằm trong `data/`. Dừng máy chủ trước khi sao lưu toàn bộ thư mục này. Chỉ chạy một tiến trình cho mỗi thư mục dữ liệu.
-- Nếu cổng 3000 đang được dùng, tạo tệp `.env` cùng cấp với `package.json` và thêm dòng `PORT=3100`. Mở địa chỉ được in ra sau khi chạy.
-- Nếu PowerShell chặn tệp npm.ps1, dùng `npm.cmd run setup` trong cùng thư mục.
+1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
+2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.
+3. Giải nén ZIP v8 vào một thư mục mới. Chép .env và bản sao thư mục data cũ sang đúng vị trí nếu dùng dữ liệu cục bộ. Nếu dùng DATA_DIR riêng, kiểm tra đường dẫn thực tế. Với PostgreSQL, giữ kết nối và SESSION_SECRET cũ. Không chép node_modules từ máy khác.
+4. Chạy npm run setup trong thư mục v8. Cơ sở dữ liệu tự thêm users.gallery_home với giá trị mặc định 0 cho đại cảnh. Tài khoản, nhật ký, đồng hồ, tên tông môn và các bảng lưu lịch sử trò chơi được giữ lại. Các thao tác cũ tại /api/tong-mon trả về HTTP 410 cho phiên đã đăng nhập. Đóng các thẻ v7 đang mở.
+5. Kiểm tra bằng tài khoản cũ, xem nhật ký, bộ đếm và chọn một tranh. Đăng nhập lại ở thiết bị khác để kiểm tra. Nếu dùng PM2, kiểm tra rằng cấu hình trỏ đến src/server.js và thư mục làm việc của v8 trước khi chạy lại.
+
+## Khôi phục
+
+Dừng v8 và sao lưu dữ liệu phát sinh từ sau khi nâng cấp. Chạy lại đúng mã nguồn v7.3.5 cùng .env và bản sao lưu trước nâng cấp. Dùng thư mục data dự phòng riêng hoặc khôi phục bản pg_dump vào một cơ sở dữ liệu riêng rồi đặt lại kết nối. Các bản ghi mới sau thời điểm sao lưu sẽ không có trong bản sao cũ. Không xóa hoặc ghi đè dữ liệu v8 khi chưa kiểm tra xong.
+
+## Tông Môn
+
+- Mở Tông Môn ở cuối thanh điều hướng. Di chuột, chạm hoặc dùng bàn phím để hiện lại điều khiển. Những nơi có thể ghé thăm sẽ hiện tên khi rê chuột. Dùng Họa Các để xem toàn bộ tranh.
+- Nhấn G để mở Họa Các. Chọn Sơn Hà hoặc Thần Thú, kéo ngang cuộn tranh. Chọn Du cảnh để tự chuyển sau 12 giây mỗi tranh. Chạm để dừng. Phím Esc đóng bảng hoặc trở về. Khi đang toàn màn hình, trình duyệt có thể dùng lần nhấn Esc đầu tiên để thoát toàn màn hình.
+- Vuốt ngang hoặc dùng phím mũi tên để đổi tranh. Chọn Khung để đổi chế độ hiển thị. Cuộn, chạm hai lần, chụm hai ngón hoặc dùng phím + và − để thu phóng. Khi đang phóng lớn, kéo để xem chi tiết. Phím 0 hiển thị trọn tranh. Nút Lấp đầy có thể cắt mép, nút Trọn tranh khôi phục toàn bộ bố cục.
+- Mở Đề từ để đọc câu thơ hoặc chọn Đặt làm cảnh trở về. Máy chủ lưu riêng cho tài khoản, có hiệu lực khi mở lại Tông Môn. Vào Tùy chọn để khôi phục mặc định, đổi ngôn ngữ, âm thanh, chuyển động hoặc toàn màn hình (khi trình duyệt hỗ trợ). Âm thanh tắt khi vào trang. Chế độ giảm chuyển động của thiết bị và cài đặt tắt hiệu ứng chung được ưu tiên.
+- Ở Đạo tràng, nhấn Tĩnh tâm để đọc lời nhắc hoặc bắt đầu một phút yên tĩnh. Đóng bảng sẽ dừng hẹn giờ. Các hoạt động cá nhân không phát sinh thưởng.
+- Tệp tranh ở src/public/sect/paintings. Số 31 là đại cảnh ngang, 0 là đại cảnh điện thoại, 32 là đại cảnh máy tính bảng. Số 1 đến 17 là các thắng cảnh, 18 là Tử Khí Đông Lai, 19 đến 30 là bộ Thần Thú Du Thiên. Ảnh thu nhỏ nằm trong small. V8 dùng tranh gốc theo độ phân giải có sẵn, không nội suy lên 4K. Đại cảnh sử dụng một lớp Canvas động trên tranh tĩnh. Tranh trong Họa Các giữ nguyên nét vẽ tĩnh.
+
+## English
+
+Open Sect → Gallery to browse Landscapes and Guardians. Press G for the gallery, use arrow keys or swipe to move between paintings, and press 0 to fit. Open Verse to choose your opening view. Options includes language, sound, motion and a reset for the opening view. Artwork, fonts and sound synthesis are local. To upgrade, stop v7, back up your database and .env, extract v8 separately, preserve the database configuration and session secret, and run npm run setup with Node.js 22 or newer.
 
 ## Dùng lại dữ liệu PostgreSQL
 
@@ -55,34 +42,6 @@ Bản ZIP chỉ chứa mã nguồn và tài nguyên. Nếu đã có máy chủ P
 Khi có cấu hình kết nối, ứng dụng dùng PostgreSQL và tự cập nhật cấu trúc bảng khi khởi động. Khi chạy cục bộ mà không có cấu hình này, ứng dụng dùng PGlite riêng. Hai nguồn dữ liệu không tự đồng bộ. Giữ nguyên tên đăng nhập, mật khẩu và dữ liệu hiện có khi nâng cấp. Các phiên cũ cần đăng nhập lại. Nếu còn tài khoản quản trị dùng mật khẩu mặc định của bản cũ, hãy đổi ngay bằng mã khôi phục trước khi mở truy cập.
 
 Khi triển khai bằng Render, đặt `NODE_ENV=production`, `DATABASE_URL` và `SESSION_SECRET` ngẫu nhiên riêng. Đặt `USE_HTTPS=true` sau proxy HTTPS. Lệnh build là `npm ci`, lệnh khởi động là `npm start`. Chế độ production cần PostgreSQL. Tệp `render.yaml` có sẵn cấu hình mẫu. Bản cục bộ mặc định chỉ nghe trên 127.0.0.1.
-
-## Tông Môn v7
-
-Mở **Tông Môn** sau khi đăng nhập. Mỗi cơ sở dữ liệu có một tông môn chung. Tài khoản quản trị hiện có mặc định là Tông Chủ. Nếu chưa có quản trị viên, dừng máy chủ rồi dùng `npm run admin -- TenDangNhap` với tên tài khoản đã đăng ký. Thao tác cấp quyền làm hết hạn phiên của tài khoản đó.
-
-### Một vòng sơn môn
-
-1. Kéo để di chuyển, cuộn chuột hoặc chụm hai ngón để đổi tầm nhìn. Nhấn **Sơn đồ** hoặc phím M để chọn một trong 17 địa điểm. Có thể dùng các phím mũi tên khi bản đồ được chọn. Nhấn **Trở về** hoặc Esc để đóng bảng.
-2. Vào **Nhiệm Vụ Đường** để điểm danh Thanh tịnh, ghi nhật ký và đến **Ngộ Đạo Nhai** tĩnh tâm một phút. Quay lại nhận thưởng nhật khóa sau khi hoàn thành đủ bốn việc. Điểm danh nhanh không ghi đè một ngày đã có nhật ký.
-3. Vào **Linh Dược Viên** để gieo Thanh Chi. Sau 60 giây, thu hoạch rồi mang linh dược đến **Linh Thú Sơn**. Chọn thú hộ sơn hoặc linh thú riêng trước khi cho ăn. Thần thú cần 3 lần cho ăn và 20 linh khí để thành niên, sau đó cần thêm 8 lần cho ăn và 40 linh khí để lên Thái Cổ.
-4. Nhấn vào thần thú đang tuần tra để nghe tiếng kêu. Chọn một trong ba hình thái để xem tranh và thử thần thông. Chỉ hình thái thật đã nuôi mới xuất hiện khi triệu hồi chính thức. Hình xem trước không thay đổi tiến độ.
-5. Chạm vào tên tông môn để xem mốc thăng cấp và xem trước từng cảnh. Chạm thanh tài nguyên để góp linh thạch vào kho. Mỗi linh thạch góp tăng 1 điểm phát triển, mỗi 10 linh thạch góp được 1 công đức. Lệnh đóng góp chuyển ngay tài nguyên vào kho chung.
-6. Dùng **Thiết lập** để bật nhạc, âm thanh, giảm hiệu ứng hoặc ngắm cảnh theo thời khắc và thời tiết. Âm thanh tổng hợp bằng Web Audio bắt đầu sau thao tác đầu tiên. Thời tiết tự động đổi theo từng khoảng 5 phút, ngày đêm theo giờ địa phương. Chọn Tự động ở cả hai mục để trở lại thời gian thực. Xem thử thời tiết chỉ có tác dụng trong trang đang mở.
-
-### Phân quyền và riêng tư
-
-- Quản trị viên có thể bổ nhiệm chín chức vị ở Tông Chủ Đại Điện và cấp quyền điều khiển thần thú. Tông Chủ, Phó Tông Chủ và quản trị viên có thể ban cáo thị, đổi tên, nâng cấp kiến trúc và trận pháp. Tông Chủ, quản trị viên và người được cấp quyền thần thú có thể triệu hồi, đổi và tiến hóa thú chung. Mở khóa bằng kho chung cần cả quyền quản lý lẫn quyền thần thú. Mọi người đều có thể dùng linh dược của mình để nuôi thú chung.
-- Động phủ, linh thú riêng, túi đồ và cài đặt âm thanh của từng người nằm trên máy chủ. Các thiết bị đang mở bản đồ nhận cập nhật định kỳ mỗi 15 giây và khi quay lại thẻ trình duyệt. Nếu có hai giao dịch dùng cùng một phiên bản dữ liệu, máy chủ có thể từ chối thao tác cũ và yêu cầu thử lại.
-- Vạn Tiên Đài chỉ xếp tối đa 100 tài khoản tự ghi danh theo tổng linh thạch đã góp. Chỉ hiện tên đăng nhập và tổng đóng góp. Rút tên ở chính nơi ghi danh. Không công bố nhật ký, chuỗi tu luyện hay lịch sử thất thủ.
-
-### Cách tính thưởng
-
-- Quà khởi đầu mỗi người gồm 180 linh thạch, 40 linh khí, 10 công đức và 2 linh dược. Kho chung khởi đầu với 180 linh thạch. Thanh Long, Bạch Hổ và Chu Tước sẵn có cho cả hai bộ sưu tập.
-- Mỗi ngày vào web nhận 10 linh thạch. Thanh tịnh được 50 linh thạch. Viết nhật ký được 10 công đức. Tĩnh tâm xong được 20 linh khí. Thời điểm trồng cây, tĩnh tâm và tính ngày do máy chủ ghi nhận. Việc tải lại hay xóa rồi ghi lại nhật ký không cấp lại cùng phần thưởng trong ngày.
-- Chuỗi Thanh tịnh tính theo các ngày liên tiếp trong lịch, đến hôm nay hoặc hôm qua nếu hôm nay chưa ghi. Các mốc 7, 30 và 100 ngày được trao một lần mỗi tài khoản, lần lượt nhận 500 linh thạch, 3.000 linh thạch và Ấn Bách Nhật. Các ngày do thành viên tự khai và điểm danh tự động nếu được bật đều ảnh hưởng đến chuỗi.
-- 29 cảnh giới vẫn dùng bộ đếm v6. Độ Kiếp Đài cử hành nghi thức cho tầng đã đạt. Mỗi tầng mới từ tầng 2 có một rương theo thời gian thực đã tích lũy, tối đa một lần mỗi tài khoản. Tua bộ đếm để xem cảnh giới không tạo thêm thời gian xét rương. Khi nâng cấp, mốc xét rương lấy ngày muộn hơn giữa ngày lập tài khoản và thời điểm bắt đầu bộ đếm cũ. Có thể bỏ qua và xem lại dị tượng ở Công Đức Điện.
-- Khi ít nhất 10 người có đủ 30 ngày Thanh tịnh trùng nhau, kết thúc vào ngày chung của máy chủ theo múi giờ America/Los_Angeles, **Tử Khí Đông Lai** kéo dài 24 giờ. Tông môn nhận 300 điểm và thú hộ sơn tăng một hình thái nếu chưa đạt tối đa. Tối đa một lần mỗi ngày chung. Không hiển thị danh sách những người đáp ứng điều kiện.
-
 
 ## Ghi nhớ đăng nhập
 
@@ -117,7 +76,6 @@ Mở **Quản trị → Đăng nhập gần nhất** bằng tài khoản quản 
 
 Trong **Đạo tràng → Đổi mẫu**, chọn **Tiên cảnh** để xem 20 khung mới, **Lò đan** để xem 31 mẫu lò, hoặc **Tất cả** để xem cả 52 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
 
-Trong **Tông Môn → Luyện Đan Các**, chọn một khung để áp dụng ngay. Bạn cũng có thể đổi màu số tại **Chỉnh bộ đếm** trong Đạo tràng.
 
 - Mẫu đồng hồ được lưu theo tài khoản. Khi đăng nhập cùng tài khoản trên máy khác, bạn sẽ thấy mẫu đã chọn. Tải lại trang nếu tab trên máy khác đang mở.
 - Chuyển sang **Mặt tròn** vẫn giữ khung gần nhất. Nhấn tên khung để quay về mẫu cũ.
@@ -136,4 +94,4 @@ In English, open **Sanctuary → Designs → Enchanted** to preview the 20 new d
 
 Sau khi cài thư viện, chạy `npm test`. Bộ kiểm thử dùng thư mục tạm riêng, kiểm tra đăng ký, đăng nhập, ghi chép, lịch, chuỗi ngày, bộ đếm, quyền quản trị, công pháp và mở lại dữ liệu.
 
-Bộ kiểm thử v7 còn kiểm tra phân quyền, đồng bộ, chống cấp trùng, điểm danh, trồng cây, tiến hóa, mốc 100 ngày và Tử Khí Đông Lai trên dữ liệu thử.
+V8 kiểm tra thêm kho tranh, quyền đặt cảnh mở đầu, API đã dừng và việc giữ nguyên dữ liệu cũ.

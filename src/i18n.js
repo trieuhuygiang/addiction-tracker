@@ -1,11 +1,9 @@
 const progress = require('./utils/progress');
 const brands = require('./config/brand');
-const catalog = require('./sect/catalog');
 const kilns = require('./kilns.json');
 const frames = require('./frames.json');
 const { common, map, server } = require('./en.json');
 const english = { ...common, ...map, ...server };
-const mapText = { ...common, ...map };
 const months = Array.from({ length: 12 }, (_, i) =>
   new Date(2000, i, 1).toLocaleString('en-US', { month: 'long' }),
 );
@@ -40,7 +38,6 @@ function pack(language) {
     ...tr({
       ranks: progress.ranks,
       labels: progress.labels,
-      catalog,
       kilns,
       frames,
       designs: { ...frames, ...kilns },
@@ -53,7 +50,7 @@ function localize(res, language) {
   const locale = getLanguage(language);
   Object.assign(res.locals, locale, {
     themes: locale.tr(res.app.locals.themes),
-    clientText: res.req.path.replace(/\/$/, '') === '/tong-mon' ? mapText : common,
+    clientText: common,
   });
   res.set('Content-Language', locale.language);
 }

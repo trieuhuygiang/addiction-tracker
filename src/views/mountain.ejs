@@ -1,26 +1,87 @@
-<%- include('partials/header') %>
-<section id="realm" aria-label="<%=tr("Bản đồ tông môn")%>">
- <canvas id="land" tabindex="0" aria-label="<%=tr("Kéo để đi, cuộn để phóng to. Dùng Sơn đồ để chọn công trình bằng bàn phím.")%>"></canvas>
- <div id="loading"><%=tr("Đang mở sơn môn…")%></div>
- <div id="hud" hidden>
-  <button id="banner" data-go="0"><small id="degree"></small><strong id="title"></strong><span class="gauge"><i id="progress"></i></span></button>
-  <button id="stock" data-go="12"></button>
-  <div id="atmo"></div>
-  <div id="lens"><button data-action="in" aria-label="<%=tr("Phóng to")%>">＋</button><button data-action="fit"><%=tr("Toàn cảnh")%></button><button data-action="out" aria-label="<%=tr("Thu nhỏ")%>">−</button></div>
-  <div id="dock">
-   <a href="/dashboard"><%=tr("Đạo tràng")%></a><button data-go="map"><%=tr("Sơn đồ")%></button>
-   <button data-go="5"><%=tr("Thần thú")%></button><button data-go="10"><%=tr("Nhiệm vụ")%></button><button data-go="15"><%=tr("Động phủ")%></button><button data-go="options"><%=tr("Thiết lập")%></button>
-  </div>
+<!doctype html>
+<html lang="<%=language%>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091d29">
+  <title><%=tr(title)%> · <%=name%></title>
+  <link rel="icon" href="/favicon.svg?v=7.3.3">
+  <link rel="stylesheet" href="/sect/gallery.css?v=8">
+</head>
+<body>
+<% const t=(vi,eng)=>en?eng:vi; %>
+<main id="viewer" aria-label="<%=name%>">
+ <div id="stage" tabindex="0" aria-label="<%=t('Kéo để di chuyển, dùng phím cộng, trừ để thu phóng. Nhấn G để mở Họa Các.','Drag to pan, use plus and minus to zoom. Press G to open the gallery.')%>">
+   <div id="plane">
+     <picture id="initial">
+       <% if(!home){ %><source media="(max-aspect-ratio: 3/5)" srcset="/sect/paintings/0.webp"><source media="(max-aspect-ratio: 21/20)" srcset="/sect/paintings/32.webp"><% } %>
+       <img id="painting" draggable="false" fetchpriority="high" alt="<%=works[home].title%>" src="/sect/paintings/<%=home||31%>.webp">
+     </picture>
+     <canvas id="air" aria-hidden="true"></canvas>
+   </div>
  </div>
- <div id="scout" hidden><span></span> <button data-action="return"><%=tr("Về tông môn")%></button></div>
- <div id="omen" hidden><small></small><strong></strong><button data-action="skip"><%=tr("Bỏ qua")%></button></div>
- <dialog id="sheet" aria-labelledby="heading">
-  <div id="headingBox"><div><small id="subtitle"></small><h2 id="heading"></h2></div><button data-action="back"><%=tr("Trở về")%></button></div>
-  <div id="map-language" hidden><span><%=en?"Language":"Ngôn ngữ"%></span><%- include('partials/language') %></div>
-  <div id="content"></div>
+ <div id="hover" hidden></div>
+ <div class="controls">
+   <div id="zoom" hidden>
+     <button id="done"><%=t("Xong","Done")%></button>
+     <button id="out" aria-label="<%=t('Thu nhỏ','Zoom out')%>">−</button>
+     <button id="fit"><%=t('Trọn tranh','Fit')%></button>
+     <button id="in" aria-label="<%=t('Phóng to','Zoom in')%>">+</button>
+   </div>
+   <div id="bar">
+     <a href="/dashboard" id="exit"><%=tr('Đạo tràng')%></a>
+     <button id="return" hidden><%=t('Trở về','Back')%></button>
+     <button id="browse" aria-haspopup="dialog"><img src="/favicon.svg?v=7.3.3" alt=""><%=t('Họa Các','Gallery')%></button>
+     <button id="info" aria-haspopup="dialog"><%=t('Đề từ','Verse')%></button>
+     <button id="frame" aria-controls="zoom"><%=t('Khung','Zoom')%></button>
+     <button id="prefs" aria-haspopup="dialog"><%=t('Tùy chọn','Options')%></button>
+   </div>
+   <% for(const [id,label] of [['prev',t('Tranh trước','Previous painting')],['next',t('Tranh sau','Next painting')]]){ %>
+   <button id="<%=id%>" class="edge" aria-label="<%=label%>" hidden><svg viewBox="0 0 40 58" aria-hidden="true"><path d="M8 9L30 29 8 49 M2 29H30" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+   <% } %>
+ </div>
+ <button id="pause" hidden><%=t('Tạm dừng','Pause')%></button>
+ <dialog id="collection" aria-labelledby="galleryTitle">
+  <section>
+    <div class="heading">
+      <h1 id="galleryTitle"><%=t('Họa Các','Gallery')%></h1>
+      <div class="tabs">
+        <button id="mountains"><%=t('Sơn Hà','Landscapes')%></button>
+        <button id="beasts"><%=t('Thần Thú','Guardians')%></button>
+      </div>
+      <button class="close" aria-label="<%=t('Đóng','Close')%>">×</button>
+    </div>
+    <div id="row" aria-label="<%=t('Bộ tranh','Paintings')%>">
+      <button id="left" aria-label="<%=t('Cuộn về trước','Scroll left')%>">‹</button>
+      <div id="silk"></div>
+      <button id="right" aria-label="<%=t('Cuộn về sau','Scroll right')%>">›</button>
+    </div>
+    <div class="foot">
+      <button id="panorama"><%=t('Toàn cảnh','Panorama')%></button>
+      <span id="count"></span>
+      <button id="tour"><%=t('Du cảnh','Slideshow')%></button>
+    </div>
+  </section>
  </dialog>
- <div id="toast" role="status" hidden></div>
-</section>
-<script type="application/json" id="atlas"><%- JSON.stringify({...catalog,ranks,kilns,frames,motion,account:user.id,thresholds:ranks.map((r,i)=>catalog.tier(i))}).replace(/</g,'\\u003c') %></script>
-<script type="module" src="/sect/game.js?v=7.3.4"></script>
-<%- include('partials/footer') %>
+ <dialog id="verse" class="panel" aria-labelledby="workTitle">
+    <button class="close" aria-label="<%=tr('Đóng')%>">×</button>
+    <small id="place"></small><h2 id="workTitle"></h2><p id="poem"></p>
+    <button class="gold" id="save"><%=t('Đặt làm cảnh trở về','Set as my opening view')%></button>
+    <output id="notice"></output>
+ </dialog>
+ <dialog id="options" class="panel" aria-labelledby="optionsTitle">
+    <button class="close" aria-label="<%=tr('Đóng')%>">×</button>
+    <h2 id="optionsTitle"><%=t('Tùy chọn','Options')%></h2>
+    <div class="item"><label for="sound"><%=t('Âm thanh thiên nhiên','Nature sounds')%></label><input type="checkbox" id="sound"></div>
+    <div class="item"><label for="reduce"><%=t('Giảm chuyển động','Reduce motion')%></label><input type="checkbox" id="reduce"></div>
+    <div class="item"><label for="shadow"><%=t('Bóng thần thú','Distant guardian')%></label><input type="checkbox" id="shadow" checked></div>
+    <div class="item"><span><%=t('Ngôn ngữ','Language')%></span><%- include('partials/language') %></div>
+    <button id="fullscreen"><%=t('Toàn màn hình','Full screen')%></button>
+    <button id="restore"><%=t('Khôi phục cảnh mở đầu mặc định','Restore default opening view')%></button>
+    <output id="result"></output>
+ </dialog>
+ <div role="status" id="status"></div>
+</main>
+<script type="application/json" id="art-data"><%- JSON.stringify({home,works,account:user.id,motion}).replace(/</g,'\\u003c') %></script>
+<script type="module" src="/sect/gallery.js?v=8"></script>
+</body></html>

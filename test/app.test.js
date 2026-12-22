@@ -334,7 +334,10 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   await t.test('Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng', async () => {
     const html = await send('/dashboard');
     assert.equal(html.match(/href="\/admin"/g)?.length, 1);
-    assert.match(html, /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/);
+    assert.match(
+      html,
+      /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/,
+    );
     assert.doesNotMatch(await send('/admin'), /minlength=/);
   });
 
@@ -418,178 +421,85 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     username,
   ]);
   await send('/login', { username, password: 'old-password' });
-  await t.test('Tông môn · đồng bộ, phân quyền, chống cấp trùng, nâng cấp và dị tượng', async (t) => {
-    assert.match(await send('/tong-mon'), /id="land"/);
-    assert.match(await send('/dashboard'), /href="\/tong-mon"/);
-    await send('/api/tong-mon/members', null, 403);
-    let state;
-    const payload = (act, fields = {}) => ({
-      act,
-      account: state?.me.account,
-      version: state?.me.version,
-      worldVersion: state?.world.version,
-      ...fields,
+  await t.test('V8 · ngừng kinh tế, giữ dữ liệu cũ, tách cảnh mở đầu theo tài khoản', async () => {
+    const uid = (await db.one('SELECT id FROM users WHERE username=$1', [username])).id;
+    assert.deepEqual(await db.rows('SELECT * FROM cultivation_awards'), []);
+    assert.deepEqual(await db.rows('SELECT * FROM disciples'), []);
+    await db.query('INSERT INTO disciples(uid,data) VALUES($1,$2)', [
+      uid,
+      JSON.stringify({ stones: 807, den: 3 }),
+    ]);
+    await db.query("INSERT INTO cultivation_awards(uid,token) VALUES($1,'legacy')", [uid]);
+    await db.query('UPDATE mountain SET data=$1 WHERE id=1', [
+      JSON.stringify({ name: 'Tịnh Sơn', xp: 243, treasury: 820 }),
+    ]);
+    const snapshot = async () =>
+      Promise.all(
+        ['disciples', 'cultivation_awards', 'mountain'].map((table) =>
+          db.rows('SELECT * FROM ' + table),
+        ),
+      );
+    const before = await snapshot();
+    const state = async () => {
+      const page = await send('/tong-mon');
+      assert.match(page, /Tịnh Sơn/);
+      assert.doesNotMatch(page, /api\/tong-mon|game\.js|linh thạch/i);
+      return JSON.parse(page.split('id="art-data">')[1].split('</script>')[0]);
+    };
+    const initial = await state();
+    assert.equal(initial.home, 0);
+    assert.equal(initial.works.length, 31);
+    assert.equal(initial.works[30].title, 'Đế Thính');
+    assert.match(await send('/dashboard'), /id="minute"/);
+    await send('/entries', {
+      date: getTodayString('Asia/Ho_Chi_Minh'),
+      failureLevel: 0,
+      note: 'Trà sớm',
     });
-    async function post(body, status = 200) {
-      const r = await fetch('http://127.0.0.1:' + server.address().port + '/api/tong-mon', {
+    await send('/api/tong-mon/board', null, 410);
+    await send('/api/tong-mon/members', null, 410);
+    async function post(path, body, status) {
+      const r = await fetch('http://127.0.0.1:' + server.address().port + path, {
         method: 'POST',
-        headers: {
-          cookie: cookie + '; timezone=Asia%2FHo_Chi_Minh',
-          'content-type': 'application/json',
-        },
+        headers: { cookie, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const result = await r.text();
-      assert.equal(r.status, status, body.act + ' ' + result.slice(0, 150));
-      if (r.ok) state = JSON.parse(result);
-      return JSON.parse(result);
+      assert.equal(r.status, status);
     }
-    const act = (name, fields, status) => post(payload(name, fields), status);
-    await act('visit');
-    assert.equal(state.world.name, 'Lưu Tinh Thánh Tông');
-    const uid = state.me.account;
-    assert.equal(state.me.stones, 190);
-    const readVersion = state.me.version;
-    await act('visit');
-    assert.equal(state.me.stones, 190);
-    assert.equal(state.me.version, readVersion);
-    assert.equal(state.me.listed, false);
-    await act('office', { uid, index: 0, guardian: true }, 403);
-    await act('call', { index: 1 }, 403);
-    await act('build', { index: 0 }, 403);
-    await act('edit', { name: 'bad', news: 'bad' }, 403);
-    await act('give', { index: -5 }, 400);
-    await act('give', { index: 50, account: 1 }, 409);
-    const token = payload('give', { index: 10 });
-    await post(token);
-    await post(token, 409);
-    assert.equal(state.me.donated, 10);
-    await act('check');
-    assert.equal(state.me.stones, 230);
-    await act('check', {}, 400);
-    await send('/entries', { date: state.me.today, failureLevel: 0, note: 'SECRET_7' });
-    await act('visit');
-    assert.equal(state.me.merit, 21);
-    await act('share', { yes: true });
-    assert.deepEqual(JSON.parse(await send('/api/tong-mon/board')), [{ name: username, score: 10 }]);
-    await act('share', { yes: false });
-    assert.deepEqual(JSON.parse(await send('/api/tong-mon/board')), []);
-    await act('focus');
-    await act('finish', {}, 400);
-    await act('plant', { index: 1, seed: 0 });
-    await act('harvest', { index: 1 }, 400);
-    await act('prefs', { key: 'music', yes: true });
-    await act('pet', { index: 2 });
-    const other = await db.one('SELECT data FROM disciples WHERE uid=1');
-    assert.equal(other.data.pet, 1);
-    const p = (await db.one('SELECT data FROM disciples WHERE uid=$1', [uid])).data;
-    p.focus -= 61000;
-    p.plants[1].ready -= 61000;
-    await db.query('UPDATE disciples SET data=$2 WHERE uid=$1', [uid, JSON.stringify(p)]);
-    await act('finish');
-    await act('finish', {}, 400);
-    await act('mission');
-    await act('mission', {}, 400);
-    await act('harvest', { index: 1 });
-    await act('harvest', { index: 1 }, 400);
-    for (let j = 0; j < 3; j++) await act('feed', { index: 2 });
-    await act('evolve', { index: 2 });
-    assert.equal(state.me.pets[2].form, 1);
-    await act('den');
-    await act('vista', { index: 1 });
-    await send('/clock/start', {});
-    await send('/clock/edit', { days: 365, hours: 0, minutes: 0 });
-    await act('visit');
-    assert.equal(state.me.chests, 0);
-    assert.equal(state.me.record, 22);
-    assert.equal(state.event.kind, 'rank');
-    await act('ritual');
-    assert.equal(state.me.chests, 0);
-    await db.query(
-      "UPDATE users SET real_clock_start=NOW()-interval '3 days',is_admin=true WHERE id=$1",
-      [uid],
-    );
-    await act('visit');
-    assert.equal(state.me.chests, 1);
-    await act('visit');
-    assert.equal(state.me.chests, 1);
-    await act('chest');
-    await act('chest', {}, 400);
-    await act('forge', { index: 0 });
-    const members = JSON.parse(await send('/api/tong-mon/members'));
-    assert.deepEqual(Object.keys(members[0]).sort(), ['guardian', 'id', 'name', 'office']);
-    await act('office', { index: 4, uid: 1, guardian: true });
-    await t.test('Tên bản đồ theo ngôn ngữ không làm đổi tên chung', async () => {
-      const switchTo = (language) =>
-        send('/language', { language, account: String(uid), back: '/tong-mon' });
-      await switchTo('en');
-      await act('visit');
-      assert.equal(state.world.name, 'Sect of the Pure Heart');
-      await act('edit', { name: state.world.name, news: 'Shared news' });
-      assert.equal(
-        (await db.one('SELECT data FROM mountain WHERE id=1')).data.name,
-        'Lưu Tinh Thánh Tông',
-      );
-      await switchTo('vi');
-      await act('visit');
-      assert.equal(state.world.name, 'Lưu Tinh Thánh Tông');
-      assert.equal(state.world.news, 'Shared news');
-      await act('edit', { name: 'Tịnh Sơn', news: 'Hôm nay tu luyện' });
-      await switchTo('en');
-      await act('visit');
-      assert.equal(state.world.name, 'Tịnh Sơn');
-      await switchTo('vi');
-    });
-    await act('build', { index: 6 });
-    await act('ward');
-    await act('give', { index: 100 });
-    await act('unlock', { index: 3 });
-    await act('call', { index: 3 });
-    await act('feedGuard', { index: 3 });
-    assert.equal(state.world.keeper, 3);
-    assert.equal(state.world.stable[3].food, 1);
-    const today = getTodayString();
-    await db.query(
-      "INSERT INTO users(username,password_hash) SELECT 'Member'||g,'unused' FROM generate_series(1,10) g",
-    );
-    await db.query(
-      "INSERT INTO entries (user_id,date,had_leakage,failure_level) SELECT id,$1::date-k,false,0 FROM users CROSS JOIN generate_series(0,29) k WHERE username LIKE 'Member%'",
-      [today],
-    );
-    await db.query(
-      'INSERT INTO entries (user_id,date,had_leakage,failure_level) SELECT $1,$2::date-k,false,0 FROM generate_series(1,99) k',
-      [uid, state.me.today],
-    );
-    await send('/entries', { date: state.me.today, failureLevel: 0, note: 'SECRET_7' });
-    await act('visit');
-    assert.ok(state.world.festival > Date.now());
-    assert.equal(state.world.stable[3].form, 1);
-    assert.deepEqual(
-      state.me.badges.sort((a, b) => a - b),
-      [7, 30, 100],
-    );
-    assert.equal(state.me.relic[3], 1);
-    const saved = state.me.stones;
-    assert.ok(saved >= 3500);
-    await send('/entries', { date: state.me.today, failureLevel: 0, note: 'SECRET_7' });
-    await db.close();
-    await db.open();
-    await act('visit');
-    assert.equal(state.world.stable[3].form, 1);
-    assert.equal(state.me.music, true);
-    assert.equal(state.me.pet, 2);
-    assert.equal(state.me.stones, saved);
-    assert.equal(state.me.chests, 0);
-    assert.equal(state.world.name, 'Tịnh Sơn');
-    assert.ok(!JSON.stringify(state).includes('SECRET_7'));
+    for (const act of [
+      'visit',
+      'give',
+      'build',
+      'check',
+      'mission',
+      'focus',
+      'finish',
+      'feedGuard',
+      'edit',
+      'call',
+      'ritual',
+    ]) {
+      await post('/api/tong-mon', { act, account: uid }, 410);
+    }
+    const set = (home, account = uid, status = 200) =>
+      post('/api/gallery/home', { home, account }, status);
+    for (const n of ['1', -1, 31, 0.1, null]) await set(n, uid, 400);
+    await set(5, 1, 409);
+    await set(23);
+    const firstCookie = cookie;
+    cookie = '';
+    await send('/login', { username, password: 'old-password' });
+    assert.equal((await state()).home, 23);
+    await set(12);
+    cookie = firstCookie;
+    assert.equal((await state()).home, 12);
     await send('/logout', {}, 302);
     await send('/login', account);
-    await db.query('UPDATE users SET is_admin=false WHERE id=1');
-    await act('visit');
-    assert.equal(state.me.rights.call, true);
-    assert.equal(state.me.rights.manage, false);
-    await act('call', { index: 0 });
-    await act('edit', { name: 'x', news: 'y' }, 403);
+    assert.equal((await state()).home, 0);
+    await set(5, 1);
+    await set(0, 1);
+    assert.equal((await state()).home, 0);
+    assert.deepEqual(await snapshot(), before);
   });
   await t.test('Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân', async () => {
     const selection = { language: 'en', account: '1', back: '/entries/2024-04-04' };
@@ -612,7 +522,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(dashboard, /Enchanted · 20/);
     assert.match(dashboard, /Jade Dragon/);
     assert.match(dashboard, /Ink Landscape/);
-    assert.match(await send('/tong-mon'), /Violet Lotus/);
+    assert.match(await send('/tong-mon'), /Violet Mists from the East/);
     assert.match(await send('/canh-gioi'), /Immortal Emperor/);
     assert.match(await send('/tong-mon'), /Guardian Peak/);
     assert.match(await send('/calendar/2024/4'), /April · 2024/);
@@ -645,25 +555,26 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   });
 });
 
-test('Bản đồ có đủ 17 kiến trúc, 12 thần thú với 36 hình thái và các lớp cảnh riêng', () => {
-  const { sites, beasts, forms, levels } = require('../src/sect/catalog');
-  assert.equal(sites.length, 17);
-  assert.equal(beasts.length, 12);
-  assert.equal(forms.length, 3);
-  assert.equal(levels.length, 10);
-  const ids = new Set();
-  for (const [prefix, count] of [
-    ['site', 24],
-    ['land', 4],
-    ['leaf', 4],
-    ...beasts.map((_, i) => ['beast' + i + '-', 4]),
-  ]) {
-    for (let j = 0; j < count; j++) {
-      const src = fs.readFileSync(path.join(__dirname, '../src/public/sect/art', prefix + j + '.webp'));
-      assert.equal(src.toString('ascii', 8, 12), 'WEBP');
-      assert.ok(src.length > 12000, prefix + j);
-      ids.add(require('node:crypto').createHash('sha256').update(src).digest('hex'));
+test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ', () => {
+  const { paintings } = require('../src/sect/gallery');
+  const vi = paintings(false),
+    en = paintings(true);
+  assert.equal(vi.length, 31);
+  const hashes = new Set();
+  for (let id = 0; id <= 32; id++) {
+    if (id < 31) {
+      assert.notEqual(vi[id].title, en[id].title);
+      assert.notEqual(vi[id].verse, en[id].verse);
+    }
+    for (const folder of id === 0 || id >= 31 ? ['paintings'] : ['paintings', 'small']) {
+      const bytes = fs.readFileSync(path.join(__dirname, '../src/public/sect', folder, id + '.webp'));
+      assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8 ');
+      const w = bytes.readUInt16LE(26) & 0x3fff,
+        h = bytes.readUInt16LE(28) & 0x3fff;
+      assert.ok(id === 0 || id === 32 ? h > w : w > h);
+      assert.ok(folder === 'small' ? w === 560 : Math.max(w, h) >= (id === 32 ? 1448 : 1500));
+      hashes.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
     }
   }
-  assert.equal(ids.size, 80);
+  assert.equal(hashes.size, 63);
 });

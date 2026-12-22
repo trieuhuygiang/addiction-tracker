@@ -41,7 +41,6 @@ router.all(Object.keys(pages), async (req, res) => {
     req.session.regenerate((err) => (err ? reject(err) : resolve())),
   );
   await recordLogin(user, req.path === '/signup');
-  await require('../sect/world').run(user, res.locals.zone, {}, true);
   req.session.userId = user.id;
   req.session.version = user.auth_version;
   if (remember) req.session.cookie.maxAge = rememberMs;

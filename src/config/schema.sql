@@ -142,3 +142,6 @@ CREATE TABLE IF NOT EXISTS cultivation_awards (
 ALTER TABLE users ADD COLUMN IF NOT EXISTS real_clock_start TIMESTAMPTZ;
 UPDATE users SET real_clock_start=GREATEST(clock_start,created_at) AT TIME ZONE 'UTC'
  WHERE real_clock_start IS NULL AND clock_start IS NOT NULL;
+
+-- V8. Zero represents the original panorama. Version 7 data remains intact.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS gallery_home INTEGER NOT NULL DEFAULT 0;

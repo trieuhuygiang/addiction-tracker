@@ -45,13 +45,24 @@
     for (const b of choices) b.setAttribute('aria-pressed', b.dataset.pick === saved);
   }
   window.addEventListener('appearance:read', ({ detail }) => {
-    if (saving || !choice(detail.theme) || saved === detail.theme) return;
+    if (saving || !choice(detail.theme)) return;
+    if (Number.isInteger(detail.tier)) {
+      for (const b of choices) b.disabled = Number(b.dataset.realm || 0) > detail.tier;
+      get('world-count').textContent = choices.filter((b) => !b.disabled).length;
+    }
+    if (choice(selected).disabled) {
+      remember(detail.theme);
+      display(saved);
+      if (!trial.hidden) finish();
+      return;
+    }
+    if (saved === detail.theme) return;
     remember(detail.theme);
     // Preserve a local preview. Cancel will return to the other device's latest save.
     if (trial.hidden) display(saved);
   });
   function preview(b) {
-    if (saving) return;
+    if (saving || b.disabled) return;
     if (picker.open) picker.close();
     display(b.dataset.pick);
     const first = trial.hidden;
@@ -59,8 +70,9 @@
     if (first) get('trial-name').focus({ preventScroll: true });
   }
   function step(delta) {
-    const index = choices.indexOf(choice(selected));
-    preview(choices[(index + choices.length + delta) % choices.length]);
+    const available = choices.filter((b) => !b.disabled);
+    const index = available.indexOf(choice(selected));
+    preview(available[(index + available.length + delta) % available.length]);
   }
   for (const b of buttons)
     b.addEventListener('click', () => {
@@ -111,6 +123,12 @@
         redirect: 'error',
         signal: window.AbortSignal?.timeout?.(15000),
       });
+      if (res.status === 403) {
+        get('world-error').textContent = en
+          ? 'This theme requires a higher realm.'
+          : 'Bạn cần đạt cảnh giới cao hơn để dùng giao diện này.';
+        return;
+      }
       if (!res.ok) throw new Error();
       const data = await res.json();
       if (data.account !== account || data.theme !== selected) throw new Error();

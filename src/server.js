@@ -2,6 +2,11 @@ const db = require('./config/db');
 const { autoTrack } = require('./utils/progress');
 async function start() {
   await db.open();
+  const firstAdmin = require('./config/firstAdmin');
+  if ((await firstAdmin()) && !process.env.INITIAL_ADMIN_PASSWORD)
+    console.warn(
+      'Đã tạo tài khoản admin. Hãy đổi mật khẩu mặc định trước khi mở truy cập công khai.',
+    );
   const app = require('./app');
   const host = process.env.HOST || (db.local ? '127.0.0.1' : '0.0.0.0');
   const server = app.listen(Number(process.env.PORT || 3000), host, (err) => {
@@ -12,7 +17,9 @@ async function start() {
       return;
     }
     console.log(app.locals.brand.name + ' · ' + (db.local ? 'PGlite' : 'PostgreSQL'));
-    console.log('http://' + (host === '0.0.0.0' ? 'localhost' : host) + ':' + server.address().port);
+    console.log(
+      'http://' + (host === '0.0.0.0' ? 'localhost' : host) + ':' + server.address().port,
+    );
   });
   const timer =
     process.env.AUTO_TRACK === 'true' &&

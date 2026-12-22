@@ -38,6 +38,7 @@
     }
   }
   const resume = () => schedule(80);
+  window.addEventListener('realmchange', resume);
   window.addEventListener('appearance:write', () => schedule(8000));
   window.addEventListener('pagehide', pause);
   window.addEventListener('pageshow', (e) => schedule(e.persisted ? 80 : 8000));

@@ -1,0 +1,107 @@
+const db = require('../config/db');
+const { ranks, seconds, rankIndex } = require('./progress');
+
+// One row for every existing realm, keyed by the completed 24-hour milestone.
+// Each row adds to the collection from previous realms.
+const milestones = [
+  // Days, site themes, clock faces, dial colours
+  [
+    0,
+    ['classic', 'bamboo'],
+    ['chu-tuoc', 'thanh-truc', 'son-thuy', 'truc-lam', 'circle'],
+    ['ancient', 'forest'],
+  ],
+  [2, [], ['thanh-lien', 'ngoc-bich']],
+  [4, ['peony'], ['dao-hoa', 'anh-dao']],
+  [7, [], ['phong-van', 'hong-phong'], ['modern']],
+  [10, ['lights'], ['dia-hoa', 'dang-hoa']],
+  [14, [], ['hai-chau', 'long-mon'], ['ocean']],
+  [18, ['jade'], ['ngoc-diep', 'da-huynh']],
+  [23, [], ['tuyet-mai', 'tuyet-lang']],
+  [30, ['fox'], ['cuu-vi', 'ho-ly']],
+  [40, ['snow'], ['bach-ho', 'tuyet-ho'], ['minimal']],
+  [55, [], ['bang-phach', 'bang-son']],
+  [70, ['tortoise'], ['huyen-vu', 'thuy-dieu']],
+  [90, ['sun'], ['kim-o', 'nhat-thuc'], ['fire']],
+  [110, [], ['kim-quyen', 'kim-que']],
+  [130, [], ['khong-tuoc', 'thuy-vu']],
+  [150, ['violet'], ['tu-ngoc', 'tu-diep'], ['neon']],
+  [180, [], ['bach-hac', 'hai-nguyet']],
+  [210, ['moon'], ['hao-nguyet', 'linh-trach']],
+  [240, [], ['than-loc', 'tien-son']],
+  [270, ['vermilion'], ['huyet-nguyet', 'hong-phien']],
+  [300, [], ['co-chung', 'nguyet-khuyet']],
+  [330, ['kunpeng'], ['con-bang', 'van-kinh']],
+  [365, ['stars'], ['tinh-ha', 'tinh-van']],
+  [420, [], ['ky-lan', 'tu-lien']],
+  [500, ['thunder'], ['tu-loi', 'dung-nham']],
+  [600, [], ['thien-thach', 'thien-nghi']],
+  [730, ['dragon'], ['thanh-long', 'ngoc-long']],
+  [850, [], ['van-kiem', 'kiem-tran']],
+  [1000, ['phoenix'], ['phuong-hoang', 'thien-cung', 'van-khuyet', 'tinh-khai']],
+];
+const rewards = milestones.map(([days, site, clock, color = []], i) => {
+  if (days !== ranks[i].days) throw Error('Mốc mở khóa không khớp với cảnh giới.');
+  return { days, site, clock, color };
+});
+function requirements(group) {
+  return Object.fromEntries(rewards.flatMap((row, i) => row[group].map((id) => [id, i])));
+}
+const gates = {
+  site: requirements('site'),
+  clock: requirements('clock'),
+  color: requirements('color'),
+};
+function tier(user) {
+  return user.is_admin
+    ? ranks.length - 1
+    : rankIndex(Math.floor(seconds(user.clock_start) / 86400));
+}
+
+// Derive effective settings without discarding preferences from another realm.
+function effective(user) {
+  const level = tier(user);
+  return {
+    ...user,
+    tier: level,
+    site_theme: gates.site[user.site_theme] <= level ? user.site_theme : 'classic',
+    counter_face: user.counter_face === 'circle' ? 'circle' : 'kiln',
+    counter_kiln:
+      user.counter_kiln !== 'circle' && gates.clock[user.counter_kiln] <= level
+        ? user.counter_kiln
+        : 'chu-tuoc',
+    counter_theme: gates.color[user.counter_theme] <= level ? user.counter_theme : 'ancient',
+  };
+}
+
+// Validate against the locked row, including changes from other sessions.
+// An omitted design only toggles the face. Never copy a fallback into storage.
+async function save(user, group, id, face) {
+  return db.transaction(async (tx) => {
+    const {
+      rows: [row],
+    } = await tx.query(
+      'SELECT id,is_admin,clock_start FROM users WHERE id=$1 AND auth_version=$2 FOR UPDATE',
+      [user.id, user.auth_version],
+    );
+    if (!row) return { status: 401 };
+    if (id !== undefined && !(gates[group][id] <= tier(row)))
+      return { status: 403, required: gates[group][id] };
+    const updates = {
+      site: 'site_theme=$2',
+      color: 'counter_theme=$2',
+      clock: 'counter_kiln=COALESCE($2,counter_kiln),counter_face=$3',
+    };
+    const params = group === 'clock' ? [user.id, id ?? null, face] : [user.id, id];
+    const {
+      rows: [saved],
+    } = await tx.query(
+      'UPDATE users SET ' +
+        updates[group] +
+        ' WHERE id=$1 RETURNING id,is_admin,clock_start,counter_kiln,counter_face,counter_theme,site_theme',
+      params,
+    );
+    return { status: 200, user: effective(saved) };
+  });
+}
+module.exports = { rewards, gates, tier, effective, save };

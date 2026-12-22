@@ -14,11 +14,12 @@ export function bindKilnSearch(input, grid, empty, onChange = () => {}) {
   let group = 'all';
   const choices = [...grid.querySelectorAll('button')].map((button) => [
     button,
-    simplify(button.textContent),
+    simplify(button.querySelector('.design-name')?.textContent || button.textContent),
   ]);
   function filter(next = group) {
     group = next;
-    for (const button of groups) button.setAttribute('aria-pressed', button.dataset.filter === group);
+    for (const button of groups)
+      button.setAttribute('aria-pressed', button.dataset.filter === group);
     const query = simplify(input.value);
     let count = 0;
     for (const [button, label] of choices) {

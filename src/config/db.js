@@ -93,8 +93,9 @@ async function transaction(fn) {
   const client = await db.connect();
   try {
     await client.query('BEGIN');
-    await fn(client);
+    const value = await fn(client);
     await client.query('COMMIT');
+    return value;
   } catch (e) {
     await client.query('ROLLBACK');
     throw e;

@@ -24,7 +24,10 @@ if (zone) {
   const old = document.cookie.split('; ').find((s) => s.startsWith('timezone='));
   if (old !== 'timezone=' + encoded) {
     document.cookie = 'timezone=' + encoded + ';path=/;max-age=31536000;SameSite=Lax';
-    if (document.cookie.includes('timezone=' + encoded) && document.body.dataset.signedIn === 'true')
+    if (
+      document.cookie.includes('timezone=' + encoded) &&
+      document.body.dataset.signedIn === 'true'
+    )
       location.reload();
   }
 }
@@ -119,10 +122,14 @@ if (timer) {
       img.alt = rank.alt;
     }
     find('#rank-title').textContent = rank.title;
+    if (lastRank !== -1) window.dispatchEvent(new Event('realmchange'));
     lastRank = index;
     seal.querySelector('img').src = rank.crest;
     seal.title = rank.sigil;
-    seal.setAttribute('aria-label', (isEnglish ? 'View insignia · ' : 'Xem huy hiệu · ') + rank.sigil);
+    seal.setAttribute(
+      'aria-label',
+      (isEnglish ? 'View insignia · ' : 'Xem huy hiệu · ') + rank.sigil,
+    );
     if (details.open) describe(rank);
     const target = find('#target');
     if (next) {
@@ -225,6 +232,8 @@ if (painting) {
     find('.painting-lore span').textContent = title.dataset.lore;
     painting.querySelector('small').textContent =
       card.querySelector('.realm-tag').textContent + ' · ' + source.alt;
+    const rewards = card.querySelector('.realm-rewards');
+    if (rewards) find('#painting-rewards').replaceChildren(rewards.cloneNode(true));
     if (!painting.open) painting.showModal();
   }
   cards.forEach((card, i) => (card.onclick = () => show(i)));

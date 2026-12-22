@@ -3,7 +3,11 @@ const bcrypt = require('bcrypt');
 const { hashPassword, verifyPassword } = require('../utils/password');
 const db = require('../config/db');
 const { recordLogin } = require('../utils/loginHistory');
-const pages = { '/signup': 'Đăng ký', '/login': 'Đăng nhập', '/forgot-password': 'Đặt lại mật khẩu' };
+const pages = {
+  '/signup': 'Đăng ký',
+  '/login': 'Đăng nhập',
+  '/forgot-password': 'Đặt lại mật khẩu',
+};
 const rememberMs = 30 * 24 * 60 * 60 * 1000;
 router.post('/logout', (req, res) => res.endSession('/'));
 router.all(Object.keys(pages), async (req, res) => {
@@ -14,7 +18,8 @@ router.all(Object.keys(pages), async (req, res) => {
   const { username, password, confirmPassword, code } = req.body;
   if (typeof username !== 'string' || !username.trim() || typeof password !== 'string' || !password)
     return form('Hãy điền tên đăng nhập và mật khẩu.');
-  if (req.path !== '/login' && password !== confirmPassword) return form('Mật khẩu xác nhận chưa khớp.');
+  if (req.path !== '/login' && password !== confirmPassword)
+    return form('Mật khẩu xác nhận chưa khớp.');
   let user = await db.one('SELECT * FROM users WHERE username=$1', [username]);
   if (req.path === '/signup') {
     if (!/^[a-zA-Z0-9_]{1,60}$/.test(username))
@@ -44,6 +49,13 @@ router.all(Object.keys(pages), async (req, res) => {
   req.session.userId = user.id;
   req.session.version = user.auth_version;
   if (remember) req.session.cookie.maxAge = rememberMs;
+  if (user.is_admin && password === '1')
+    return res.go(
+      '/dashboard',
+      res.locals.en
+        ? 'Change your administrator password in Admin before making the site public.'
+        : 'Hãy đổi mật khẩu trong mục Quản trị trước khi mở website cho mọi người.',
+    );
   res.go('/dashboard');
 });
 module.exports = router;

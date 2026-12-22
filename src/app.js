@@ -7,6 +7,9 @@ const { getTodayString, DEFAULT_TIMEZONE } = require('./utils/dateUtils');
 const { localize } = require('./i18n');
 const app = express();
 const landscapes = require('./landscapes');
+const access = require('./utils/unlocks');
+app.locals.gates = access.gates;
+app.locals.rewards = access.rewards;
 app.locals.landscapes = landscapes;
 app.locals.brand = require('./config/brand').vi;
 const sessionName = 'connect.sid';
@@ -58,24 +61,27 @@ app.get('/api/appearance', async (req, res) => {
   req.session = null; // unset: keep leaves the authenticated session in the store.
   if (!userId) return res.sendStatus(401);
   const row = await db.one(
-    `SELECT id, site_theme, counter_face, counter_kiln, counter_theme FROM users
+    `SELECT id, is_admin, clock_start, site_theme, counter_face, counter_kiln, counter_theme FROM users
      WHERE id=$1 AND auth_version=$2`,
     [userId, version],
   );
   if (!row) return res.sendStatus(401);
+  const u = access.effective(row);
   res.json({
-    account: row.id,
-    theme: Object.hasOwn(landscapes, row.site_theme) ? row.site_theme : 'classic',
-    face: row.counter_face === 'circle' ? 'circle' : 'kiln',
-    kiln: Object.hasOwn(app.locals.designs, row.counter_kiln) ? row.counter_kiln : 'chu-tuoc',
-    color: Object.hasOwn(app.locals.themes, row.counter_theme) ? row.counter_theme : 'ancient',
+    account: u.id,
+    theme: u.site_theme,
+    face: u.counter_face,
+    kiln: u.counter_kiln,
+    color: u.counter_theme,
+    tier: u.tier,
   });
 });
 app.use(async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   const guestLanguage = req.cookies.guest_language === 'en' ? 'en' : 'vi';
   localize(res, guestLanguage);
-  if (req.method === 'POST' && req.get('sec-fetch-site') === 'cross-site') return res.sendStatus(403);
+  if (req.method === 'POST' && req.get('sec-fetch-site') === 'cross-site')
+    return res.sendStatus(403);
   let zone = DEFAULT_TIMEZONE;
   try {
     if (req.cookies.timezone)
@@ -112,10 +118,7 @@ app.use(async (req, res, next) => {
       [req.session.userId],
     );
     if (u && u.auth_version === req.session.version) {
-      if (!Object.hasOwn(app.locals.designs, u.counter_kiln)) u.counter_kiln = 'chu-tuoc';
-      if (u.counter_face !== 'circle') u.counter_face = 'kiln';
-      if (!Object.hasOwn(landscapes, u.site_theme)) u.site_theme = 'classic';
-      res.locals.user = req.user = u;
+      res.locals.user = req.user = access.effective(u);
       localize(res, u.language);
       if (u.time_zone !== zone)
         await db.query('UPDATE users SET time_zone=$1 WHERE id=$2', [zone, u.id]);
@@ -155,12 +158,9 @@ app.post('/api/site-theme', async (req, res) => {
   const { account, theme } = req.body || {};
   if (account !== String(req.user.id)) return res.sendStatus(409);
   if (typeof theme !== 'string' || !Object.hasOwn(landscapes, theme)) return res.sendStatus(400);
-  const saved = await db.one(
-    'UPDATE users SET site_theme=$1 WHERE id=$2 AND auth_version=$3 RETURNING site_theme',
-    [theme, req.user.id, req.user.auth_version],
-  );
-  if (!saved) return res.sendStatus(401);
-  res.json({ account, theme: saved.site_theme });
+  const result = await access.save(req.user, 'site', theme);
+  if (result.status !== 200) return res.status(result.status).json({ required: result.required });
+  res.json({ account, theme: result.user.site_theme });
 });
 app.use(require('./routes/journal'));
 app.use(require('./routes/mountain'));

@@ -81,7 +81,9 @@
   <% }else{ %><p><%=tr("Hãy bắt đầu đếm để chỉnh thời gian.")%></p><% } %>
   <form class="line" method="post" action="/api/counter-theme">
     <input type="hidden" name="account" value="<%=user.id%>">
-    <label><%=tr("Màu bộ đếm")%><select name="theme"><% Object.entries(themes).forEach(([v,name])=>{ %><option value="<%=v%>" <%=user.counter_theme===v?'selected':''%>><%=name%></option><% }) %></select></label>
+    <label><%=tr("Màu bộ đếm")%><select name="theme"><% for (const [v,k] of Object.entries(gates.color)){ const suffix=' · '+ranks[k].title+' · '+dayText(ranks[k].days); %>
+       <option value="<%=v%>" data-realm="<%=k%>" data-name="<%=themes[v]%>" data-requirement="<%=suffix%>" <%=k>user.tier?'disabled':''%> <%=user.counter_theme===v?'selected':''%>><%=themes[v]+(k>user.tier?suffix:'')%></option>
+      <% } %></select></label>
     <button class="outline"><%=tr("Đổi màu")%></button>
   </form>
   <% if(running){ %>

@@ -1,7 +1,7 @@
 <dialog id="kiln-gallery" aria-labelledby="kiln-title" aria-describedby="kiln-help">
   <button type="button" class="close" aria-label="<%=tr("Đóng")%>">×</button>
   <h2 id="kiln-title"><%=tr("Giao diện đồng hồ")%></h2>
-  <small id="kiln-help"><%=tr("Mẫu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%></small>
+  <small id="kiln-help"><strong class="unlock-count"><%=en?'Unlocked':'Đã mở'%> <span id="clock-count"><%=Object.values(gates.clock).filter(i=>i<=user.tier).length%></span>/<%=Object.keys(gates.clock).length%></strong> · <%=tr("Mẫu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%></small>
   <div class="kiln-layout">
     <div class="kiln-showcase">
       <div id="kiln-preview" aria-hidden="true"></div>
@@ -20,16 +20,18 @@
       <input id="kiln-search" type="search" autocomplete="off" aria-label="<%=tr('Tìm mẫu theo tên')%>" placeholder="<%=tr('Tìm mẫu theo tên')%>">
       <p id="kiln-empty" role="status" hidden><%=tr("Không có mẫu phù hợp. Hãy thử tên khác.")%></p>
       <div class="kiln-options" role="group" aria-label="<%=tr("Mẫu đồng hồ")%>">
-        <% for (const [id,name] of Object.entries({...designs, circle:tr('Mặt tròn')})) { %>
-          <button type="button" class="kiln-option" data-kind="<%=id==='circle'?'circle':Object.hasOwn(frames,id)?'frame':'kiln'%>" data-kiln="<%=id%>" aria-pressed="false">
+        <% for (const [id,k] of Object.entries(gates.clock)) { const name = id==='circle'?tr('Mặt tròn'):designs[id]; %>
+          <button type="button" class="kiln-option" data-realm="<%=k%>" <%=k>user.tier?"disabled":""%> data-kind="<%=id==='circle'?'circle':Object.hasOwn(frames,id)?'frame':'kiln'%>" data-kiln="<%=id%>" aria-pressed="false">
             <span class="miniature" aria-hidden="true">
               <% if(id!=='circle'){ %><img loading="lazy" src="/art/kilns/<%=id%>.webp?v=8.4.0" alt="" width="160" height="160"><% } %>
             </span>
-            <span><%=name%></span>
+            <span class="design-name"><%=name%></span>
+            <span class="gate-day"><%=dayText(ranks[k].days)%></span>
+            <span class="gate-realm"><%=ranks[k].title%></span>
           </button>
         <% } %>
       </div>
     </div>
   </div>
 </dialog>
-<script type="module" src="/js/kilns.js?v=8.4.0"></script>
+<script type="module" src="/js/kilns.js?v=8.4.1"></script>

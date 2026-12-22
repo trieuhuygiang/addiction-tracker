@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const db = require('../config/db');
+const access = require('../utils/unlocks');
 const { stats, seconds, validDate } = require('../utils/progress');
 
 router.get(['/dashboard', '/summary'], async (req, res) => {
@@ -187,12 +188,9 @@ router.post('/api/clock-appearance', async (req, res) => {
   )
     return res.status(400).json({ error: res.locals.tr('Mẫu đồng hồ không hợp lệ.') });
   // Switching faces alone must preserve the account's latest kiln selection.
-  const row = await db.one(
-    `UPDATE users SET counter_face=$1, counter_kiln=COALESCE($2,counter_kiln)
-     WHERE id=$3 RETURNING id,counter_face,counter_kiln`,
-    [face, kiln ?? null, req.user.id],
-  );
-  res.json(appearance(row));
+  const result = await access.save(req.user, 'clock', kiln, face);
+  if (result.status !== 200) return res.status(result.status).json({ required: result.required });
+  res.json(appearance(result.user));
 });
 router.post('/api/counter-theme', async (req, res) => {
   const { account, theme } = req.body || {};
@@ -200,7 +198,16 @@ router.post('/api/counter-theme', async (req, res) => {
     return res.fail('Tài khoản đã thay đổi. Hãy tải lại trang.', 409);
   if (typeof theme !== 'string' || !Object.hasOwn(req.app.locals.themes, theme))
     return res.fail('Màu không hợp lệ.');
-  await db.query('UPDATE users SET counter_theme=$1 WHERE id=$2', [theme, req.user.id]);
+  const result = await access.save(req.user, 'color', theme);
+  if (result.status !== 200) {
+    if (req.is('json')) return res.status(result.status).json({ required: result.required });
+    return res.fail(
+      res.locals.en
+        ? 'This colour is locked. Check your realm.'
+        : 'Màu này chưa mở khóa. Hãy kiểm tra cảnh giới.',
+      result.status,
+    );
+  }
   if (req.is('json')) return res.json({ success: true, counterTheme: theme });
   res.go('/dashboard');
 });

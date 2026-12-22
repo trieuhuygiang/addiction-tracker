@@ -1,4 +1,52 @@
-# Lưu Tinh Thánh Tông v8.4.0 · Đồng bộ giao diện
+# Lưu Tinh Thánh Tông v8.4.1 · Mở khóa theo cảnh giới
+
+Bản này phát triển từ v8.4.0, giữ nguyên tranh nền tĩnh và bố cục Đạo tràng.
+
+## Tài khoản quản trị khi cài mới
+
+Lần đầu khởi động với cơ sở dữ liệu trống, website tạo tài khoản **admin** với mật khẩu **1**. Đổi mật khẩu trong **Quản trị → Sửa tài khoản** trước khi đưa trang lên mạng. Có thể đặt biến môi trường **INITIAL_ADMIN_PASSWORD** trước lần chạy đầu tiên để dùng mật khẩu riêng ngay từ khi cài đặt.
+
+Khi nâng cấp cơ sở dữ liệu đã có tài khoản, chương trình không tạo thêm quản trị viên, không cấp quyền cho người dùng trùng tên và không đặt lại mật khẩu. Sau khi kiểm tra lần đầu, chương trình lưu dấu trong global_settings. Xóa hoặc đổi tên tài khoản không khiến chương trình tạo lại admin.
+
+## Mở khóa theo cảnh giới
+
+Các tài khoản quản trị luôn dùng được toàn bộ 17 giao diện web, 63 mẫu đồng hồ và 7 màu. Thành viên bắt đầu với hai giao diện, năm mẫu đồng hồ và hai màu. Mỗi dòng dưới đây là những lựa chọn được mở thêm. Mỗi mốc được tính sau đủ số ngày trọn vẹn trên bộ đếm.
+
+Vào **Cảnh giới** để xem phần thưởng của từng bậc. Trong mục **Giao diện** và **Đổi mẫu**, mỗi mẫu chưa mở có tên cảnh giới và số ngày cần đạt. Màu mới nằm trong **Chỉnh bộ đếm**. Lựa chọn sẽ đồng bộ với các thiết bị cùng tài khoản.
+
+Quyền sử dụng theo cảnh giới hiện tại do máy chủ tính từ mốc bắt đầu bộ đếm. Chỉnh số ngày bằng tính năng có sẵn cũng thay đổi cảnh giới. Khi giảm số ngày hoặc bắt đầu lại, lựa chọn vượt bậc tạm trở về Nguyên bản, Chu Tước hoặc Kim quang cho từng phần bị khóa. Mẫu cũ tự hiện lại khi đủ bậc nếu bạn chưa lưu lựa chọn khác. Thành viên cũ được áp dụng theo đúng số ngày đã có. Không cần đổi đồng hồ hay đăng ký lại.
+
+| Cảnh giới | Ngày | Giao diện web mới | Đồng hồ mới | Màu mới |
+|---|---:|---|---|---|
+| Luyện Khí - Tầng 1 | 0 | Nguyên bản, Trúc Lâm Thính Vũ | Lò Chu Tước, Lò Thanh Trúc, Sơn Thủy, Trúc Ảnh, Mặt tròn | Kim quang, Thanh trúc |
+| Luyện Khí - Tầng 2 | 2 | — | Lò Thanh Liên, Ngọc Bích | — |
+| Luyện Khí - Tầng 3 | 4 | Dao Trì Xuân Sắc | Lò Đào Hoa, Anh Đào | — |
+| Luyện Khí - Tầng 4 | 7 | — | Lò Phong Vân, Hồng Phong | Bạch ngọc |
+| Luyện Khí - Tầng 5 | 10 | Vạn Đăng Dạ Nguyệt | Lò Địa Hỏa, Đăng Hoa | — |
+| Luyện Khí - Tầng 6 | 14 | — | Lò Hải Châu, Cẩm Lý | Bích hải |
+| Luyện Khí - Tầng 7 | 18 | Bích Ngọc Động Thiên | Lò Ngọc Điệp, Dạ Huỳnh | — |
+| Luyện Khí - Tầng 8 | 23 | — | Lò Tuyết Mai, Tuyết Lang | — |
+| Luyện Khí - Tầng 9 | 30 | Đào Hoa Hồ Ảnh | Lò Cửu Vĩ, Hỏa Hồ | — |
+| Trúc Cơ - Sơ Kỳ | 40 | Bạch Hổ Tuyết Sơn | Lò Bạch Hổ, Tuyết Hổ | Ngân sương |
+| Trúc Cơ - Trung Kỳ | 55 | — | Lò Băng Phách, Băng Sơn | — |
+| Trúc Cơ - Hậu Kỳ | 70 | Huyền Vũ Trường Sinh | Lò Huyền Vũ, Thúy Điểu | — |
+| Kim Đan - Sơ Kỳ | 90 | Kim Ô Nhật Luân | Lò Kim Ô, Nhật Miện | Xích diễm |
+| Kim Đan - Trung Kỳ | 110 | — | Lò Kim Quyên, Kim Quế | — |
+| Kim Đan - Hậu Kỳ | 130 | — | Lò Khổng Tước, Thúy Vũ | — |
+| Nguyên Anh - Sơ Kỳ | 150 | Tử Khí Đông Lai | Lò Tử Ngọc, Tử Điệp | Tử điện |
+| Nguyên Anh - Trung Kỳ | 180 | — | Lò Bạch Hạc, Hải Nguyệt | — |
+| Nguyên Anh - Hậu Kỳ | 210 | Bạch Trạch Ngân Nguyệt | Lò Hạo Nguyệt, Linh Trạch | — |
+| Hóa Thần - Sơ Kỳ | 240 | — | Lò Thần Lộc, Tiên Sơn | — |
+| Hóa Thần - Trung Kỳ | 270 | Chu Tước Phần Thiên | Lò Huyết Nguyệt, Hồng Phiến | — |
+| Hóa Thần - Hậu Kỳ | 300 | — | Lò Cổ Chung, Nguyệt Khuyết | — |
+| Luyện Hư | 330 | Côn Bằng Du Thiên | Lò Côn Bằng, Vân Kình | — |
+| Hợp Thể | 365 | Tinh Hà Lưu Quang | Lò Tinh Hà, Tinh Vân | — |
+| Đại Thừa | 420 | — | Lò Kỳ Lân, Tử Liên | — |
+| Độ Kiếp - Nhất Trọng | 500 | Cửu Thiên Lôi Đình | Lò Tử Lôi, Dung Nham | — |
+| Độ Kiếp - Nhị Trọng | 600 | — | Lò Thiên Thạch, Thiên Nghi | — |
+| Độ Kiếp - Tam Trọng | 730 | Thanh Long Vân Hải | Lò Thanh Long, Ngọc Long | — |
+| Tiên Vương | 850 | — | Lò Vạn Kiếm, Kiếm Trận | — |
+| Tiên Đế | 1000 | Kim Phượng Triều Dương | Lò Phượng Hoàng, Lò Thiên Cung, Vân Khuyết, Tinh Khải | — |
 
 ## Có gì mới trong v8.4.0
 
@@ -32,7 +80,7 @@ npm run setup
 
 Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
 
-## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0, v8.2.0, v8.3.0, v8.3.1 hoặc v8.3.2
+## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0, v8.2.0, v8.3.0, v8.3.1, v8.3.2 hoặc v8.4.0
 
 1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
 2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.
@@ -79,7 +127,7 @@ Mật khẩu mới được lưu bằng scrypt. Tài khoản cũ vẫn đăng nh
 
 ## Quản trị và khôi phục
 
-Không tạo sẵn tài khoản quản trị. Đăng ký tài khoản của bạn trước. Khi dùng PGlite, dừng web trước khi chạy lệnh quản trị và mở lại bằng `npm start` sau đó.
+Từ v8.4.1, cài đặt mới có tài khoản admin. Xem hướng dẫn đổi mật khẩu ở đầu tài liệu. Khi dùng PGlite, dừng web trước khi chạy lệnh quản trị và mở lại bằng `npm start` sau đó.
 
 - Cấp quyền quản trị cho tài khoản đã đăng ký bằng `npm run admin -- TenDangNhap`. Đăng nhập lại và cuộn xuống chân trang để thấy **Quản trị** bên cạnh **Cảnh giới**.
 - Tạo mã đặt lại mật khẩu bằng `npm run recover -- TenDangNhap`. Nhập mã cùng tên đăng nhập và mật khẩu mới ở **Quên mật khẩu** trong 15 phút. Chỉ chuyển mã cho chính chủ sau khi xác minh.

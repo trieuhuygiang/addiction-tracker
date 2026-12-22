@@ -683,3 +683,151 @@ body:has(#world-trial:not([hidden])) {
     --frost: none;
   }
 }
+
+/* Realm requirements live in the two pickers, never on the page background. */
+.unlock-count {
+  color: var(--gold);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gate-day,
+.gate-realm {
+  display: none;
+}
+:is(.world-grid, .kiln-options) button:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  -webkit-text-fill-color: currentColor;
+}
+.world-grid button:disabled {
+  border-color: #b2b4ba46;
+  box-shadow: none;
+}
+.world-grid button:disabled img {
+  filter: grayscale(0.57) brightness(0.7);
+  transform: none;
+}
+.world-grid button:disabled:after {
+  background: linear-gradient(transparent, #03081377 35%, #050e1ae6 84%);
+}
+.world-grid button:disabled .world-label {
+  color: #f0eada;
+  font-size: clamp(16px, 1.5vw, 21px);
+}
+.world-grid button:disabled .world-label:before {
+  display: none;
+}
+.kiln-option:disabled .miniature {
+  filter: saturate(0.42) brightness(0.7);
+}
+.kiln-option:disabled .design-name {
+  color: #e0dfdc;
+}
+:is(.world-grid, .kiln-options) button:disabled .gate-day {
+  display: inline-flex;
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 3px 7px;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #ffe0ac;
+  border: 1px solid #e6bd7166;
+  border-radius: 5px;
+  background: #07101eef;
+  box-shadow: 0 2px 6px #0003;
+}
+.gate-day:before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border: 1px solid currentColor;
+}
+:is(.world-grid, .kiln-options) button:disabled .gate-realm {
+  display: block;
+  color: #d6c8af;
+  font-size: 11px;
+  line-height: 1.38;
+  white-space: normal;
+  text-wrap: balance;
+}
+.world-grid button:disabled .gate-realm {
+  margin-top: 4px;
+  color: #ffe1b4;
+}
+.kiln-options {
+  grid-template-rows: auto;
+}
+.kiln-options .kiln-option:disabled .gate-day {
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  padding: 1px 5px;
+}
+.kiln-options .kiln-option:disabled .gate-realm {
+  font-size: 10.5px;
+}
+.kiln-option:disabled .gate-day:before {
+  display: none;
+}
+#kiln-gallery[aria-busy='true'] :disabled .gate-day,
+#kiln-gallery[aria-busy='true'] :disabled .gate-realm {
+  display: none;
+}
+.realm-rewards {
+  display: grid;
+  gap: 4px;
+  align-self: stretch;
+  margin: 14px 17px 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.realm-rewards strong {
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.realm-rewards .reward-world {
+  color: var(--paper);
+}
+#painting-rewards {
+  margin: 0 10px 22px;
+}
+#painting-rewards .realm-rewards {
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .world-grid button:disabled .gate-day {
+    font-size: 10px;
+    top: 5px;
+    left: 6px;
+    padding: 1px 5px;
+  }
+  .world-grid button:disabled .gate-realm {
+    font-size: 10px;
+  }
+  .world-grid button:disabled .world-label {
+    font-size: 16px;
+  }
+  .world-grid button {
+    min-height: 123px;
+  }
+  .kiln-options .kiln-option:disabled .gate-realm {
+    font-size: 10px;
+  }
+  #world-picker .world-heading p {
+    line-height: 1.45;
+  }
+}

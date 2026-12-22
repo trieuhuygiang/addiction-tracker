@@ -1,5 +1,5 @@
 import { tr, en } from '/js/language.js';
-import { bindKilnSearch } from './kiln-search.js';
+import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
 (() => {
   const clock = document.querySelector('.sanctum .timer');
   const dialog = document.getElementById('kiln-gallery');
@@ -27,7 +27,7 @@ import { bindKilnSearch } from './kiln-search.js';
   const status = document.getElementById('appearance-error');
   const modalError = document.getElementById('kiln-error');
   const endpoint = '/api/clock-appearance';
-  const name = (id) => options.get(id).textContent.trim();
+  const name = (id) => options.get(id).querySelector('.design-name').textContent.trim();
 
   function display(element, face, kiln) {
     element.dataset.style = face;
@@ -53,6 +53,7 @@ import { bindKilnSearch } from './kiln-search.js';
   }
 
   function choose(id) {
+    if (options.get(id).disabled) return;
     selected = id;
     modalError.hidden = true;
     for (const [key, tile] of options) {
@@ -75,6 +76,7 @@ import { bindKilnSearch } from './kiln-search.js';
   async function save(face, kiln) {
     if (saving) return;
     saving = true;
+    dialog.setAttribute('aria-busy', 'true');
     window.dispatchEvent(new Event('appearance:write'));
     status.hidden = modalError.hidden = true;
     const controls = [
@@ -83,7 +85,7 @@ import { bindKilnSearch } from './kiln-search.js';
       search,
       ...dialog.querySelectorAll('[data-filter]'),
       ...switches,
-      ...options.values(),
+      ...[...options.values()].filter((tile) => !tile.disabled),
     ];
     controls.forEach((el) => (el.disabled = true));
     apply.textContent = tr('Đang lưu…');
@@ -98,6 +100,14 @@ import { bindKilnSearch } from './kiln-search.js';
         location.reload();
         return;
       }
+      if (response.status === 403) {
+        reportError(
+          en
+            ? 'This design requires a higher realm.'
+            : 'Bạn cần đạt cảnh giới cao hơn để dùng mẫu này.',
+        );
+        return;
+      }
       if (!response.ok) throw new Error();
       reflect(await response.json());
       if (dialog.open) dialog.close();
@@ -106,6 +116,7 @@ import { bindKilnSearch } from './kiln-search.js';
     } finally {
       window.dispatchEvent(new Event('appearance:write'));
       saving = false;
+      dialog.removeAttribute('aria-busy');
       controls.forEach((el) => (el.disabled = false));
       apply.textContent = tr('Áp dụng');
     }
@@ -137,13 +148,36 @@ import { bindKilnSearch } from './kiln-search.js';
     if (!clock.classList.contains(color)) {
       for (const o of colorForm.options) clock.classList.toggle(o.value, o.value === color);
     }
-    if (!colorForm.closest('dialog').open) colorForm.value = color;
+    if (!colorForm.closest('dialog').open || colorForm.selectedOptions[0]?.disabled)
+      colorForm.value = color;
   }
   window.addEventListener('appearance:read', ({ detail }) => {
     if (saving) return;
+    if (Number.isInteger(detail.tier)) {
+      let count = 0;
+      for (const tile of options.values()) {
+        tile.disabled = Number(tile.dataset.realm) > detail.tier;
+        if (!tile.disabled) count++;
+      }
+      document.getElementById('clock-count').textContent = count;
+      for (const option of colorForm.options) {
+        const blocked = Number(option.dataset.realm) > detail.tier;
+        if (blocked !== option.disabled) {
+          option.disabled = blocked;
+          option.textContent = option.dataset.name + (blocked ? option.dataset.requirement : '');
+        }
+      }
+    }
     syncColor(detail.color);
-    if (clock.dataset.style === detail.face && clock.dataset.kiln === detail.kiln) return;
-    reflect(detail);
+    const changed = clock.dataset.style !== detail.face || clock.dataset.kiln !== detail.kiln;
+    if (changed) reflect(detail);
+    if (dialog.open && options.get(selected)?.disabled) {
+      search.value = '';
+      filter('all');
+      choose(current());
+      return;
+    }
+    if (!changed) return;
     // A remote change must not replace the design being previewed.
     if (dialog.open) {
       for (const [key, tile] of options) tile.classList.toggle('in-use', key === current());

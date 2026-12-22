@@ -197,8 +197,12 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.deepEqual(JSON.parse(await send('/api/clock-appearance')), {
       account: 1,
       face: 'circle',
-      kiln: 'thanh-long',
+      kiln: 'chu-tuoc',
     });
+    assert.equal(
+      (await db.one('SELECT counter_kiln FROM users WHERE id=1')).counter_kiln,
+      'thanh-long',
+    );
     await send('/api/clock-appearance', { face: 'kiln', kiln: 'chu-tuoc' }, 200);
     await send('/dashboard');
     assertRemembered();
@@ -258,6 +262,86 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     await send(url);
   await send('/clock/start', {});
   await t.test(
+    'Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên',
+    async () => {
+      const create = require('../src/config/firstAdmin');
+      assert.equal(await create(), false);
+      assert.equal(await create(), false);
+      assert.deepEqual(await db.rows('SELECT username,is_admin FROM users'), [
+        { username: 'DaoHuu', is_admin: false },
+      ]);
+    },
+  );
+  await t.test(
+    'Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp',
+    async () => {
+      const { rewards } = require('../src/utils/unlocks');
+      const theme = (key, status) => send('/api/site-theme', { account: 1, theme: key }, status);
+      const face = (key, status) =>
+        send('/api/clock-appearance', { account: 1, face: 'kiln', kiln: key }, status);
+      const color = (key, status) => send('/api/counter-theme', { account: 1, theme: key }, status);
+      const read = async () => JSON.parse(await send('/api/appearance'));
+      for (const [i, row] of rewards.entries()) {
+        if (i) {
+          await send('/clock/edit', { days: row.days - 1, hours: 23, minutes: 59 });
+          assert.equal((await read()).tier, i - 1);
+          const previous = await read();
+          for (const key of row.site) await theme(key, 403);
+          for (const key of row.clock) await face(key, 403);
+          for (const key of row.color) await color(key, 403);
+          assert.deepEqual(await read(), previous);
+        }
+        await send('/clock/edit', { days: row.days, hours: 0, minutes: 0 });
+        assert.equal((await read()).tier, i);
+        for (const key of row.site) await theme(key, 200);
+        for (const key of row.clock) if (key !== 'circle') await face(key, 200);
+        for (const key of row.color) await color(key, 303);
+      }
+      await theme('phoenix', 200);
+      await face('thien-cung', 200);
+      await color('neon', 303);
+      await send('/clock/edit', { days: 0, hours: 0, minutes: 0 });
+      const fallback = {
+        account: 1,
+        theme: 'classic',
+        face: 'kiln',
+        kiln: 'chu-tuoc',
+        color: 'ancient',
+        tier: 0,
+      };
+      assert.deepEqual(await read(), fallback);
+      assert.equal(JSON.parse(await send('/api/counter-theme')).counterTheme, 'ancient');
+      assert.equal(
+        JSON.parse(await send('/api/clock-appearance', { face: 'circle' }, 200)).kiln,
+        'chu-tuoc',
+      );
+      await send('/api/clock-appearance', { face: 'kiln' }, 200);
+      assert.deepEqual(await read(), fallback);
+      await send(
+        '/api/site-theme',
+        { theme: 'phoenix', account: 1, is_admin: 'true', tier: 28 },
+        403,
+      );
+      assert.deepEqual(
+        await db.one('SELECT site_theme,counter_kiln,counter_theme FROM users WHERE id=1'),
+        {
+          site_theme: 'phoenix',
+          counter_kiln: 'thien-cung',
+          counter_theme: 'neon',
+        },
+      );
+      await send('/clock/edit', { days: 1000, hours: 0, minutes: 0 });
+      assert.equal((await read()).theme, 'phoenix');
+      assert.equal((await read()).kiln, 'thien-cung');
+      await theme('classic', 200);
+      await face('chu-tuoc', 200);
+      await color('ancient', 303);
+      await send('/clock/edit', { days: 0, hours: 0, minutes: 0 });
+    },
+  );
+  // Run the complete catalogue and sync checks as a zero-day administrator.
+  await db.query('UPDATE users SET is_admin=true WHERE id=1');
+  await t.test(
     '16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu',
     async () => {
       const catalog = require('../src/landscapes');
@@ -289,6 +373,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
           face: before.counter_face,
           kiln: before.counter_kiln,
           color: before.counter_theme,
+          tier: 28,
         });
         assert.equal(setCookie, '');
       }
@@ -320,6 +405,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         face: 'kiln',
         kiln: 'tu-diep',
         color: 'ocean',
+        tier: 28,
         theme: 'snow',
       });
       assert.equal(setCookie, '');
@@ -391,6 +477,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     );
     await send(preferences, { face: 'kiln', kiln: 'chu-tuoc' }, 200);
   });
+  await db.query('UPDATE users SET is_admin=false WHERE id=1');
   for (const rank of ranks) {
     await send('/clock/edit', { days: rank.days, hours: 0, minutes: 0 });
     const html = await send('/dashboard');
@@ -409,7 +496,9 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   }
   await send('/clock/edit', { days: 40, hours: 2, minutes: 30 });
   assert.match(await send('/dashboard'), /Trúc Cơ/);
+  await send('/api/site-theme', { theme: 'snow', account: 1 }, 200);
   await send('/clock/reset', {});
+  assert.equal(JSON.parse(await send('/api/appearance')).theme, 'classic');
   assert.equal((await db.one('SELECT * FROM entries')).failure_level, 2);
   assert.match(await send('/clock-history'), /40 ngày 2 giờ/);
   await send('/entries/reset-all', {});
@@ -458,7 +547,8 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   await send('/logout', {}, 302);
   await send('/login', { username: 'ThanhVan', password: long });
   assert.equal(JSON.parse(await send(preferences)).kiln, 'chu-tuoc');
-  await send(preferences, { face: 'kiln', kiln: 'bang-phach' }, 200);
+  await send(preferences, { face: 'kiln', kiln: 'bang-phach' }, 403);
+  await send(preferences, { face: 'kiln', kiln: 'thanh-truc' }, 200);
   await send('/admin', null, 403);
   assert.equal((await db.rows('SELECT id FROM login_history WHERE user_id=2')).length, 10);
   await send('/logout', {}, 302);
@@ -671,4 +761,24 @@ test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần
     }
   }
   assert.equal(hashes.size, 63);
+});
+
+test('29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu', () => {
+  const { gates, rewards } = require('../src/utils/unlocks');
+  const sets = {
+    site: require('../src/landscapes'),
+    clock: { ...require('../src/kilns.json'), ...require('../src/frames.json'), circle: true },
+    color: require('../src/app').locals.themes,
+  };
+  assert.equal(rewards.length, 29);
+  assert.equal(rewards[0].site.length, 2);
+  assert.equal(rewards[0].clock.length, 5);
+  for (const key of Object.keys(sets)) {
+    assert.deepEqual(rewards.flatMap((r) => r[key]).sort(), Object.keys(sets[key]).sort());
+    for (const id of Object.keys(sets[key])) assert.ok(Number.isInteger(gates[key][id]));
+  }
+  for (const r of rewards) {
+    assert.ok(r.clock.some((k) => Object.hasOwn(require('../src/kilns.json'), k)));
+    assert.ok(r.clock.some((k) => Object.hasOwn(require('../src/frames.json'), k)));
+  }
 });

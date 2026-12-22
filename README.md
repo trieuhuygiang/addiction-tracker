@@ -1,34 +1,4 @@
-# Lưu Tinh Thánh Tông v8.5.0 · Linh thú hộ sơn
-
-## Ngắm linh thú
-
-Sau khi đăng nhập, mở **Giao diện** và chọn một bức tranh. Linh thú bay trong khoảng trời ngay dưới thanh điều hướng. Nhấn nút hình núi để ngắm cảnh tràn màn hình, nhấn dấu đóng hoặc phím Esc để trở về. Bạn có thể tạm dừng và tiếp tục chuyến bay. Chọn **Lưu** để tài khoản dùng giao diện và linh thú tương ứng trên các thiết bị. Nút **Hủy** đưa bạn về giao diện đã lưu.
-
-| Giao diện | Linh thú |
-|---|---|
-| Nguyên bản | Ứng Long |
-| Thanh Long Vân Hải | Thanh Long |
-| Đào Hoa Hồ Ảnh | Cửu Vĩ Thiên Hồ |
-| Trúc Lâm Thính Vũ | Thanh Trúc Tiên Hạc |
-| Tử Khí Đông Lai | Tử Hà Mộng Điệp |
-| Chu Tước Phần Thiên | Chu Tước |
-| Tinh Hà Lưu Quang | Tinh Hải Diêu |
-| Bạch Hổ Tuyết Sơn | Bạch Hổ |
-| Kim Phượng Triều Dương | Kim Phượng |
-| Bích Ngọc Động Thiên | Bích Ngọc Khổng Tước |
-| Vạn Đăng Dạ Nguyệt | Xích Lân Cẩm Lý |
-| Côn Bằng Du Thiên | Côn Bằng |
-| Dao Trì Xuân Sắc | Ngũ Sắc Kỳ Lân |
-| Kim Ô Nhật Luân | Tam Túc Kim Ô |
-| Bạch Trạch Ngân Nguyệt | Bạch Trạch |
-| Huyền Vũ Trường Sinh | Huyền Vũ |
-| Cửu Thiên Lôi Đình | Đế Thính |
-
-Khi tab bị ẩn hoặc một hộp thoại khác mở, linh thú ngừng bay. Khi hệ điều hành yêu cầu giảm chuyển động hoặc quản trị viên tắt hiệu ứng, linh thú đứng yên. Nút tạm dừng chỉ tác động đến chuyến bay trên trang đang xem.
-
-Bản này dùng 10 tranh nền đã tách linh thú và chim khỏi cảnh. Bộ tranh trong Tông Môn vẫn giữ nguyên tranh gốc. Các hình ảnh đều được lưu trên máy chủ của bạn. Giao diện tải linh thú đang xem và chỉ tải ảnh thu nhỏ khi mở hộp chọn cảnh.
-
-Để nâng cấp từ v8.4.0, dừng dịch vụ, sao lưu cơ sở dữ liệu cùng tệp cấu hình, giải nén vào thư mục ứng dụng cũ và giữ nguyên thư mục data, tệp .env nếu có. Chạy `npm run setup` bằng Node.js 22 trở lên. Tải lại một lần các trang cũ còn mở. Bản mới dùng lại mã giao diện đã lưu và không thay đổi cấu trúc cơ sở dữ liệu.
+# Lưu Tinh Thánh Tông v8.4.0 · Đồng bộ giao diện
 
 ## Có gì mới trong v8.4.0
 

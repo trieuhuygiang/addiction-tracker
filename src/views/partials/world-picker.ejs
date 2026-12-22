@@ -3,15 +3,15 @@
     <button type="button" class="close" aria-label="<%=tr('Đóng')%>">×</button>
     <div class="world-top">
       <h2 id="world-title"><%=en?'Site themes':'Giao diện'%></h2>
-      <button type="button" data-spirit="<%=landscapes.classic.spirit[en?1:0]%>" data-pick="classic" data-weather="none" aria-pressed="<%=user.site_theme==='classic'%>"><span class="world-label"><%=en?'Classic':'Nguyên bản'%></span></button>
+      <button type="button" data-pick="classic" data-weather="none" aria-pressed="<%=user.site_theme==='classic'%>"><span class="world-label"><%=en?'Classic':'Nguyên bản'%></span></button>
     </div>
     <p><%=en?'Choose a theme to preview it on this page. Save it to use it on all your devices.':'Chọn cảnh để xem thử. Nhấn Lưu để dùng trên mọi thiết bị.'%></p>
   </div>
   <div class="world-grid">
     <% for(const [key,w] of Object.entries(landscapes)){ if(!w.art) continue; %>
-    <button type="button" data-spirit="<%=w.spirit[en?1:0]%>" title="<%=w.spirit[en?1:0]%>" data-pick="<%=key%>" data-weather="<%=w.motion%>"
+    <button type="button" data-pick="<%=key%>" data-weather="<%=w.motion%>"
       aria-pressed="<%=key===user.site_theme%>" style="--swatch:#<%=w.light%>;--tint:#<%=w.ink%>;--hue:#<%=w.accent%>">
-      <img data-src="/guardians/small/<%=key%>.webp" alt="" loading="lazy">
+      <img data-src="/sect/small/<%=w.art%>.webp" alt="" loading="lazy">
       <span class="world-saved"><%=en?'Saved':'Đã lưu'%></span>
       <span class="world-label"><%=en?w.en:w.vi%></span>
     </button>
@@ -29,4 +29,4 @@
   <small id="world-error" role="alert"></small>
 </div>
 <div id="world-notice" role="status"></div>
-<script src="/js/worlds.js?v=8.5.0" defer></script>
+<script src="/js/worlds.js?v=8.4.0" defer></script>

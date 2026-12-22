@@ -1,7 +1,19 @@
-// Theme keys are persistent. Standalone paintings in the Sect gallery stay unchanged.
+// Keys are permanent account settings. Painting IDs share the Sect's local WebP catalogue.
 const worlds = [
   // key, artwork, focus (x/y), base, panel, highlight, accent, movement, VI, EN
-  ['classic', 0, 50, 50, '060f1a', '102538', 'efd199', 'ffdfa1', 'none', 'Nguyên bản', 'Classic'],
+  [
+    'classic',
+    0,
+    50,
+    50,
+    '060f1a',
+    '102538',
+    'efd199',
+    'ffdfa1',
+    'none',
+    'Nguyên bản',
+    'Classic',
+  ],
   [
     'dragon',
     19,
@@ -211,44 +223,9 @@ const worlds = [
     'Thunder Above',
   ],
 ];
-// Scenes whose original paintings contained a creature have a clean background.
-const restored = new Set([18, 19, 20, 21, 22, 24, 25, 26, 27, 29]);
-const spirits = {
-  classic: ['Ứng Long', 'Winged Dragon'],
-  dragon: ['Thanh Long', 'Azure Dragon'],
-  fox: ['Cửu Vĩ Thiên Hồ', 'Nine-Tailed Fox'],
-  bamboo: ['Thanh Trúc Tiên Hạc', 'Jade Crane'],
-  violet: ['Tử Hà Mộng Điệp', 'Twilight Butterfly'],
-  vermilion: ['Chu Tước', 'Vermilion Bird'],
-  stars: ['Tinh Hải Diêu', 'Astral Manta'],
-  snow: ['Bạch Hổ', 'White Tiger'],
-  phoenix: ['Kim Phượng', 'Golden Phoenix'],
-  jade: ['Bích Ngọc Khổng Tước', 'Jade Peacock'],
-  lights: ['Xích Lân Cẩm Lý', 'Lantern Koi'],
-  kunpeng: ['Côn Bằng', 'Kunpeng'],
-  peony: ['Ngũ Sắc Kỳ Lân', 'Celestial Qilin'],
-  sun: ['Tam Túc Kim Ô', 'Three-Legged Sun Crow'],
-  moon: ['Bạch Trạch', 'Bai Ze'],
-  tortoise: ['Huyền Vũ', 'Black Tortoise'],
-  thunder: ['Đế Thính', 'Di Ting'],
-};
 module.exports = Object.fromEntries(
   worlds.map(([id, art, x, y, ink, panel, light, accent, motion, vi, en]) => [
     id,
-    {
-      art,
-      x,
-      y,
-      ink,
-      panel,
-      light,
-      accent,
-      motion,
-      vi,
-      en,
-      spirit: spirits[id],
-      backdrop:
-        (restored.has(art) ? '/guardians/view/' : '/sect/paintings/') + (art || 17) + '.webp',
-    },
+    { art, x, y, ink, panel, light, accent, motion, vi, en },
   ]),
 );

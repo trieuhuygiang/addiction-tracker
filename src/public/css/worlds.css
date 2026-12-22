@@ -30,30 +30,6 @@ html[data-world]:not([data-world='classic']) {
   background: var(--ink);
   color: var(--paper);
 }
-html:not([data-world='classic']) body.inner:before,
-html:not([data-world='classic']) body.inner:has(.realms):before {
-  position: fixed;
-  opacity: 1;
-  z-index: -2;
-  background:
-    linear-gradient(
-      180deg,
-      var(--shade),
-      color-mix(in srgb, var(--ink) 42%, transparent) 48%,
-      color-mix(in srgb, var(--ink) 62%, transparent)
-    ),
-    var(--landscape) var(--focus) / cover;
-}
-html:not([data-world='classic']) body.inner:has(.sanctum):before {
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ink) 18%, transparent),
-      color-mix(in srgb, var(--ink) 29%, transparent) 58%,
-      color-mix(in srgb, var(--ink) 43%, transparent)
-    ),
-    var(--landscape) var(--focus) / cover;
-}
 html:not([data-world='classic']) header {
   background: linear-gradient(
     to right,
@@ -681,5 +657,142 @@ body:has(#world-trial:not([hidden])) {
   html:not([data-world='classic']) .inner main :is(.sanctum, .panel, .metric, .realm) {
     background: var(--ink);
     --frost: none;
+  }
+}
+
+/* An unframed stretch of sky above the content uses the same painting as the page. */
+body.inner:has(#sky-space) {
+  --horizon: clamp(144px, 22svh, 238px);
+}
+body.inner:has(#sky-space)::before {
+  top: var(--mast, 76px);
+  position: fixed;
+  opacity: 1;
+  z-index: -2;
+}
+html[data-world='classic'] body.inner:has(#sky-space)::before {
+  background:
+    linear-gradient(to bottom, #07132545, #06101bf7 calc(var(--horizon) + 160px), #060f1a),
+    var(--landscape) center 27% / cover;
+}
+html:not([data-world='classic']) body.inner:has(#sky-space)::before {
+  background:
+    linear-gradient(
+      to bottom,
+      #04132621,
+      transparent calc(var(--horizon) * 0.6),
+      color-mix(in srgb, var(--ink) 35%, transparent) calc(var(--horizon) + 70px),
+      color-mix(in srgb, var(--ink) 54%, transparent)
+    ),
+    var(--landscape) var(--focus) / cover;
+}
+#sky-space {
+  height: var(--horizon);
+  flex: none;
+  position: relative;
+  pointer-events: none;
+}
+#sky-space ~ main > :is(.page, .narrow):first-child {
+  margin-top: 14px;
+}
+#guardian-sky {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: var(--mast, 76px) 0 0;
+  overflow: hidden;
+  contain: strict;
+}
+#guardian-sky canvas {
+  position: absolute;
+  display: block;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+#sky-tools {
+  position: absolute;
+  bottom: 0;
+  right: max(12px, calc((100% - min(86%, 1280px)) / 2));
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+#sky-tools button {
+  display: grid;
+  place-items: center;
+  color: #ffefc9;
+  background: #04132188;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #ffedbe82;
+  box-shadow:
+    0 1px 8px #020c1754,
+    inset 0 0 0 3px #13263644;
+}
+#sky-tools button:hover,
+#sky-tools button:focus-visible {
+  background: #081822eb;
+  border-color: #fff3cb;
+}
+#sky-tools svg {
+  width: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sky-tools [hidden],
+#sky-pause:not(.paused) .play,
+#sky-pause.paused .rest {
+  display: none;
+}
+html[data-world] dialog#sky-view {
+  border: none;
+  border-radius: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(#07142720, #050f1b12 54%, #040e2133),
+    var(--ink) var(--landscape) var(--focus) / cover;
+  isolation: isolate;
+  box-shadow: none;
+}
+#sky-view #guardian-sky {
+  inset: 0;
+  position: absolute;
+  z-index: 0;
+}
+#sky-view #sky-tools {
+  z-index: 1;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+#sky-view > * {
+  margin: 0;
+}
+#sky-view #sky-tools button {
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 700px) {
+  body.inner:has(#sky-space) {
+    --horizon: clamp(121px, 18svh, 184px);
+  }
+  #sky-tools {
+    right: 12px;
+    bottom: -6px;
+  }
+}
+@media (max-height: 540px) {
+  body.inner:has(#sky-space) {
+    --horizon: 105px;
   }
 }

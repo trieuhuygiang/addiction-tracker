@@ -1,0 +1,17 @@
+<% const protection=landscapes[user.site_theme].spirit[en?1:0]; %>
+<div id="guardian-sky" aria-hidden="true"><canvas></canvas></div>
+<div id="sky-space">
+  <div id="sky-tools">
+    <button type="button" id="sky-pause" hidden aria-label="<%=en?'Pause flight':'Dừng linh thú'%>">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="rest" d="M8 5v14M16 5v14"/><path class="play" d="M7 4l12 8-12 8Z"/></svg>
+    </button>
+    <button type="button" id="sky-expand" aria-haspopup="dialog" aria-label="<%=(en?'Watch ':'Ngắm ')+protection%>">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M4 16l6-7 4 5 2-2 4 4"/><circle cx="15.8" cy="8" r="1.45"/></svg>
+    </button>
+    <button type="button" id="sky-exit" hidden aria-label="<%=tr('Đóng')%>">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+    </button>
+  </div>
+</div>
+<dialog id="sky-view" aria-label="<%=protection%>"></dialog>
+<script src="/js/guardian.js?v=8.5.0" defer></script>

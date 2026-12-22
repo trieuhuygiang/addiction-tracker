@@ -18,6 +18,7 @@
   const name = (b) => b.querySelector('.world-label').textContent;
   function animate() {
     weather.replaceChildren();
+    delete weather.dataset.kind;
     const type = choice(selected).dataset.weather;
     if (type === 'none' || reduce.matches || !document.body.classList.contains('motion')) return;
     weather.dataset.kind = type;
@@ -35,6 +36,7 @@
     const b = choice(key);
     selected = key;
     root.dataset.world = key;
+    window.dispatchEvent(new Event('landscapechange'));
     get('trial-name').textContent = name(b);
     get('world-error').textContent = '';
     get('world-notice').textContent = '';

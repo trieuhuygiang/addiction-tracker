@@ -1,7 +1,7 @@
 {
   "name": "addiction-tracker",
-  "version": "8.4.0",
-  "description": "Lưu Tinh Thánh Tông v8.4.0 · Nhật ký tu luyện và Vạn Sơn Quy Tông",
+  "version": "8.5.0",
+  "description": "Lưu Tinh Thánh Tông v8.5.0 · Nhật ký tu luyện và Vạn Sơn Quy Tông",
   "main": "src/server.js",
   "engines": {
     "node": ">=22"

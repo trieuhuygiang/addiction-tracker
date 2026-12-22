@@ -40,6 +40,16 @@
     get('world-notice').textContent = '';
     animate();
   }
+  function remember(key) {
+    saved = key;
+    for (const b of choices) b.setAttribute('aria-pressed', b.dataset.pick === saved);
+  }
+  window.addEventListener('appearance:read', ({ detail }) => {
+    if (saving || !choice(detail.theme) || saved === detail.theme) return;
+    remember(detail.theme);
+    // Preserve a local preview. Cancel will return to the other device's latest save.
+    if (trial.hidden) display(saved);
+  });
   function preview(b) {
     if (saving) return;
     if (picker.open) picker.close();
@@ -90,6 +100,7 @@
   get('world-save').onclick = async () => {
     if (saving) return;
     saving = true;
+    window.dispatchEvent(new Event('appearance:write'));
     get('world-error').textContent = '';
     for (const btn of trial.querySelectorAll('button')) btn.disabled = true;
     try {
@@ -98,13 +109,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ theme: selected, account }),
         redirect: 'error',
-        signal: AbortSignal.timeout(15000),
+        signal: window.AbortSignal?.timeout?.(15000),
       });
       if (!res.ok) throw new Error();
       const data = await res.json();
       if (data.account !== account || data.theme !== selected) throw new Error();
-      saved = selected;
-      for (const b of choices) b.setAttribute('aria-pressed', b.dataset.pick === saved);
+      remember(selected);
       finish();
       const note = get('world-notice');
       note.textContent = (en ? 'Theme saved · ' : 'Đã lưu giao diện · ') + name(choice(saved));
@@ -115,6 +125,7 @@
         ? 'Could not confirm the save. Check your connection and sign-in, then try again.'
         : 'Chưa xác nhận được thay đổi. Hãy kiểm tra kết nối và tài khoản rồi thử lại.';
     } finally {
+      window.dispatchEvent(new Event('appearance:write'));
       saving = false;
       for (const btn of trial.querySelectorAll('button')) btn.disabled = false;
     }

@@ -166,6 +166,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     });
     await db.query("UPDATE mountain SET data='{}' WHERE id=1");
   });
+  await send('/api/appearance', null, 401);
   await send('/api/site-theme', { account: 1, theme: 'dragon' }, 302);
   await send('/api/clock-appearance', null, 302);
   await send('/api/clock-appearance', { face: 'kiln', kiln: 'tu-loi' }, 302);
@@ -281,6 +282,15 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         const dashboard = await send('/dashboard');
         assert.doesNotMatch(dashboard, /landscape-caption|landscape-name|data-verse=/);
         assert.ok(dashboard.includes('data-world="' + theme + '"'));
+        const remote = JSON.parse(await send('/api/appearance'));
+        assert.deepEqual(remote, {
+          account: 1,
+          theme,
+          face: before.counter_face,
+          kiln: before.counter_kiln,
+          color: before.counter_theme,
+        });
+        assert.equal(setCookie, '');
       }
       assert.equal(images.size, 16);
       await send(route, { account: 2, theme: 'fox' }, 409);
@@ -292,6 +302,32 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.match(await send('/entries'), /data-world="thunder"/);
       await send(route, { account: 1, theme: 'classic' }, 200);
       assert.deepEqual(await db.one('SELECT * FROM users WHERE id=1'), before);
+    },
+  );
+  await t.test(
+    'Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ',
+    async () => {
+      const read = async () => JSON.parse(await send('/api/appearance'));
+      const original = await read();
+      await send('/api/counter-theme', { account: 2, theme: 'fire' }, 409);
+      assert.deepEqual(await read(), original);
+      await send('/api/counter-theme', { account: 1, theme: 'ocean' });
+      await send('/api/clock-appearance', { account: 1, face: 'kiln', kiln: 'tu-diep' }, 200);
+      await send('/api/site-theme', { account: 1, theme: 'snow' }, 200);
+      const synced = await read();
+      assert.deepEqual(synced, {
+        account: 1,
+        face: 'kiln',
+        kiln: 'tu-diep',
+        color: 'ocean',
+        theme: 'snow',
+      });
+      assert.equal(setCookie, '');
+      await send('/api/clock-appearance', { account: 1, face: 'kiln', kiln: original.kiln }, 200);
+      if (original.face === 'circle')
+        await send('/api/clock-appearance', { account: 1, face: 'circle' }, 200);
+      await send('/api/site-theme', { account: 1, theme: original.theme }, 200);
+      await send('/api/counter-theme', { account: 1, theme: original.color });
     },
   );
   const preferences = '/api/clock-appearance';
@@ -306,7 +342,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.equal(result.kiln, kiln);
       assert.match(
         await send('/dashboard'),
-        new RegExp('class="kiln" src="/art/' + kiln + '-clock.webp"'),
+        new RegExp('class="kiln" src="/art/' + kiln + '-clock[.]webp[?]v=8[.]4[.]0"'),
       );
     }
     await t.test('31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò', async () => {
@@ -314,7 +350,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       for (const [id, label] of Object.entries(frames)) {
         await send(preferences, { face: 'kiln', kiln: id, account: 1 }, 200);
         const dashboard = await send('/dashboard');
-        assert.ok(dashboard.includes('src="/art/' + id + '-clock.webp"'));
+        assert.ok(dashboard.includes('src="/art/' + id + '-clock.webp?v=8.4.0"'));
         assert.ok(dashboard.includes('>' + label + '</button>'));
         assert.ok(!dashboard.includes('>Lò ' + label + '</button>'));
         assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 31);

@@ -14,7 +14,7 @@ import { bindKilnSearch } from './kiln-search.js';
   const search = dialog.querySelector('#kiln-search');
   let selected;
   let saving = false;
-  let revision = 0;
+
   const current = () => (clock.dataset.style === 'circle' ? 'circle' : clock.dataset.kiln);
   const filter = bindKilnSearch(
     search,
@@ -33,7 +33,7 @@ import { bindKilnSearch } from './kiln-search.js';
     element.dataset.style = face;
     if (kiln !== element.dataset.kiln) {
       element.dataset.kiln = kiln;
-      element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp';
+      element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp?v=8.4.0';
     }
   }
 
@@ -75,7 +75,7 @@ import { bindKilnSearch } from './kiln-search.js';
   async function save(face, kiln) {
     if (saving) return;
     saving = true;
-    revision++;
+    window.dispatchEvent(new Event('appearance:write'));
     status.hidden = modalError.hidden = true;
     const controls = [
       open,
@@ -92,7 +92,7 @@ import { bindKilnSearch } from './kiln-search.js';
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ account: clock.dataset.account, face, kiln }),
-        signal: AbortSignal.timeout(15000),
+        signal: window.AbortSignal?.timeout?.(15000),
       });
       if (response.redirected || response.status === 409) {
         location.reload();
@@ -104,6 +104,7 @@ import { bindKilnSearch } from './kiln-search.js';
     } catch {
       reportError(tr('Chưa xác nhận được thay đổi. Hãy thử lại.'));
     } finally {
+      window.dispatchEvent(new Event('appearance:write'));
       saving = false;
       controls.forEach((el) => (el.disabled = false));
       apply.textContent = tr('Áp dụng');
@@ -130,22 +131,24 @@ import { bindKilnSearch } from './kiln-search.js';
     };
   }
 
-  // A different device may have updated this account while this tab was hidden.
-  async function refresh() {
-    if (document.hidden || saving || dialog.open) return;
-    const request = ++revision;
-    try {
-      const response = await fetch(endpoint, { cache: 'no-store' });
-      if (response.redirected) return location.reload();
-      if (!response.ok) return;
-      const data = await response.json();
-      if (request === revision && !dialog.open) reflect(data);
-    } catch {
-      // Keep the last confirmed appearance when the connection is unavailable.
+  const colorForm = document.querySelector('#clock select[name=theme]');
+  function syncColor(color) {
+    if (!colorForm || !Array.from(colorForm.options).some((o) => o.value === color)) return;
+    if (!clock.classList.contains(color)) {
+      for (const o of colorForm.options) clock.classList.toggle(o.value, o.value === color);
     }
+    if (!colorForm.closest('dialog').open) colorForm.value = color;
   }
-  document.addEventListener('visibilitychange', refresh);
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) refresh();
+  window.addEventListener('appearance:read', ({ detail }) => {
+    if (saving) return;
+    syncColor(detail.color);
+    if (clock.dataset.style === detail.face && clock.dataset.kiln === detail.kiln) return;
+    reflect(detail);
+    // A remote change must not replace the design being previewed.
+    if (dialog.open) {
+      for (const [key, tile] of options) tile.classList.toggle('in-use', key === current());
+      apply.disabled = selected === current() || options.get(selected).hidden;
+      apply.textContent = selected === current() ? tr('Đang dùng') : tr('Áp dụng');
+    }
   });
 })();

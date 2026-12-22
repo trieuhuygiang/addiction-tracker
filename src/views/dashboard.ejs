@@ -80,6 +80,7 @@
   </form>
   <% }else{ %><p><%=tr("Hãy bắt đầu đếm để chỉnh thời gian.")%></p><% } %>
   <form class="line" method="post" action="/api/counter-theme">
+    <input type="hidden" name="account" value="<%=user.id%>">
     <label><%=tr("Màu bộ đếm")%><select name="theme"><% Object.entries(themes).forEach(([v,name])=>{ %><option value="<%=v%>" <%=user.counter_theme===v?'selected':''%>><%=name%></option><% }) %></select></label>
     <button class="outline"><%=tr("Đổi màu")%></button>
   </form>

@@ -34,6 +34,7 @@ app.use(
     saveUninitialized: false,
     // Keep the browser and database expiry in sync on each visit.
     rolling: true,
+    unset: 'keep',
     cookie: cookieOptions,
   }),
 );
@@ -49,6 +50,26 @@ Object.assign(app.locals, require('./utils/progress'), {
     forest: 'Thanh trúc',
     fire: 'Xích diễm',
   },
+});
+// Passive reads must not renew an idle session, change its timezone or consume a notice.
+app.get('/api/appearance', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const { userId, version } = req.session;
+  req.session = null; // unset: keep leaves the authenticated session in the store.
+  if (!userId) return res.sendStatus(401);
+  const row = await db.one(
+    `SELECT id, site_theme, counter_face, counter_kiln, counter_theme FROM users
+     WHERE id=$1 AND auth_version=$2`,
+    [userId, version],
+  );
+  if (!row) return res.sendStatus(401);
+  res.json({
+    account: row.id,
+    theme: Object.hasOwn(landscapes, row.site_theme) ? row.site_theme : 'classic',
+    face: row.counter_face === 'circle' ? 'circle' : 'kiln',
+    kiln: Object.hasOwn(app.locals.designs, row.counter_kiln) ? row.counter_kiln : 'chu-tuoc',
+    color: Object.hasOwn(app.locals.themes, row.counter_theme) ? row.counter_theme : 'ancient',
+  });
 });
 app.use(async (req, res, next) => {
   res.set('Cache-Control', 'no-store');

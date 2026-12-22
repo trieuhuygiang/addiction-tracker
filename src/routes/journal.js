@@ -153,7 +153,12 @@ for (const clock of [true, false]) {
     const items = await db.rows('SELECT * FROM ' + table + ' WHERE user_id=$1 ORDER BY id DESC', [
       req.user.id,
     ]);
-    res.render('history', { title: clock ? 'Lịch sử bộ đếm' : 'Lịch sử nhật ký', items, clock, base });
+    res.render('history', {
+      title: clock ? 'Lịch sử bộ đếm' : 'Lịch sử nhật ký',
+      items,
+      clock,
+      base,
+    });
   });
   router.post([base + '/:id/delete', base + '/delete-all'], async (req, res) => {
     const id = req.params.id;
@@ -172,7 +177,9 @@ router.post('/api/clock-appearance', async (req, res) => {
   const { face, kiln, account } = req.body || {};
   // An old tab may still show the dashboard of a previous account.
   if (account !== undefined && String(account) !== String(req.user.id))
-    return res.status(409).json({ error: res.locals.tr('Tài khoản đã thay đổi. Hãy tải lại trang.') });
+    return res
+      .status(409)
+      .json({ error: res.locals.tr('Tài khoản đã thay đổi. Hãy tải lại trang.') });
   if (
     !['kiln', 'circle'].includes(face) ||
     (kiln !== undefined &&
@@ -188,8 +195,11 @@ router.post('/api/clock-appearance', async (req, res) => {
   res.json(appearance(row));
 });
 router.post('/api/counter-theme', async (req, res) => {
-  const { theme } = req.body;
-  if (!Object.hasOwn(req.app.locals.themes, theme)) return res.fail('Màu không hợp lệ.');
+  const { account, theme } = req.body || {};
+  if (account !== undefined && String(account) !== String(req.user.id))
+    return res.fail('Tài khoản đã thay đổi. Hãy tải lại trang.', 409);
+  if (typeof theme !== 'string' || !Object.hasOwn(req.app.locals.themes, theme))
+    return res.fail('Màu không hợp lệ.');
   await db.query('UPDATE users SET counter_theme=$1 WHERE id=$2', [theme, req.user.id]);
   if (req.is('json')) return res.json({ success: true, counterTheme: theme });
   res.go('/dashboard');

@@ -1,4 +1,14 @@
-# Lưu Tinh Thánh Tông v8.3.2 · Mười sáu tiên cảnh
+# Lưu Tinh Thánh Tông v8.4.0 · Đồng bộ giao diện
+
+## Có gì mới trong v8.4.0
+
+Sau khi nâng cấp, tải lại một lần các trang còn mở từ phiên bản cũ. Trên hai thiết bị, đăng nhập cùng một tài khoản trên cùng website. Chọn **Giao diện → Lưu** để thay nền hoặc **Đạo tràng → Đổi mẫu → Tiên cảnh → Áp dụng** để thay khung đồng hồ.
+
+Trang đang hiển thị kiểm tra giao diện, kiểu mặt đồng hồ, khung và màu đồng hồ khoảng 8 giây một lần. Khi quay lại trang hoặc kết nối mạng trở lại, trình duyệt kiểm tra ngay. Tab ẩn tạm dừng kiểm tra. Không cần làm mới trang khi đổi giao diện. Nếu bạn đang xem thử một cảnh khác, nhấn **Hủy** để trở về lựa chọn vừa đồng bộ. Nhật ký chưa gửi được giữ trong trang khi đồng bộ giao diện.
+
+Đã vẽ lại 11 khung Tiên cảnh đầu tiên. Giữ nguyên mã lựa chọn cũ nên tài khoản đang dùng một trong 11 mẫu sẽ thấy tranh mới ngay sau khi nâng cấp. 20 khung còn lại và toàn bộ lò đan vẫn giữ nguyên. Bản này không đổi cấu trúc cơ sở dữ liệu.
+
+## Các bản trước
 
 Bản 8.3.2 làm nền khung đồng hồ, điểm danh, nhật ký, lịch và thống kê trong hơn trên 16 giao diện tiên cảnh. Giao diện Nguyên bản giữ nguyên. Trình duyệt hỗ trợ tùy chọn giảm độ trong suốt sẽ dùng nền đặc khi bật tùy chọn này.
 
@@ -22,7 +32,7 @@ npm run setup
 
 Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
 
-## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0, v8.2.0, v8.3.0 hoặc v8.3.1
+## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0, v8.2.0, v8.3.0, v8.3.1 hoặc v8.3.2
 
 1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
 2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.

@@ -2942,71 +2942,71 @@ progress::-webkit-progress-value {
   }
 }
 
-/* Tiên cảnh · 8.1 */
+/* Tiên cảnh · 8.4 */
 [data-kiln='van-khuyet'] {
-  --dial-x: 49.56%;
-  --dial-y: 47.69%;
-  --diameter: 59.71%;
+  --dial-x: 49.60%;
+  --dial-y: 49.79%;
+  --diameter: 55.50%;
   --kiln-light: #ffe3a2;
 }
 [data-kiln='linh-trach'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
-  --kiln-light: #d6efff;
+  --dial-x: 50.16%;
+  --dial-y: 47.52%;
+  --diameter: 54.07%;
+  --kiln-light: #b3ffdf;
 }
 [data-kiln='thuy-vu'] {
-  --dial-x: 49.96%;
-  --dial-y: 49.96%;
-  --diameter: 52.30%;
+  --dial-x: 46.40%;
+  --dial-y: 49.12%;
+  --diameter: 54.39%;
   --kiln-light: #98ffec;
 }
 [data-kiln='tuyet-ho'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
+  --dial-x: 49.24%;
+  --dial-y: 55.31%;
+  --diameter: 53.59%;
   --kiln-light: #d7f6ff;
 }
 [data-kiln='hai-nguyet'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
+  --dial-x: 48.82%;
+  --dial-y: 46.32%;
+  --diameter: 47.37%;
   --kiln-light: #9ff9fe;
 }
 [data-kiln='da-huynh'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
+  --dial-x: 49.40%;
+  --dial-y: 48.90%;
+  --diameter: 54.23%;
   --kiln-light: #e5ffac;
 }
 [data-kiln='dang-hoa'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
-  --kiln-light: #ffcf91;
+  --dial-x: 49.56%;
+  --dial-y: 47.84%;
+  --diameter: 54.23%;
+  --kiln-light: #ffd092;
 }
 [data-kiln='tu-diep'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
+  --dial-x: 49.88%;
+  --dial-y: 45.74%;
+  --diameter: 53.91%;
   --kiln-light: #f4c6ff;
 }
 [data-kiln='van-kinh'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
-  --kiln-light: #ffe6b2;
+  --dial-x: 49.20%;
+  --dial-y: 47.63%;
+  --diameter: 53.75%;
+  --kiln-light: #a0dcff;
 }
 [data-kiln='tinh-khai'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
+  --dial-x: 49.52%;
+  --dial-y: 47.97%;
+  --diameter: 53.27%;
   --kiln-light: #c6d5ff;
 }
 [data-kiln='kim-que'] {
-  --dial-x: 49.96%;
-  --dial-y: 58.37%;
-  --diameter: 55.28%;
+  --dial-x: 49.25%;
+  --dial-y: 47.01%;
+  --diameter: 53.59%;
   --kiln-light: #ffe594;
 }
 

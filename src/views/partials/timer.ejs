@@ -1,7 +1,7 @@
 <div class="timer <%=user.counter_theme%>" role="timer" aria-label="<%=tr("Thời gian tu luyện")%>"
      data-account="<%=user.id%>" data-style="<%=user.counter_face%>" data-kiln="<%=user.counter_kiln%>"
      data-server="<%=Date.now()%>" data-start="<%=running?new Date(running).getTime():''%>">
-  <img class="kiln" src="/art/<%=user.counter_kiln%>-clock.webp" width="900" height="900" alt="" fetchpriority="high">
+  <img class="kiln" src="/art/<%=user.counter_kiln%>-clock.webp?v=8.4.0" width="900" height="900" alt="" fetchpriority="high">
   <div class="face">
     <svg class="time-ring" viewBox="0 0 300 300" fill="none" stroke="currentColor" aria-hidden="true">
       <g class="celestial">

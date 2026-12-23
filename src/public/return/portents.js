@@ -1,7 +1,7 @@
-import { atlasUrl, sprite } from './garden.js?v=9.3.0';
-import { mist, dot, texture } from './spirit.js?v=9.3.0';
-import { lights } from './places.js?v=9.3.0';
-import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=9.3.0';
+import { atlasUrl, sprite } from './garden.js?v=9.4.0';
+import { mist, dot, texture } from './spirit.js?v=9.4.0';
+import { lights } from './places.js?v=9.4.0';
+import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=9.4.0';
 const { sin, cos, PI, max, abs } = Math,
   TAU = PI * 2;
 function petals(c, u, t, n, x, y, r, color) {
@@ -74,14 +74,14 @@ function skyRiver(c, S, t) {
   for (let j = 0; j < (light ? 15 : 52); j++) {
     const a = rand(j),
       off = (a - 0.5) * 105,
-      source = j % 2 === 0 ? 1148 : 1204;
+      source = S.mapTall ? 973 : j % 2 === 0 ? 1202 : 1266;
     const point = (z) => [
       source +
         off * (0.84 + z * 1.73) +
         42 * sin(z * 5 + t + a * 3) * z -
         z * z * 392 +
         17 * sin(z * 12 + t * 0.75 + a * 4),
-      460 - 532 * z,
+      438 - 532 * z,
     ];
     c.beginPath();
     for (let n = 0; n <= 31; n++) c.lineTo(...point(n / 31));
@@ -106,8 +106,8 @@ function skyRiver(c, S, t) {
     const z = (t * 0.3 + i / 6) % 1;
     plume(
       c,
-      1168 + sin(8 * z + i) * 88,
-      465 - 262 * z,
+      (S.mapTall ? 968 : 1257) + sin(8 * z + i) * 88,
+      438 - 262 * z,
       155,
       72,
       '#c6feff',

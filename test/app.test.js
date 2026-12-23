@@ -1010,3 +1010,67 @@ test('V9.3 · 48 hình thái khác nhau có kênh trong suốt', () => {
     }
   assert.equal(hashes.size, 48);
 });
+
+test('V9.4 · Cùng 17 địa điểm, không sót hoặc lặp, trên hai phiên bản Sơn đồ', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/public/return/places.js'), 'utf8');
+  const code = "const document={documentElement:{lang:'vi'}};\n" + source;
+  const { vistas, phoneView, phonePoints, sitesFor, marginTall, spanTall, points } = await import(
+    'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+  );
+  assert.deepEqual(
+    vistas.flatMap((v) => v[4]).sort((a, b) => a - b),
+    Array.from({ length: 17 }, (_, i) => i + 1),
+  );
+  assert.equal(vistas.length, 6);
+  assert.equal(phoneView.length, 6);
+  assert.equal(sitesFor({ mapTall: true }), phonePoints);
+  assert.equal(sitesFor({ mapTall: false }), points);
+  for (const list of [phonePoints, points]) {
+    const start = list === phonePoints ? marginTall : 0,
+      end = start + (list === phonePoints ? spanTall : 1672);
+    assert.equal(list.length, 18);
+    list.slice(1).forEach(([x, y, w, h], i) => {
+      assert.ok(x > start && x < end && y > 0 && y < 941 && w > 0 && h > 0);
+      assert.equal(
+        list.slice(1).findIndex(([a, b, c, d]) => Math.abs(x - a) < c / 2 && Math.abs(y - b) < d / 2),
+        i,
+      );
+    });
+  }
+});
+
+test('V9.4 · Sáu tranh ngang, sáu tranh dọc và sáu lớp cận cảnh', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/public/return/places.js'), 'utf8');
+  const { sceneArt } = await import(
+    'data:text/javascript;base64,' +
+      Buffer.from("const document={documentElement:{lang:'vi'}};\n" + source).toString('base64')
+  );
+  const names = new Set();
+  for (const [hour, sky] of [
+    [1, 0],
+    [2, 0],
+    [3, 0],
+    [4, 0],
+    [2, 3],
+    [2, 5],
+  ]) {
+    const url = sceneArt(0, hour, sky);
+    for (const [file, w, h] of [
+      [url, 1672, 941],
+      [sceneArt(0, hour, sky, true), 941, 1672],
+      [url.replace('.webp', '-fine.webp'), 3344, 1882],
+    ]) {
+      names.add(file);
+      const image = fs.readFileSync(path.join(__dirname, '../src/public', file));
+      assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8 ');
+      assert.equal(image.readUInt16LE(26) & 16383, w);
+      assert.equal(image.readUInt16LE(28) & 16383, h);
+    }
+  }
+  assert.equal(names.size, 18);
+  for (const name of ['pine', 'maple', 'barge']) {
+    const image = fs.readFileSync(path.join(__dirname, '../src/public/return/art', name + '.webp'));
+    assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8X');
+    assert.ok(image[20] & 16);
+  }
+});

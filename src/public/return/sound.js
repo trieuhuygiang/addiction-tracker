@@ -1,4 +1,4 @@
-import { strikes } from './ether.js?v=9.3.0';
+import { strikes } from './ether.js?v=9.4.0';
 // Audio is synthesized locally after the first user gesture.
 export function createSound() {
   let ctx,

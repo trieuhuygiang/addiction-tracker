@@ -1,6 +1,7 @@
-import { discharge } from './ether.js?v=9.3.0';
+import { tallXY, unit, marginTall } from './places.js?v=9.4.0';
+import { discharge, plume } from './ether.js?v=9.4.0';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
-import { mist, dot } from './spirit.js?v=9.3.0';
+import { mist, dot, texture } from './spirit.js?v=9.4.0';
 
 const { sin, cos, PI, abs, floor, min, max } = Math;
 const random = (i) => abs(sin(i * 123.739 + 47.31) * 10092.17) % 1;
@@ -12,82 +13,124 @@ const seeds = Array.from({ length: 620 }, (_, i) => [
   random(5 * i + 3),
   random(5 * i + 4),
 ]);
+
 const lake = new Path2D(
-  'M493 410 L541 390 561 398 520 424 630 432 664 423 600 408 622 381 803 394 805 440 770 448 723 465 703 547 620 487 582 462 540 481 505 455Z' +
-    'M938 398 L1022 388 1073 406 1092 454 1024 439 947 498 1120 508 1110 469 1200 474 1190 538 1112 564 1180 586 1337 584 1250 625 1130 674 1080 622 1006 645 930 598 921 549 884 520 929 496Z' +
-    'M523 619 L564 615 610 585 690 601 662 645 565 643 460 655 430 617Z' +
-    'M1151 469 L1244 468 1202 504 1100 501Z' +
-    'M1450 418 Q1534 400 1634 425 Q1592 449 1472 431Z M1424 463 Q1499 444 1582 468 Q1472 488 1424 463Z',
+  'M97 600 L180 570 183 551 402 520 497 493 600 482 624 430 819 434 825 451 891 467 819 475 728 495 697 520 696 575 770 620 773 643 657 660 682 689 513 707 397 757 309 735 211 662 139 652Z M876 435L1073 429 1163 441 1280 450 1262 477 1152 497 1147 527 1107 546 1180 557 1254 542 1331 565 1424 592 1393 650 1488 664 1635 655 1601 700 1406 771 1240 715 1160 746 1130 696 991 694 1023 647 920 626 907 572 809 533 964 487 964 453Z',
+);
+const phoneLake = new Path2D(
+  'M71 1027 L155 963 348 912 388 806 465 805 501 866 506 881 400 916 342 966 328 1012 367 1060 399 1134 382 1183 263 1224 161 1174 89 1124Z M516 807L677 817 648 889 579 945 692 980 803 1024 811 1080 924 1111 839 1170 664 1253 557 1199 530 1078 441 985 590 918 602 859Z',
 );
 const cascades = [
-  // lip x, y, width, drop, drift
-  [1123, 245, 13, 117, 12],
-  [1141, 247, 29, 128, 12],
-  [1142, 372, 34, 92, 22],
-  [1238, 251, 10, 65, 4],
-  [1235, 331, 16, 125, 1],
-  [1068, 335, 20, 35, 13],
-  [1081, 123, 7, 49, 9],
-  [1155, 146, 8, 56, 11],
-  [1569, 402, 23, 10, -4],
-  [1523, 440, 36, 19, -6],
-  [1422, 509, 24, 37, -9],
+  [1310, 262, 23, 67, -21],
+  [1334, 256, 11, 70, -14],
+  [1293, 281, 6, 52, -16],
+  [1278, 336, 28, 65, -29],
+  [1308, 332, 17, 63, -21],
+  [1259, 351, 12, 50, -15],
+  [1210, 357, 18, 64, -36],
+  [1177, 392, 16, 36, -9],
+  [1232, 395, 24, 41, -9],
+  [1260, 406, 21, 33, -10],
+  [94, 541, 12, 26, 15],
+  [130, 553, 13, 22, 15],
+];
+const falls = [
+  [761, 585, 25, 103, -31],
+  [730, 688, 23, 82, -22],
+  [690, 712, 19, 87, -49],
+  [748, 682, 13, 86, -12],
+  [720, 763, 13, 50, -39],
+  [657, 758, 14, 55, -28],
 ];
 const windows = [
-  [843, 108, 31],
-  [842, 161, 14],
-  [843, 201, 11],
-  [845, 251, 10],
-  [845, 319, 14],
-  [158, 263, 23],
-  [157, 204, 13],
-  [155, 156, 15],
-  [153, 110, 12],
-  [368, 407, 30],
-  [1423, 340, 17],
-  [1470, 339, 15],
-  [1478, 211, 28],
-  [1267, 526, 19],
-  [1271, 660, 16],
-  [619, 868, 31],
-  [692, 834, 26],
-  [710, 735, 26],
-  [949, 735, 26],
-  [972, 833, 25],
-  [1048, 867, 29],
-  [1391, 671, 22],
-  [1436, 631, 22],
-  [1509, 643, 18],
-  [1538, 713, 28],
-  [1632, 648, 25],
-  [737, 515, 12],
-  [817, 512, 12],
-  [813, 435, 9],
-  [753, 450, 11],
-  [902, 388, 7],
-  [822, 384, 7],
+  [837, 174, 40],
+  [839, 311, 18],
+  [724, 244, 17],
+  [974, 249, 18],
+  [723, 367, 17],
+  [1054, 362, 14],
+  [205, 263, 19],
+  [206, 224, 18],
+  [206, 188, 16],
+  [206, 154, 14],
+  [206, 120, 12],
+  [206, 90, 10],
+  [314, 330, 22],
+  [391, 326, 26],
+  [70, 199, 11],
+  [114, 282, 12],
+  [379, 254, 13],
+  [1536, 345, 35],
+  [1178, 512, 19],
+  [1513, 596, 24],
+  [1328, 461, 14],
+  [483, 409, 15],
+  [487, 774, 29],
+  [1183, 773, 29],
+  [1327, 870, 34],
+  [240, 883, 24],
+  [549, 853, 18],
+  [1127, 853, 18],
+  [708, 506, 7],
+  [779, 570, 8],
+  [890, 577, 10],
+  [892, 482, 6],
+  [927, 448, 5],
+  [837, 427, 6],
+];
+const phoneLights = [
+  [465, 472, 35],
+  [138, 592, 21],
+  [465, 627, 21],
+  [246, 738, 17],
+  [828, 756, 22],
+  [135, 918, 30],
+  [234, 902, 26],
+  [651, 951, 21],
+  [864, 1041, 22],
+  [177, 1318, 28],
+  [761, 1319, 29],
 ];
 const reflected = [
-  [679, 392, 32],
-  [717, 396, 28],
-  [970, 390, 54],
-  [1002, 396, 40],
-  [931, 469, 86],
-  [1079, 509, 77],
-  [1265, 578, 51],
-  [1219, 581, 43],
-  [1167, 579, 41],
+  [631, 434, 65],
+  [690, 433, 52],
+  [966, 434, 82],
+  [1021, 433, 102],
+  [1110, 440, 36],
+  [1518, 658, 52],
+  [192, 550, 95],
+  [338, 534, 75],
+  [1187, 561, 102],
+  [1324, 571, 77],
+  [275, 547, 103],
 ];
-
+const phoneReflections = [
+  [184, 965, 110],
+  [250, 945, 95],
+  [320, 929, 88],
+  [638, 971, 72],
+  [718, 1009, 91],
+  [856, 1101, 91],
+];
 function water(c, S, t) {
+  const tall = S.mapTall,
+    x0 = tall ? 75 : 112,
+    y0 = tall ? 805 : 430,
+    width = tall ? 796 : 1422,
+    depth = tall ? 421 : 298;
+
   const storm = S.climate === 5,
     rain = storm || S.climate === 1;
   const light = S.prefs.light,
     night = S.hour === 4;
   c.save();
-  c.clip(lake);
+  c.clip(S.mapTall ? phoneLake : lake);
   // On a portrait viewport the roofs hide most of the sky, but the lake remains visible.
   if (S.climate === 9 || S.climate === 10) {
+    if (tall) {
+      c.translate(-127, 245);
+      c.scale(0.68, 1.62);
+    }
     const aurora = S.climate === 9;
     c.save();
     c.globalCompositeOperation = 'screen';
@@ -112,7 +155,7 @@ function water(c, S, t) {
   }
   if (S.climate === 8) {
     c.save();
-    c.translate(0, 640);
+    c.translate(0, tall ? 1120 : 640);
     c.scale(1, -1.85);
     c.globalAlpha = 0.42;
     meteors(c, t);
@@ -121,20 +164,38 @@ function water(c, S, t) {
   // Specular wavelets with two intersecting waves; stretch the reflection nearer the viewer.
   for (let i = 0; i < (light ? 66 : 314); i++) {
     const [a, b, d, f] = seeds[i];
-    const x = 450 + a * 875 + 3 * sin(t * 0.85 + i),
-      y = 382 + b * 278 + 1.4 * cos(t * 1.15 + i);
+    const x = x0 + a * width + 3 * sin(t * 0.85 + i),
+      y = y0 + b * depth + 1.4 * cos(t * 1.15 + i);
     const pulse = sin(x * 0.051 + t * 1.74 + y * 0.31) + cos(y * 0.4 - t * 1.26);
     c.globalAlpha = (0.55 + 0.23 * pulse) * (0.16 + 0.54 * f);
     dot(c, x, y, 1.5 + d * (3.5 + 6 * b), night ? '#a3fcff' : '#edffff', 0.07 + f * 0.07);
   }
   c.fillStyle = '#fff2bf';
-  for (const [x, y, h] of reflected) {
+  for (const [x, y, h] of tall ? phoneReflections : reflected) {
     for (let i = 0; i < (light ? 6 : 16); i++) {
       const v = (i / (light ? 6 : 16) + t * 0.11) % 1;
       const q = sin(i * 126 + t * 2.43 + x);
       c.globalAlpha = (night ? 0.62 : 0.33) * (1 - v) * (0.65 + q * 0.34);
       c.fillRect(x + q * (3 + 7 * v) - 4, y + v * h, 7 + 5 * cos(i + t * 1.7), 0.75 + v * 0.58);
     }
+  }
+  // Each tap creates a short disturbance, clipped to the water between the piers.
+  if (S.pond && !S.calm) {
+    const age = t - S.pond.at;
+    if (age > 2.3) S.pond = null;
+    else
+      for (let j = 0; j < 3; j++) {
+        const f = (age - j * 0.17) / 1.9;
+        if (f <= 0 || f >= 1) continue;
+        const x = tall ? (S.pond.x - marginTall) / unit : S.pond.x,
+          y = tall ? S.pond.y / unit : S.pond.y;
+        c.globalAlpha = 0.65 * (1 - f) ** 2;
+        c.lineWidth = 1.7 - f;
+        c.strokeStyle = '#f8fff5';
+        c.beginPath();
+        c.ellipse(x, y, 91 * f, 22 * f, 0, 0, PI * 2);
+        c.stroke();
+      }
   }
   if (rain) {
     c.lineWidth = 1;
@@ -144,13 +205,13 @@ function water(c, S, t) {
       const z = (t * (1.4 + f) + a) % 1;
       c.globalAlpha = (1 - z) * 0.78;
       c.beginPath();
-      c.ellipse(505 + 725 * d, 388 + b * 245, 1 + z * 12, 0.4 + z * 2.1, 0, 0, 2 * PI);
+      c.ellipse(x0 + width * d, y0 + b * depth, 1 + z * 12, 0.4 + z * 2.1, 0, 0, 2 * PI);
       c.stroke();
     }
   }
   c.restore();
   c.save();
-  for (const [x, y, w, h, dx] of cascades) {
+  for (const [x, y, w, h, dx] of tall ? falls : cascades) {
     // Falling streams accelerate as they leave the lip and break into mist at the foot.
     const count = light ? 5 : floor(w * 1.35);
     c.strokeStyle = night ? '#cbeeff' : '#f3ffff';
@@ -168,13 +229,19 @@ function water(c, S, t) {
       c.stroke();
     }
     c.globalAlpha = 1;
-    if (w > 15) mist(c, x + dx + w * 0.5, y + h, w * 1.52, '#dffaff', 0.52 + 0.15 * sin(t * 2.9 + x), 0.4);
+    if (w > 15) mist(c, x + dx + w * 0.5, y + h, w * 1.52, '#dffaff', 0.23 + 0.12 * sin(t * 2.9 + x), 0.4);
   }
   for (let i = 0; i < (light ? 11 : 58); i++) {
     const [a, b, d, f] = seeds[i],
       z = (a + t * (0.44 + d * 0.5)) % 1;
     c.globalAlpha = sin(PI * z) * 0.56;
-    dot(c, 1184 + (b - 0.5) * (62 + 99 * z), 463 - 4 * z * (1 - z) * (9 + 38 * f), 0.6 + 1.3 * d, '#edffff');
+    dot(
+      c,
+      (tall ? 657 : 1238) + (b - 0.5) * (62 + 99 * z),
+      (tall ? 809 : 437) - 4 * z * (1 - z) * (9 + 38 * f),
+      0.6 + 1.3 * d,
+      '#edffff',
+    );
   }
   c.restore();
 }
@@ -213,60 +280,141 @@ function crane(c, x, y, s, phase) {
   dot(c, -10, -2.1, 1.3, '#96382d');
   c.restore();
 }
+
 function ferry(c, S, t) {
-  if (S.climate === 5) return;
-  const passage = (t + 11) % 85,
-    right = passage < 46;
-  const v = right ? passage / 46 : (passage - 46) / 39;
-  const x = right ? 1093 - 143 * v : 678 - 118 * v,
-    y = (right ? 573 : 441) + sin(v * PI) * (right ? -38 : 9);
+  const img = texture('barge');
+  if (!img) return;
+  const tall = S.mapTall,
+    u = wrap(t + 12, 44) / 44;
+  const x = tall ? 312 - 145 * u : 616 - 343 * u,
+    y = (tall ? 1007 + 90 * u : 531 + 70 * u) + 19 * sin(PI * u) + sin(t * 1.74);
+  const w = tall ? 138 + 38 * u : 112 + 28 * u,
+    h = (w * img.naturalHeight) / img.naturalWidth;
+  const fade = min(1, 12 * u, 12 * (1 - u)),
+    [a, b] = tall ? tallXY(x, y - h / 2) : [x, y],
+    q = tall ? unit : 1;
+  if (fade > 0.2) S.vessel = { x: a, y: b, w: w * q, h: h * q };
   c.save();
-  c.globalAlpha = min(1, v * 10, (1 - v) * 10);
-  c.translate(x, y + sin(2 * t) * 0.84);
-  c.scale(right ? 0.86 : 0.57, right ? 0.86 : 0.57);
-  for (let i = 0; i < 5; i++) {
-    const v = (i * 0.2 + t * 0.55) % 1;
+  c.clip(tall ? phoneLake : lake);
+  c.translate(x, y - 1);
+  c.globalAlpha = 0.27 * fade;
+  c.scale(1, -0.67);
+  for (let i = 0; i < 12; i++) {
+    const f = i / 12;
+    c.drawImage(
+      img,
+      0,
+      img.naturalHeight * f,
+      img.naturalWidth,
+      img.naturalHeight / 12,
+      -w / 2 + (1 - f) * sin(4 * t + i) * 4,
+      -h + f * h,
+      w,
+      h / 12 + 0.45,
+    );
+  }
+  c.restore();
+  c.save();
+  c.translate(x, y);
+  c.globalAlpha = fade;
+  c.strokeStyle = '#e6fcffb9';
+  for (let j = 0; j < 8; j++) {
+    const f = wrap(0.26 * t + j / 8, 1);
+    c.globalAlpha = fade * (1 - f) * 0.6;
     c.beginPath();
-    c.ellipse(15 + v * 31, 2, 6 + 14 * v, 1 + 3.2 * v, 0, 0, PI * 2);
-    c.strokeStyle = 'rgba(214,245,255,' + (1 - v) * 0.52 + ')';
+    c.ellipse(w * (f * 0.32), 0, w * 0.45 + 8 * f, 1.8 + 8 * f, -0.07, 0, PI * 2);
     c.stroke();
   }
-  c.rotate(0.022 * sin(t * 1.5));
-  dot(c, 0, 3, 23, '#06162270', 0.15);
-  c.fillStyle = '#41261c';
-  c.beginPath();
-  c.moveTo(-26, -5);
-  c.quadraticCurveTo(0, 0, 25, -6);
-  c.lineTo(16, 2);
-  c.lineTo(-17, 2);
-  c.closePath();
-  c.fill();
-  c.strokeStyle = '#f3b466';
-  c.lineWidth = 1;
-  c.stroke();
-  c.fillStyle = '#5a3928';
-  c.fillRect(-7, -14, 2, 12);
-  c.fillRect(11, -14, 2, 12);
-  c.fillStyle = '#ffce77';
-  c.fillRect(-5, -11, 16, 7);
-  c.fillStyle = '#243241';
-  c.beginPath();
-  c.moveTo(-13, -10);
-  c.quadraticCurveTo(1, -24, 19, -10);
-  c.fill();
-  c.stroke();
-  mist(c, 2, -7, 18, '#ffae43', 0.5, 0.7);
+  c.globalAlpha = fade;
+  c.rotate(sin(1.53 * t) * 0.011);
+  c.drawImage(img, -w / 2, -h, w, h);
+  if (S.hour === 4 || S.hour === 3) mist(c, 0, -h * 0.49, w * 0.16, '#ffac32', 0.66 * fade, 0.46);
   c.restore();
 }
+function courtyard(c, S, t) {
+  if (S.prefs.light) return;
+  const tall = S.mapTall;
+  for (const [x, y] of tall
+    ? [
+        [411, 750],
+        [533, 750],
+        [399, 520],
+        [539, 520],
+      ]
+    : [
+        [767, 395],
+        [910, 395],
+        [782, 227],
+        [893, 227],
+      ]) {
+    c.save();
+    c.translate(x, y);
+    c.lineWidth = 1.6;
+    c.strokeStyle = '#7a532e';
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(0, -28);
+    c.stroke();
+    dot(c, 0, -29, 1.8, '#fff1a5');
+    for (let i = 0; i < 19; i++) {
+      const e = sin(4.4 * t + x - i * 0.28) * i * 0.12;
+      c.fillStyle = i % 8 === 0 ? '#ffd784' : i % 8 < 5 ? '#942618' : '#bc4b24';
+      c.fillRect(i, -27 + e, 1.2, 10 - 0.22 * i);
+    }
+    c.restore();
+  }
+  for (const [x, y] of tall
+    ? [
+        [104, 830],
+        [218, 830],
+      ]
+    : [
+        [144, 431],
+        [260, 424],
+      ]) {
+    for (let j = 0; j < 10; j++) {
+      const v = wrap(t * 0.13 + j / 10, 1);
+      plume(
+        c,
+        x - 36 * v + v * 9 * cos(v * 7 + t),
+        y - 69 * v,
+        7 + v * 29,
+        7 + v * 11,
+        '#dae4e7',
+        sin(v * PI) * 0.13,
+        -0.34,
+      );
+    }
+  }
+}
+export function branches(c, S, t) {
+  if (S.prefs.light || S.mapTall || S.climate === 3 || S.zoom >= 1.55) return;
+  for (const [key, x, y, side] of [
+    ['maple', -5, 624, 1],
+    ['pine', 1677, 612, -1],
+  ]) {
+    const img = texture(key);
+    if (!img) continue;
+    c.save();
+    c.globalAlpha = min(1, (1.55 - S.zoom) * 2.3) * (S.hour === 4 ? 0.65 : 0.96);
+    c.translate(x + (836 - (S.cx ?? 836)) * 0.13, y + (470 - (S.cy ?? 470)) * 0.075);
+    c.rotate(0.012 * sin(1.3 * t + side) + 0.005 * sin(t * 3.7));
+    c.drawImage(img, side > 0 ? 0 : -244, 0, 244, (244 * img.naturalHeight) / img.naturalWidth);
+    c.restore();
+  }
+}
 export function scenery(c, S, t) {
+  S.vessel = null;
   water(c, S, t);
+  courtyard(c, S, t);
+  const lamps = S.mapTall ? phoneLights : windows;
   if (S.prefs.ferry !== false) ferry(c, S, t);
   const night = S.hour === 4;
   const k = night ? 0.65 : S.hour === 2 && ![1, 3, 5].includes(S.climate) ? 0.12 : 0.37;
   c.save();
   c.globalCompositeOperation = 'screen';
-  for (let i = 0; i < windows.length; i += S.prefs.light ? 3 : 1) {
-    const [x, y, r] = windows[i];
+  for (let i = 0; i < lamps.length; i += S.prefs.light ? 3 : 1) {
+    const [x, y, r] = lamps[i];
     const pulse = 1 + 0.15 * sin(t * 2.07 + 3 * i) + 0.09 * sin(t * 4.1 + i);
     mist(c, x, y, r * pulse, '#ffad36', k * pulse, 1.15);
   }
@@ -274,7 +422,13 @@ export function scenery(c, S, t) {
     const [a, b, d] = seeds[i],
       z = (a + t * (0.29 + b * 0.21)) % 1;
     c.globalAlpha = sin(z * PI);
-    dot(c, 210 + (d - 0.5) * (20 + z * 74) + z * 14, 654 - z * 90, 0.7 + b * 1.2, '#ffcd6a');
+    dot(
+      c,
+      (S.mapTall ? 156 : 197) + (d - 0.5) * (20 + z * 74) + z * 14,
+      (S.mapTall ? 928 : 501) - z * 90,
+      0.7 + b * 1.2,
+      '#ffcd6a',
+    );
   }
   c.restore();
   if (S.prefs.cranes !== false && ![1, 3, 5].includes(S.climate)) {
@@ -282,7 +436,7 @@ export function scenery(c, S, t) {
     for (let i = 0; i < 6; i++) {
       const j = Math.ceil(i / 2),
         v = glide + j * 32;
-      const y = 237 + 39 * sin(t * 0.19) + j * (i % 2 ? 1 : -1) * 15 + 4 * sin(t + i);
+      const y = (S.mapTall ? 249 : 131) + 39 * sin(t * 0.19) + j * (i % 2 ? 1 : -1) * 15 + 4 * sin(t + i);
       crane(c, v, y, 0.66 - 0.054 * j, 4.2 * t + 2.1 * i);
     }
   }
@@ -404,7 +558,11 @@ function lightning(c, t) {
 }
 function skyLayer(c, S, t, cl) {
   c.save();
-  c.clip(horizon);
+  if (S.mapTall) {
+    c.beginPath();
+    c.rect(565, 0, 545, 158);
+    c.clip();
+  } else c.clip(horizon);
   if (cl === 9) aurora(c, t);
   if (cl === 8) meteors(c, t);
   if (cl === 10) arc(c, 433, 312, 282, 20, 0.57);
@@ -438,11 +596,11 @@ function skyLayer(c, S, t, cl) {
 }
 function lanterns(c, S, t) {
   c.save();
-  c.clip(lake);
+  c.clip(S.mapTall ? phoneLake : lake);
   for (let j = 0; j < (S.prefs.light ? 12 : 35); j++) {
     const [a, b, d, f] = seeds[j];
-    const x = 505 + wrap(a * 716 + t * (2 + d * 3), 716),
-      y = 403 + b * 215 + 0.95 * sin(1.9 * t + j);
+    const x = (S.mapTall ? 110 : 354) + wrap(a * 716 + t * (2 + d * 3), 716),
+      y = (S.mapTall ? 911 : 454) + b * 215 + 0.95 * sin(1.9 * t + j);
     c.save();
     c.translate(x, y);
     c.scale(0.36 + b * 0.61, 0.36 + b * 0.61);
@@ -463,8 +621,8 @@ function lanterns(c, S, t) {
   for (let i = 0; i < (S.prefs.light ? 7 : 21); i++) {
     const [a, b, d, f] = seeds[25 + i];
     const z = wrap(a + t * (0.016 + 0.013 * d), 1);
-    const x = 155 + 1370 * b + 24 * sin(t * 0.27 + i) + z * 53;
-    const y = 500 - 520 * z - 102 * f;
+    const x = (S.mapTall ? 80 + 764 * b : 155 + 1370 * b) + 24 * sin(t * 0.27 + i) + z * 53;
+    const y = (S.mapTall ? 930 - 975 * z : 500 - 520 * z) - 102 * f;
     const r = (1.08 - z * 0.72) * (0.42 + d * 0.64);
     c.save();
     c.globalAlpha *= min(1, z * 8, (1 - z) * 8);
@@ -502,6 +660,24 @@ function shower(c, S, t, cl) {
     const x =
       wrap(1840 * a + (rain ? y * wind : t * (14 + 39 * d) + 44 * sin(t * 0.72 + i) + gust * 15 * d), 1840) -
       74;
+    // Each tap creates a short disturbance, clipped to the water between the piers.
+    if (S.pond && !S.calm) {
+      const age = t - S.pond.at;
+      if (age > 2.3) S.pond = null;
+      else
+        for (let j = 0; j < 3; j++) {
+          const f = (age - j * 0.17) / 1.9;
+          if (f <= 0 || f >= 1) continue;
+          const x = tall ? (S.pond.x - marginTall) / unit : S.pond.x,
+            y = tall ? S.pond.y / unit : S.pond.y;
+          c.globalAlpha = 0.65 * (1 - f) ** 2;
+          c.lineWidth = 1.7 - f;
+          c.strokeStyle = '#f8fff5';
+          c.beginPath();
+          c.ellipse(x, y, 91 * f, 22 * f, 0, 0, PI * 2);
+          c.stroke();
+        }
+    }
     if (rain) {
       c.strokeStyle = d > 0.77 ? '#d9efffa3' : '#cee5ff69';
       c.lineWidth = depth * 1.1;
@@ -550,7 +726,15 @@ export function atmosphere(c, S, t, cl, cloud) {
     }
   }
   if ([1, 3, 4, 5, 7].includes(cl)) shower(c, S, t, cl);
-  if (cl === 11 && !scene) lanterns(c, S, t);
+  if (cl === 11 && !scene) {
+    c.save();
+    if (S.mapTall) {
+      c.translate(marginTall, 0);
+      c.scale(unit, unit);
+    }
+    lanterns(c, S, t);
+    c.restore();
+  }
   if (cl === 6 && scene && ![1, 4, 9, 16].includes(scene)) sun(c, S, t, 0.34);
   if (hour === 4 && ![1, 3, 5].includes(cl)) {
     for (let j = 0; j < (p.light ? 14 : 48); j++) {

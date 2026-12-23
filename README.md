@@ -1,4 +1,15 @@
-# Lưu Tinh Tông v9.3.0
+# Lưu Tinh Tông v9.4.0
+
+## Toàn cảnh Tông Môn
+
+Mở **Tông Môn** để nhìn từ Sơn Môn qua cầu đá đến Kim Điện. Bờ tây có tháp sách và bến luyện khí. Bờ đông có thác, thủy tạ và vườn đào. Trên điện thoại dọc, cảnh có bố cục riêng. Cả hai hướng có tranh bình minh, ban ngày, hoàng hôn, đêm, giông và tuyết. Nền ngang có thêm lớp cận cảnh 3344 × 1882, tự tải khi cần. Chế độ tiết kiệm bỏ qua lớp này.
+
+- Chọn **Tây Sơn** hoặc **Đông Viện** ở hai mép cảnh để đến gần. Dùng **1:1** để lùi về toàn cảnh. Vào lại từ Đạo tràng luôn bắt đầu ở góc mặc định.
+- Chọn **Sơn đồ** hoặc nhấn **M**. Chọn tên khu trên tranh để quan sát từ xa, hoặc tên công trình bên dưới để vào thẳng một trong 17 nơi. Nếu một địa điểm nằm ngoài mép màn hình dọc, hãy kéo ngang hoặc mở Sơn đồ.
+- Thử chạm mặt hồ, chọn con thuyền hoặc mở **Du cảnh → Du hồ**. Chuyến **Hồi Sơn** đi qua cổng, cầu, chính điện, vườn đông và hiên nhà. Có thể tạm dừng và bỏ qua.
+- Chọn **Chốn Về** để chỉnh thần thú, hoạt động và cảnh theo tài khoản. Tắt một lớp nếu muốn nhìn rõ kiến trúc. Chạm vào mục hiển thị giờ và thời tiết để chọn buổi, mùa hoặc kiểu thời tiết.
+- Có ảnh chụp bản này trong thư mục **Kiem-thu**, tên bắt đầu bằng **9.4.0**. Các ảnh cũ dùng để đối chiếu. Phiên bản này tập trung vào sơn đồ, giữ nguyên bộ tranh nội thất và Họa Các.
+
 
 ## Đội hộ sơn
 
@@ -50,9 +61,14 @@ Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm
 
 Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 16 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
 
-## Cập nhật nhanh từ v9.0.0 đến v9.2.0
+## Cập nhật nhanh từ v9.3.0
 
-Sao lưu tệp đã tự chỉnh. Giải nén **Cap-nhat-Tong-Mon-v9.3.0.zip** vào thư mục có package.json và cho phép ghi đè. Khởi động lại tiến trình website để nạp phần máy chủ rồi nhấn Ctrl + F5 để tải lại giao diện. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hoặc chuyển dữ liệu.
+1. Dừng tiến trình web. Sao lưu mã cũ, cấu hình, .env và dữ liệu. Với PGlite, giữ cả thư mục data hoặc DATA_DIR và tệp secret. Với PostgreSQL, giữ bản sao lưu cơ sở dữ liệu và thông tin kết nối.
+2. Giải nén **Cap-nhat-Tong-Mon-v9.4.0.zip** vào đúng thư mục v9.3.0 có package.json. Cho phép ghi đè các tệp của gói. Nếu đã sửa mã nguồn riêng, hãy đối chiếu và ghép các thay đổi trước khi chạy.
+3. Khởi động lại theo cách đang dùng. Có thể dùng `npm start` nếu chạy trực tiếp, hoặc `pm2 restart <tên-tiến-trình>` nếu đã dùng PM2. Không chạy cả hai. Bản này giữ nguyên thư viện và lược đồ dữ liệu v9.3.0.
+4. Tải lại trang, kiểm tra Sơn đồ và Chốn Về. Nếu cần quay lại, dừng tiến trình, khôi phục mã nguồn v9.3.0 đã sao lưu và khởi động lại với đúng cấu hình cùng dữ liệu hiện tại. Đừng ghi đè dữ liệu mới bằng bản cũ.
+
+Với phiên bản khác, dùng gói đầy đủ và làm theo phần nâng cấp an toàn bên dưới.
 
 Trong **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, chọn trong 16 loài thần thú, mỗi loài có ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
 
@@ -70,7 +86,7 @@ Nếu đã chạy website, hãy đọc phần nâng cấp bên dưới trước 
 
 ## Ghé tông môn
 
-- Vào Tông Môn để xem bản đồ. Chọn **Tùy chọn → Hồi Sơn** khi muốn xem chuyến qua cổng. Bạn vẫn có thể vào Họa Các và mở một bức tranh trực tiếp.
+- Vào Tông Môn để xem bản đồ. Chọn **Du cảnh → Hồi Sơn** khi muốn xem chuyến qua cổng. Bạn vẫn có thể vào Họa Các và mở một bức tranh trực tiếp.
 - Chạm vào mái nhà, đốm sáng, mặt nước hoặc vật dụng. Dùng **Sơn đồ** để đi thẳng, hiện tên thắng cảnh hoặc chọn một chuyến bay. Thu phóng quanh con trỏ, chụm hai ngón, kéo để xem phần bên ngoài khung. Khi ở trong một cảnh, nhấn **Trở về** để quay lại.
 - **M** mở Sơn đồ, **G** vào Họa Các, **H** về Động Phủ. **V** ẩn thanh điều khiển. Dùng phím mũi tên để di chuyển, **+** và **−** để phóng, **0** để đặt lại. Phím cách tạm dừng chuyến đi. Esc đóng bảng hoặc bỏ qua chuyến đi. Chạm để hiện lại thanh điều khiển.
 - Tại **Động Phủ**, chọn Bài trí để thay đèn, bình hoa, tranh, rèm và linh thú. Các thay đổi này vẫn được lưu riêng theo tài khoản.

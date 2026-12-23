@@ -1,12 +1,12 @@
-import { discharge, tempest, plume } from './ether.js?v=9.3.0';
-import { converge, flight } from './blades.js?v=9.3.0';
-import { kiln, forge } from './furnace.js?v=9.3.0';
-import { portents } from './portents.js?v=9.3.0';
-import { drawGarden } from './garden.js?v=9.3.0';
-import { scenery, atmosphere } from './panorama.js?v=9.3.0';
-import { behavior } from './life.js?v=9.3.0';
-import { points, clamp, lights } from './places.js?v=9.3.0';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.3.0';
+import { discharge, tempest, plume } from './ether.js?v=9.4.0';
+import { converge, flight } from './blades.js?v=9.4.0';
+import { kiln, forge } from './furnace.js?v=9.4.0';
+import { portents } from './portents.js?v=9.4.0';
+import { drawGarden } from './garden.js?v=9.4.0';
+import { scenery, atmosphere, branches } from './panorama.js?v=9.4.0';
+import { behavior } from './life.js?v=9.4.0';
+import { unit, marginTall, clamp, lights } from './places.js?v=9.4.0';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.4.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -89,20 +89,61 @@ function cloud(c, x, y, w, o) {
   plume(c, x + w * 0.08, y - w * 0.019, w * 0.29, w * 0.07, '#f1eecc', o * 0.19, 0.073);
 }
 // Small silhouettes with a sash, sleeves and a trailing robe. Walkers stay on the bridge.
+
 const bridge = [
-  [835, 600],
-  [827, 568],
-  [787, 533],
-  [766, 515],
-  [770, 495],
-  [799, 477],
-  [851, 460],
-  [895, 444],
-  [907, 423],
-  [889, 407],
-  [852, 394],
-  [836, 382],
+  [846, 644],
+  [845, 627],
+  [841, 611],
+  [833, 594],
+  [814, 581],
+  [792, 568],
+  [770, 557],
+  [750, 547],
+  [742, 535],
+  [743, 524],
+  [751, 511],
+  [769, 501],
+  [792, 494],
+  [824, 488],
+  [863, 480],
+  [905, 471],
+  [928, 461],
+  [923, 450],
+  [902, 442],
+  [872, 435],
+  [846, 428],
+  [845, 415],
 ];
+const phoneBridge = [
+  [480, 1184],
+  [481, 1117],
+  [464, 1069],
+  [414, 1041],
+  [388, 1018],
+  [375, 991],
+  [390, 969],
+  [445, 947],
+  [504, 927],
+  [551, 907],
+  [560, 874],
+  [532, 842],
+  [471, 811],
+  [461, 785],
+];
+function procession(c, t, path, n, s0, s1, duration) {
+  c.save();
+  for (let j = 0; j < n; j++) {
+    const phase = (0.14 + j / n + t / duration) % 1,
+      u = j % 2 ? 1 - phase : phase,
+      v = u * (path.length - 1);
+    const i = min(Math.floor(v), path.length - 2),
+      [x, y] = path[i],
+      [a, b] = path[i + 1];
+    c.globalAlpha = min(1, u * 13, (1 - u) * 13);
+    rider(c, x + (a - x) * (v - i) + (j % 2 ? 4 : -4), y + (b - y) * (v - i), s0 + (s1 - s0) * u, 6 + j, t);
+  }
+  c.restore();
+}
 function rider(c, x, y, s, k, t) {
   const flying = k < 6,
     step = sin(t * 6.7 + k),
@@ -165,24 +206,82 @@ function pathLight(c, x, y, u, v, q, color) {
 function world(c, S, t) {
   const { prefs: p, hour, scene: id } = S;
   if (id === 0) {
-    scenery(c, S, t);
     c.save();
-    if (p.pilgrims !== false)
-      for (let j = 0; j < 4; j++) {
-        const u = (0.18 + 0.24 * j + t / 77) % 1,
-          v = u * (bridge.length - 1);
-        const i = Math.floor(v),
-          [x, y] = bridge[i],
-          [a, b] = bridge[i + 1];
-        c.globalAlpha = min(1, u * 12, (1 - u) * 12);
-        rider(c, x + (a - x) * (v - i), y + (b - y) * (v - i), 0.71 - 0.34 * u, 6 + j, t);
-      }
+    const tall = S.mapTall;
+    if (tall) {
+      c.translate(marginTall, 0);
+      c.scale(unit, unit);
+    }
+    scenery(c, S, t);
+    if (p.pilgrims !== false) {
+      procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
+      procession(
+        c,
+        t,
+        tall
+          ? [
+              [471, 787],
+              [471, 668],
+              [469, 599],
+              [471, 502],
+            ]
+          : [
+              [837, 413],
+              [837, 328],
+              [836, 265],
+              [836, 203],
+            ],
+        4,
+        0.52,
+        0.3,
+        47,
+      );
+      procession(
+        c,
+        t,
+        tall
+          ? [
+              [350, 911],
+              [226, 946],
+              [157, 955],
+            ]
+          : [
+              [425, 498],
+              [304, 518],
+              [184, 532],
+            ],
+        3,
+        0.53,
+        0.61,
+        46,
+      );
+      procession(
+        c,
+        t,
+        tall
+          ? [
+              [384, 1436],
+              [460, 1442],
+              [528, 1432],
+            ]
+          : [
+              [720, 878],
+              [826, 886],
+              [948, 878],
+            ],
+        2,
+        1.06,
+        1.12,
+        29,
+      );
+    }
+    flame(c, tall ? 158 : 197, tall ? 931 : 507, t, '#fa8228', 0.24);
+    flame(c, tall ? 247 : 337, tall ? 910 : 490, t, '#ffa735', 0.22);
     c.restore();
     const r = (t + 1) % 59;
     if (p.swords !== false && r < 28 && S.climate !== 5)
       for (let j = 0; j < 3; j++)
         rider(c, (r / 28) * 2180 - 141 - j * 54, 321 + 82 * sin(r * 0.23) + j * 14, 0.73 + j * 0.07, j, t);
-    flame(c, 208, 648, t, '#fa8228', 0.55);
   }
   if (id === 1) {
     water(c, 1080, 346, 13, 69, t);
@@ -219,7 +318,13 @@ function world(c, S, t) {
     c.globalAlpha = 1;
   }
   if ([1, 2, 17, 0, 18].includes(id)) {
-    const [x, y] = { 1: [1314, 251], 0: [1455, 338], 2: [1353, 411], 17: [1319, 438], 18: [1191, 603] }[id];
+    const [x, y] = {
+      1: [1314, 251],
+      0: S.mapTall ? [736, 742] : [1184, 773],
+      2: [1353, 411],
+      17: [1319, 438],
+      18: [1191, 603],
+    }[id];
     glow(c, x, y, 39 + sin(t * 3) * 4, lights[p.lamp]);
     dot(c, x, y, 6, lights[p.lamp], 1.36);
   }
@@ -406,7 +511,6 @@ function anchor(S, move, ratio, time) {
     portrait = span < 780;
   const side = j % 2 ? -1 : 1;
   const pair = n === 2,
-    solo = n === 1,
     last = n === 3 && j === 2;
   const top = S.guardTop || 88;
   const wave = sin(time * 0.61 + j * 2.1),
@@ -422,19 +526,13 @@ function anchor(S, move, ratio, time) {
     d = min(maxSide, [224, 387, 504][f] * (pair ? 1 : 0.88));
     spread = last ? span * 0.25 : min(span * (portrait ? 0.092 : 0.156), (span / 2 - d) * 0.76);
     lift = depth * (pair ? 0.31 : 0.18);
-  } else if (portrait) {
-    x = 836 + (last ? 0 : side * span * 0.241);
-    y = max(205, top + 89) + (j < 2 ? 0 : 239);
-    d = min(span * 0.382, [114, 154, 182][f]);
-    spread = span * 0.078;
-    lift = 63;
   } else {
     const row = j > 1;
-    x = 836 + (last ? 0 : side * min(span * (row ? 0.335 : 0.27), row ? 549 : 415));
-    y = row ? 480 : max(201, top + 72);
-    d = min([142, 205, 238][f], span * 0.207, (row ? 195 : Math.max(102, 305 - top)) / r);
-    spread = min(span * 0.19, 220);
-    lift = 85;
+    x = 836 + side * span * (row ? (S.mapTall ? 0.29 : 0.235) : 0.252);
+    y = row ? (S.mapTall ? 569 : 604) : max(S.mapTall ? 129 : 173, top + 53);
+    d = min(span * (portrait ? 0.265 : 0.18), [122, 183, 229][f]);
+    spread = span * (portrait ? 0.043 : 0.09);
+    lift = portrait ? 39 : 65;
   }
   const dir = x < 836 ? -1 : 1;
   const patrol = move.air ? 0.25 * wave : 0.07 * wave;
@@ -488,7 +586,7 @@ function animal(c, S, t) {
     x = 1550 - 1390 * S.u;
     y = 347 - 126 * sin(PI * S.u);
     d = 121 + 330 * sin(PI * S.u);
-  } else if (S.count > 1) {
+  } else if (id === 0 || S.count > 1) {
     ({ x, y, d, feet, dir } = anchor(S, move, ratio, time));
   } else if (hero) {
     // Scale to the unzoomed view. Zooming or panning keeps the animal in the scene.
@@ -509,27 +607,6 @@ function animal(c, S, t) {
     const baseline = clamp(center, ceiling + clearance + 44, floor - clearance - 44);
     y = clamp(baseline + move.y * min(340, depth * 0.37), ceiling + clearance + 8, floor - clearance - 8);
     feet = baseline + d * ratio * 0.45;
-  } else {
-    d = [117, 194, 269][f] * (0.98 + 0.5 * (move.zoom - 1));
-    if (!S.isPreview && innerWidth < 800) {
-      d *= 0.64;
-      const span = innerWidth / scale;
-      const left = 836 - span / 2 + d * 0.55 + 8;
-      x = clamp(max(704, left + 24) + move.x * 64, left, 836 + span / 2 - d * 0.55 - 8);
-      y = max(250, points[2][1] + 74 + d * 0.54) + move.y * 26;
-    } else {
-      const floor = points[4][1] - 60;
-      const margin = air ? 19 : 12;
-      d = min(d, max(106, (floor - S.guardTop - margin * 2) / ratio));
-      const half = (d * ratio) / 2;
-      x = (air ? 406 : 393) + move.x * (air ? 155 : 123);
-      y = clamp(
-        (air ? 209 : 201) + move.y * 106,
-        S.guardTop + half + margin * 0.75,
-        floor - half - margin * 0.65,
-      );
-    }
-    feet = y - move.y * 44 + d * ratio * 0.42;
   }
   const tint = hues[i];
   c.save();
@@ -762,5 +839,6 @@ export function render(canvas, S, t) {
   c.restore();
   features(c, S, time);
   climate(c, S, time);
+  if (!S.scene) branches(c, S, time);
   if (S.hover && !S.hidden) mist(c, S.hover[0], S.hover[1], 84, '#ffd16b', 0.26, 0.8);
 }

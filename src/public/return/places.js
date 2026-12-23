@@ -1,24 +1,69 @@
 // Map coordinates refer to the original 1672 x 941 panorama, never screen pixels.
 export const points = [
   null,
-  [837, 720, 320, 205],
-  [842, 111, 386, 168],
-  [607, 172, 148, 90],
-  [370, 384, 215, 121],
-  [157, 218, 142, 224],
-  [399, 187, 144, 137],
-  [1520, 461, 185, 107],
-  [189, 593, 212, 184],
-  [519, 356, 98, 64],
-  [1473, 194, 192, 136],
-  [804, 494, 138, 129],
-  [1280, 529, 185, 103],
-  [1131, 417, 118, 102],
-  [700, 311, 139, 95],
-  [1267, 131, 119, 117],
-  [1446, 324, 166, 86],
-  [1103, 208, 146, 100],
+  [836, 749, 484, 212],
+  [836, 164, 368, 213],
+  [333, 195, 102, 84],
+  [307, 476, 163, 101],
+  [203, 163, 142, 232],
+  [407, 98, 109, 100],
+  [1528, 452, 208, 84],
+  [142, 491, 153, 95],
+  [73, 201, 115, 84],
+  [1504, 132, 180, 111],
+  [1328, 533, 218, 79],
+  [1521, 581, 147, 131],
+  [1237, 396, 140, 99],
+  [533, 263, 141, 105],
+  [1318, 106, 89, 83],
+  [1520, 352, 194, 100],
+  [1184, 139, 132, 84],
 ];
+// The portrait illustration has its own landmarks. Keep a single camera coordinate space.
+export const isTall = () => innerWidth / innerHeight < 0.74;
+export const unit = 941 / 1672,
+  spanTall = 941 * unit,
+  marginTall = (1672 - spanTall) / 2;
+export const tallXY = (x, y) => [marginTall + x * unit, y * unit];
+export const phoneSites = [
+  null,
+  [470, 1326, 584, 242],
+  [470, 449, 329, 177],
+  [292, 395, 96, 109],
+  [232, 887, 122, 113],
+  [124, 514, 138, 264],
+  [338, 222, 109, 157],
+  [842, 855, 158, 103],
+  [101, 906, 133, 110],
+  [41, 565, 70, 79],
+  [831, 439, 115, 140],
+  [708, 968, 181, 94],
+  [865, 1044, 118, 129],
+  [718, 743, 107, 140],
+  [241, 559, 103, 77],
+  [772, 271, 109, 141],
+  [827, 735, 160, 101],
+  [584, 296, 132, 109],
+];
+export const phonePoints = phoneSites.map((p) => p && [...tallXY(p[0], p[1]), p[2] * unit, p[3] * unit]);
+export const sitesFor = (s) => (s.mapTall ? phonePoints : points);
+export const vistas = [
+  ['Tây Sơn|West peaks', 286, 264, 1.76, [6, 3, 5, 9, 14]],
+  ['Bến Luyện Khí|Forge wharf', 337, 498, 2.13, [8, 4]],
+  ['Sơn Môn|Mountain Gate', 836, 717, 1.88, [1]],
+  ['Kim Điện|Golden Hall', 836, 197, 1.92, [2, 17, 15]],
+  ['Thủy Tạ|Lake pavilions', 1374, 523, 2.03, [11, 12, 13]],
+  ['Đông Viện|East gardens', 1433, 267, 1.86, [16, 7, 10]],
+];
+export const phoneView = [
+  [166, 464],
+  [231, 913],
+  [470, 1294],
+  [470, 544],
+  [703, 981],
+  [753, 599],
+];
+
 export const names = {
   back: 'Trở về|Back',
   atlas: 'Sơn đồ|Map',
@@ -244,7 +289,7 @@ export const en = document.documentElement.lang === 'en';
 export const tr = (s) => s?.split('|')[en ? 1 : 0] ?? s;
 export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
-export const sceneArt = (id, hour, climate) => {
+export const sceneArt = (id, hour, climate, tall = false) => {
   let key;
   if (id === 0) {
     if (climate === 3) key = 'snow';
@@ -255,7 +300,9 @@ export const sceneArt = (id, hour, climate) => {
     key = (narrow() ? 'portrait-' : '') + (hour === 4 ? 'home' : 'day');
   } else if (id === 1) key = 'gate';
   else if (id === 18) key = 'hall';
-  return key ? '/return/art/' + key + '.webp' : '/sect/paintings/' + (id === 19 ? 16 : id) + '.webp';
+  return key
+    ? '/return/art/' + (id === 0 && tall ? 'tall-' : '') + key + '.webp'
+    : '/sect/paintings/' + (id === 19 ? 16 : id) + '.webp';
 };
 export const narrow = () => innerWidth / innerHeight < 0.56;
 export const portraitRoom = [

@@ -991,3 +991,203 @@ h3 {
   max-width: 100%;
   object-fit: contain;
 }
+/* Lake panorama and the six approaches */
+#paint .fine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tallMap #paint :is(#land, .previousSky) {
+  left: var(--edge);
+  width: var(--span);
+}
+.mainMap #objects .spot {
+  --size: inherit;
+  min-width: calc(34px * var(--size));
+  min-height: calc(34px * var(--size));
+}
+.mainMap .spot:after {
+  width: 7px;
+  height: 7px;
+  box-shadow:
+    0 0 0 2px #614320cd,
+    0 0 0 3px #ffd78a,
+    0 0 12px 5px #ffb63f89;
+}
+.mainMap .spot span {
+  transform: translate(-50%, -50%) scale(var(--size)) translateY(29px);
+  padding: 5px 14px;
+  background: linear-gradient(#153746ed, #061c27f7);
+  color: #ffe3a4;
+  border-color: #edd19cab;
+  box-shadow:
+    0 3px 8px #00181577,
+    inset 0 0 0 2px #091d22,
+    inset 0 0 0 3px #cfad714a;
+  font-size: 16px;
+}
+.mainMap .spot:is(:hover, :focus-visible) span {
+  color: #32200c;
+  background: #ffdc96;
+}
+#banks {
+  display: none;
+}
+.mainMap #banks {
+  position: absolute;
+  top: 67%;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#banks button {
+  pointer-events: auto;
+  min-height: 42px;
+  background: linear-gradient(140deg, #07212ee0, #143e46e6);
+  font: 600 17px var(--type);
+  border: 1px solid #eed59c94;
+  color: #fbe2ab;
+  padding: 6px 20px;
+  box-shadow: 0 3px 16px #021f2650;
+}
+#banks button:first-child {
+  border-radius: 0 28px 28px 0;
+  border-left: 0;
+}
+#banks button:last-child {
+  border-radius: 28px 0 0 28px;
+  border-right: 0;
+}
+#banks button:is(:hover, :focus-visible) {
+  background: #f4d799;
+  color: #0f2930;
+}
+#sheet.atlasOpen {
+  width: min(850px, 95vw);
+  margin: auto;
+}
+#sheet .routes {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #bc9557;
+}
+.routes img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#body .routes button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 600 16px var(--type);
+  background: #082632e8;
+  border-color: #e7c381;
+  color: #fff0c8;
+  white-space: nowrap;
+  min-height: 34px;
+}
+#body .routes button:is(:hover, :focus-visible) {
+  background: #f6d394;
+  color: #11262d;
+}
+.districts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 10px;
+}
+.districts section {
+  border-top: 1px solid var(--hair);
+  padding-top: 6px;
+}
+#body .districts button {
+  font-size: 13px;
+  width: 100%;
+  background: none;
+  text-align: left;
+  padding: 5px 0;
+  min-height: 33px;
+  border: 0;
+  color: #d5e5e1;
+  line-height: 1.3;
+}
+#body .districts h3 {
+  margin: 0;
+}
+#body .districts h3 button {
+  font: 600 19px var(--type);
+  color: #eec47f;
+}
+#body .districts button:is(:focus-visible, :hover) {
+  background: #d6ac5824;
+  color: #ffdf93;
+}
+@media (max-width: 700px) {
+  .mainMap #guide {
+    bottom: max(95px, 13%);
+    right: 8px;
+  }
+  .mainMap #banks {
+    top: 64%;
+  }
+  #banks button {
+    padding: 6px 10px;
+    font-size: 14px;
+    min-height: 35px;
+  }
+  .mainMap .spot span {
+    font-size: 14px;
+    padding: 5px 9px;
+  }
+  .mainMap .spot:after {
+    width: 5px;
+    height: 5px;
+  }
+  #body .routes button {
+    font-size: 12px;
+    min-height: 29px;
+    padding: 3px 5px;
+  }
+  .districts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-height: 550px) {
+  .mainMap #banks {
+    display: none;
+  }
+}
+#body .routes {
+  width: min(100%, 76vh);
+  margin-inline: auto;
+}
+#body .routes img {
+  max-height: none;
+}
+#valley.enlarged #banks {
+  display: none;
+}
+.mainMap #objects,
+.mainMap #paint {
+  will-change: auto;
+}
+.tallMap:not(.labels):not([data-markers='1'])
+  .spot:is([data-c='site6'], [data-c='site17']):not(:hover, :focus-visible)::after {
+  opacity: 0;
+}
+@media (max-width: 365px) {
+  #body .routes button {
+    font-size: 10.5px;
+    padding-inline: 3px;
+  }
+  #body .districts h3 button {
+    font-size: 16px;
+  }
+}

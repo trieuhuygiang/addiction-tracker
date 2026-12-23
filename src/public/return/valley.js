@@ -1,13 +1,19 @@
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=9.3.0';
-import { openStudio } from './studio.js?v=9.3.0';
-import { personalDefaults, badges } from './garden.js?v=9.3.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=9.4.0';
+import { openStudio } from './studio.js?v=9.4.0';
+import { personalDefaults, badges } from './garden.js?v=9.4.0';
 import {
   tr,
   title,
   en,
   narrow,
   portraitRoom,
-  points,
+  sitesFor,
+  isTall,
+  spanTall,
+  marginTall,
+  tallXY,
+  vistas,
+  phoneView,
   scenes,
   ribbons,
   hours,
@@ -21,10 +27,10 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=9.3.0';
-import { render } from './winds.js?v=9.3.0';
-import { spirit } from './spirit.js?v=9.3.0';
-import { createSound } from './sound.js?v=9.3.0';
+} from './places.js?v=9.4.0';
+import { render } from './winds.js?v=9.4.0';
+import { spirit } from './spirit.js?v=9.4.0';
+import { createSound } from './sound.js?v=9.4.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -135,6 +141,7 @@ function page(h, html) {
   minute = 0;
   preview = null;
   $('heading').textContent = h;
+  sheet.classList.toggle('atlasOpen', html.includes('class="routes"'));
   panel.innerHTML = html;
   sheet.scrollTop = 0;
   if (!sheet.open) sheet.showModal();
@@ -190,17 +197,19 @@ function prefs() {
     near: [0, 6, 9, 13, 16, 19].includes(S.scene),
   });
   $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[S.climate]);
-  if (started && !flight && !tour && $('land').getAttribute('src') !== sceneArt(S.scene, S.hour, S.climate))
-    changeArt();
+  if (started) {
+    if (!flight && !tour && $('land').getAttribute('src') !== landscape(S.scene)) changeArt();
+    else detail();
+  }
 }
 async function changeArt() {
-  const url = sceneArt(S.scene, S.hour, S.climate),
+  const url = landscape(S.scene),
     img = new Image();
   img.src = url;
   try {
     await img.decode();
-    if (url !== sceneArt(S.scene, S.hour, S.climate) || url === $('land').getAttribute('src')) return;
-    if (!S.calm && !S.prefs.light && !S.scene) {
+    if (url !== landscape(S.scene) || url === $('land').getAttribute('src')) return;
+    if (!S.calm && !S.prefs.light && !S.scene && $('land').src.includes('tall-') === S.mapTall) {
       const old = $('land').cloneNode(false);
       old.removeAttribute('id');
       old.alt = '';
@@ -211,6 +220,7 @@ async function changeArt() {
       blend.onfinish = () => old.remove();
     }
     $('land').src = url;
+    detail();
   } catch {
     say(tr('Chưa tải được tranh|Cannot load artwork'));
   }
@@ -328,9 +338,10 @@ const snapshot = () => ({
 function placeCamera(cx, cy, z) {
   const W = innerWidth,
     H = innerHeight;
-  const span = S.narrow ? 446 : 1672,
+  const span = S.mapTall ? spanTall : S.narrow ? 446 : 1672,
     edge = (1672 - span) * 0.5;
   S.zoom = clamp(z, 1, 3);
+  screen.classList.toggle('enlarged', S.zoom > 1.1);
   S.k = Math.max(W / span, H / 941) * S.zoom;
   S.x = clamp(W / 2 - cx * S.k, W - (1672 - edge) * S.k, -edge * S.k);
   S.y = clamp(H / 2 - cy * S.k, H - 941 * S.k, 0);
@@ -339,18 +350,52 @@ function placeCamera(cx, cy, z) {
   const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
   paint.style.transform = targets.style.transform = transform;
   targets.style.setProperty('--size', 1 / S.k);
+  if (started) detail();
+}
+function landscape(id) {
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=9.4.0' : '');
+}
+// Decode at most one detail layer. Never swap the underlying image on a late response.
+let detailURL = '';
+function detail() {
+  const src = $('land').getAttribute('src');
+  const url =
+    src && !src.includes('tall-') && !S.scene && !S.mapTall && !S.prefs.light && S.k * devicePixelRatio > 1.12
+      ? src.replace('.webp', '-fine.webp')
+      : '';
+  if (url === detailURL) return;
+  detailURL = url;
+  paint.querySelector('.fine')?.remove();
+  if (!url) return;
+  const img = new Image();
+  img.className = 'fine';
+  img.alt = '';
+  img.src = url;
+  img
+    .decode()
+    .then(() => {
+      if (url !== detailURL || $('land').getAttribute('src') !== src || paint.querySelector('.fine')) return;
+      $('land').after(img);
+      if (!S.calm) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 });
+    })
+    .catch(() => {});
 }
 function shape() {
+  S.mapTall = S.scene === 0 && isTall();
+  screen.classList.toggle('tallMap', S.mapTall);
+  paint.style.setProperty('--span', spanTall + 'px');
+  paint.style.setProperty('--edge', marginTall + 'px');
   S.narrow = S.scene === 16 && narrow();
   paint.classList.toggle('portrait', S.narrow);
 }
 function resize() {
-  const prior = S.narrow;
+  const prior = S.narrow || S.mapTall;
   shape();
-  if (started && prior !== S.narrow) {
+  if (started && prior !== (S.narrow || S.mapTall)) {
     S.cx = 836;
     S.cy = 470;
     S.zoom = 1;
+    flight = null;
     build();
     changeArt();
   }
@@ -362,7 +407,7 @@ function resize() {
   canvas.width = innerWidth * dpr;
   canvas.height = innerHeight * dpr;
   // Reserve the logo row at the default view. The guardian still pans with the map.
-  const mapScale = Math.max(innerWidth / 1672, innerHeight / 941);
+  const mapScale = Math.max(innerWidth / (isTall() ? spanTall : 1672), innerHeight / 941);
   const crop = Math.max(0, center(0)[1] - innerHeight / (2 * mapScale));
   S.guardTop = crop + (document.querySelector('header img').getBoundingClientRect().bottom + 8) / mapScale;
   updateGuardianMarker();
@@ -370,6 +415,7 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 function scale(amount, x = innerWidth / 2, y = innerHeight / 2) {
+  flight = null;
   const ratio = clamp(S.zoom * amount, 1, 3) / S.zoom;
   placeCamera(
     S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio)) / S.k,
@@ -379,13 +425,14 @@ function scale(amount, x = innerWidth / 2, y = innerHeight / 2) {
 }
 function travel(x, y, z, duration = 0.85) {
   if (S.calm) {
-    if (!tour) placeCamera(x, y, z);
+    flight = null;
+    placeCamera(x, y, z);
     return;
   }
   flight = { at: now, duration, from: snapshot(), x, y, z };
 }
 function flyTo(id) {
-  const dest = points[id];
+  const dest = sitesFor(S)[id];
   if (dest && S.scene === 0) travel(dest[0], dest[1], Math.max(1.48, S.zoom * 1.28), 0.85);
 }
 function hotspot(key, label, box, major = false, ghost = false) {
@@ -431,8 +478,8 @@ function build() {
     .map(([k, l, a]) => button(k, l, 'aria-label="' + a + '"'))
     .join('');
   if (!n) {
-    for (let i = 1; i < points.length; i++)
-      hotspot('site' + i, E[i].place, points[i], [2, 4, 10, 16, 1].includes(i));
+    for (let i = 1; i < sitesFor(S).length; i++)
+      hotspot('site' + i, E[i].place, sitesFor(S)[i], (S.mapTall ? [1, 2] : [1, 2, 4, 5, 16]).includes(i));
   } else {
     for (let [k, x, y, w, h] of S.narrow ? portraitRoom : scenes[n]) {
       if (k === 'door' && S.prefs.door) k = 'open';
@@ -457,7 +504,7 @@ function center(id) {
   if (id === 17) return [843, 398];
   const first = scenes[id]?.[0];
   return id === 0
-    ? [836, 394]
+    ? [836, isTall() ? 470 : 429]
     : id === 16
       ? [835, 460]
       : id === 1
@@ -484,7 +531,7 @@ async function go(id, opts = {}) {
   const seq = ++token,
     old = snapshot(),
     same = id === S.scene && started,
-    url = sceneArt(id, S.hour, S.climate);
+    url = landscape(id);
   const loading = setTimeout(() => {
     if (seq === token) $('loading').hidden = false;
   }, 370);
@@ -513,6 +560,7 @@ async function go(id, opts = {}) {
     if (historyViews.length > 24) historyViews.shift();
   }
   flight = null;
+  S.vessel = S.pond = null;
   S.scene = id;
   screen.classList.toggle('mainMap', id === 0);
   $('welcome').hidden = true;
@@ -621,11 +669,20 @@ function stopShow(restore = true) {
   wake();
   if (restore && prev && started) go(prev.id, { quick: true, replace: true, view: prev });
 }
+function glance(i, seconds) {
+  const [, x, y, z] = vistas[i];
+  return [0, seconds, '', z, ...(isTall() ? tallXY(...phoneView[i]) : [x, y])];
+}
 function intro() {
   slide(title('intro'), [
-    [1, 2, 'bell', 1.14, 863, 418],
-    [0, 2.8, '', 1.3, 837, 588],
-    [0, 2.3, 'summon', 1, 836, 395],
+    [1, 2.7, 'bell', 1.18, 840, 435],
+    glance(2, 2.8),
+    [0, 3.1, '', 2.24, ...(isTall() ? tallXY(455, 906) : [823, 510])],
+    glance(3, 3.2),
+    glance(5, 3.4),
+    [16, 3.4, 'tea', 1.18, 816, 627],
+    [19, 3.4, '', 1.04, 836, 427],
+    [0, 2.7, '', 1, ...center(0)],
   ]);
 }
 function ritual(i, wide = false) {
@@ -720,7 +777,7 @@ let drag = null,
   blockClick = false;
 function interrupt() {
   if (!tour) return false;
-  const opening = tour.steps[0]?.[2] === 'bell' && tour.steps.length === 3;
+  const opening = tour.steps[0]?.[2] === 'bell' && tour.steps[1]?.[0] === 0;
   stopShow(false);
   if (opening || !started) go(0, { quick: true, replace: true });
   return true;
@@ -861,20 +918,37 @@ document.addEventListener('keydown', (e) => {
   }
 });
 function atlas() {
+  const overview = sceneArt(0, S.hour, S.climate);
+  const pins = vistas
+    .map(([name, x, y], i) =>
+      button('vista' + i, tr(name), 'style="left:' + x / 16.72 + '%;top:' + y / 9.41 + '%"'),
+    )
+    .join('');
+  const groups = vistas
+    .map(
+      ([name, x, y, z, ids], i) =>
+        '<section><h3>' +
+        button('vista' + i, tr(name)) +
+        '</h3>' +
+        ids.map((id) => button('site' + id, E[id].place)).join('') +
+        '</section>',
+    )
+    .join('');
   page(
     title('atlas'),
-    '<p>' +
-      tr('Chọn một điểm đến hoặc bay theo một lộ trình.|Choose a destination or fly a route.') +
-      '</p>' +
+    '<div class="routes"><img src="' +
+      overview +
+      '?v=9.4.0" alt="">' +
+      pins +
+      '</div>' +
       choices([
         button('wide'),
+        button('lake', tr('Du hồ|Lake passage')),
         button('east', tr('Đường thác|Falls path')),
         button('west', tr('Cầu lửa|Fire bridge')),
       ]) +
-      '<div class="atlas">' +
-      E.slice(1, 18)
-        .map((w) => button('site' + w.id, w.place))
-        .join('') +
+      '<div class="districts">' +
+      groups +
       '</div>' +
       choices([button('labels', tr('Hiện / ẩn tên|Toggle names')), button('quiet')]),
   );
@@ -1094,6 +1168,7 @@ function tours() {
     title('tour'),
     choices([
       button('intro'),
+      button('lake', tr('Du hồ|Lake passage')),
       button('east', tr('Qua rừng trúc|Through the grove')),
       button('west', tr('Qua lầu sách|Through the library')),
       button('voyage'),
@@ -1328,6 +1403,26 @@ async function command(k) {
     ].includes(k)
   )
     audio.tap();
+  if (/^vista[0-5]$/.test(k) || k === 'lake') {
+    close();
+    view(false);
+    if (S.scene && !(await go(0, { quick: true }))) return;
+    if (k === 'lake') {
+      audio.water();
+      return slide(tr('Du hồ|Lake passage'), [
+        glance(1, 3.3),
+        [0, 3.9, '', 2.35, ...(isTall() ? tallXY(440, 1036) : [700, 566])],
+        glance(4, 4.4),
+        glance(5, 3.8),
+        [0, 3.4, '', 1, ...center(0)],
+      ]);
+    }
+    const i = Number(k.slice(5)),
+      [, , , z, x, y] = glance(i, 1);
+    travel(x, y, z, 1.25);
+    say(tr(vistas[i][0]), 1350);
+    return;
+  }
   if (k.startsWith('site')) return go(+k.slice(4));
   if (/^book-?\d/.test(k)) return reader(+k.slice(4));
   if (k.startsWith('omen')) return ritual(+k.slice(4), !!$('pan')?.checked);
@@ -1369,6 +1464,7 @@ async function command(k) {
       scale(0.8);
       break;
     case 'fit': {
+      flight = null;
       const [x, y] = center(S.scene);
       placeCamera(x, y, 1);
       break;
@@ -1723,7 +1819,7 @@ document.addEventListener('click', (e) => {
   if (inside && S.animals?.length && e.detail) {
     const [x, y] = local(e);
     const a = S.animals.findLast((p) => Math.hypot((x - p.x) / p.w, (y - p.y) / p.h) < 0.505);
-    const marker = k?.startsWith('site') ? points[+k.slice(4)] : null;
+    const marker = k?.startsWith('site') ? sitesFor(S)[+k.slice(4)] : null;
     if (
       a &&
       (!k ||
@@ -1734,6 +1830,12 @@ document.addEventListener('click', (e) => {
       S.petIndex = a.slot;
       k = 'pet';
     }
+  }
+  if (inside && !k && e.detail && !S.scene) {
+    const [x, y] = local(e),
+      a = S.vessel;
+    if (a && Math.abs(x - a.x) < a.w * 0.55 && Math.abs(y - a.y) < a.h * 0.9) k = 'lake';
+    else S.pond = { x, y, at: now };
   }
   if (k === 'music' && inside && e.detail && S.prefs.sound) {
     const [x] = local(e),

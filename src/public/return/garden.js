@@ -1,4 +1,4 @@
-import { texture, mist } from './spirit.js?v=9.3.0';
+import { texture, mist } from './spirit.js?v=9.4.0';
 
 export const personalDefaults = {
   havenName: '',
@@ -52,6 +52,10 @@ export function drawGarden(c, S, t) {
   const night = S.hour === 4;
   objects.forEach(([kind, x, y, size, flip], i) => {
     c.save();
+    if (S.mapTall) {
+      x = 836 + (x - 836) * 0.317;
+      size *= 0.48;
+    }
     const island = kind === 0,
       afloat = kind === 3 || kind === 4,
       lit = kind === 5;

@@ -72,6 +72,15 @@ async function open() {
     WHERE id=1 AND data->>'name'=$2 AND EXISTS (SELECT 1 FROM first_run)`,
     [require('./brand').vi.name, 'Cố Tinh Đạo Tông'],
   );
+  await db.query(
+    `WITH first_run AS (
+      INSERT INTO global_settings(setting_key, setting_value) VALUES ('sect_name_v920','done')
+      ON CONFLICT DO NOTHING RETURNING setting_key
+    )
+    UPDATE mountain SET data=jsonb_set(data, '{name}', to_jsonb($1::text))
+    WHERE id=1 AND data->>'name'=$2 AND EXISTS (SELECT 1 FROM first_run)`,
+    [require('./brand').vi.name, 'Lưu Tinh Thánh Tông'],
+  );
 }
 
 async function close() {

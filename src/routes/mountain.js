@@ -9,7 +9,26 @@ const bool = (v) => typeof v === 'boolean';
 const species = number(0, 11),
   form = number(0, 2);
 const shared = { species, form, notice: text(480) };
+// A prop stores a kind, its centre on the 1672 × 941 painting, its width and a flip flag.
+// No asset URLs, CSS, markup or camera coordinates are accepted from clients.
+const ornament = (item) =>
+  Array.isArray(item) &&
+  item.length === 5 &&
+  number(0, 8)(item[0]) &&
+  number(0, 1672)(item[1]) &&
+  number(0, 941)(item[2]) &&
+  number(28, 300)(item[3]) &&
+  bool(item[4]);
 const personal = {
+  havenName: text(36),
+  welcome: text(140),
+  badge: number(0, 8),
+  ornaments: (items) => Array.isArray(items) && items.length <= 24 && items.every(ornament),
+  ferry: bool,
+  cranes: bool,
+  pilgrims: bool,
+  swords: bool,
+  markers: number(0, 3),
   seen: bool,
   greetings: bool,
   lamp: number(0, 5),

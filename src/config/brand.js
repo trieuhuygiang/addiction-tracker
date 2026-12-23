@@ -3,6 +3,6 @@ function title(firstLine, secondLine) {
 }
 
 module.exports = {
-  vi: title('Lưu Tinh', 'Thánh Tông'),
+  vi: title('Lưu Tinh', 'Tông'),
   en: title('Sect of the', 'Pure Heart'),
 };

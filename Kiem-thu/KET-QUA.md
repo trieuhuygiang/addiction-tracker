@@ -1,3 +1,19 @@
+# Lưu Tinh Tông · Kiểm thử bản 9.2.0
+
+- Đối chiếu mã chạy sau khi áp dụng bản cập nhật vào từng bản 9.0.0, 9.0.1, 9.0.2, 9.0.3 và 9.1.0. Chạy lại 28 bài kiểm thử trên bản 9.1.0 đã nâng cấp với PGlite tách biệt. Cả 28 đều đạt.
+- Kiểm tra tên tiếng Việt ở trang chủ, tên tiếng Anh, đổi tên mặc định từ hai thế hệ cũ, giữ nguyên tên riêng và các trường thông báo, điểm trong dữ liệu mẫu.
+- Chạy Chromium trên Linux ở 1440 × 810 tiếng Việt và 390 × 844 tiếng Anh mô phỏng điện thoại. Kiểm tra Quạt lửa, Gọi sấm, Vạn Kiếm Quy Tông, tạm dừng, tiếp tục, bỏ qua, rèn kiếm, tôi kiếm, múa kiếm, vẽ kiếm khí và điều khiển từ Du cảnh. Xác nhận trình duyệt tạo nguồn âm khi bật Tương tác và giữ im lặng khi tắt.
+- Kiểm tra thêm 495 lần vẽ Canvas cho 15 tổ hợp cảnh và hiệu ứng, mỗi tổ hợp gồm 11 mốc với ba cấu hình. Đã thử chế độ thường, tiết kiệm kết hợp tắt chớp và giảm chuyển động kết hợp tắt chớp. Video riêng Di-Tuong-Tong-Mon-v9.2.0.mp4 dùng cùng mã vẽ cảnh và âm thanh của ứng dụng, 838 khung hình, 1440 × 810, 24 hình mỗi giây.
+- Máy kiểm thử dùng Node.js 24 và các thư viện sẵn có cùng phiên bản trong tệp khóa. Chưa thử thiết bị di động thật, Safari, máy chủ đang hoạt động hoặc cài mới từ mạng. Nhật ký 9.2.0.txt ghi kết quả kiểm tra cục bộ. Các báo cáo bên dưới là lịch sử của bản trước.
+
+# Chốn Về · Kiểm thử bản 9.1.0
+
+- Chạy npm test với cơ sở dữ liệu riêng, đạt 28/28. Kiểm tra dữ liệu vượt giới hạn, vật trang trí không hợp lệ, ghi đồng thời và ngăn đổi cài đặt của tài khoản khác. Hồ sơ người dùng không lẫn với tên và thông báo chung.
+- Thử trong Chromium trên Linux ở 1440 × 810 tiếng Việt và 390 × 844 tiếng Anh mô phỏng điện thoại. Thiết kế mẫu Liên Đăng, kéo đảo bằng chuột và cảm ứng, đổi kích thước, lật, nhân đôi, xóa, hoàn tác và làm lại. Đổi tên, huy hiệu, lời nhắn, sinh hoạt, nhãn và thần thú, lưu một lần, tải lại và đăng nhập bằng phiên khác. Thử hủy bản nháp và xác nhận đặt lại chỉ thay các trường của Chốn Về.
+- Thử cả sáu mẫu, bốn thẻ chỉnh sửa, chín món, giới hạn 24 món và di chuyển bằng phím. Ảnh bản đồ trong trình chỉnh sửa bao quát toàn khu vực. Bản đồ thật trên điện thoại mở ở chính giữa. Có thể kéo ngang để xem hai bên.
+- Đối chiếu toàn bộ mã nguồn, ảnh trong src, package.json, tệp khóa, README và bài kiểm tra sau khi áp dụng gói cập nhật cho 9.0.0, 9.0.1, 9.0.2 và 9.0.3. Tất cả đều khớp với bản đầy đủ. Chưa triển khai lên máy chủ thật hoặc thử điện thoại vật lý.
+- Tệp 9.1.0.txt lưu kết quả. Video riêng Chon-Ve-v9.1.0.mp4 ghi thao tác minh họa trên tài khoản thử trong trình duyệt, không có âm thanh. Bản phát hành đã chỉnh lại phần cắt ảnh thu nhỏ của các mẫu sau khi ghi video. Các báo cáo phía dưới thuộc những phiên bản trước.
+
 # Tông Môn · Kiểm thử bản 9.0.3
 
 - Đã chạy npm test trên bản 9.0.2 chép đè gói cập nhật 9.0.3. Đạt 27/27 kiểm thử. Cơ sở dữ liệu thử nghiệm có sẵn lựa chọn tranh, phòng riêng và góc máy của bản cũ. Máy chủ trả về bản đồ mặc định, giữ các thiết lập riêng và từ chối yêu cầu lưu vị trí.

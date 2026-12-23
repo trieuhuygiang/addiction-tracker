@@ -1,4 +1,9 @@
-import { scenery, atmosphere } from './panorama.js?v=9.0.3';
+import { discharge, tempest } from './ether.js?v=9.2.0';
+import { converge, flight } from './blades.js?v=9.2.0';
+import { kiln, forge } from './furnace.js?v=9.2.0';
+import { portents } from './portents.js?v=9.2.0';
+import { drawGarden } from './garden.js?v=9.1.0';
+import { scenery, atmosphere } from './panorama.js?v=9.2.0';
 import { behavior } from './life.js?v=9.0.2';
 import { points, clamp, lights } from './places.js?v=9.0.3';
 import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.0.2';
@@ -35,13 +40,6 @@ function lotus(c, x, y, r, palette) {
   }
   glow(c, 0, -r * 0.13, r * 0.36, '#ffdb73');
   c.restore();
-}
-function thunder(c, x, y, len, t) {
-  const trail = [x, y];
-  for (let k = 1; k < 12; k++)
-    trail.push(x + len * 0.12 * (rnd(k + Math.floor(t * 5)) - 0.5), y + (len * k) / 11);
-  line(c, trail, '#c2aaff60', 9);
-  line(c, trail, '#f6f4ff', 2);
 }
 function ripple(c, x, y, r, a) {
   c.save();
@@ -177,18 +175,19 @@ function world(c, S, t) {
   if (id === 0) {
     scenery(c, S, t);
     c.save();
-    for (let j = 0; j < 4; j++) {
-      const u = (0.18 + 0.24 * j + t / 77) % 1,
-        v = u * (bridge.length - 1);
-      const i = Math.floor(v),
-        [x, y] = bridge[i],
-        [a, b] = bridge[i + 1];
-      c.globalAlpha = min(1, u * 12, (1 - u) * 12);
-      rider(c, x + (a - x) * (v - i), y + (b - y) * (v - i), 0.71 - 0.34 * u, 6 + j, t);
-    }
+    if (p.pilgrims !== false)
+      for (let j = 0; j < 4; j++) {
+        const u = (0.18 + 0.24 * j + t / 77) % 1,
+          v = u * (bridge.length - 1);
+        const i = Math.floor(v),
+          [x, y] = bridge[i],
+          [a, b] = bridge[i + 1];
+        c.globalAlpha = min(1, u * 12, (1 - u) * 12);
+        rider(c, x + (a - x) * (v - i), y + (b - y) * (v - i), 0.71 - 0.34 * u, 6 + j, t);
+      }
     c.restore();
     const r = (t + 1) % 59;
-    if (r < 28 && S.climate !== 5)
+    if (p.swords !== false && r < 28 && S.climate !== 5)
       for (let j = 0; j < 3; j++)
         rider(c, (r / 28) * 2180 - 141 - j * 54, 321 + 82 * sin(r * 0.23) + j * 14, 0.73 + j * 0.07, j, t);
     flame(c, 208, 648, t, '#fa8228', 0.55);
@@ -413,6 +412,10 @@ function animal(c, S, t) {
     const distance = min(air ? 590 : 475, max(0, span - d * 1.16) * 0.78);
     const room = max(0, (span - d * 1.115) / 2);
     x = 836 + clamp(distance * move.x, -room, room);
+    if (id === 15) {
+      d *= 0.76;
+      x = 648 + clamp(distance * move.x, -200, 148);
+    }
     const ceiling = clamp(620 - depth * 0.5, 0, max(0, 941 - depth));
     const center = ceiling + depth * 0.466;
     const floor = min(941, ceiling + depth);
@@ -422,7 +425,7 @@ function animal(c, S, t) {
     feet = baseline + d * ratio * 0.45;
   } else {
     d = [117, 194, 269][f] * (0.98 + 0.5 * (move.zoom - 1));
-    if (innerWidth < 800) {
+    if (!S.isPreview && innerWidth < 800) {
       d *= 0.64;
       const span = innerWidth / scale;
       const left = 836 - span / 2 + d * 0.55 + 8;
@@ -481,7 +484,17 @@ function animal(c, S, t) {
   }
   if (react > 0.1) {
     if ((i === 1 || i === 9) && !S.calm && !S.prefs.quiet)
-      thunder(c, x + d * 0.47, y - d * 0.38, d * 0.74, t);
+      discharge(
+        c,
+        x + d * 0.47,
+        y - d * 0.38,
+        x + d * 0.36,
+        y + d * 0.31,
+        Math.floor(t * 3),
+        react * 0.68,
+        1,
+        true,
+      );
     c.save();
     c.globalAlpha *= react;
     for (let k = 0; k < 28; k++) {
@@ -577,15 +590,6 @@ function features(c, S, t) {
       c.restore();
     }
   }
-  if (id === 14) {
-    for (let i = 0; i < 9; i++) {
-      let a = (i * tau) / 9,
-        x = 836 + cos(a) * 521,
-        y = 462 + sin(a) * 226;
-      line(c, [x, y, x, y - 49], '#a5ffe1ac', 8);
-      glow(c, x, y - 49, 17, '#e7e79e');
-    }
-  }
   if (id === 10) {
     c.save();
     c.translate(331, 365);
@@ -594,17 +598,6 @@ function features(c, S, t) {
       dot(c, 189 * cos((i * PI) / 6), 189 * sin((i * PI) / 6), i ? 2 : 7, '#ffe7a9');
     c.restore();
   }
-  if (id === 12) {
-    for (let n = 0; n < 11; n++) {
-      let z = (n * 0.164 + t * 0.035) % 1;
-      const x = 1073 + 101 * sin(5 * z) + cos(27 * n) * 139,
-        y = 568 + z * 321;
-      flame(c, x, y, t + n, '#ffbd47', 0.18 + z * 0.37);
-      ripple(c, x, y + 3, 5 + z * 23, 0.29);
-    }
-  }
-  if (id === 4)
-    flame(c, 434, 373, t, fx === 'fire' && u < 0.48 ? '#35d4ff' : '#ffad34', fx === 'fire' ? 2.7 : 1);
   if (id === 11 && S.picture) {
     const a = texture('/sect/paintings/' + S.picture + '.webp');
     if (a) {
@@ -613,26 +606,14 @@ function features(c, S, t) {
       c.drawImage(a, 770, 230, 500, 291);
     }
   }
-  if (id === 13) {
-    const i = S.angle || 0;
-    for (let j = 0; j < 3; j++)
-      pathLight(
-        c,
-        356 + j * 372,
-        473,
-        650 + j * 372,
-        338 + Math.sin(i + j) * 123,
-        t % 1,
-        ['#9cefff', '#faecbb', '#daaaff'][(j + i) % 3],
-      );
-  }
+  if (id === 4) kiln(c, S, t);
   if (id === 8) {
-    flame(c, 461, 465, t, '#f97d38', 1.9);
-    if (S.stroke?.length > 3) {
-      line(c, S.stroke, '#68ffff83', 11);
-      line(c, S.stroke, '#ffffff', 2);
-    }
+    forge(c, S, t);
+    flight(c, S, t);
   }
+  if (fx === 'storm' && id === 15) tempest(c, S, t);
+  if (fx === 'vision1') converge(c, S, t);
+  portents(c, S, t);
   if (!fx) return;
   if (fx === 'pluck') {
     const x = S.narrow ? 877 + S.string * 22 : 1070 + S.string * 67,
@@ -665,150 +646,23 @@ function features(c, S, t) {
     for (let k = 0; k < 12; k++)
       bird(c, 655 + 51 * k + 155 * u, 422 - u * (150 + 184 * rnd(k)), 6 + 4 * rnd(k), t + k);
   }
-  if (fx === 'fire') {
-    lotus(c, 435, 405 - 204 * u, 91 * v, 0);
-    mist(c, 352, 481, 235, '#ffa73c', v);
-  }
-  if (fx === 'garden') {
-    const j = S.branch;
-    pathLight(c, 832, 347, 406 + j * 418, 661, min(1, u * 2), '#4efde3');
-    for (let k = 0; k < 22; k++) {
-      const x = 484 + j * 351 + sin(304 * k) * 216,
-        y = 604 + cos(k * 132) * 114;
-      lotus(c, x, y, clamp(u * 4 - k * 0.106, 0, 1) * v * (22 + 19 * rnd(k)), j);
-      glow(c, x, y - 29, 8, '#fffbb9', v);
-    }
-  }
-  if (fx === 'hammer' || fx === 'temper') {
-    const x = fx === 'hammer' ? 465 : 743;
-    for (let k = 0; k < 27; k++) {
-      if (fx === 'hammer')
-        line(
-          c,
-          [x, 468, x + cos(71 * k) * u * 242, 468 - sin(k + 1) * 178 * u + u * u * 60],
-          '#ffcf72a0',
-          1.4,
-        );
-      else mist(c, x + cos(k) * 104, 691 - u * 210 + rnd(k) * 50, 75, '#dffeff', 0.53 * v, 0.8);
-    }
-  }
-  if (fx === 'sword') {
-    let path =
-      S.stroke?.length > 3
-        ? S.stroke
-        : [1393, 451, 1128, 240, 823, 257, 617, 516, 279, 595, 568, 700, 1104, 667, 1393, 451];
-    let n = path.length / 2 - 1,
-      q = min(0.999, u) * n,
-      i = Math.floor(q) * 2;
-    let x = path[i],
-      y = path[i + 1],
-      dx = path[i + 2] - x,
-      dy = path[i + 3] - y;
-    c.save();
-    c.translate(x + dx * (q % 1), y + dy * (q % 1));
-    c.rotate(Math.atan2(dy, dx));
-    mist(c, 0, 0, 221, '#83edff', 0.9, 0.083);
-    line(c, [-58, 0, 105, 0], '#fffbe1', 7);
-    line(c, [-38, -16, -38, 16], '#fcd789', 7);
-    c.restore();
-  }
-  if (fx === 'river') {
-    let x = 774 + 301 * u + 39 * sin(t * 1.7),
-      y = 857 - 353 * u;
-    c.save();
-    c.translate(x, y);
-    c.scale(1 - u * 0.75, 1 - u * 0.75);
-    lotus(c, 0, 0, 49, 0);
-    flame(c, 0, -21, t, lights[S.paper], 1.8);
-    ripple(c, 0, 8, 77, 0.78);
-    c.restore();
-  }
-  if (fx === 'prism' || fx === 'storm') {
-    if (fx === 'storm' && !S.calm && !S.prefs.quiet && u < 0.27) thunder(c, 1090, 0, 505, t);
-    if (fx === 'storm') {
-      mist(c, 1090, 280, 162, '#ffdfa0', v, 3);
-      cloud(c, 872 - 318 * u, 343, 1102, 1 - u);
-    }
-    for (let k = 0; k < 200; k++)
-      glow(c, 1672 * rnd(k), 150 + 365 * rnd(k + 284) + 69 * cos(k * 2.4 + t), 6, '#b0e4ff', v);
-  }
-  if (fx === 'ward') {
-    for (let i = 0; i < 9; i++) {
-      const a = ((i + (S.pillar || 0)) * tau) / 9,
-        b = a + tau / 9;
-      const x = 836 + cos(a) * 521,
-        y = 413 + sin(a) * 226;
-      if (u * 16 > i)
-        pathLight(c, x, y, 836 + cos(b) * 521, 413 + sin(b) * 226, clamp(u * 16 - i, 0, 1), '#a3ffe0');
-      if (u > 0.46)
-        mist(c, x, y - 181 + 39 * sin(t + i), 115, '#77ffd9', sin(((u - 0.46) * PI) / 0.54) * 0.66, 2.5);
-    }
-  }
-  if (fx.startsWith('vision')) {
-    if (fx === 'vision0') {
-      mist(c, 1680 - 1540 * u, 493, 1150, '#c582fc', 0.86 * v);
-      for (let i = 0; i < 62; i++)
-        lotus(c, 1620 - 1505 * rnd(i), 445 + 339 * rnd(i + 41), v * (15 + 44 * rnd(i + 111)), i % 2 ? 3 : 0);
-      const a = texture('/sect/paintings/18.webp');
-      if (a && u > 0.69) {
-        c.save();
-        c.globalAlpha = clamp((u - 0.69) * 8, 0, 1);
-        c.drawImage(a, 0, 0, 1672, 941);
-        c.restore();
-      }
-    }
-    if (fx === 'vision1') {
-      c.save();
-      c.globalCompositeOperation = 'lighter';
-      for (let i = 1; i <= 230; i++) {
-        const [x, y] = points[1 + (i % 16)],
-          k = rnd(i + 11);
-        const up = u < 0.61,
-          q = up ? clamp(u * 2.25 - k * 0.35, 0, 1) : clamp((u - 0.61) * 3.4 - k * 0.41, 0, 1);
-        const a = up ? x + (840 - x) * q + sin(q * PI) * 165 * sin(i) : rnd(i) * 1792 - 112 + q * 312,
-          b = up ? y + (128 - y) * q - 270 * sin(q * PI) * k : 941 * q;
-        const dx = up ? (840 - x) * 0.044 : 28,
-          dy = up ? -32 : -71;
-        line(c, [a, b, a - dx, b + abs(dy)], up ? '#76d5ff99' : '#ffe29fa0', 1.9);
-        dot(c, a, b, 2.1, '#fffada', 2.5);
-      }
-      mist(c, 841, 124, 398, '#ffefb4', max(0, 1 - abs(u - 0.55) * 8), 0.43);
-      c.restore();
-    }
-    if (fx === 'vision2') {
-      for (let j = 0; j < 285; j++) {
-        let z = (t * 0.35 + rnd(j + 2)) % 1,
-          x = 1156 + sin(z * 6 + j * 0.04) * 386 * z + cos(42 * j) * (24 + z * 38),
-          y = 450 - 426 * z;
-        line(c, [x, y, x + 6 * sin(6 * z + j * 0.04), y + 14], '#ccfaffaa', 1.7);
-        glow(c, x, y, 9, '#7ce9ff', v);
-      }
-      const x = 1530 - 1210 * u,
-        y = 164 + 56 * sin(u * tau);
-      line(c, [x - 54, y, x - 15, y + 12, x + 21, y + 12, x + 63, y - 9], '#fff9db', 5);
-      line(c, [x, y, x, y - 71, x + 30, y - 18, x, y - 12], '#dcfdff', 4);
-      mist(c, x, y, 116, '#dcfeff', 0.71);
-    }
-    if (fx === 'vision3') {
-      for (let j = 0; j < 180; j++) {
-        let q = clamp(u * 3 - rnd(j) * 1.7, 0, 1);
-        glow(c, 361 + 812 * rnd(j * 7), 483 - rnd(j + 200) * 231 - q * 125, 12 * q + 0.01, '#ffb533', q);
-      }
-      glow(c, 612 + 151 * u, 416 + 269 * u, 26, '#ffeb72', 0.97);
-    }
-  }
   if (fx === 'summon') mist(c, 828, 520, 678, '#fff597', 0.29 * v, 0.87);
 }
 export function render(canvas, S, t) {
   const c = canvas.getContext('2d');
   c.resetTransform();
   c.clearRect(0, 0, canvas.width, canvas.height);
-  c.scale(canvas.width / innerWidth, canvas.height / innerHeight);
+  if (S.isPreview) c.scale(canvas.width / 1672, canvas.height / 941);
+  else c.scale(canvas.width / innerWidth, canvas.height / innerHeight);
   c.translate(S.x, S.y);
   c.scale(S.k, S.k);
   const time = S.calm ? 1 : t;
   world(c, S, time);
+  if (S.scene === 0) drawGarden(c, S, time);
+  c.save();
+  if (S.scene === 15 && S.fx === 'storm') c.globalAlpha *= Math.min(1, S.u * 6, (1 - S.u) * 6);
   animal(c, S, time);
+  c.restore();
   features(c, S, time);
   climate(c, S, time);
   if (S.hover && !S.hidden) mist(c, S.hover[0], S.hover[1], 84, '#ffd16b', 0.26, 0.8);

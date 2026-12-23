@@ -1,3 +1,5 @@
+import { openStudio } from './studio.js?v=9.2.0';
+import { personalDefaults, badges } from './garden.js?v=9.1.0';
 import {
   tr,
   title,
@@ -19,9 +21,9 @@ import {
   lampTitles,
   lights,
 } from './places.js?v=9.0.3';
-import { render } from './winds.js?v=9.0.3';
+import { render } from './winds.js?v=9.2.0';
 import { spirit } from './spirit.js?v=9.0.2';
-import { createSound } from './sound.js?v=9.0.3';
+import { createSound } from './sound.js?v=9.2.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -160,7 +162,13 @@ function updateGuardianMarker() {
   targets.querySelector('[data-c="site6"]')?.classList.toggle('ghost', S.species >= 0 && innerWidth >= 800);
 }
 function prefs() {
-  const p = (S.prefs = { ...defaults, ...data.prefs });
+  const p = (S.prefs = { ...defaults, ...personalDefaults, ...data.prefs });
+  const myName = p.havenName.trim() || D.name;
+  $('havenTitle').textContent = myName;
+  screen.setAttribute('aria-label', myName);
+  const logo = document.querySelector('header img');
+  if (logo.getAttribute('src') !== badges[p.badge]) logo.src = badges[p.badge];
+  screen.dataset.markers = p.markers;
   S.calm = !D.motion || reduced.matches || p.reduce;
   if (!p.season) p.season = [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][Number(sectMonth.format(new Date())) - 1];
   const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now());
@@ -215,7 +223,7 @@ function consume(v) {
   }
 }
 async function refresh() {
-  if (document.hidden || pending || failure || sheet.open || flight || tour) return;
+  if ($('studio').open || document.hidden || pending || failure || sheet.open || flight || tour) return;
   try {
     const r = await fetch('/api/retreat', { cache: 'no-store' });
     if (r.redirected) {
@@ -228,7 +236,7 @@ async function refresh() {
       location.replace('/tong-mon');
       return;
     }
-    if (!pending && !failure && !sheet.open) consume(v);
+    if (!pending && !failure && !sheet.open && !$('studio').open) consume(v);
   } catch {
     if (started && !tour && !flight) prefs();
   }
@@ -442,6 +450,8 @@ function build() {
   $('actions').innerHTML = ribbons[n].map((k) => button(k)).join('');
 }
 function center(id) {
+  if (id === 15) return [1244, 377];
+  if (id === 17) return [843, 398];
   const first = scenes[id]?.[0];
   return id === 0
     ? [836, 394]
@@ -498,6 +508,8 @@ async function go(id, opts = {}) {
   }
   flight = null;
   S.scene = id;
+  screen.classList.toggle('mainMap', id === 0);
+  $('welcome').hidden = true;
   S.front = null;
   paint.querySelector('.previousSky')?.remove();
   shape();
@@ -580,8 +592,10 @@ async function nextClip() {
   if (fx) {
     effect(fx, d);
     if (fx === 'bell') audio.bell();
-    if (fx.startsWith('vision')) audio.chime();
+    if (fx.startsWith('vision') && fx !== 'vision1') audio.chime();
   }
+  if (fx?.startsWith('vision') && !z) placeCamera(836, 394, 1);
+  if (fx === 'vision2' && innerWidth / innerHeight < 1) placeCamera(1090, 394, 1);
   if (z) travel(x, y, z, d);
 }
 function stopShow(restore = true) {
@@ -629,7 +643,7 @@ function ritual(i, wide = false) {
 }
 function tick(ms) {
   requestAnimationFrame(tick);
-  if (document.hidden) return;
+  if (document.hidden || $('studio').open) return;
   if (ms - last < (S.prefs.light ? 39 : S.calm ? 65 : 14)) return;
   const delta = last ? Math.min(0.2, (ms - last) / 1000) : 0;
   last = ms;
@@ -649,6 +663,8 @@ function tick(ms) {
   }
   if (demo) {
     const progress = clamp((now - demo.at) / demo.d, 0, 1);
+    audio.cue(demo.fx, demo.previous ?? -1, progress, S.calm);
+    demo.previous = progress;
     S.u = S.calm ? 0.55 : progress;
     if (progress >= 1) {
       demo = null;
@@ -781,7 +797,7 @@ world.addEventListener(
   { passive: false },
 );
 document.addEventListener('keydown', (e) => {
-  if (sheet.open) return;
+  if (sheet.open || $('studio').open) return;
   wake();
   if (S.hidden) {
     view(false);
@@ -892,6 +908,7 @@ function settings() {
     title('settings'),
     choices([
       link('/dashboard', title('dashboard')),
+      button('studio', tr('Chốn Về|My haven')),
       button('gallery'),
       button('sky'),
       button('quiet'),
@@ -1068,7 +1085,7 @@ function scroll() {
   page(
     title('scroll'),
     '<h3>' +
-      escape(D.name) +
+      escape(S.prefs.havenName.trim() || D.name) +
       '</h3><p>' +
       tr(
         'Thuở cầu ngọc còn chìm dưới vực, người khai sơn mỗi đêm thắp một ngọn đèn cạnh thác để dẫn đường cho đệ tử. Hôm nay, dù chín tầng điện đã sáng, tục ấy vẫn còn.|Before the jade bridge spanned the gorge, the founder kept a lantern beside the falls to guide the disciples home. Even with nine terraces lit, that light remains.',
@@ -1266,7 +1283,26 @@ async function command(k) {
   wake();
   if (!k) return;
   if (tour && !['stop', 'pause'].includes(k)) stopShow(false);
-  if (!['close', 'pause', 'stop', 'music', 'bell', 'call', 'pet', 'retry', 'discard'].includes(k))
+  if (
+    ![
+      'storm',
+      'fire',
+      'sword',
+      'hammer',
+      'temper',
+      'omen1',
+      'legend',
+      'close',
+      'pause',
+      'stop',
+      'music',
+      'bell',
+      'call',
+      'pet',
+      'retry',
+      'discard',
+    ].includes(k)
+  )
     audio.tap();
   if (k.startsWith('site')) return go(+k.slice(4));
   if (/^book-?\d/.test(k)) return reader(+k.slice(4));
@@ -1356,6 +1392,33 @@ async function command(k) {
         ]),
       );
     }
+    case 'studio':
+      close();
+      await writes;
+      if (failure || $('studio').open) return;
+      flight = null;
+      $('welcome').hidden = true;
+      return openStudio({
+        base: { ...defaults, ...personalDefaults, ...data.prefs },
+        name: D.name,
+        beasts: allBeasts,
+        shared: data.shared,
+        calm: S.calm,
+        hourNow: formatTime,
+        seasonNow: () => [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][Number(sectMonth.format(new Date())) - 1],
+        save: async (patch) => {
+          if (patch.nature || patch.music) audio.begin();
+          const ok = await save(patch, false, false);
+          if (ok) {
+            screen.classList.remove('labels');
+            say(tr('Đã lưu Chốn Về của bạn.|Your haven is saved.'));
+          }
+        },
+        finish: () => {
+          last = 0;
+          wake();
+        },
+      });
     case 'settings':
       return settings();
     case 'sky':
@@ -1389,8 +1452,8 @@ async function command(k) {
     case 'dashboard':
       return leave('/dashboard');
     case 'fire':
-      audio.water();
-      effect('fire', 4);
+      travel(461, 453, Math.min(1.35, S.zoom), 0.58);
+      effect('fire', 6);
       break;
     case 'kilns':
       return furnaces();
@@ -1452,23 +1515,27 @@ async function command(k) {
     case 'flow2':
     case 'garden':
       S.branch = k === 'garden' ? 0 : +k.slice(-1);
+      travel([297, 1112, 1430][S.branch], [621, 567, 417][S.branch], 1, 0.64);
       audio.water();
       effect('garden', 5);
       break;
     case 'hammer':
+      if (Math.abs(S.cx - 426) * S.k > innerWidth * 0.41) placeCamera(426, 471, 1);
       audio.strike(angle++);
-      effect('hammer', 0.65);
+      effect('hammer', 1.02);
       break;
     case 'temper':
-      audio.water();
+      travel(750, 559, 1, 0.52);
       effect('temper', 2.5);
       break;
     case 'sword':
-      audio.pluck(4);
+      travel(836, 446, 1, 0.94);
       S.stroke = null;
       effect('sword', 3.4);
       break;
     case 'draw':
+      flight = null;
+      S.stroke = null;
       S.drawing = true;
       S.fx = '';
       demo = null;
@@ -1509,6 +1576,7 @@ async function command(k) {
       close();
       if (remember) save({ wish: paperText });
       audio.water();
+      travel(979, 630, 1, 0.69);
       effect('river', 6);
       break;
     }
@@ -1518,6 +1586,7 @@ async function command(k) {
       return save({ wish: '' });
     case 'river':
       audio.water();
+      travel(979, 630, 1, 0.69);
       effect('river', 6);
       break;
     case 'mirror':
@@ -1526,6 +1595,7 @@ async function command(k) {
       if (!S.angle) effect('prism', 4);
       break;
     case 'prism':
+      travel(917, 482, 1, 0.7);
       effect('prism', 5);
       audio.chime();
       break;
@@ -1541,8 +1611,9 @@ async function command(k) {
       return rites();
     case 'storm':
       close();
+      if (S.scene !== 15 && !(await go(15, { quick: true }))) return;
+      travel(1244, 355, 1, 0.96);
       effect('storm', 6);
-      if (!p.quiet) audio.cry(3);
       break;
     case 'decorate':
       return decorate();
@@ -1580,7 +1651,7 @@ async function command(k) {
       return ritual(1);
     case 'ride':
       return slide(title(k), [
-        [0, 3.6, 'vision1', 1.74, 1438, 320],
+        [0, 3.6, 'vision1', 1.34, 843, 340],
         [16, 2, 'tea'],
       ]);
     case 'voyage':
@@ -1640,7 +1711,13 @@ async function start() {
   prefs();
   resize();
   requestAnimationFrame(tick);
-  await go(0, { quick: true });
+  const ready = await go(0, { quick: true });
+  const greeting = S.prefs.welcome.trim();
+  if (ready && greeting && S.prefs.greetings && !$('studio').open) {
+    $('welcome').textContent = greeting;
+    $('welcome').hidden = false;
+    setTimeout(() => ($('welcome').hidden = true), 5800);
+  }
   wake();
 }
 // Restoring a frozen page would otherwise revive the last visit, including tours and dialogs.

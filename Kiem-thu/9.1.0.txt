@@ -1,0 +1,71 @@
+> addiction-tracker@9.1.0 test
+> node --test
+
+✔ 29 cảnh giới và ngày nhuận (2.455619ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (14.427664ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (148.893274ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (9.244865ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (43.430755ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.506451ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (371.857911ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1873.375364ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (66.826555ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (6.543863ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (2134.54963ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (399.681197ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (54.52545ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (760.56905ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (1433.480779ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (22.359452ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (13.821298ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, luôn mở toàn cảnh khi quay về (883.362833ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (744.421551ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (479.826833ms)
+  ▶ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè
+    ✔ Chốn Về · giới hạn, quyền sở hữu và đồng bộ bản trang trí (127.526088ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (1706.001828ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (23282.573695ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (49.553402ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (1.416425ms)
+✔ V9.0.3 · Chu kỳ thời tiết, giờ ngắm cảnh và sáu tranh sơn môn (6.157639ms)
+✔ V9.0.3 · Trình duyệt có thể phân tích toàn bộ mô-đun Tông Môn (1756.720167ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (7535.935057ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25784.767991
+
+Chromium · Chốn Về
+1440 editor visible {'x': 112.703125, 'y': 155.546875, 'width': 798.578125, 'height': 449.4375}
+1440 9 objects OK
+1440 drag, undo, redo, flip, copy, delete, private name and save OK [0, 1164, 151, 119, True]
+1440 second login and cancel OK
+1440 reset keeps room and unrelated preferences OK
+390 editor visible {'x': 18.90625, 'y': 102.4375, 'width': 352.1875, 'height': 198.203125}
+390 9 objects OK
+390 drag, undo, redo, flip, copy, delete, private name and save OK [0, 1164, 151, 119, True]
+390 second login and cancel OK
+390 reset keeps room and unrelated preferences OK
+
+Chromium · Bố cục và sức chứa
+six layouts and thumbnails OK
+Layout 1280 720 [364.8125, 517.671875, 643.546875, 490.109375, 676.796875]
+Layout 768 1024 [217.9375, 596.25, 854.65625, 619.765625, 785]
+Layout 844 390 [187.609375, 284.796875, 344.296875, 258.59375, 366.59375]
+Layout 360 740 [181.65625, 283.0625, 688.59375, 315.140625, 725.1875]
+Layout 320 568 [150.234375, 249.921875, 518.3125, 178, 556.625]
+All nine items and 24 placements saved, keyboard control OK
+
+Đối chiếu tệp
+['src/views/mountain.ejs', 'src/views/valley.ejs', 'src/routes/mountain.js', 'src/public/sect/gallery.js', 'src/public/return/studio.js', 'src/public/return/gold.css', 'src/public/return/studio.css', 'src/public/return/places.js', 'src/public/return/valley.js', 'src/public/return/life.js', 'src/public/return/sound.js', 'src/public/return/garden.js', 'src/public/return/rig.js', 'src/public/return/winds.js', 'src/public/return/spirit.js', 'src/public/return/panorama.js', 'src/public/return/art/dawn.webp', 'src/public/return/art/noon.webp', 'src/public/return/art/snow.webp', 'src/public/return/art/garden.webp', 'src/public/return/art/storm.webp', 'package.json', 'package-lock.json', 'test/app.test.js', 'README.md']
+Cap-nhat-Tong-Mon-v9.1.0.zip 25 4131639 bytes. OK
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.0.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.1.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.2.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.3.zip

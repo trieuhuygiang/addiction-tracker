@@ -1,3 +1,4 @@
+import { strikes } from './ether.js?v=9.2.0';
 // Audio is synthesized locally after the first user gesture.
 export function createSound() {
   let ctx,
@@ -5,6 +6,7 @@ export function createSound() {
     water,
     music,
     fx,
+    noise,
     pref = {},
     hour = 1,
     index = 0;
@@ -59,8 +61,8 @@ export function createSound() {
     fx.connect(ctx.destination);
     music.connect(ctx.destination);
     river.connect(ctx.destination);
-    const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
-      arr = noise.getChannelData(0);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const arr = noise.getChannelData(0);
     for (let i = 0; i < arr.length; i++) arr[i] = 2 * Math.random() - 1;
     const src = ctx.createBufferSource();
     water = ctx.createBiquadFilter();
@@ -100,7 +102,67 @@ export function createSound() {
       note(fx, high, start * (0.52 + i * 0.024), 1.3, 0.065, 'triangle', 0.28 + j * 0.05);
     }
   }
+  // Crossed cues survive dropped frames. No timers to leak into the next scene.
+  function gust(hz, end, duration, strength, attack = 0.026, type = 'bandpass') {
+    const src = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      amp = ctx.createGain();
+    const at = ctx.currentTime;
+    src.buffer = noise;
+    src.loop = true;
+    filter.type = type;
+    filter.Q.value = 0.8;
+    filter.frequency.setValueAtTime(hz, at);
+    filter.frequency.exponentialRampToValueAtTime(end, at + duration);
+    amp.gain.setValueAtTime(0.00001, at);
+    amp.gain.linearRampToValueAtTime(strength, at + attack);
+    amp.gain.exponentialRampToValueAtTime(0.00001, at + duration);
+    src.connect(filter).connect(amp).connect(fx);
+    src.start(at, Math.random());
+    src.stop(at + duration + 0.01);
+  }
+  function cue(kind, previous, u, calm) {
+    if (!ctx || !pref.sound || ctx.state !== 'running') return;
+    const at = (f) => previous < f && u >= f;
+    if (calm) {
+      if (at(0) && ['fire', 'storm', 'vision1', 'sword', 'temper'].includes(kind))
+        gust(270, 100, 1.8, 0.24, 0.29);
+      return;
+    }
+    if (kind === 'storm') {
+      if (at(0)) gust(390, 75, 2.8, 0.26, 0.72, 'lowpass');
+      for (const z of strikes) {
+        if (at(z + 0.015)) {
+          if (!pref.quiet) gust(3050, 150, 0.46, 0.21, 0.008, 'lowpass');
+          gust(290, 49, 2.5, 0.91, 0.08, 'lowpass');
+          note(fx, 78, 34, 1.6, 0.123);
+        }
+        if (at(z + 0.067)) gust(139, 56, 1.48, 0.59, 0.12, 'lowpass');
+      }
+    } else if (kind === 'fire') {
+      for (let i = 0; i < 8; i++) if (at(i * 0.113)) gust(410, 128, 1.54, 0.3, 0.23, 'lowpass');
+      for (let i = 1; i < 23; i++)
+        if (at(i * 0.036)) gust(1900 + 1100 * Math.sin(i * 31), 315, 0.082, 0.07, 0.004);
+      if (at(0.55))
+        for (const [idx, f] of [440, 880, 1322, 2217].entries())
+          note(fx, f * 1.017, f, 2.46, 0.068 / (idx + 1));
+    } else if (kind === 'vision1' || kind === 'sword') {
+      for (const z of kind === 'sword'
+        ? [0.048, 0.45, 0.77]
+        : [0.072, 0.175, 0.231, 0.32, 0.431, 0.51, 0.603, 0.675]) {
+        if (!at(z)) continue;
+        gust(2400, 240, 1.15, 0.142, 0.182);
+        for (const h of [1, 1.98, 3.21]) note(fx, 1110 * h, 790 * h, 1.03, 0.022 / h, 'sine', 0.127);
+      }
+      if (kind === 'vision1' && at(0.765)) {
+        gust(570, 98, 1.66, 0.32, 0.04, 'lowpass');
+        for (const [idx, f] of [147, 294, 589, 877, 1459].entries())
+          note(fx, f * 1.01, f, 2.31, 0.102 / (1 + idx));
+      }
+    } else if (kind === 'temper' && at(0)) gust(4700, 691, 2.8, 0.17, 0.088);
+  }
   return {
+    cue,
     bell() {
       if (!pref.sound) return;
       [0, 0.73, 1.52, 2.4].forEach((d, i) =>

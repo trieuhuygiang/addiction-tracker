@@ -1,3 +1,4 @@
+import { discharge } from './ether.js?v=9.2.0';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
 import { mist, dot } from './spirit.js?v=9.0.2';
 
@@ -259,7 +260,7 @@ function ferry(c, S, t) {
 }
 export function scenery(c, S, t) {
   water(c, S, t);
-  ferry(c, S, t);
+  if (S.prefs.ferry !== false) ferry(c, S, t);
   const night = S.hour === 4;
   const k = night ? 0.65 : S.hour === 2 && ![1, 3, 5].includes(S.climate) ? 0.12 : 0.37;
   c.save();
@@ -276,7 +277,7 @@ export function scenery(c, S, t) {
     dot(c, 210 + (d - 0.5) * (20 + z * 74) + z * 14, 654 - z * 90, 0.7 + b * 1.2, '#ffcd6a');
   }
   c.restore();
-  if (![1, 3, 5].includes(S.climate)) {
+  if (S.prefs.cranes !== false && ![1, 3, 5].includes(S.climate)) {
     const glide = wrap(1470 - t * 30, 1990) - 140;
     for (let i = 0; i < 6; i++) {
       const j = Math.ceil(i / 2),
@@ -398,25 +399,7 @@ function lightning(c, t) {
   c.globalAlpha *= sin((z / 0.52) * PI) ** 2;
   const x = (seq % 2 ? 1150 : 264) + 189 * random(seq);
   mist(c, x, 45, 252, '#cedcff', 0.65, 0.63);
-  c.translate(x, 0);
-  c.beginPath();
-  c.moveTo(0, 0);
-  for (let j = 1; j < 16; j++) {
-    const a = 9 * (random(j * 17 + seq) - 0.5) + j * 2.6,
-      y = 7 * j;
-    c.lineTo(a, y);
-    if (j === 6 || j === 10) {
-      c.lineTo(a - 14, y + 4);
-      c.lineTo(a - 25, y + 24);
-      c.moveTo(a, y);
-    }
-  }
-  c.strokeStyle = '#c4cbff75';
-  c.lineWidth = 5;
-  c.stroke();
-  c.strokeStyle = '#fffafa';
-  c.lineWidth = 1.55;
-  c.stroke();
+  discharge(c, x, -3, x + 51, 131, 51 + seq, 0.81, Math.min(1, z * 11), true);
   c.restore();
 }
 function skyLayer(c, S, t, cl) {

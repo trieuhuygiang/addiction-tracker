@@ -1,0 +1,73 @@
+# Lưu Tinh Tông · Kiểm thử bản 9.2.0
+
+- Đối chiếu mã chạy sau khi áp dụng bản cập nhật vào từng bản 9.0.0, 9.0.1, 9.0.2, 9.0.3 và 9.1.0. Chạy lại 28 bài kiểm thử trên bản 9.1.0 đã nâng cấp với PGlite tách biệt. Cả 28 đều đạt.
+- Kiểm tra tên tiếng Việt ở trang chủ, tên tiếng Anh, đổi tên mặc định từ hai thế hệ cũ, giữ nguyên tên riêng và các trường thông báo, điểm trong dữ liệu mẫu.
+- Chạy Chromium trên Linux ở 1440 × 810 tiếng Việt và 390 × 844 tiếng Anh mô phỏng điện thoại. Kiểm tra Quạt lửa, Gọi sấm, Vạn Kiếm Quy Tông, tạm dừng, tiếp tục, bỏ qua, rèn kiếm, tôi kiếm, múa kiếm, vẽ kiếm khí và điều khiển từ Du cảnh. Xác nhận trình duyệt tạo nguồn âm khi bật Tương tác và giữ im lặng khi tắt.
+- Kiểm tra thêm 495 lần vẽ Canvas cho 15 tổ hợp cảnh và hiệu ứng, mỗi tổ hợp gồm 11 mốc với ba cấu hình. Đã thử chế độ thường, tiết kiệm kết hợp tắt chớp và giảm chuyển động kết hợp tắt chớp. Video riêng Di-Tuong-Tong-Mon-v9.2.0.mp4 dùng cùng mã vẽ cảnh và âm thanh của ứng dụng, 838 khung hình, 1440 × 810, 24 hình mỗi giây.
+- Máy kiểm thử dùng Node.js 24 và các thư viện sẵn có cùng phiên bản trong tệp khóa. Chưa thử thiết bị di động thật, Safari, máy chủ đang hoạt động hoặc cài mới từ mạng. Nhật ký 9.2.0.txt ghi kết quả kiểm tra cục bộ. Các báo cáo bên dưới là lịch sử của bản trước.
+
+32 files in cumulative patch
+Cap-nhat-Tong-Mon-v9.2.0.zip 32 4149758 bytes. OK
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.0.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.1.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.2.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.3.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.1.0.zip
+
+Đã tạo tài khoản admin. Hãy đổi mật khẩu mặc định trước khi mở truy cập công khai.
+vi Trang chủ · Lưu Tinh Tông
+fire 1440 15
+storm 1440 5
+swords pause resume stop ok 1440
+forge + freehand ok 1440
+PASS vi 1440 810 browser console OK
+en Home · Sect of the Pure Heart
+fire 390 15
+storm 390 5
+swords pause resume stop ok 390
+forge + freehand ok 390
+PASS en 390 844 browser console OK
+
+495 frames tested, including reduced motion and low power.
+
+
+
+✔ 29 cảnh giới và ngày nhuận (1.828479ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (13.351001ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (122.94008ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (8.291134ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (22.681293ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.637715ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (1145.023855ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1157.04066ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (138.711563ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (3.813972ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (1769.640564ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (458.216456ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (41.517806ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (406.743744ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (979.94152ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (23.907753ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (15.51709ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, luôn mở toàn cảnh khi quay về (483.453148ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (516.57106ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (288.422305ms)
+  ▶ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè
+    ✔ Chốn Về · giới hạn, quyền sở hữu và đồng bộ bản trang trí (119.321845ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (1095.607633ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (16316.578129ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (38.670405ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (0.898089ms)
+✔ V9.0.3 · Chu kỳ thời tiết, giờ ngắm cảnh và sáu tranh sơn môn (5.262692ms)
+✔ V9.0.3 · Trình duyệt có thể phân tích toàn bộ mô-đun Tông Môn (1351.034554ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (4966.470228ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18167.892667

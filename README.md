@@ -1,4 +1,26 @@
-# Lưu Tinh Thánh Tông v9.0.3
+# Lưu Tinh Tông v9.2.0
+
+## Dị tượng và tên mới
+
+Tên tiếng Việt là **Lưu Tinh Tông**. Tên tiếng Anh vẫn là **Sect of the Pure Heart**. Khi khởi động, máy chủ cập nhật một lần nếu tên tông môn chung trùng với tên mặc định cũ. Tên tùy chỉnh khác, thông báo, tài khoản, nhật ký và thiết lập Chốn Về được giữ nguyên.
+
+- Vào **Tông Môn → Độ Kiếp Đài → Gọi sấm** để thấy ba luồng sét đánh xuống mặt đài. Bật **Tùy chọn → Tương tác** để nghe tiếng sấm sau tia chớp.
+- Vào **Du cảnh → Vạn Kiếm Quy Tông** hoặc mở **Vạn Tiên Đài**. Có thể tạm dừng, phát tiếp hay bỏ qua. Các dị tượng còn lại gồm Tử Khí Đông Lai, Thiên Hà Đảo Lưu và Vạn Gia Đăng Hỏa.
+- Trong **Luyện Đan Các**, chọn **Quạt lửa**. Lửa bùng lên từ các khe đồng rồi hạ dần khi viên đan kết tụ. Trong **Luyện Khí Các**, thử rèn, tôi kiếm và vẽ một nét trên mặt hồ.
+- Có thể bật **Tắt chớp sáng** để dùng ánh sét biến đổi chậm, **Giảm chuyển động** để xem một khung tĩnh hoặc **Tiết kiệm hiệu ứng** để giảm mật độ các lớp chuyển động. Các cảnh này chạy bằng Canvas trên tranh gốc và không thay đổi thành tích tu luyện.
+
+## Chốn Về
+
+Vào **Tông Môn → Chốn Về** cạnh ô thời tiết, hoặc mở **Tùy chọn → Chốn Về**. Giao diện tiếng Anh dùng tên **My haven**. Tất cả thành viên đều dùng được ngay.
+
+1. **Cảnh sắc** có sáu mẫu Đào Nguyên, Trúc Lâm, Hồng Diệp, Tuyết Sơn, Vân Hải và Liên Đăng. Mỗi mẫu thay ánh sáng, mùa, thời tiết và đồ trang trí trong bản xem thử. Chọn riêng một kiểu thời tiết hoặc chu kỳ theo mùa nếu muốn.
+2. **Bài trí** cho phép đặt tối đa 24 món trên toàn cảnh. Chọn món, kéo bằng chuột hoặc ngón tay. Có thể chọn theo số rồi chạm vị trí trống trên tranh. Khi vật đang được bàn phím chọn, dùng các phím mũi tên để di chuyển, giữ Shift để tăng bước. Thanh kích thước, Lật, Lên trước, Nhân đôi và Xóa áp dụng cho vật đã chọn. Các công trình chính giữ nguyên vị trí và vẫn nhận thao tác qua vật trang trí.
+3. **Sinh khí** cho phép chọn thần thú hộ sơn riêng, hình thái, tiên hạc, khách bộ hành, đệ tử ngự kiếm, đò ngang, nhạc và tiếng thiên nhiên. Chọn Theo tông môn nếu muốn dùng thần thú chung. Nhạc và tiếng thiên nhiên áp dụng sau khi lưu.
+4. **Dấu ấn** cho phép đổi tên hiển thị riêng trong Tông Môn, huy hiệu, lời nhắn lúc trở về và mức hiển thị tên trên bản đồ. Để trống tên để theo tên chung. Bật Hiện lời chào nếu muốn đọc lời nhắn khi vào lại. Lựa chọn riêng không thay tên website hoặc thông báo chung.
+
+**Lưu Chốn Về** ghi các thay đổi vào tài khoản hiện tại. Đóng và xác nhận bỏ thay đổi để hủy. Dùng Hoàn tác / Làm lại trong lúc thiết kế. **Về mặc định** đặt lại các mục trong Chốn Về, gồm phần cảnh, âm thanh thiên nhiên, nhạc, lời chào và thần thú cá nhân. Bấm lưu để xác nhận. Đồ trong Động Phủ, nhật ký và đồng hồ vẫn giữ nguyên.
+
+Khi mở lại ở thiết bị khác, hãy dùng cùng tài khoản và đúng địa chỉ máy chủ. Nếu có thay đổi trên thiết bị khác trong lúc mở bảng, trang sẽ báo trước khi ghi đè. Chọn Lấy bản mới để dùng thiết lập trên máy chủ hoặc Thử lại để gửi lại các phần vừa thay đổi. Mỗi lần vào Tông Môn, góc máy vẫn trở về mặc định.
 
 ## Trở về sơn môn
 
@@ -16,9 +38,9 @@ Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm
 
 Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 12 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
 
-## Cập nhật nhanh từ v9.0.0, v9.0.1 hoặc v9.0.2
+## Cập nhật nhanh từ v9.0.0 đến v9.1.0
 
-Sao lưu tệp đã tự chỉnh. Giải nén **Cap-nhat-Tong-Mon-v9.0.3.zip** vào thư mục có package.json và cho phép ghi đè. Khởi động lại tiến trình website để nạp phần máy chủ rồi nhấn Ctrl + F5 để tải lại giao diện. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hoặc chuyển dữ liệu.
+Sao lưu tệp đã tự chỉnh. Giải nén **Cap-nhat-Tong-Mon-v9.2.0.zip** vào thư mục có package.json và cho phép ghi đè. Khởi động lại tiến trình website để nạp phần máy chủ rồi nhấn Ctrl + F5 để tải lại giao diện. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hoặc chuyển dữ liệu.
 
 Trong **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, gọi 12 thần thú ở ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
 

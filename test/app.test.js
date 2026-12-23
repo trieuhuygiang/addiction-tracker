@@ -138,8 +138,8 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   }
   await t.test('Tên website và tên mặc định khi nâng cấp', async () => {
     const home = await send('/');
-    assert.match(home, /<title>Trang chủ · Lưu Tinh Thánh Tông<\/title>/);
-    assert.match(home, /Lưu Tinh<br><em>Thánh Tông<\/em>/);
+    assert.match(home, /<title>Trang chủ · Lưu Tinh Tông<\/title>/);
+    assert.match(home, /Lưu Tinh<br><em>Tông<\/em>/);
     assert.doesNotMatch(home, /Cố Tinh/);
     const legacy = { name: 'Cố Tinh Đạo Tông', news: 'Thông báo riêng', xp: 15 };
     await db.query("DELETE FROM global_settings WHERE setting_key='sect_name_v722'");
@@ -148,8 +148,18 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     await db.open();
     assert.deepEqual((await db.one('SELECT data FROM mountain WHERE id=1')).data, {
       ...legacy,
-      name: 'Lưu Tinh Thánh Tông',
+      name: 'Lưu Tinh Tông',
     });
+    for (const name of ['Lưu Tinh Thánh Tông', 'Sơn Hải Các']) {
+      await db.query("DELETE FROM global_settings WHERE setting_key='sect_name_v920'");
+      await db.query('UPDATE mountain SET data=$1 WHERE id=1', [JSON.stringify({ ...legacy, name })]);
+      await db.close();
+      await db.open();
+      assert.deepEqual((await db.one('SELECT data FROM mountain WHERE id=1')).data, {
+        ...legacy,
+        name: name === 'Lưu Tinh Thánh Tông' ? 'Lưu Tinh Tông' : name,
+      });
+    }
     await db.query("UPDATE mountain SET data='{}' WHERE id=1");
   });
   await send('/api/appearance', null, 401);
@@ -644,7 +654,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(englishPage, /<html lang="en"[^>]*>/);
     assert.match(englishPage, /Save entry/);
     assert.match(englishPage, /<title>Journal · Sect of the Pure Heart<\/title>/);
-    assert.doesNotMatch(englishPage, /Cố Tinh|Lưu Tinh Thánh Tông/);
+    assert.doesNotMatch(englishPage, /Cố Tinh|Lưu Tinh Tông/);
     for (const url of [selection.back, '/calendar', '/summary']) {
       assert.doesNotMatch(await send(url), /hasMorningWood|cương buổi sáng|morning erection/i);
     }
@@ -678,14 +688,14 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       const html = await send(path);
       assert.match(html, /<html lang="en"[^>]*>/);
       assert.match(html, /Sect of the Pure Heart/);
-      assert.doesNotMatch(html, /Lưu Tinh Thánh Tông/);
+      assert.doesNotMatch(html, /Lưu Tinh Tông/);
     }
     await send('/signup', { username: 'NewGuest', password: 'new!', confirmPassword: 'new!' });
     assert.match(await send('/dashboard'), /<html lang="en"[^>]*>/);
     assert.equal((await db.one("SELECT language FROM users WHERE username='NewGuest'")).language, 'en');
     await send('/logout', {}, 302);
   });
-  await t.test('V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè', async () => {
+  await t.test('V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè', async (t) => {
     cookie = '';
     await send('/login', { username: 'NewGuest', password: 'new!' });
     const state = async () => JSON.parse(await send('/api/retreat'));
@@ -759,16 +769,72 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(await send('/tong-mon'), /id="valley"/);
     assert.match(await send('/tong-mon?map'), /id="valley"/);
     assert.deepEqual(initial, await clock());
+    const haven = {
+      havenName: 'Vân Mộng Sơn',
+      welcome: 'Private771</script><b>Home</b>',
+      badge: 8,
+      markers: 3,
+      ornaments: Array.from({ length: 24 }, (_, i) => [i % 9, 140 + 32 * i, 470, 90, !!(i % 2)]),
+      cranes: true,
+      ferry: false,
+      pilgrims: false,
+      swords: false,
+    };
+    await t.test('Chốn Về · giới hạn, quyền sở hữu và đồng bộ bản trang trí', async () => {
+      const old = v.rev;
+      for (const invalid of [
+        { havenName: 'a'.repeat(37) },
+        { welcome: 'a'.repeat(141) },
+        { badge: 9 },
+        { markers: -1 },
+        { pilgrims: 1 },
+        { swords: 'true' },
+        { cranes: 'true' },
+        { ferry: null },
+        { ornaments: [...haven.ornaments, haven.ornaments[0]] },
+        { ornaments: {} },
+        ...[
+          [9, 10, 20, 50, false],
+          [0, 0, -1, 50, false],
+          [1, 1673, 300, 51, false],
+          [7, 33, 942, 41, false],
+          [2, 1, 1, 301, false],
+          [3, 1, 2, 27, true],
+          [6, 1, 2, 155, 0],
+          [4, 10.9, 30, 80, true],
+          [0, 120, 130, 100, true, 1],
+          ['http://invalid.test', 1, 2, 33, false],
+          null,
+        ].map((item) => ({ ornaments: [item] })),
+      ])
+        await patch(root, payload(invalid), 400);
+      assert.equal((await state()).rev, old);
+      await patch(root, { ...payload(haven), account: 1 }, 409);
+      v = await patch(root, payload(haven));
+      await patch(root, payload({ ornaments: [] }, old), 409);
+      const html = await send('/tong-mon');
+      assert.doesNotMatch(html, /Private771<\/script>/);
+      const entry = JSON.parse(html.split('id="art-data">')[1].split('</script>')[0]);
+      for (const [k, val] of Object.entries(haven)) assert.deepEqual(entry.prefs[k], val);
+      assert.equal(entry.prefs.guard, 11);
+      assert.equal(entry.prefs.lamp, 4);
+      assert.equal(entry.prefs.zoom, undefined);
+      assert.deepEqual(initial, await clock());
+    });
     const member = cookie;
     cookie = '';
     await send('/login', account);
     const admin = await state();
+    assert.equal(admin.prefs.havenName, undefined);
+    assert.equal(admin.prefs.ornaments, undefined);
+    assert.doesNotMatch(await send('/tong-mon'), /Private771|Vân Mộng Sơn/);
     assert.equal(admin.prefs.wish, undefined);
     const sharedBody = {
       account: admin.account,
       rev: admin.version,
       changes: { species: 2, form: 0, notice: 'Welcome' },
     };
+    await patch(root + '/shared', { ...sharedBody, changes: { havenName: 'Test', ornaments: [] } }, 400);
     await patch(root + '/shared', sharedBody);
     await patch(root + '/shared', sharedBody, 409);
     await patch(root + '/shared', { ...sharedBody, changes: { wish: 'no' } }, 400);
@@ -776,6 +842,8 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     cookie = member;
     v = await state();
     assert.equal(v.shared.species, 2);
+    assert.deepEqual(v.prefs.ornaments, haven.ornaments);
+    assert.equal(v.prefs.havenName, haven.havenName);
     assert.equal(v.prefs.guard, 11);
     assert.equal(v.prefs.lamp, 4);
     assert.equal(v.prefs.wish, 'Private42</script>');

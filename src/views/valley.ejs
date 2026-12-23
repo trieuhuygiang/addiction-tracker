@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#0c2030">
 <title><%=tr(title)%> · <%=name%></title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/return/gold.css?v=9.0.3">
+<link rel="stylesheet" href="/return/gold.css?v=9.1.0">
+<link rel="stylesheet" href="/return/studio.css?v=9.1.0">
 </head>
 <body>
 <% const t=(vi,eng)=>en?eng:vi; %>
@@ -19,9 +20,9 @@
  <div id="shade"></div>
  <header class="hud">
  <a href="/dashboard" title="<%=tr('Đạo tràng')%>" aria-label="<%=tr('Đạo tràng')%>"><img src="/favicon.svg" alt=""></a>
- <div><small><%=name%></small><h1 id="name" hidden></h1></div>
+ <div><small id="havenTitle"><%=name%></small><h1 id="name" hidden></h1></div>
  </header>
- <div class="hud" id="sky"><button data-c="sky" id="time"></button><button data-c="view" id="view"><%=t('Thưởng cảnh','Hide UI')%></button></div>
+ <div class="hud" id="sky"><button data-c="sky" id="time"></button><button data-c="studio" id="studioLaunch"><%=t("Chốn Về","My haven")%></button><button data-c="view" id="view"><%=t('Thưởng cảnh','Hide UI')%></button></div>
  <div id="story" hidden><span></span><button data-c="pause"></button><button data-c="stop"><%=t('Bỏ qua','Skip')%></button></div>
  <div id="guide" class="hud"></div>
  <div id="bottom" class="hud">
@@ -35,10 +36,12 @@
    <button data-c="settings"><%=t('Tùy chọn','Options')%></button>
   </nav>
  </div>
+ <div id="welcome" class="hud" role="status" hidden></div>
  <div id="message" role="status" hidden></div>
  <aside id="retry" hidden><span></span> <button data-c="retry"><%=t('Thử lại','Retry')%></button><button data-c="discard"><%=t('Lấy bản mới','Sync latest')%></button></aside>
  <div id="loading" hidden><%=t('Đang mở cảnh…','Opening scene…')%></div>
 </main>
+<dialog id="studio" aria-labelledby="studioHeading"></dialog>
 <dialog id="sheet" aria-labelledby="heading">
  <div class="caption"><h2 id="heading"></h2><button data-c="close" aria-label="<%=t('Đóng','Close')%>">×</button></div>
  <section id="body"></section>
@@ -46,5 +49,5 @@
 <template id="lang"><%-include('partials/language')%></template>
 <noscript><a href="/tong-mon?gallery=0"><%=t("Họa Các","Gallery")%></a></noscript>
 <script type="application/json" id="art-data"><%-JSON.stringify({...entry,name,admin:user.is_admin,motion,zone,today,kilns,rank:ranks[entry.tier]}).replace(/</g,'\\u003c')%></script>
-<script type="module" src="/return/valley.js?v=9.0.3"></script>
+<script type="module" src="/return/valley.js?v=9.2.0"></script>
 </body></html>

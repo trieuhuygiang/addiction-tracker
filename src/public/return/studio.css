@@ -1,0 +1,691 @@
+/* Personal details occupy the existing title line rather than adding a banner. */
+#havenTitle {
+  display: block;
+  max-width: 35vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#studioLaunch {
+  color: #ffe2a7;
+  background: linear-gradient(140deg, #cf9e4520, #ca98400c);
+  font-weight: 600;
+}
+#welcome {
+  position: absolute;
+  bottom: calc(16% + 17px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 12px 32px;
+  max-width: min(580px, 90vw);
+  width: max-content;
+  color: #ffefcd;
+  overflow-wrap: anywhere;
+  font: 500 clamp(17px, 1.5vw, 23px) / 1.34 var(--type);
+  pointer-events: none;
+  background: linear-gradient(100deg, #03131d00, #061623e0 12%, #071b25e8 86%, #03131d00);
+  text-shadow: 0 2px 4px #000;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #welcome {
+    animation: welcomeIn 0.65s ease-out both;
+  }
+  @keyframes welcomeIn {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 7px);
+    }
+  }
+}
+#valley.mainMap[data-markers='1']:not(.labels) .spot span {
+  opacity: 1;
+}
+#valley.mainMap:is([data-markers='2'], [data-markers='3']):not(.labels)
+  .spot:not(:hover, :focus-visible)
+  span,
+#valley.mainMap[data-markers='3']:not(.labels) .spot:not(:hover, :focus-visible):after {
+  opacity: 0;
+}
+#valley.mainMap[data-markers='1'].labels .spot:not(:hover, :focus-visible) span,
+#valley.mainMap:is(.off, .sleep, .cinema) #objects .spot span {
+  opacity: 0;
+}
+#studio {
+  --line: #e8bf7861;
+  --muted: #acc1c2;
+  --paper: #ffe6af;
+  margin: auto;
+  width: min(1280px, 96vw);
+  max-width: 96vw;
+  height: min(785px, 94dvh);
+  max-height: 94dvh;
+  overflow: hidden;
+  color: #f3ecda;
+  background:
+    radial-gradient(ellipse at 0 0, #23445760, transparent 59%), linear-gradient(145deg, #0a212f, #061824 80%);
+  border: 1px solid #aa8d56;
+  box-shadow:
+    0 12px 100px #02111ce0,
+    inset 0 0 0 4px #04131f,
+    inset 0 0 0 5px #b495532e;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#studio[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#studio::backdrop {
+  background: rgba(1, 12, 22, 0.72);
+  backdrop-filter: blur(6px);
+}
+#studio button {
+  border-radius: 4px;
+  min-height: 36px;
+  position: relative;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+#studio :is(button, input, textarea, select):focus-visible {
+  outline: 2px solid #9df3d2;
+  outline-offset: -2px;
+}
+#studio button:hover:not(:disabled) {
+  background-color: #acdaca15;
+  color: #ffe3a2;
+}
+#studio .gold,
+#studio .gold:hover:not(:disabled) {
+  color: #281b10;
+  background: linear-gradient(110deg, #c89651, #ffe2a6 56%, #e4b364);
+  padding: 10px 25px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #6d472141;
+}
+.studioTop,
+.studioBottom,
+.previewTitle,
+.mapTools,
+.studioLine,
+.propOps,
+.studioTop > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studioTop,
+.studioBottom {
+  justify-content: space-between;
+  padding: 15px 25px;
+  border-bottom: 1px solid var(--line);
+}
+.studioTop > div {
+  gap: 20px;
+}
+.studioTop small,
+.studioScroll small {
+  color: var(--muted);
+}
+.studioTop h2 {
+  padding-left: 0;
+  font-size: 32px;
+}
+.studioTop h2:before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: #ffdb90;
+  box-shadow: 0 0 12px #ffb25380;
+  margin: 0 16px 5px 4px;
+}
+.studioBottom {
+  border-top: 1px solid var(--line);
+  border-bottom: none;
+}
+.studioTop button,
+.mapTools button,
+.propOps button,
+#studio [data-edit='clear'],
+#studio [data-edit='reset'] {
+  border: 1px solid #d8c18055;
+  color: var(--paper);
+}
+#modified {
+  margin-left: auto;
+  font-size: 12px;
+  color: #ffd797;
+}
+.studioBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(345px, 33%, 416px);
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.studioView {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 24px;
+}
+.studioView > * {
+  width: min(100%, calc((94dvh - 312px) * 1.777));
+}
+.previewTitle {
+  margin: 0 0 12px;
+  min-width: 0;
+}
+#myTitle {
+  font: 600 23px/1.2 var(--type);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mySeal {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+}
+#mySky,
+#count {
+  margin-left: auto;
+  color: #c2dacd;
+  font-size: 12px;
+  text-align: right;
+  flex-shrink: 0;
+}
+#modelMap {
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  outline: 1px solid #d5b77a90;
+  box-shadow:
+    0 12px 45px #0007,
+    0 0 0 4px #0a1920,
+    0 0 0 5px #d4b57a3d;
+  background-color: #102f3d;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+#modelMap > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#plate,
+#modelFx {
+  pointer-events: none;
+}
+#studio #handles button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px dashed #ffecc798;
+  background: transparent;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+}
+#studio #handles button[aria-pressed='true'] {
+  border: 1.5px solid #ffdf92;
+  box-shadow:
+    0 0 0 1px #362d22bf,
+    inset 0 0 0 1px #201b13b8,
+    0 0 15px #ffdc8438;
+}
+#studio #handles button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  bottom: -4px;
+  right: -4px;
+  background: #ffe6ad;
+  transform: rotate(45deg);
+  box-shadow: 0 0 4px #000;
+}
+.mapTools {
+  margin-top: 19px;
+  gap: 6px;
+}
+#studioNote {
+  min-height: 2.8em;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-height: 3em;
+  overflow: auto;
+}
+.studioControls {
+  border-left: 1px solid #dbbe792e;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background-color: #112d3740;
+  min-width: 0;
+  min-height: 0;
+}
+.tabRow {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #dbbe792e;
+}
+#studio .tabRow button {
+  padding: 14px 2px;
+  flex: 1;
+  white-space: nowrap;
+  border-radius: 0;
+  font-weight: 500;
+}
+#studio .tabRow button[aria-pressed='true'] {
+  color: var(--paper);
+  background: linear-gradient(transparent, #ba93431f);
+  box-shadow: inset 0 -2px #ddba6e;
+}
+.studioScroll {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #997c46 transparent;
+  padding: 18px 19px 20px;
+  overscroll-behavior: contain;
+}
+.studioScroll small {
+  display: block;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+.vistas,
+.palette,
+.crests {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#studio .vistas button {
+  aspect-ratio: 1.85;
+  background-position: center;
+  background-size: cover;
+  align-items: end;
+  justify-content: start;
+  border: 1px solid #ffdfa342;
+  text-shadow: 0 2px 5px black;
+  color: #fff4dc;
+  font: 600 19px var(--type);
+  padding: 7px 9px;
+  text-align: left;
+}
+#studio .vistas button[aria-pressed='true'],
+#studio .crests button[aria-pressed='true'] {
+  border-color: #ffe2a4;
+  box-shadow:
+    inset 0 0 0 2px #f6cc7794,
+    0 0 12px #f0c37038;
+}
+#studio .vistas button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+  background: #fff1ca;
+  box-shadow: 0 0 0 2px #643b19ab;
+}
+.studioLine {
+  justify-content: space-between;
+  min-height: 51px;
+  font-size: 13px;
+  gap: 6px;
+  border-bottom: 1px solid #acdef015;
+}
+.studioLine select,
+.inscription :is(input, textarea) {
+  border: 1px solid #81adab56;
+  border-radius: 4px;
+  padding: 9px;
+  color: #f4dfb7;
+  background-color: #081e28;
+  min-width: 0;
+  max-width: 62%;
+}
+.studioLine select {
+  width: 60%;
+  text-overflow: ellipsis;
+}
+.studioLine input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  accent-color: #ecc477;
+  cursor: pointer;
+}
+.studioLine input[type='range'] {
+  width: 61%;
+  accent-color: #ecc477;
+}
+.studioLine select:disabled {
+  opacity: 0.52;
+}
+.palette {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#studio .palette button,
+#studio .crests button {
+  flex-direction: column;
+  background: radial-gradient(#2a5156aa, #0c2632);
+  border: 1px solid #b7af733a;
+  gap: 5px;
+  padding: 6px;
+  font-size: 12px;
+}
+#studio .palette button:not(:disabled):hover,
+#studio .crests button:hover {
+  border-color: var(--paper);
+}
+.palette canvas {
+  width: 100%;
+  height: clamp(36px, 7vh, 62px);
+  object-fit: contain;
+}
+.propOps {
+  margin: 11px 0 7px;
+  gap: 6px;
+}
+#studio .propOps button {
+  padding: 6px 3px;
+  flex: 1;
+  font-size: 12px;
+}
+#studio [data-edit='clear'] {
+  width: 100%;
+  background: transparent;
+}
+.inscription {
+  display: block;
+  margin: 0 0 13px;
+  font-size: 13px;
+}
+.inscription :is(input, textarea) {
+  width: 100%;
+  max-width: 100%;
+  resize: vertical;
+  margin-top: 8px;
+}
+.crests {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.crests img {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 48px;
+  object-fit: contain;
+}
+@media (max-width: 940px) {
+  .studioView {
+    padding: 11px 14px;
+  }
+  .studioBody {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .studioScroll {
+    padding: 10px;
+  }
+  .studioTop,
+  .studioBottom {
+    padding: 10px 15px;
+  }
+  #myTitle {
+    font-size: 18px;
+  }
+  #mySky,
+  #count {
+    font-size: 11px;
+  }
+  #studio .tabRow button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 620px) and (min-height: 510px) {
+  #studio {
+    height: 98dvh;
+    max-height: 98dvh;
+    width: 98vw;
+    max-width: 98vw;
+  }
+  .studioBody {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .studioView {
+    padding: 0 14px 6px;
+  }
+  .studioView > * {
+    width: min(100%, 47dvh);
+  }
+  .studioControls {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .studioTop,
+  .studioBottom {
+    padding: 7px 12px;
+  }
+  .studioTop h2 {
+    font-size: 25px;
+  }
+  .studioTop > div {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .studioTop h2:before {
+    width: 6px;
+    height: 6px;
+    margin: 0 8px 4px 2px;
+  }
+  .studioTop small {
+    display: none;
+  }
+  #myTitle {
+    font-size: 17px;
+  }
+  #mySeal {
+    width: 27px;
+    height: 27px;
+  }
+  .previewTitle {
+    margin: 6px 0 9px;
+    gap: 6px;
+  }
+  .mapTools {
+    margin-top: 10px;
+  }
+  #studio .mapTools button {
+    min-height: 27px;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  #studioNote:empty {
+    display: none;
+  }
+  #studioNote {
+    margin-top: 4px;
+    font-size: 10px;
+    min-height: 0;
+    max-height: 2.9em;
+  }
+  #studio .tabRow button {
+    padding: 10px 3px;
+  }
+  #studio .vistas button {
+    aspect-ratio: 2.45;
+    font-size: 17px;
+  }
+  .studioLine {
+    min-height: 42px;
+  }
+  .studioLine select {
+    padding: 7px;
+  }
+  .palette canvas {
+    height: 36px;
+  }
+  #studio .gold {
+    padding: 8px 12px;
+  }
+  #studio .studioBottom {
+    gap: 5px;
+  }
+  #modified {
+    font-size: 10px;
+  }
+}
+@media (max-height: 520px) {
+  .studioBody {
+    grid-template-columns: minmax(0, 1fr) min(42vw, 335px);
+  }
+  .studioTop,
+  .studioBottom {
+    padding: 4px 12px;
+  }
+  .studioTop h2 {
+    font-size: 22px;
+  }
+  .studioTop small,
+  #studioNote {
+    display: none;
+  }
+  .studioView {
+    padding: 4px 10px;
+  }
+  .studioView > * {
+    width: min(100%, calc((94dvh - 179px) * 1.777));
+  }
+  .previewTitle {
+    margin-bottom: 8px;
+  }
+  #mySeal {
+    width: 22px;
+    height: 22px;
+  }
+  #myTitle {
+    font-size: 15px;
+  }
+  #mySky,
+  #count {
+    font-size: 10px;
+  }
+  #studio .tabRow button {
+    font-size: 11px;
+    padding: 6px 2px;
+  }
+  .mapTools {
+    margin-top: 9px;
+  }
+  #studio button {
+    min-height: 29px;
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  #studio .gold {
+    padding: 6px 12px;
+  }
+  #studio .vistas button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 700px) {
+  #sky {
+    max-width: 45vw;
+  }
+  #time {
+    max-width: 26vw;
+  }
+  #studioLaunch {
+    max-width: 18vw;
+    line-height: 1.25;
+  }
+  #havenTitle {
+    max-width: 32vw;
+  }
+  #name {
+    max-width: 35vw;
+  }
+}
+
+#studio .vistas button {
+  background-size:
+    100% 100%,
+    210% auto;
+}
+#studio .vistas button[data-preset='0'] {
+  background-position:
+    center,
+    97% 44%;
+}
+#studio .vistas button[data-preset='1'] {
+  background-position:
+    center,
+    82% 58%;
+}
+#studio .vistas button[data-preset='2'] {
+  background-position:
+    center,
+    0% 92%;
+}
+#studio .vistas button[data-preset='3'] {
+  background-position:
+    center,
+    52% 5%;
+}
+#studio .vistas button[data-preset='4'] {
+  background-position:
+    center,
+    5% 22%;
+}
+#studio .vistas button[data-preset='5'] {
+  background-position:
+    center,
+    53% 67%;
+}
+#studio .studioView {
+  min-height: 0;
+}
+#studio #modelMap {
+  flex: none;
+}
+#welcome {
+  pointer-events: none;
+  z-index: 2;
+}
+@media (max-width: 620px) and (min-height: 510px) {
+  .palette {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  #studio .palette button {
+    gap: 1px;
+    padding: 4px;
+  }
+  .propOps {
+    margin-top: 6px;
+  }
+  #studio .propOps button {
+    font-size: 11px;
+  }
+  #studio .studioScroll {
+    padding-bottom: 20px;
+  }
+}

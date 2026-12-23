@@ -245,6 +245,7 @@ export const weather = [
   'Đêm hoa đăng|Lanterns',
   'Tự động theo mùa|Seasonal cycle',
 ];
+export const hazes = ['Tự nhiên|Natural', 'Không có|None', 'Thoang thoảng|Faint', 'Cuồn cuộn|Rolling'];
 // Keep 0–5 stable for existing accounts. The cycle is derived, never written back.
 export const AUTO = 12;
 const fronts = [
@@ -290,6 +291,7 @@ export const defaults = {
   hour: 0,
   climate: AUTO,
   season: 0,
+  haze: 0,
   scroll: 0,
   vase: 0,
   lamp: 0,

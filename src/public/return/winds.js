@@ -1,13 +1,14 @@
-import { craft } from './craft.js?v=10.0.0';
-import { discharge, tempest, plume } from './ether.js?v=10.0.0';
-import { converge, flight } from './blades.js?v=10.0.0';
-import { kiln, forge } from './furnace.js?v=10.0.0';
-import { portents } from './portents.js?v=10.0.0';
-import { drawGarden } from './garden.js?v=10.0.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=10.0.0';
-import { behavior } from './life.js?v=10.0.0';
-import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=10.0.0';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=10.0.0';
+import { craft } from './craft.js?v=10.1.0';
+import { discharge, tempest, plume } from './ether.js?v=10.1.0';
+import { converge, flight } from './blades.js?v=10.1.0';
+import { kiln, forge } from './furnace.js?v=10.1.0';
+import { portents } from './portents.js?v=10.1.0';
+import { drawGarden } from './garden.js?v=10.1.0';
+import { scenery, atmosphere, branches } from './panorama.js?v=10.1.0';
+import { stir } from './stir.js?v=10.1.0';
+import { behavior } from './life.js?v=10.1.0';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=10.1.0';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=10.1.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -311,6 +312,7 @@ function world(c, S, t) {
         29,
       );
     }
+    stir(c, S, t);
     flame(c, tall ? 158 : 197, tall ? 931 : 507, t, '#fa8228', 0.24);
     flame(c, tall ? 156 : 197, tall ? 928 : 501, t, '#ffa735', 0.22);
     c.restore();
@@ -366,7 +368,7 @@ function world(c, S, t) {
     17: [1089, 577],
     19: [956, 489],
   }[id];
-  if (valleyMist) cloud(c, valleyMist[0] + 95 * sin(t * 0.11), valleyMist[1], 492, 0.14);
+  if (valleyMist && !S.realm) cloud(c, valleyMist[0] + 95 * sin(t * 0.11), valleyMist[1], 492, 0.14);
   if (![5, 8, 10, 12, 13, 15, 17, 18].includes(id)) {
     let col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
     c.fillStyle = col;

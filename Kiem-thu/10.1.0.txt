@@ -1,0 +1,12 @@
+Lưu Tinh Tông v10.1.0 · Vân Hải Triều Thánh
+
+npm test: 38/38 đạt (thêm 2 bài cho bản đồ chiều sâu và lựa chọn Mây khói).
+
+Trình duyệt Chromium, WebGL 2 dựng bằng phần mềm, đồng hồ trang chạy theo từng khung:
+- Mở cảnh, bấm ba nơi liên tiếp, Trở về, bỏ qua du cảnh khi mây đang khép: mây luôn mở lại.
+- Xoay dọc và ngang, bật tắt Tiết kiệm hiệu ứng, Giảm chuyển động (hai khung cách nhau 4 giây giống nhau).
+- Lưu Mây khói, đổi trưa sang đêm, mất và khôi phục WebGL.
+- Máy không có GPU dùng cảnh của bản 10.0.0.
+- Đã xem bằng mắt đủ 21 góc nhìn và các kiểu bình minh, trưa, hoàng hôn, đêm, sương, giông, tuyết.
+
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

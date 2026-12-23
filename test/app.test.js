@@ -771,6 +771,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.match(page, /id="viewer"/);
     }
     await patch(root, payload({ climate: 13 }), 400);
+    await patch(root, payload({ haze: 4 }), 400);
     for (let guard = 0; guard < 16; guard++)
       for (let form = 0; form < 3; form++) {
         v = await patch(root, payload({ guard, form }));

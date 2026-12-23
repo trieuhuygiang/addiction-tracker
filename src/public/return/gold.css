@@ -138,6 +138,7 @@ body,
 main,
 #world,
 #weather,
+#realm,
 #paint,
 .previousSky,
 #land,
@@ -225,8 +226,16 @@ button:disabled {
   pointer-events: none;
 }
 #shade,
+#realm,
 #weather {
   pointer-events: none;
+}
+#realm {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#realm.live {
+  opacity: 1;
 }
 #shade {
   background:

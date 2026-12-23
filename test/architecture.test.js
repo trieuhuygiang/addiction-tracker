@@ -67,3 +67,49 @@ test('V10 · Có đủ 96 mảnh cận, góc 3× chỉ cần tải một phần'
       }
   }
 });
+
+// Relief maps: four grey sheets stacked in one lossy WebP, read by its VP8 header.
+const webpSize = (file) => {
+  const b = fs.readFileSync(file);
+  assert.equal(b.toString('latin1', 8, 12), 'WEBP');
+  assert.equal(b.toString('latin1', 12, 16), 'VP8 ');
+  return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383];
+};
+test('V10.1 · Mọi khu đều có bản đồ chiều sâu, tầng mây và luồng khói hợp lệ', async () => {
+  const { relief, reliefKey, toneFor } = await lib('relief');
+  const states = [0, 1].map((tall) => ({ scene: 0, hour: 2, climate: 0, mapTall: !!tall }));
+  for (let i = 1; i < 22; i++) states.push({ scene: i, hour: 2, climate: 0 });
+  for (const hour of [2, 4]) for (const narrow of [false, true]) states.push({ scene: 16, hour, climate: 0, narrow });
+  const used = new Set();
+  for (const s of states) {
+    const key = reliefKey(s),
+      conf = relief[key];
+    used.add(key);
+    assert.ok(conf, key);
+    const [w, h] = webpSize(path.join(root, 'return/relief', key + '.webp'));
+    assert.equal(h % 4, 0, key);
+    const wide = !(s.mapTall || s.narrow);
+    assert.equal(w > h / 4, wide, key);
+    assert.equal(conf.banks.length, 4, key);
+    for (const b of conf.banks) {
+      assert.equal(b.length, 8, key);
+      assert.ok(b.every(Number.isFinite) && b[1] > 0 && b[3] >= 0 && b[3] <= 1, key);
+    }
+    assert.ok((conf.plumes || []).length <= 8, key);
+    for (const p of conf.plumes || []) assert.ok(p.length === 5 && p.every(Number.isFinite) && p[2] > 0, key);
+    if (s.scene) assert.equal(toneFor(s, key).shade.length, 3);
+    else
+      for (let hour = 1; hour <= 4; hour++)
+        for (let climate = 0; climate < 12; climate++) {
+          const t = toneFor({ ...s, hour, climate }, key);
+          for (const k of ['amount', 'wind', 'ray', 'ring', 'air']) assert.ok(t[k] >= 0 && t[k] < 4, k);
+        }
+  }
+  assert.deepEqual([...used].sort(), Object.keys(relief).sort());
+});
+test('V10.1 · Lựa chọn Mây khói có đủ hai ngôn ngữ và mặc định giữ nguyên tài khoản cũ', async () => {
+  const { hazes, defaults } = await lib('places');
+  assert.equal(defaults.haze, 0);
+  assert.equal(hazes.length, 4);
+  for (const v of hazes) assert.equal(v.split('|').length, 2);
+});

@@ -1,7 +1,7 @@
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=10.0.0';
-import { tr, hours, weather, seasons, forms, sceneArt, currentSky, clamp } from './places.js?v=10.0.0';
-import { render } from './winds.js?v=10.0.0';
-import { atlasUrl, badges, items, personalDefaults, sprite } from './garden.js?v=10.0.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=10.1.0';
+import { tr, hours, weather, seasons, forms, sceneArt, currentSky, clamp } from './places.js?v=10.1.0';
+import { render } from './winds.js?v=10.1.0';
+import { atlasUrl, badges, items, personalDefaults, sprite } from './garden.js?v=10.1.0';
 
 const presets = [
   [
@@ -187,7 +187,7 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
         <div class="tabRow">${tabs.map((s, i) => btn('tab', s, 'data-tab="' + i + '"')).join('')}</div>
         <div class="studioScroll">
           <section data-panel="0">
-            <div class="vistas">${presets.map(([label, h, cl], i) => btn('preset', '<span>' + tr(label) + '</span>', 'data-preset="' + i + '" style="background-image:linear-gradient(transparent 23%,#041321ef),url(' + sceneArt(0, h, cl) + '?v=10.0.0' + ')"')).join('')}</div>
+            <div class="vistas">${presets.map(([label, h, cl], i) => btn('preset', '<span>' + tr(label) + '</span>', 'data-preset="' + i + '" style="background-image:linear-gradient(transparent 23%,#041321ef),url(' + sceneArt(0, h, cl) + '?v=10.1.0' + ')"')).join('')}</div>
             ${select('hour', 'Ánh sáng|Light', hours)}
             ${select('climate', 'Thời tiết|Weather', weather)}
             ${select('season', 'Mùa|Season', seasons)}
@@ -303,7 +303,7 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
       form: p.guard === -1 ? (shared.form ?? 1) : p.form,
     });
     el('mySky').textContent = tr(hours[sky.hour]) + ' · ' + tr(weather[sky.climate]);
-    const url = sceneArt(0, sky.hour, sky.climate) + '?v=10.0.0';
+    const url = sceneArt(0, sky.hour, sky.climate) + '?v=10.1.0';
     if (pendingPlate === url) return;
     pendingPlate = url;
     if (el('plate').getAttribute('src') !== url) {

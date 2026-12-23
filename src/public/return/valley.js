@@ -1,9 +1,9 @@
-import { pillars } from './craft.js?v=10.0.0';
-import { precincts, excursions, projectSite } from './precincts.js?v=10.0.0';
-import { detailLayer } from './detail.js?v=10.0.0';
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=10.0.0';
-import { openStudio } from './studio.js?v=10.0.0';
-import { personalDefaults, badges } from './garden.js?v=10.0.0';
+import { pillars } from './craft.js?v=10.1.0';
+import { precincts, excursions, projectSite } from './precincts.js?v=10.1.0';
+import { detailLayer } from './detail.js?v=10.1.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=10.1.0';
+import { openStudio } from './studio.js?v=10.1.0';
+import { personalDefaults, badges } from './garden.js?v=10.1.0';
 import {
   tr,
   title,
@@ -26,14 +26,17 @@ import {
   omens,
   forms,
   weather,
+  hazes,
   currentSky,
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=10.0.0';
-import { render } from './winds.js?v=10.0.0';
-import { spirit } from './spirit.js?v=10.0.0';
-import { createSound } from './sound.js?v=10.0.0';
+} from './places.js?v=10.1.0';
+import { render } from './winds.js?v=10.1.0';
+import { spirit } from './spirit.js?v=10.1.0';
+import { createSound } from './sound.js?v=10.1.0';
+import { createRealm } from './realm.js?v=10.1.0';
+import { reliefKey } from './relief.js?v=10.1.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -44,6 +47,7 @@ const screen = $('valley'),
   targets = $('objects'),
   sheet = $('sheet'),
   panel = $('body');
+const realm = createRealm($('realm'));
 const audio = createSound(),
   clock = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: D.zone });
 const sectMonth = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: D.zone });
@@ -92,6 +96,7 @@ let data = D,
   failure = null,
   preview = null,
   started = false;
+let veilToken = 0;
 let token = 0,
   now = 0,
   last = 0,
@@ -212,7 +217,17 @@ async function changeArt() {
   try {
     await img.decode();
     if (url !== landscape(S.scene) || url === $('land').getAttribute('src')) return;
-    if (!S.calm && !S.prefs.light && !S.scene && $('land').src.includes('tall-') === S.mapTall) {
+    if (S.prefs.light) realm.hide();
+    else await realm.prepare(reliefKey(S));
+    if (url !== landscape(S.scene)) return;
+    if (!S.prefs.light) realm.show(img, url, S);
+    if (
+      !realm.active &&
+      !S.calm &&
+      !S.prefs.light &&
+      !S.scene &&
+      $('land').src.includes('tall-') === S.mapTall
+    ) {
       const old = $('land').cloneNode(false);
       old.removeAttribute('id');
       old.alt = '';
@@ -235,8 +250,20 @@ function consume(v) {
     data = v;
     prefs();
     if (started && (old.companion !== S.prefs.companion || old.door !== S.prefs.door)) build();
-    if (old.light !== S.prefs.light) resize();
+    if (old.light !== S.prefs.light) {
+      resize();
+      relight();
+    }
   }
+}
+// The living layer follows the low power switch without reloading the scene.
+function relight() {
+  if (S.prefs.light) return realm.hide();
+  const land = $('land'),
+    url = landscape(S.scene);
+  realm.prepare(reliefKey(S)).then((ok) => {
+    if (ok && !S.prefs.light && land.getAttribute('src') === url && land.complete) realm.show(land, url, S);
+  });
 }
 async function refresh() {
   if ($('studio').open || document.hidden || pending || failure || sheet.open || flight || tour) return;
@@ -357,9 +384,9 @@ function placeCamera(cx, cy, z) {
   if (started) detail();
 }
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=10.0.0' : '');
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=10.1.0' : '');
 }
-const applyDetail = detailLayer(paint, $('land'));
+const applyDetail = detailLayer(paint, $('land'), (key, id, img) => realm.tile(key, id, img));
 function detail() {
   applyDetail(S);
 }
@@ -544,6 +571,7 @@ function center(id) {
 function wait(ms) {
   return new Promise((done) => setTimeout(done, ms));
 }
+let lastScene = false;
 let failedDest = null,
   pendingScene = null;
 async function go(id, opts = {}) {
@@ -573,10 +601,30 @@ async function go(id, opts = {}) {
   const img = new Image();
   pendingScene = img;
   img.src = url;
+  // Clouds close over the old place, and open once the next one is ready beneath them.
+  const clouds = realm.active && !same && !S.calm && !S.prefs.light;
+  if (clouds) {
+    veilToken = seq;
+    realm.close(opts.quick ? 0.42 : old.id === 0 ? 0.72 : 0.5);
+  }
+  const next = { scene: id, hour: S.hour, mapTall: id === 0 && isTall(), narrow: id === 16 && narrow() };
   try {
     await Promise.all([
       img.decode(),
-      wait(started && !same && !opts.quick && !S.calm ? (old.id === 0 ? 704 : 240) : 0),
+      S.prefs.light ? 0 : realm.prepare(reliefKey(next)),
+      wait(
+        clouds
+          ? opts.quick
+            ? 440
+            : old.id === 0
+              ? 760
+              : 530
+          : started && !same && !opts.quick && !S.calm
+            ? old.id === 0
+              ? 704
+              : 240
+            : 0,
+      ),
     ]);
   } catch {
     if (seq === token) {
@@ -591,7 +639,7 @@ async function go(id, opts = {}) {
     if (seq === token) $('loading').hidden = true;
   }
   if (seq !== token) return false;
-  if (started && !same && !S.calm && !S.prefs.light) {
+  if (started && !same && !S.calm && !S.prefs.light && !clouds) {
     const b = $('land').getBoundingClientRect();
     old.src = $('land').src;
     old.style =
@@ -635,14 +683,23 @@ async function go(id, opts = {}) {
         : [cx, cy]
       : [resume?.cx ?? cx, resume?.cy ?? cy];
   placeCamera(...target, resume?.z ?? 1);
-  if (!S.calm && started && old.id !== id && !S.prefs.light && old.src) {
+  const first = !historyViews.length && !lastScene;
+  lastScene = true;
+  if (S.prefs.light) realm.hide();
+  else realm.show(img, url, S);
+  veilToken = 0;
+  if (realm.active && !S.calm && !same) realm.open(first ? 3.1 : opts.quick ? 0.95 : 1.7, 1);
+  else realm.open(0.4, 0);
+  if (realm.active && !S.calm) {
+    // The mist already joins both places.
+  } else if (!S.calm && started && old.id !== id && !S.prefs.light && old.src) {
     const curtain = new Image();
     curtain.src = old.src;
     curtain.className = 'previousVisit';
     curtain.alt = '';
     curtain.style.cssText = old.style;
     world.querySelector('.previousVisit')?.remove();
-    paint.after(curtain);
+    $('realm').after(curtain);
     const fade = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: opts.quick ? 530 : 370,
       easing: 'ease-out',
@@ -714,7 +771,8 @@ async function nextClip() {
       if (r === tour) stopShow();
       return;
     }
-    if (!S.calm && started) paint.animate([{ opacity: 0.42 }, { opacity: 1 }], { duration: 520 });
+    if (!S.calm && started && !realm.active)
+      paint.animate([{ opacity: 0.42 }, { opacity: 1 }], { duration: 520 });
   }
   r.waiting = false;
   r.until = now + d;
@@ -801,6 +859,7 @@ function measureOverview(ms) {
     !S.calm &&
     !S.prefs.light &&
     !S.distantLite &&
+    realm.settled() &&
     !sheet.open &&
     !tour &&
     !flight &&
@@ -860,6 +919,14 @@ function tick(ms) {
     audio.bell();
   }
   updateGaze(delta);
+  // A cancelled journey must never leave the clouds closed.
+  if (veilToken && veilToken !== token) {
+    veilToken = 0;
+    realm.open(0.7);
+  }
+  S.realm = realm.frame(S, now, ms, canvas.width / innerWidth);
+  const seen = String(clamp(1 - realm.covered() * 1.25, 0, 1));
+  if (canvas.style.opacity !== seen) canvas.style.opacity = targets.style.opacity = seen;
   render(canvas, S, now);
   if (preview && sheet.open) preview(S.calm ? 0 : now);
 }
@@ -941,6 +1008,7 @@ world.addEventListener('pointerleave', (e) => {
 window.addEventListener('pointermove', (e) => {
   if (!e.buttons && e.pointerType === 'mouse') notice(e);
   if (!S.hidden) wake();
+  if (!sheet.open && !tour) realm.touch(e.clientX, e.clientY, S);
   const prev = pointers.get(e.pointerId);
   if (!prev || !drag) return;
   if (S.drawing) {
@@ -1062,7 +1130,7 @@ function atlas() {
     title('atlas'),
     '<div class="routes"><img src="' +
       overview +
-      '?v=10.0.0" alt="">' +
+      '?v=10.1.0" alt="">' +
       pins +
       '</div>' +
       choices([
@@ -1084,6 +1152,7 @@ function sky() {
     picker('hour', 'Ánh sáng|Light', hours, p.hour) +
       picker('climate', 'Thời tiết|Weather', weather, p.climate) +
       picker('season', 'Mùa|Season', seasons, p.season) +
+      picker('haze', 'Mây khói|Drifting mist', hazes, p.haze) +
       '<p>' +
       tr(
         'Tự động đổi thời tiết mỗi 3 phút theo mùa và buổi trong ngày. Bạn cũng có thể chọn riêng một cảnh.|The seasonal cycle changes every 3 minutes with the season and time of day. Choose a single scene to keep it.',
@@ -1691,7 +1760,7 @@ async function command(k) {
     case 'sky':
       return sky();
     case 'saveSky': {
-      const changes = readSelec('climate', 'hour', 'season');
+      const changes = readSelec('climate', 'hour', 'season', 'haze');
       close();
       return save(changes);
     }

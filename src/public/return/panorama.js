@@ -1,7 +1,7 @@
-import { tallXY, unit, marginTall } from './places.js?v=10.0.0';
-import { discharge, plume } from './ether.js?v=10.0.0';
+import { tallXY, unit, marginTall } from './places.js?v=10.1.0';
+import { discharge, plume } from './ether.js?v=10.1.0';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
-import { mist, dot, texture } from './spirit.js?v=10.0.0';
+import { mist, dot, texture } from './spirit.js?v=10.1.0';
 
 const { sin, cos, PI, abs, floor, min, max } = Math;
 const random = (i) => abs(sin(i * 123.739 + 47.31) * 10092.17) % 1;
@@ -387,6 +387,8 @@ function courtyard(c, S, t) {
     }
     c.restore();
   }
+  // The living layer already sends smoke from these chimneys.
+  if (S.realm) return;
   for (const [x, y] of tall
     ? [
         [104, 830],
@@ -719,7 +721,7 @@ function shower(c, S, t, cl) {
 export function atmosphere(c, S, t, cl, cloud) {
   const { scene, hour, prefs: p } = S;
   if (!scene) skyLayer(c, S, t, cl);
-  if (!scene) {
+  if (!scene && !S.realm) {
     // Drift through valleys and behind the gate; leave the middle of the stairs readable.
     const banks = [
       [373, 166, 476],

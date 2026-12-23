@@ -22,7 +22,7 @@ export function tilePlan({ x, y, k, mapTall }, width, height) {
     }
   return plan;
 }
-export function detailLayer(paint, land) {
+export function detailLayer(paint, land, onTile = () => {}) {
   const entries = new Map();
   let key = '',
     timer = 0;
@@ -72,11 +72,12 @@ export function detailLayer(paint, land) {
           'px;height:' +
           (tile.height + 0.08) +
           'px';
-        im.src = '/return/art/tiles/' + next + '-' + tile.id + '.webp?v=10.0.0';
+        im.src = '/return/art/tiles/' + next + '-' + tile.id + '.webp?v=10.1.0';
         im.decode()
           .then(() => {
             if (entries.get(tile.id) !== im || land.getAttribute('src') !== url) return;
             land.after(im);
+            onTile(next, tile.id, im);
             if (!s.calm) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 190 });
           })
           .catch(() => {

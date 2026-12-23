@@ -1,4 +1,4 @@
-import { landscape, ambience } from './nature.js';
+import { landscape, ambience } from './nature.js?v=9.3.0';
 const $ = (id) => document.getElementById(id);
 const { works, home, account, motion, light } = JSON.parse($('art-data').textContent);
 const en = document.documentElement.lang === 'en',
@@ -12,7 +12,9 @@ const stage = $('stage'),
   viewer = $('viewer'),
   gallery = $('collection');
 const art = (id) =>
-  '/sect/paintings/' + (id || (phone.matches ? 0 : portrait.matches ? 32 : 31)) + '.webp';
+  '/sect/paintings/' +
+  (id >= 31 ? 'spirit-' + id : id || (phone.matches ? 0 : portrait.matches ? 32 : 31)) +
+  '.webp';
 const photos = [works.slice(1, 19), works.slice(19)];
 const dialog = () => document.querySelector('dialog[open]');
 if (light) $('reduce').checked = true;
@@ -450,8 +452,7 @@ stage.onpointerdown = (e) => {
   document.activeElement.blur();
   stage.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size === 1)
-    drag = { sx: e.clientX, sy: e.clientY, x, y, swipe: zoom === 1 && whole && index };
+  if (fingers.size === 1) drag = { sx: e.clientX, sy: e.clientY, x, y, swipe: zoom === 1 && whole && index };
   else {
     drag.pinch = true;
     drag.span = span();
@@ -505,8 +506,7 @@ stage.onpointerup = (e) => {
     return;
   }
   if (drag.moved) {
-    if (!drag.pinch && drag.swipe && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy))
-      step(dx > 0 ? -1 : 1);
+    if (!drag.pinch && drag.swipe && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? -1 : 1);
     return;
   }
   const now = performance.now();

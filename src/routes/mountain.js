@@ -6,9 +6,16 @@ const { seconds, rankIndex, validDate } = require('../utils/progress');
 const number = (min, max) => (n) => Number.isInteger(n) && n >= min && n <= max;
 const text = (max) => (v) => typeof v === 'string' && v.length <= max && !v.includes('\x00');
 const bool = (v) => typeof v === 'boolean';
-const species = number(0, 11),
+const lastSpecies = gallery.paintings(false).length - 20;
+const species = number(0, lastSpecies),
   form = number(0, 2);
-const shared = { species, form, notice: text(480) };
+// The lead remains compatible with existing clients. Up to three distinct
+// companions are stored together with it in the same revision-checked write.
+const retinue = (list) =>
+  Array.isArray(list) &&
+  list.length <= 3 &&
+  list.every((pair) => Array.isArray(pair) && pair.length === 2 && species(pair[0]) && form(pair[1]));
+const shared = { species, form, retinue, notice: text(480) };
 // A prop stores a kind, its centre on the 1672 × 941 painting, its width and a flip flag.
 // No asset URLs, CSS, markup or camera coordinates are accepted from clients.
 const ornament = (item) =>
@@ -33,9 +40,10 @@ const personal = {
   greetings: bool,
   lamp: number(0, 5),
   vase: number(0, 3),
-  scroll: number(0, 30),
-  companion: number(-1, 11),
-  guard: number(-2, 11),
+  scroll: number(0, lastSpecies + 19),
+  companion: number(-1, lastSpecies),
+  guard: number(-2, lastSpecies),
+  retinue,
   form,
   door: bool,
   hour: number(0, 4),
@@ -120,6 +128,18 @@ router.post(['/api/retreat', '/api/retreat/shared'], async (req, res) => {
   if (communal && !req.user.is_admin) return res.sendStatus(403);
   if (!number(0, 2147483647)(rev) || !valid(changes, communal ? shared : personal))
     return res.sendStatus(400);
+  const lead = communal ? 'species' : 'guard';
+  if (Object.hasOwn(changes, 'retinue')) {
+    const others = changes.retinue.map(([id]) => id);
+    if (
+      !Object.hasOwn(changes, lead) ||
+      (changes[lead] < 0 && others.length) ||
+      new Set([changes[lead], ...others]).size !== others.length + 1
+    )
+      return res.sendStatus(400);
+  } else if (Object.hasOwn(changes, lead)) {
+    changes.retinue = [];
+  }
   const params = [JSON.stringify(changes), account, req.user.auth_version, rev];
   let query;
   if (communal) {

@@ -581,7 +581,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     };
     const initial = await state();
     assert.equal(initial.home, 0);
-    assert.equal(initial.works.length, 31);
+    assert.equal(initial.works.length, 35);
     assert.equal(initial.works[30].title, 'Đế Thính');
     assert.match(await send('/dashboard'), /id="minute"/);
     await send('/entries', {
@@ -717,10 +717,46 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     const initial = await clock();
     await patch(root + '/shared', payload({ species: 5 }, v.version), 403);
     await patch(root, payload({ is_admin: true }), 400);
-    await patch(root, payload({ guard: 12 }), 400);
+    await patch(root, payload({ guard: 16 }), 400);
     await patch(root, payload({ form: -1 }), 400);
     await patch(root, payload({ place: 20 }), 400);
     await patch(root, { ...payload({ lamp: 2 }), account: 1 }, 409);
+    await t.test('V9.3 · Kiểm tra giới hạn, hình thái và đồng bộ đội hộ sơn', async () => {
+      const retinue = [
+        [13, 0],
+        [14, 1],
+        [15, 2],
+      ];
+      for (const invalid of [
+        { guard: 2, retinue: [[2, 1]] },
+        { guard: -2, retinue },
+        { guard: -1, retinue },
+        { retinue },
+        { guard: 0, retinue: [...retinue, [12, 2]] },
+        { guard: 0, retinue: [[13, 3]] },
+        {
+          guard: 0,
+          retinue: [
+            [1, 0],
+            [1, 1],
+          ],
+        },
+        { guard: 0, retinue: [[16, 1]] },
+        { guard: 0, retinue: [null] },
+        { guard: 0, retinue: [[1, 0, 'abc']] },
+        { guard: 0, retinue: [['0', 1]] },
+      ])
+        await patch(root, payload(invalid), 400);
+      v = await patch(root, payload({ guard: 12, form: 2, retinue, companion: 15, scroll: 34 }));
+      assert.deepEqual((await state()).prefs.retinue, retinue);
+      await patch(root, payload({ guard: 15, form: 0 }, v.rev - 1), 409);
+      v = await patch(root, payload({ guard: 3 }));
+      assert.deepEqual(v.prefs.retinue, []);
+      for (let n = 31; n <= 34; n++) {
+        const html = await send('/tong-mon?gallery=' + n);
+        assert.ok(html.includes('/sect/paintings/spirit-' + n + '.webp'));
+      }
+    });
     const first = v.rev;
     for (const location of [
       { mode: 'place' },
@@ -735,7 +771,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.match(page, /id="viewer"/);
     }
     await patch(root, payload({ climate: 13 }), 400);
-    for (let guard = 0; guard < 12; guard++)
+    for (let guard = 0; guard < 16; guard++)
       for (let form = 0; form < 3; form++) {
         v = await patch(root, payload({ guard, form }));
         assert.equal(v.prefs.guard, guard);
@@ -816,7 +852,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.doesNotMatch(html, /Private771<\/script>/);
       const entry = JSON.parse(html.split('id="art-data">')[1].split('</script>')[0]);
       for (const [k, val] of Object.entries(haven)) assert.deepEqual(entry.prefs[k], val);
-      assert.equal(entry.prefs.guard, 11);
+      assert.equal(entry.prefs.guard, 15);
       assert.equal(entry.prefs.lamp, 4);
       assert.equal(entry.prefs.zoom, undefined);
       assert.deepEqual(initial, await clock());
@@ -832,7 +868,16 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     const sharedBody = {
       account: admin.account,
       rev: admin.version,
-      changes: { species: 2, form: 0, notice: 'Welcome' },
+      changes: {
+        species: 2,
+        form: 0,
+        retinue: [
+          [12, 1],
+          [13, 2],
+          [15, 1],
+        ],
+        notice: 'Welcome',
+      },
     };
     await patch(root + '/shared', { ...sharedBody, changes: { havenName: 'Test', ornaments: [] } }, 400);
     await patch(root + '/shared', sharedBody);
@@ -842,9 +887,10 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     cookie = member;
     v = await state();
     assert.equal(v.shared.species, 2);
+    assert.deepEqual(v.shared.retinue, sharedBody.changes.retinue);
     assert.deepEqual(v.prefs.ornaments, haven.ornaments);
     assert.equal(v.prefs.havenName, haven.havenName);
-    assert.equal(v.prefs.guard, 11);
+    assert.equal(v.prefs.guard, 15);
     assert.equal(v.prefs.lamp, 4);
     assert.equal(v.prefs.wish, 'Private42</script>');
     assert.equal((await patch(root, payload({ guard: -1 }))).prefs.guard, -1);
@@ -852,11 +898,11 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   });
 });
 
-test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ', () => {
+test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 16 thần thú và ảnh nhỏ', () => {
   const { paintings } = require('../src/sect/gallery');
   const vi = paintings(false),
     en = paintings(true);
-  assert.equal(vi.length, 31);
+  assert.equal(vi.length, 35);
   const hashes = new Set();
   for (let id = 0; id <= 32; id++) {
     if (id < 31) {
@@ -873,7 +919,16 @@ test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần
       hashes.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
     }
   }
-  assert.equal(hashes.size, 63);
+  for (let id = 31; id <= 34; id++) {
+    assert.notEqual(vi[id].title, en[id].title);
+    for (const f of ['paintings/spirit-' + id, 'small/' + id]) {
+      const image = fs.readFileSync(path.join(__dirname, '../src/public/sect/' + f + '.webp'));
+      assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8 ');
+      assert.equal(image.readUInt16LE(26) & 16383, f.startsWith('small') ? 560 : 1672);
+      hashes.add(require('node:crypto').createHash('sha256').update(image).digest('hex'));
+    }
+  }
+  assert.equal(hashes.size, 71);
 });
 
 test('29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu', () => {
@@ -941,4 +996,17 @@ test('V9.0.3 · Trình duyệt có thể phân tích toàn bộ mô-đun Tông M
       assert.equal(result.status, 0, filename + ' ' + result.stderr);
     }
   }
+});
+
+test('V9.3 · 48 hình thái khác nhau có kênh trong suốt', () => {
+  const hashes = new Set();
+  for (let i = 0; i < 16; i++)
+    for (let f = 0; f < 3; f++) {
+      const file = 'beast' + i + '-' + f + '.webp';
+      const data = fs.readFileSync(path.join(__dirname, '../src/public/return/art', file));
+      assert.equal(data.toString('ascii', 8, 12), 'WEBP');
+      assert.ok(data.includes(Buffer.from('ALPH')) || data.includes(Buffer.from('VP8L')), file);
+      hashes.add(require('node:crypto').createHash('sha256').update(data).digest('hex'));
+    }
+  assert.equal(hashes.size, 48);
 });

@@ -249,6 +249,38 @@ const gallery = [
     'Áp tai vào đá, nghe suối về xa.',
     'An ear against stone hears a distant spring.',
   ],
+  [
+    'Ngọc Lộc',
+    'Jade Stag',
+    'Lộc Minh Cốc',
+    'Valley of the Stag',
+    'Gạc vàng rẽ màn sương, một bước gọi xuân về.',
+    'Golden antlers part the mist. A single step brings spring.',
+  ],
+  [
+    'Tỳ Hưu',
+    'Pixiu',
+    'Huyền Kim Quan',
+    'Obsidian Pass',
+    'Một tiếng gầm giữ yên cổng núi suốt ngàn năm.',
+    'One roar guards the mountain pass for a thousand years.',
+  ],
+  [
+    'Đan Đỉnh Hạc',
+    'Crowned Crane',
+    'Vân Đỉnh',
+    'Cloud Peak',
+    'Đôi cánh bạc đón vầng dương cuối ngày.',
+    'Silver wings catch the last light of the sun.',
+  ],
+  [
+    'Thiên Lang',
+    'Celestial Wolf',
+    'Nguyệt Tuyết Phong',
+    'Moonlit Snow Peak',
+    'Trăng lên, tiếng sói vọng khắp rừng tùng.',
+    'A single howl carries through the pines as the moon rises.',
+  ],
 ];
 function paintings(en) {
   const i = Number(en);

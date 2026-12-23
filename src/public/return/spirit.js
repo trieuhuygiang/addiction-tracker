@@ -1,17 +1,21 @@
-import { pose, drawRig } from './rig.js?v=9.0.2';
+import { pose, drawRig } from './rig.js?v=9.3.0';
 export const hues = [
   '#77f9e7',
   '#cdecff',
   '#ff682e',
   '#9eebac',
-  '#ffd89a',
+  '#9ed8ae',
   '#ffb037',
   '#9de6ff',
   '#ffa627',
-  '#e6a2ff',
+  '#e69b5c',
   '#85caff',
   '#b6f5ff',
   '#ffd988',
+  '#f4d99c',
+  '#d59947',
+  '#e2d6bb',
+  '#d7e4e5',
 ];
 const { max, min, sin, cos, PI, abs } = Math;
 const cache = new Map();
@@ -33,16 +37,19 @@ function loadImage(id, attempt = 0) {
     entry.ready = img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
     if (!entry.ready) failed();
   };
-  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp';
+  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=9.3.0';
   return entry;
 }
 export function texture(id) {
   let entry = cache.get(id);
   if (!entry || (!entry.ready && performance.now() >= entry.retryAt)) {
     entry = loadImage(id, entry ? entry.attempt + 1 : 0);
-    cache.set(id, entry);
-    if (cache.size > 12) cache.delete(cache.keys().next().value);
   }
+  // Keep all four active bodies and their wing layers resident while switching
+  // scenes or previewing other forms, even if the lead was loaded first.
+  cache.delete(id);
+  cache.set(id, entry);
+  if (cache.size > 23) cache.delete(cache.keys().next().value);
   return entry.ready ? entry.img : null;
 }
 export function mist(c, x, y, r, color, alpha = 0.6, n = 0.4) {
@@ -66,7 +73,7 @@ export function dot(c, x, y, r, color, s = 1) {
 // The far wing has its own stroke and disappears behind the chest on the return.
 // For the whale this is the far-side pectoral fin, below the body.
 function farWing(c, p, w, h, d) {
-  if (!p.flying && !p.fish) return;
+  if (p.i === 14 || (!p.flying && !p.fish)) return;
   const img = texture('beast' + p.i + '-3');
   if (!img) return;
   const length = d * (p.fish ? 0.34 : p.kind === 'wyrm' ? 0.512 : 0.5);
@@ -84,14 +91,18 @@ const lids = [
   '#bbb8c8',
   '#af3920',
   '#668776',
-  '#edc29b',
+  '#578454',
   '#d9903c',
   '#3f6d92',
   '#8e5f25',
-  '#d6a5dc',
+  '#af4623',
   '#c48434',
   '#b7d4dc',
   '#94604a',
+  '#d7c2a1',
+  '#4b3731',
+  '#cab69d',
+  '#978675',
 ];
 function eye(c, p, head, w, h, d, u, v, r) {
   const a = u * w,
@@ -119,7 +130,7 @@ function eye(c, p, head, w, h, d, u, v, r) {
     c.quadraticCurveTo(0, 0.57 * size, size * 1.23, -size * 0.17);
     c.stroke();
   }
-  c.globalAlpha = open;
+  c.globalAlpha *= open;
   mist(c, 0, 0, size * (p.f === 0 ? 1.26 : 2.7), hues[p.i], 0.31 + p.attention * 0.5, 0.5 * open + 0.14);
   dot(
     c,
@@ -150,7 +161,15 @@ function sparks(c, p, w, h, d) {
       c.strokeStyle = '#c8fcff';
       c.lineWidth = 0.54;
       c.stroke();
-    } else dot(c, x, y, r, p.i === 4 ? hues[k % 12] : fire ? '#ffcd65' : hues[p.i], fire ? 1.97 : 1);
+    } else
+      dot(
+        c,
+        x,
+        y,
+        r,
+        p.i === 4 ? (k % 2 ? '#b4dbab' : '#f3bf65') : fire ? '#ffcd65' : hues[p.i],
+        fire ? 1.97 : 1,
+      );
   }
   c.restore();
 }

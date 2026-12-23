@@ -222,6 +222,7 @@ export const lampTitles = [
 ];
 export const defaults = {
   guard: -1,
+  retinue: [],
   form: 1,
   companion: -1,
   hour: 0,

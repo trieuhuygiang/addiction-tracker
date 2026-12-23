@@ -1,4 +1,4 @@
-import { strikes } from './ether.js?v=9.2.0';
+import { strikes } from './ether.js?v=9.3.0';
 // Audio is synthesized locally after the first user gesture.
 export function createSound() {
   let ctx,
@@ -93,8 +93,16 @@ export function createSound() {
   }
   function cry(i) {
     if (!pref.sound || !ctx) return;
-    const hz = [94, 68, 960, 51, 490, 1140, 150, 520, 650, 111, 400, 191][i];
-    const bird = [2, 5, 7].includes(i);
+    const hz = [94, 68, 960, 51, 490, 1140, 150, 520, 650, 111, 400, 191, 482, 75, 1136, 238][i];
+    if (i === 15) {
+      for (const f of [229, 458, 687]) {
+        note(fx, f, f * 1.48, 0.8, 0.052, 'sine');
+        note(fx, f * 1.46, f * 0.86, 1.63, 0.04, 'sine', 0.43);
+      }
+      return;
+    }
+    if (i === 13) gust(262, 74, 1.41, 0.39, 0.08, 'lowpass');
+    const bird = [2, 5, 7, 14].includes(i);
     for (let j = 0; j < 4; j++) {
       const start = hz * (1 + j * 0.016),
         high = start * (bird ? 1.72 : 1.28);

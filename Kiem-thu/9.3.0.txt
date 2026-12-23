@@ -1,0 +1,86 @@
+PACKAGE
+63 files in cumulative patch
+Cap-nhat-Tong-Mon-v9.3.0.zip 63 10186879 bytes. OK
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.0.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.1.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.2.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.3.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.1.0.zip
+All runtime source files identical after applying patch to Luu-Tinh-Tong-v9.2.0.zip
+
+UPGRADE
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> addiction-tracker@9.3.0 test
+> node --test
+
+✔ 29 cảnh giới và ngày nhuận (1.997145ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (10.532476ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (120.636889ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (7.592884ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (19.511394ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.507353ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (811.064202ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (960.636385ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (179.067132ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (3.801053ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (2234.279321ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (375.893964ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (54.538043ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (671.536329ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (1316.768161ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (18.832584ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (14.779829ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, luôn mở toàn cảnh khi quay về (568.884052ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (547.906603ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (382.144401ms)
+  ▶ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè
+    ✔ V9.3 · Kiểm tra giới hạn, hình thái và đồng bộ đội hộ sơn (160.309146ms)
+    ✔ Chốn Về · giới hạn, quyền sở hữu và đồng bộ bản trang trí (125.848178ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (2052.705041ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (18025.324645ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 16 thần thú và ảnh nhỏ (59.220398ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (0.817428ms)
+✔ V9.0.3 · Chu kỳ thời tiết, giờ ngắm cảnh và sáu tranh sơn môn (5.757072ms)
+✔ V9.0.3 · Trình duyệt có thể phân tích toàn bộ mô-đun Tông Môn (2072.600241ms)
+✔ V9.3 · 48 hình thái khác nhau có kênh trong suốt (12.917013ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (4895.402128ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20638.657647
+
+LIVEFINAL
+Đã tạo tài khoản admin. Hãy đổi mật khẩu mặc định trước khi mở truy cập công khai.
+vi Trang chủ · Lưu Tinh Tông
+team saved vi
+4 hit targets verified 1440
+studio + undo + update OK vi
+gallery 31–34 + secondary session OK vi
+PASS vi 1440 810
+en Home · Sect of the Pure Heart
+team saved en
+4 hit targets verified 390
+studio + undo + update OK en
+gallery 31–34 + secondary session OK en
+PASS en 390 844
+PASS admin shared team, swap, non-admin follows on mobile, no admin controls
+
+FRAMES
+320 frames verified, 16 species x 3 forms, normal, light and still modes, 1-4 guardians and 20 locations in five conditions.
+
+TEXTURE
+Progressive network · 48 appearances: {'early': 0, 'uploads': 48, 'frames': 576, 'checked': 576, 'minLit': 14578, 'maxBlack': 67}
+
+REEL
+[[12, 2], [13, 2], [14, 2], [15, 2]] 120 14.0
+[[4, 2], [8, 2], [3, 2], [1, 2]] 228 28.9
+[[0, 2], [9, 2], [10, 2], [11, 2]] 324 43.8
+[[2, 2], [6, 2], [7, 2], [5, 2]] 432 58.4
+[[15, 2], [13, 2], [12, 2], [14, 2]] 552 74.3

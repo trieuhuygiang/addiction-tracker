@@ -31,7 +31,7 @@ export function landscape(canvas) {
     c.save();
     c.scale(W / 1600, H / 900);
     const fog = (x, y, w, h, a) => {
-      c.globalAlpha = a;
+      c.globalAlpha = a * 0.42;
       c.drawImage(cloud, x, y, w, h);
     };
     fog((vertical ? 20 : 180) + 95 * Math.sin(0.055 * t), vertical ? 370 : 380, 580, 104, 0.54);

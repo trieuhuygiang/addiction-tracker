@@ -1,5 +1,5 @@
-import { mist, dot } from './spirit.js?v=9.0.2';
-import { rand, sat, ease, pulse, surface, noise, shine, plume, sparks, wash, wave } from './ether.js?v=9.2.0';
+import { mist, dot } from './spirit.js?v=9.3.0';
+import { rand, sat, ease, pulse, surface, noise, shine, plume, sparks, wash, wave } from './ether.js?v=9.3.0';
 const { sin, cos, PI, abs, floor } = Math;
 // Advect a turbulent temperature field. The two taps meet at the loop seam.
 // Build only the frames that are used, capped at 48.

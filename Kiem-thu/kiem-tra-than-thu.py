@@ -24,7 +24,7 @@ with sync_playwright() as pw:
  page.goto('http://127.0.0.1:%d/return/'%server.server_port)
  page.on('pageerror',lambda e:print('Unexpected error',e))
  result=page.evaluate('''async ()=>{
- const {spirit,texture}=await import('/return/spirit.js?v=9.0.2');
+ const {spirit,texture}=await import('/return/spirit.js?v=9.3.0');
  const gl=WebGLRenderingContext.prototype,up=gl.texImage2D,draw=gl.drawElements;
  let early=0,errors=0,frames=0,uploads=0;
  gl.texImage2D=function(...args){if(!args[5]?.complete)early++;uploads++;return up.apply(this,args)};
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
  }return {black,lit,change};
  }
  let minLit=Infinity,maxBlack=0,checked=0;
- for(const i of [8,1,0,2,3,4,5,6,7,9,10,11])for(let f=0;f<3;f++){
+ for(const i of [8,1,0,2,3,4,5,6,7,9,10,11,12,13,14,15])for(let f=0;f<3;f++){
   const id='beast'+i+'-'+f;
   const start=performance.now();
   while(!texture(id)){
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
  }
  return {early,uploads,frames,checked,minLit,maxBlack}
  }''')
- print('Progressive network · 36 appearances:',result)
- assert result['early']==0 and result['uploads']==36 and result['checked']==432
+ print('Progressive network · 48 appearances:',result)
+ assert result['early']==0 and result['uploads']==48 and result['checked']==576
  b.close()
 server.shutdown()

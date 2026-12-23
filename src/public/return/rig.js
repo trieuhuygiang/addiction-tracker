@@ -1,4 +1,4 @@
-import { behavior } from './life.js?v=9.0.2';
+import { behavior } from './life.js?v=9.3.0';
 // Rig landmarks are in the local coordinates of each painting. The young animals
 // have shorter necks, a proportionally much larger head and, often, two visible eyes.
 // Per form: eye u, v, half-width, optional far eye u,v. Per species: shoulder,
@@ -57,9 +57,9 @@ const anatomy = [
   [
     'qilin',
     [
-      [0.195, 0.337, 0.019],
-      [0.15, 0.31, 0.01],
-      [0.119, 0.268, 0.009],
+      [0.195, 0.311, 0.026],
+      [0.182, 0.294, 0.012],
+      [0.196, 0.293, 0.01],
     ],
     [0.282, 0.527],
     [0.55, 0.55],
@@ -111,9 +111,9 @@ const anatomy = [
   [
     'fox',
     [
-      [0.16, 0.532, 0.027, 0.054, 0.529],
-      [0.105, 0.375, 0.011],
-      [0.084, 0.377, 0.009],
+      [0.19, 0.343, 0.027, 0.092, 0.338],
+      [0.165, 0.347, 0.012],
+      [0.164, 0.32, 0.012],
     ],
     [0.25, 0.58],
     [0.482, 0.54],
@@ -157,6 +157,56 @@ const anatomy = [
     [0.592, 0.53],
     1.96,
     2.68,
+  ],
+  [
+    'deer',
+    [
+      [0.22, 0.344, 0.025],
+      [0.173, 0.268, 0.01],
+      [0.159, 0.258, 0.009],
+    ],
+    [0.24, 0.56],
+    [0.611, 0.52],
+    1.92,
+    2.26,
+  ],
+  [
+    'tiger',
+    [
+      [0.211, 0.35, 0.029],
+      [0.192, 0.257, 0.011],
+      [0.162, 0.251, 0.011],
+    ],
+    [0.326, 0.52],
+    [0.652, 0.485],
+    1.61,
+    1.86,
+  ],
+  [
+    'bird',
+    [
+      [0.171, 0.348, 0.022],
+      [0.154, 0.318, 0.009],
+      [0.145, 0.278, 0.008],
+    ],
+    [0.256, 0.553],
+    [0.476, 0.673],
+    2.54,
+    2.17,
+    [0.307, 0.557, 0.576],
+    4.27,
+  ],
+  [
+    'hound',
+    [
+      [0.186, 0.308, 0.019],
+      [0.106, 0.218, 0.011],
+      [0.109, 0.218, 0.009],
+    ],
+    [0.27, 0.481],
+    [0.612, 0.445],
+    2.65,
+    3.21,
   ],
 ];
 const { sin, cos, min, max, hypot } = Math;
@@ -340,7 +390,7 @@ function joints(p, w, h) {
     curious,
     turn: bank,
   } = p.life;
-  const b = heavy ? 0.009 : 0.023;
+  const b = heavy ? 0.013 : ground ? 0.03 : 0.024;
   const bend = crouch + 0.66 * impact + 0.46 * nuzzle;
   const rib = hinge(
     root,
@@ -390,8 +440,23 @@ function joints(p, w, h) {
     1,
     spine,
   );
-  const swing = cat ? 0.265 : heavy ? 0.087 : fish ? 0.193 : serpent ? 0.234 : fox ? 0.11 : 0.144;
-  const a = swing * (1 + 0.34 * react + 0.45 * pass + 0.32 * attention - 0.33 * relax);
+  const swing =
+    p.i === 15
+      ? 0.255
+      : p.i === 12
+        ? 0.19
+        : cat
+          ? 0.265
+          : heavy
+            ? 0.087
+            : fish
+              ? 0.193
+              : serpent
+                ? 0.234
+                : fox
+                  ? 0.11
+                  : 0.144;
+  const a = swing * (1 + 0.34 * react + 0.45 * pass + 0.42 * attention - 0.31 * relax);
   const tail = hinge(waist, hx * w, hy * h, a * sin(sway - 0.42), 0.12 * cos(sway), 0.24 * sin(sway - 0.7));
   const tip = hinge(
     tail,
@@ -410,7 +475,9 @@ function joints(p, w, h) {
     0.15 * cos(sway),
   );
   // Push off with the hind legs, reach with the forelegs and fold the wrists on contact.
-  const walk = heavy ? 0.12 * pass * step : 0.043 * sin(clock * 1.63);
+  const walk = heavy
+    ? 0.12 * pass * step
+    : 0.042 * sin(clock * 1.63) + (ground ? (0.12 + 0.055 * leap) * step * (0.36 + pass) : 0);
   const reach = ground ? (cat ? 0.29 : 0.22) * leap + 0.11 * bank - 0.13 * bend + 0.19 * greet : 0;
   const stride = walk + reach;
   const paw = hinge(rib, (nx + 0.026) * w, 0.622 * h, stride, 0.18 * sin(sway - 0.68), 0.1 * sin(sway));
@@ -429,7 +496,7 @@ function joints(p, w, h) {
     -0.11 * bend + 0.073 * leap - 0.178 * ready - 0.12 * greet,
     0.19 * step,
   );
-  const hock = hinge(rear, (hx + 0.123) * w, 0.778 * h, 0.23 * bend - 0.117 * leap + 0.11 * step * pass);
+  const hock = hinge(rear, (hx + 0.123) * w, 0.778 * h, 0.27 * bend - 0.166 * leap + 0.15 * step * pass);
   const farPaw = hinge(
     rib,
     (nx - 0.073) * w,
@@ -518,7 +585,7 @@ function skinFor(p) {
       for (let k = 0; k < weight.length; k++) if (weight[k] > 0.0001) ids.push(k, weight[k]);
       mesh.push(ids);
     }
-  if (skins.size >= 4) skins.delete(skins.keys().next().value);
+  if (skins.size >= 8) skins.delete(skins.keys().next().value);
   skins.set(key, mesh);
   return mesh;
 }
@@ -652,7 +719,7 @@ function makeRenderer() {
     const fresh = !loaded.has(img);
     let texture = loaded.get(img);
     if (fresh) {
-      if (loaded.size >= 4) {
+      if (loaded.size >= 8) {
         const oldest = loaded.keys().next().value;
         gl.deleteTexture(loaded.get(oldest));
         loaded.delete(oldest);

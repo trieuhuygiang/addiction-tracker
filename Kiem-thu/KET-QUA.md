@@ -1,3 +1,11 @@
+# Lưu Tinh Tông · Kiểm thử bản 9.3.0
+
+- Đối chiếu từng tệp chạy sau khi áp dụng gói cập nhật vào các bản 9.0.0, 9.0.1, 9.0.2, 9.0.3, 9.1.0 và 9.2.0. Tất cả trùng với bản đầy đủ. Chạy npm test trên bản nâng từ 9.2.0 với cơ sở dữ liệu thử nghiệm PGlite. Cả 30 bài kiểm thử đều đạt.
+- Kiểm tra từ trình duyệt Chromium ở 1440 × 810 tiếng Việt và 390 × 844 tiếng Anh. Đã thử chọn, rút, đổi hình thái, lưu, ẩn, theo tông môn, chỉnh trong Chốn Về, hoàn tác, tải lại và đọc đội hình từ phiên khác. Đã kiểm tra thao tác chuột và chạm vào từng thần thú, mở bốn tranh mới, đổi đội hình chung bằng tài khoản quản trị, hoán đổi vị trí rồi xem bằng tài khoản thành viên ở 412 × 890.
+- Kiểm tra 320 lần vẽ với 48 hình thái ở ba chế độ, đội 1–4 thần thú và 20 địa điểm dưới năm tổ hợp thời gian và thời tiết. Kiểm tra thêm 576 khung hình WebGL khi làm chậm tải ảnh. Không có ảnh nào đưa lên WebGL trước khi tải xong. Các khung hình đều có chuyển động và đạt ngưỡng điểm ảnh sáng trong bài kiểm tra mảng đen. Có thể chạy lại bài kiểm tra riêng bằng python Kiem-thu/kiem-tra-than-thu.py với Playwright và Chromium.
+- Ảnh minh họa giao diện mang tiền tố 9.3.0 trong thư mục này. Video Than-Thu-Ho-Son-v9.3.0.mp4 được phát hành riêng, dùng mã dựng cảnh và âm thanh của ứng dụng với 552 khung hình ở 1440 × 810, 24 hình mỗi giây. Các tranh và báo cáo mang số phiên bản cũ lưu lại lịch sử phát triển.
+- Nhật ký nằm trong 9.3.0.txt. Môi trường chạy Linux, Node.js 24, các thư viện cùng phiên bản trong tệp khóa và Chromium có WebGL phần mềm. Màn hình điện thoại và thao tác cảm ứng được giả lập. Chưa chạy trên điện thoại thật, Safari, Windows, máy chủ thực tế hoặc một bản cài mới qua mạng.
+
 # Lưu Tinh Tông · Kiểm thử bản 9.2.0
 
 - Đối chiếu mã chạy sau khi áp dụng bản cập nhật vào từng bản 9.0.0, 9.0.1, 9.0.2, 9.0.3 và 9.1.0. Chạy lại 28 bài kiểm thử trên bản 9.1.0 đã nâng cấp với PGlite tách biệt. Cả 28 đều đạt.

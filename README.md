@@ -1,4 +1,16 @@
-# Lưu Tinh Tông v9.2.0
+# Lưu Tinh Tông v9.3.0
+
+## Đội hộ sơn
+
+Bốn loài mới là **Ngọc Lộc, Tỳ Hưu, Đan Đỉnh Hạc và Thiên Lang**. Tổng cộng có 16 loài và 48 hình thái. Trong Họa Các, mỗi loài có một bức tranh riêng. Kỳ Lân mang sắc ngọc bích và vàng cổ, Cửu Vĩ Thiên Hồ mang sắc son và ngà.
+
+1. Mở **Tông Môn → Linh Thú Sơn → Triệu hồi**. Chọn một vị trí rồi chọn thần thú và hình thái. Dùng **Thêm thần thú** để mở vị trí tiếp theo, tối đa bốn loài khác nhau. Chọn loài đã có trong đội để hoán đổi hai vị trí.
+2. Dùng **Rút về** để bỏ con đang chọn khi có ít nhất hai con. Nhấn **Triệu hồi** để lưu đội hình theo tài khoản. **Ẩn thú** ẩn cả đội. Chọn **Theo tông môn** để dùng lại đội hình chung.
+3. Trên sơn đồ và ở Linh Thú Sơn, thử chạm vào từng con để xem phản ứng riêng. Bật âm thanh tương tác để nghe tiếng kêu. Thần thú đầu đội xuất hiện trong màn Độ Kiếp. Linh thú ở Động Phủ vẫn chọn riêng.
+4. Có thể chỉnh đội hình từ **Chốn Về → Sinh khí**, rồi chọn **Lưu Chốn Về**. Mở lại Tông Môn trên thiết bị khác với cùng tài khoản để tải lựa chọn đã lưu.
+5. Quản trị viên có thể vào **Quản trị · Thần thú chung** rồi chọn **Đặt cho tông môn**. Lựa chọn này chỉ áp dụng cho thành viên đang dùng **Theo tông môn**. Những tài khoản từ phiên bản cũ tiếp tục dùng thần thú cũ cho đến khi tự thay đổi.
+
+Đã chỉnh độ đậm và vị trí sương, hơi nước và ánh sáng để giữ chi tiết gốc. Các lớp sương trên toàn cảnh không còn phủ đồng loạt lên tranh trong nhà. Khi thiết bị yếu, bật **Tùy chọn → Tiết kiệm hiệu ứng**.
 
 ## Dị tượng và tên mới
 
@@ -15,7 +27,7 @@ Vào **Tông Môn → Chốn Về** cạnh ô thời tiết, hoặc mở **Tùy 
 
 1. **Cảnh sắc** có sáu mẫu Đào Nguyên, Trúc Lâm, Hồng Diệp, Tuyết Sơn, Vân Hải và Liên Đăng. Mỗi mẫu thay ánh sáng, mùa, thời tiết và đồ trang trí trong bản xem thử. Chọn riêng một kiểu thời tiết hoặc chu kỳ theo mùa nếu muốn.
 2. **Bài trí** cho phép đặt tối đa 24 món trên toàn cảnh. Chọn món, kéo bằng chuột hoặc ngón tay. Có thể chọn theo số rồi chạm vị trí trống trên tranh. Khi vật đang được bàn phím chọn, dùng các phím mũi tên để di chuyển, giữ Shift để tăng bước. Thanh kích thước, Lật, Lên trước, Nhân đôi và Xóa áp dụng cho vật đã chọn. Các công trình chính giữ nguyên vị trí và vẫn nhận thao tác qua vật trang trí.
-3. **Sinh khí** cho phép chọn thần thú hộ sơn riêng, hình thái, tiên hạc, khách bộ hành, đệ tử ngự kiếm, đò ngang, nhạc và tiếng thiên nhiên. Chọn Theo tông môn nếu muốn dùng thần thú chung. Nhạc và tiếng thiên nhiên áp dụng sau khi lưu.
+3. **Sinh khí** cho phép chọn đội hình thần thú hộ sơn riêng, hình thái của từng con, tiên hạc, khách bộ hành, đệ tử ngự kiếm, đò ngang, nhạc và tiếng thiên nhiên. Chọn Theo tông môn nếu muốn dùng thần thú chung. Nhạc và tiếng thiên nhiên áp dụng sau khi lưu.
 4. **Dấu ấn** cho phép đổi tên hiển thị riêng trong Tông Môn, huy hiệu, lời nhắn lúc trở về và mức hiển thị tên trên bản đồ. Để trống tên để theo tên chung. Bật Hiện lời chào nếu muốn đọc lời nhắn khi vào lại. Lựa chọn riêng không thay tên website hoặc thông báo chung.
 
 **Lưu Chốn Về** ghi các thay đổi vào tài khoản hiện tại. Đóng và xác nhận bỏ thay đổi để hủy. Dùng Hoàn tác / Làm lại trong lúc thiết kế. **Về mặc định** đặt lại các mục trong Chốn Về, gồm phần cảnh, âm thanh thiên nhiên, nhạc, lời chào và thần thú cá nhân. Bấm lưu để xác nhận. Đồ trong Động Phủ, nhật ký và đồng hồ vẫn giữ nguyên.
@@ -36,13 +48,13 @@ Bản đồ có sáu tranh cùng bố cục cho bình minh, trưa, hoàng hôn, 
 
 Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm vào hình trong bảng Triệu hồi. Ấu thú nhanh nhẹn hơn hình thái Thái Cổ. Bạch Hổ và hồ ly lấy đà, bật nhảy rồi tiếp đất. Chim đổi độ cao khi vỗ cánh hoặc lượn. Côn Bằng bơi giữa tầng mây. Tại Linh Thú Sơn, các loài có nhiều chỗ di chuyển hơn trên bản đồ.
 
-Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 12 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
+Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 16 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
 
-## Cập nhật nhanh từ v9.0.0 đến v9.1.0
+## Cập nhật nhanh từ v9.0.0 đến v9.2.0
 
-Sao lưu tệp đã tự chỉnh. Giải nén **Cap-nhat-Tong-Mon-v9.2.0.zip** vào thư mục có package.json và cho phép ghi đè. Khởi động lại tiến trình website để nạp phần máy chủ rồi nhấn Ctrl + F5 để tải lại giao diện. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hoặc chuyển dữ liệu.
+Sao lưu tệp đã tự chỉnh. Giải nén **Cap-nhat-Tong-Mon-v9.3.0.zip** vào thư mục có package.json và cho phép ghi đè. Khởi động lại tiến trình website để nạp phần máy chủ rồi nhấn Ctrl + F5 để tải lại giao diện. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hoặc chuyển dữ liệu.
 
-Trong **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, gọi 12 thần thú ở ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
+Trong **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, chọn trong 16 loài thần thú, mỗi loài có ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
 
 ## Chạy nhanh
 

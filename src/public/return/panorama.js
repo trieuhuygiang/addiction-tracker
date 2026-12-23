@@ -1,6 +1,6 @@
-import { discharge } from './ether.js?v=9.2.0';
+import { discharge } from './ether.js?v=9.3.0';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
-import { mist, dot } from './spirit.js?v=9.0.2';
+import { mist, dot } from './spirit.js?v=9.3.0';
 
 const { sin, cos, PI, abs, floor, min, max } = Math;
 const random = (i) => abs(sin(i * 123.739 + 47.31) * 10092.17) % 1;
@@ -527,7 +527,7 @@ function shower(c, S, t, cl) {
 export function atmosphere(c, S, t, cl, cloud) {
   const { scene, hour, prefs: p } = S;
   if (!scene) skyLayer(c, S, t, cl);
-  if (cl === 2 || cl === 5 || cl === 1 || !scene) {
+  if (!scene) {
     // Drift through valleys and behind the gate; leave the middle of the stairs readable.
     const banks = [
       [373, 166, 476],
@@ -545,13 +545,13 @@ export function atmosphere(c, S, t, cl, cloud) {
         x + 97 * sin(i + t * (0.076 + i * 0.009)) + (S.x / S.k) * 0.04,
         y + 12 * cos(i + t * 0.22),
         w * (cl === 2 ? 1.86 : 1),
-        cl === 2 ? 0.59 : cl === 5 ? 0.28 : hour === 4 ? 0.094 : 0.155,
+        cl === 2 ? 0.39 : cl === 5 ? 0.22 : hour === 4 ? 0.05 : 0.09,
       );
     }
   }
   if ([1, 3, 4, 5, 7].includes(cl)) shower(c, S, t, cl);
   if (cl === 11 && !scene) lanterns(c, S, t);
-  if (cl === 6 && scene) sun(c, S, t, 0.68);
+  if (cl === 6 && scene && ![1, 4, 9, 16].includes(scene)) sun(c, S, t, 0.34);
   if (hour === 4 && ![1, 3, 5].includes(cl)) {
     for (let j = 0; j < (p.light ? 14 : 48); j++) {
       const [a, b, d] = seeds[29 + j];

@@ -1,5 +1,6 @@
-import { openStudio } from './studio.js?v=9.2.0';
-import { personalDefaults, badges } from './garden.js?v=9.1.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=9.3.0';
+import { openStudio } from './studio.js?v=9.3.0';
+import { personalDefaults, badges } from './garden.js?v=9.3.0';
 import {
   tr,
   title,
@@ -20,10 +21,10 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=9.0.3';
-import { render } from './winds.js?v=9.2.0';
-import { spirit } from './spirit.js?v=9.0.2';
-import { createSound } from './sound.js?v=9.2.0';
+} from './places.js?v=9.3.0';
+import { render } from './winds.js?v=9.3.0';
+import { spirit } from './spirit.js?v=9.3.0';
+import { createSound } from './sound.js?v=9.3.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -100,6 +101,7 @@ let paperText = null,
   selected = 0,
   form = 0,
   sharedEdit = false,
+  party = [],
   month = D.today.slice(0, 7);
 const historyViews = [],
   pointers = new Map();
@@ -176,6 +178,7 @@ function prefs() {
     S.front = { from: S.climate, at: now };
   S.hour = sky.hour;
   S.climate = sky.climate;
+  S.retinue = (p.guard === -1 ? data.shared.retinue : p.retinue) || [];
   S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
   S.form = p.guard === -1 ? (data.shared.form ?? 1) : p.form;
   updateGuardianMarker();
@@ -474,6 +477,9 @@ async function go(id, opts = {}) {
   S.u = 0;
   demo = null;
   S.animal = null;
+  S.animals = [];
+  S.pack = null;
+  S.petIndex = 0;
   S.actor = null;
   const seq = ++token,
     old = snapshot(),
@@ -683,6 +689,12 @@ function notice(e) {
   if (!S.calm && !tour && !sheet.open) S.cursor = { x: e.clientX, y: e.clientY, at: now };
 }
 function updateGaze(dt) {
+  if (S.animals?.length) {
+    const px = ((S.cursor?.x ?? 0) - S.x) / S.k,
+      py = ((S.cursor?.y ?? 0) - S.y) / S.k;
+    const distance = (a) => Math.hypot(px - a.x, py - a.y) / a.d;
+    S.animal = S.animals.reduce((best, next) => (distance(best) < distance(next) ? best : next));
+  }
   const a = S.scene === 16 ? (S.narrow ? { x: 760, y: 612, d: 87 } : { x: 574, y: 604, d: 144 }) : S.animal;
   if (!a || S.calm || tour || sheet.open) {
     S.look = null;
@@ -697,7 +709,7 @@ function updateGaze(dt) {
     const pointer = S.cursor;
     dx = ((pointer.x - S.x) / S.k - a.x) / a.d;
     dy = ((pointer.y - S.y) / S.k - a.y) / a.d;
-    if (S.scene === 16) dx = -dx;
+    if (S.scene === 16 || a.dir === -1) dx = -dx;
     weight = clamp((1.18 - Math.hypot(dx, dy)) * 1.75, 0, 1) * clamp(4.2 - now + pointer.at, 0, 1);
   }
   gaze.interest += (weight - gaze.interest) * k;
@@ -953,9 +965,12 @@ function summon(shared = false, keep = false) {
     selected = shared ? (data.shared.species ?? 0) : Math.max(0, S.species);
     form = shared ? (data.shared.form ?? 1) : S.form;
   }
+  party = roster(selected, form, shared ? data.shared.retinue : S.species < 0 ? [] : S.retinue);
+  let slot = 0;
   page(
     shared ? tr('Thần thú chung|Shared guardian') : E[6].place,
     '<div class="figure"><canvas id="animal" width="580" height="346"></canvas></div>' +
+      editorMarkup() +
       picker('species', 'Thần thú|Guardian', allBeasts, selected) +
       picker('form', 'Hình thái|Form', forms, form) +
       '<p id="lore"></p>' +
@@ -978,7 +993,11 @@ function summon(shared = false, keep = false) {
       '<p><small>' +
       tr('Đang dùng|Current') +
       ' · ' +
-      (S.species < 0 ? tr('Đã ẩn|Hidden') : allBeasts[S.species] + ' · ' + tr(forms[S.form])) +
+      (S.species < 0
+        ? tr('Đã ẩn|Hidden')
+        : roster(S.species, S.form, S.retinue)
+            .map(([i]) => allBeasts[i])
+            .join(' · ')) +
       '</small></p>',
   );
   const portrait = $('animal');
@@ -1014,15 +1033,20 @@ function summon(shared = false, keep = false) {
   portrait.addEventListener('pointerleave', () => {
     pointer = null;
   });
-  function select() {
+  function showSlot(next, n) {
+    party = next;
+    slot = n;
+    [selected, form] = party[slot];
+    $('species').value = selected;
+    $('form').value = form;
     since = now;
     greeted = -10;
-    selected = +$('species').value;
-    form = +$('form').value;
     $('lore').textContent = E[19 + selected].verse;
+    drawRoster($('body'), allBeasts, party, slot, showSlot);
   }
-  $('species').onchange = $('form').onchange = select;
-  select();
+  $('species').onchange = $('form').onchange = () =>
+    showSlot(replaceMember(party, slot, +$('species').value, +$('form').value), slot);
+  showSlot(party, 0);
   preview = (t) => {
     c.clearRect(0, 0, 580, 346);
     const progress = (now - greeted) / 2;
@@ -1482,19 +1506,26 @@ async function command(k) {
     case 'follow':
     case 'hide':
     case 'summon': {
-      const isShared = k === 'summon' && sharedEdit,
-        guard = k === 'hide' ? -2 : k === 'follow' ? -1 : selected;
+      const isShared = k === 'summon' && sharedEdit;
+      const [[lead, age], ...retinue] = party;
+      const changes = isShared
+        ? { species: lead, form: age, retinue }
+        : k === 'summon'
+          ? { guard: lead, form: age, retinue }
+          : { guard: k === 'hide' ? -2 : -1, retinue: [] };
       close();
-      const ok = await save(isShared ? { species: selected, form } : { guard, form }, isShared, false);
+      const ok = await save(changes, isShared, false);
       if (ok) {
         say(
           isShared
             ? tr('Đã đặt thần thú chung.|Sect guardian updated.')
             : S.species >= 0
-              ? allBeasts[S.species]
+              ? roster(S.species, S.form, S.retinue)
+                  .map(([i]) => allBeasts[i])
+                  .join(' · ')
               : tr('Đã ẩn.|Hidden.'),
         );
-        if (S.species >= 0) {
+        if (S.species >= 0 && (!isShared || S.prefs.guard === -1)) {
           if (![0, 6].includes(S.scene)) await go(6);
           effect('summon', 2.6);
           audio.cry(S.species);
@@ -1504,7 +1535,9 @@ async function command(k) {
     }
     case 'call':
     case 'pet': {
-      let i = S.scene === 16 ? p.companion : S.species;
+      if (k === 'call') S.petIndex = 0;
+      const chosen = S.animals?.find((a) => a.slot === S.petIndex);
+      const i = S.scene === 16 ? p.companion : (chosen?.species ?? S.species);
       if (i < 0) return summon();
       audio.cry(i);
       effect('pet', 2.4);
@@ -1564,7 +1597,7 @@ async function command(k) {
     case 'paint':
       return leave('/tong-mon?gallery=' + (S.picture || 11));
     case 'next':
-      S.picture = (S.picture % 30) + 1;
+      S.picture = (S.picture % (E.length - 1)) + 1;
       say(E[S.picture].title);
       break;
     case 'lanterns':
@@ -1687,14 +1720,20 @@ document.addEventListener('click', (e) => {
     return;
   }
   let k = e.target.closest('[data-c]')?.dataset.c;
-  if (inside && S.animal && e.detail) {
-    const [x, y] = local(e),
-      a = S.animal;
+  if (inside && S.animals?.length && e.detail) {
+    const [x, y] = local(e);
+    const a = S.animals.findLast((p) => Math.hypot((x - p.x) / p.w, (y - p.y) / p.h) < 0.505);
+    const marker = k?.startsWith('site') ? points[+k.slice(4)] : null;
     if (
-      Math.hypot(x - a.x, (y - a.y) * 1.12) < a.d * 0.48 &&
-      (!k || k === 'call' || (k === 'site6' && Math.hypot(x - points[6][0], y - points[6][1]) > 20 / S.k))
-    )
+      a &&
+      (!k ||
+        k === 'call' ||
+        k === 'guardian' ||
+        (marker && Math.hypot(x - marker[0], y - marker[1]) > 19 / S.k))
+    ) {
+      S.petIndex = a.slot;
       k = 'pet';
+    }
   }
   if (k === 'music' && inside && e.detail && S.prefs.sound) {
     const [x] = local(e),

@@ -1,12 +1,12 @@
-import { discharge, tempest } from './ether.js?v=9.2.0';
-import { converge, flight } from './blades.js?v=9.2.0';
-import { kiln, forge } from './furnace.js?v=9.2.0';
-import { portents } from './portents.js?v=9.2.0';
-import { drawGarden } from './garden.js?v=9.1.0';
-import { scenery, atmosphere } from './panorama.js?v=9.2.0';
-import { behavior } from './life.js?v=9.0.2';
-import { points, clamp, lights } from './places.js?v=9.0.3';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.0.2';
+import { discharge, tempest, plume } from './ether.js?v=9.3.0';
+import { converge, flight } from './blades.js?v=9.3.0';
+import { kiln, forge } from './furnace.js?v=9.3.0';
+import { portents } from './portents.js?v=9.3.0';
+import { drawGarden } from './garden.js?v=9.3.0';
+import { scenery, atmosphere } from './panorama.js?v=9.3.0';
+import { behavior } from './life.js?v=9.3.0';
+import { points, clamp, lights } from './places.js?v=9.3.0';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.3.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -75,26 +75,18 @@ function water(c, x, y, w, h, t, reverse = false) {
   for (let j = 0; j < max(w, 14); j++) {
     const u = (rnd(j * 17) + t * 0.69) % 1,
       r = reverse ? 1 - u : u;
-    c.globalAlpha = sin(u * PI) * 0.38;
+    c.globalAlpha = sin(u * PI) * 0.16;
     const a = rnd(j) * w,
       b = r * r * h;
     line(c, [a, b, a + 2, b + h * 0.07], reverse ? '#acebff' : '#e4fbff', 1.6);
   }
-  mist(c, w * 0.5, h, w * 2, '#efffff', 0.4 + 0.06 * cos(t * 3));
+  mist(c, w * 0.5, h, w * 1.45, '#e4f0f2', 0.09 + 0.018 * cos(t * 3));
   c.restore();
 }
-const haze = document.createElement('canvas');
-haze.width = 512;
-haze.height = 132;
-for (let i = 0; i < 55; i++) {
-  const k = rnd(i);
-  mist(haze.getContext('2d'), 58 + 394 * k, 68 + sin(i) * 13, 33 + 30 * sin(k * PI), '#eef8ff', 0.24, 0.78);
-}
+// A soft irregular edge in every direction. No rectangular fog strips.
 function cloud(c, x, y, w, o) {
-  c.save();
-  c.globalAlpha *= o;
-  c.drawImage(haze, x - w * 0.5, y - w * 0.094, w, w * 0.18);
-  c.restore();
+  plume(c, x, y, w * 0.49, w * 0.066, '#c4dae2', o * 0.59, -0.028);
+  plume(c, x + w * 0.08, y - w * 0.019, w * 0.29, w * 0.07, '#f1eecc', o * 0.19, 0.073);
 }
 // Small silhouettes with a sash, sleeves and a trailing robe. Walkers stay on the bridge.
 const bridge = [
@@ -193,17 +185,24 @@ function world(c, S, t) {
     flame(c, 208, 648, t, '#fa8228', 0.55);
   }
   if (id === 1) {
-    cloud(c, 695 + 63 * sin(t * 0.11), 438, 461, 0.71);
     water(c, 1080, 346, 13, 69, t);
   }
   if (id === 16 && !S.narrow) {
     water(c, 116, 104, 82, 416, t);
-    cloud(c, 604 + 118 * sin(0.1 * t), 411, 600, 0.52);
+
     for (let i = 0; i < 10; i++)
       glow(c, 877 + 24 * i, 450 - 5 * i, 8, '#ffb843', 0.67 + 0.16 * sin(t * 2 + i));
   }
-  if ([3, 6, 7, 9, 14, 15, 17, 19].includes(id))
-    cloud(c, 780 + 211 * sin(t * 0.15) + S.x * 0.11, 362, 1024, 0.28);
+  const valleyMist = {
+    3: [648, 542],
+    6: [880, 563],
+    7: [889, 380],
+    14: [954, 571],
+    15: [711, 698],
+    17: [1089, 577],
+    19: [956, 489],
+  }[id];
+  if (valleyMist) cloud(c, valleyMist[0] + 95 * sin(t * 0.11), valleyMist[1], 492, 0.14);
   if (![5, 8, 10, 12, 13, 15, 17, 18].includes(id)) {
     let col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
     c.fillStyle = col;
@@ -235,7 +234,6 @@ function smallRoom(c, S, t) {
   } else {
     water(c, 633, 259, 25, 286, t);
     water(c, 873, 375, 11, 74, t);
-    cloud(c, 802 + sin(t * 0.19) * 32, 502, 351, 0.57);
   }
   mist(c, 964, 232, 79, color, 0.84, 1.2);
   mist(c, 965, 599, 83, color, 0.31, 0.25);
@@ -252,7 +250,7 @@ function smallRoom(c, S, t) {
     );
   }
   if (p.scroll) {
-    const image = texture('/sect/paintings/' + p.scroll + '.webp');
+    const image = texture('/sect/paintings/' + (p.scroll >= 31 ? 'spirit-' + p.scroll : p.scroll) + '.webp');
     if (image) {
       for (const x of [667, 782]) line(c, [x, 91, x, 242], '#a87032', 1.45);
       c.fillStyle = '#debf84';
@@ -300,7 +298,7 @@ function home(c, S, t) {
     c.strokeRect(248, 0, 968, 536);
   }
   if (p.scroll) {
-    const img = texture('/sect/paintings/' + p.scroll + '.webp');
+    const img = texture('/sect/paintings/' + (p.scroll >= 31 ? 'spirit-' + p.scroll : p.scroll) + '.webp');
     if (img) {
       for (const x of [280, 551]) line(c, [x, 0, x, 177], '#845c32', 3);
       c.fillStyle = '#ead2a1';
@@ -364,6 +362,91 @@ function home(c, S, t) {
       S.prefs.light,
     );
 }
+// Four separate poses, clocks and hit boxes in painting coordinates. Their
+// anchors move with the art, so panning never pulls a creature off its cloud.
+function guardians(c, S, t) {
+  const group = S.scene === 0 || S.scene === 6;
+  const team =
+    group && S.species >= 0 && S.fx !== 'voyage'
+      ? [[S.species, S.form], ...(S.retinue || [])]
+      : [[S.species, S.form]];
+  const animals = [],
+    prior = S.animal?.slot ?? 0;
+  S.pack ??= [];
+  for (let j = 0; j < team.length; j++) {
+    const [i, f] = team[j],
+      part = (S.pack[j] ??= {});
+    const fx = S.fx === 'pet' && j !== (S.petIndex ?? 0) ? '' : S.fx;
+    const frame = {
+      ...S,
+      slot: j,
+      count: team.length,
+      species: i,
+      form: f,
+      actor: part.actor,
+      entered: part.entered,
+      look: prior === j ? S.look : null,
+      fx,
+      animal: null,
+    };
+    animal(c, frame, t);
+    part.actor = frame.actor;
+    part.entered = frame.entered;
+    if (frame.animal) animals.push(frame.animal);
+  }
+  S.animals = animals;
+  S.animal = animals.find((p) => p.slot === prior) || animals[0] || null;
+}
+function anchor(S, move, ratio, time) {
+  const { slot: j, count: n, form: f, scene } = S;
+  const scale = S.k / S.zoom,
+    span = S.isPreview ? 1672 : min(1672, innerWidth / scale),
+    depth = S.isPreview ? 941 : min(941, innerHeight / scale);
+  const close = scene === 6,
+    portrait = span < 780;
+  const side = j % 2 ? -1 : 1;
+  const pair = n === 2,
+    solo = n === 1,
+    last = n === 3 && j === 2;
+  const top = S.guardTop || 88;
+  const wave = sin(time * 0.61 + j * 2.1),
+    float = sin(time * 0.84 + 1.4 * j);
+  const r = clamp(ratio, 0.54, 1);
+  let x, y, d, spread, lift;
+  if (close) {
+    const row = pair ? 0 : j > 1 ? 1 : -1;
+    const origin = clamp(620 - depth * 0.5, 0, 941 - depth);
+    y = origin + depth * (0.466 + row * (portrait ? 0.184 : 0.177));
+    x = 844 + (last ? 0 : side * span * (portrait ? 0.238 : pair ? 0.233 : 0.212));
+    const maxSide = min(span * (last ? 0.61 : portrait ? 0.41 : 0.37), (depth * (pair ? 0.525 : 0.329)) / r);
+    d = min(maxSide, [224, 387, 504][f] * (pair ? 1 : 0.88));
+    spread = last ? span * 0.25 : min(span * (portrait ? 0.092 : 0.156), (span / 2 - d) * 0.76);
+    lift = depth * (pair ? 0.31 : 0.18);
+  } else if (portrait) {
+    x = 836 + (last ? 0 : side * span * 0.241);
+    y = max(205, top + 89) + (j < 2 ? 0 : 239);
+    d = min(span * 0.382, [114, 154, 182][f]);
+    spread = span * 0.078;
+    lift = 63;
+  } else {
+    const row = j > 1;
+    x = 836 + (last ? 0 : side * min(span * (row ? 0.335 : 0.27), row ? 549 : 415));
+    y = row ? 480 : max(201, top + 72);
+    d = min([142, 205, 238][f], span * 0.207, (row ? 195 : Math.max(102, 305 - top)) / r);
+    spread = min(span * 0.19, 220);
+    lift = 85;
+  }
+  const dir = x < 836 ? -1 : 1;
+  const patrol = move.air ? 0.25 * wave : 0.07 * wave;
+  x += dir * spread * (move.x + patrol);
+  y += lift * (move.y + 0.057 * float);
+  d *= clamp(move.zoom + 0.04 * float, 0.89, 1.096);
+  const half = d * 0.525;
+  x = clamp(x, 836 - span * 0.5 + half + 3, 836 + span * 0.5 - half - 3);
+  if (!close) y = max(top + half * r + 9, y);
+  return { x, y, d, dir, feet: y - move.y * lift + d * ratio * 0.426 };
+}
+
 function animal(c, S, t) {
   let { species: i, form: f, scene: id } = S;
   if (S.fx === 'voyage') {
@@ -386,7 +469,7 @@ function animal(c, S, t) {
     S.actor = actor;
     S.entered = t;
   }
-  const time = S.calm ? 0 : max(0, t - S.entered);
+  const time = S.calm ? 0 : max(0, t - S.entered) + S.slot * 2.37;
   const move = behavior(i, f, time, react, look);
   const body = texture('beast' + i + '-' + f);
   if (!body) {
@@ -399,11 +482,14 @@ function animal(c, S, t) {
   let x = 825,
     y = 439,
     d = [117, 194, 269][f] * 2.12;
-  let feet = 0;
+  let feet = 0,
+    dir = 1;
   if (S.fx === 'voyage') {
     x = 1550 - 1390 * S.u;
     y = 347 - 126 * sin(PI * S.u);
     d = 121 + 330 * sin(PI * S.u);
+  } else if (S.count > 1) {
+    ({ x, y, d, feet, dir } = anchor(S, move, ratio, time));
   } else if (hero) {
     // Scale to the unzoomed view. Zooming or panning keeps the animal in the scene.
     const span = innerWidth / scale,
@@ -444,13 +530,12 @@ function animal(c, S, t) {
       );
     }
     feet = y - move.y * 44 + d * ratio * 0.42;
-    if (!air) cloud(c, x + move.x * 16, feet - d * 0.092, d * 1.6, 0.67);
   }
   const tint = hues[i];
   c.save();
   if (!hero) mist(c, x + 54, y + d * 0.57, d * 0.72, '#0d1b36', 0.26, 0.17);
-  if (hero && !air) {
-    cloud(c, x + sin(t * 0.64) * d * 0.065, feet, d * 1.66, 0.65);
+  if (!air) {
+    cloud(c, x + sin(t * 0.64) * d * 0.065, feet, d * 1.34, 0.44);
     mist(c, x, feet, d * (0.38 - 0.12 * move.leap), '#102843', 0.35 - 0.24 * move.leap, 0.1);
   }
   if (move.ground && !S.prefs.light && move.landing > 0 && move.landing < 0.86) {
@@ -478,7 +563,7 @@ function animal(c, S, t) {
       const r = d * (0.004 + 0.007 * rnd(j + 81));
       c.globalAlpha = sin(phase * PI) * 0.76;
       mist(c, px, py, r * 2.9, tint, 0.83, 0.82);
-      ellipse(c, px, py, r, r * (0.22 + 0.37 * abs(cos(spin))), spin, i === 8 ? '#ffe4ff' : '#fff5cc');
+      ellipse(c, px, py, r, r * (0.22 + 0.37 * abs(cos(spin))), spin, i === 8 ? '#ffe0ad' : '#fff5cc');
     }
     c.restore();
   }
@@ -533,12 +618,24 @@ function animal(c, S, t) {
         );
       }
   }
-  if (i === 0 || i === 9) cloud(c, x + d * 0.22, y + d * 0.2, d * 1.3, 0.51);
-  spirit(c, i, f, x, y, d, time, react, 1, look, S.prefs.light, move);
-  if (!hero) cloud(c, x + 54 + 24 * cos(t * 0.43), y + d * 0.27, d * 1.46, 0.36);
-  else if (!air) cloud(c, x + d * (0.14 + 0.09 * cos(t * 0.59)), feet + d * 0.036, d * 1.4, 0.4);
+  if (move.air && !S.calm && !S.prefs.light) {
+    const q = move.pass;
+    for (let n = 0; n < 7; n++) {
+      const z = (0.28 * t + n / 7) % 1;
+      mist(
+        c,
+        x + dir * d * (0.28 + 0.48 * z),
+        y + d * (0.09 + 0.09 * sin(4 * z + n + time * 0.65)),
+        d * (0.042 + 0.087 * z),
+        tint,
+        0.11 * q * sin(PI * z),
+        0.24,
+      );
+    }
+  }
+  spirit(c, i, f, x, y, d, time, react, dir, look, S.prefs.light, move);
   c.restore();
-  S.animal = { x, y, d };
+  S.animal = { x, y, d, dir, slot: S.slot, species: i, w: d * min(1, 1 / ratio), h: max(0.49, ratio) * d };
 }
 function climate(c, S, t) {
   const { prefs: p, scene: id } = S;
@@ -554,16 +651,12 @@ function climate(c, S, t) {
     if (id === 16 && S.narrow) c.rect(650, 122, 325, 425);
     else if (id === 16) c.rect(225, 26, 994, 497);
     else if (id === 1) c.rect(293, 134, 1088, 595);
-    else if (id === 4) c.arc(1165, 379, 335, 0, tau);
+    else if (id === 4) c.ellipse(1271, 351, 323, 320, 0, 0, tau);
     else c.rect(543, 0, 1129, 724);
     c.clip();
   }
-  if (p.season && id) {
-    c.fillStyle = ['', '#ff8ab40e', '#29bca40c', '#f0822c20', '#b3e5ff29'][p.season];
-    c.fillRect(0, 0, 1672, 941);
-  }
-  if (id && (cl === 1 || cl === 5)) {
-    c.fillStyle = cl === 5 ? '#07182852' : '#061a3429';
+  if (id && ![1, 4, 9, 16].includes(id) && (cl === 1 || cl === 5)) {
+    c.fillStyle = cl === 5 ? '#07182839' : '#061a3418';
     c.fillRect(0, 0, 1672, 941);
   }
   if (S.front && !S.calm && !p.light && t - S.front.at < 2) {
@@ -599,7 +692,7 @@ function features(c, S, t) {
     c.restore();
   }
   if (id === 11 && S.picture) {
-    const a = texture('/sect/paintings/' + S.picture + '.webp');
+    const a = texture('/sect/paintings/' + (S.picture >= 31 ? 'spirit-' + S.picture : S.picture) + '.webp');
     if (a) {
       c.fillStyle = '#bd9058';
       c.fillRect(762, 222, 516, 307);
@@ -646,7 +739,11 @@ function features(c, S, t) {
     for (let k = 0; k < 12; k++)
       bird(c, 655 + 51 * k + 155 * u, 422 - u * (150 + 184 * rnd(k)), 6 + 4 * rnd(k), t + k);
   }
-  if (fx === 'summon') mist(c, 828, 520, 678, '#fff597', 0.29 * v, 0.87);
+  if (fx === 'summon')
+    for (const a of S.animals || []) {
+      mist(c, a.x, a.y, a.d * 0.8, hues[a.species], 0.18 * v, 0.64);
+      if (!S.calm) ripple(c, a.x, a.y + a.h * 0.4, a.d * (0.33 + 0.52 * u), 0.35 * v);
+    }
 }
 export function render(canvas, S, t) {
   const c = canvas.getContext('2d');
@@ -661,7 +758,7 @@ export function render(canvas, S, t) {
   if (S.scene === 0) drawGarden(c, S, time);
   c.save();
   if (S.scene === 15 && S.fx === 'storm') c.globalAlpha *= Math.min(1, S.u * 6, (1 - S.u) * 6);
-  animal(c, S, time);
+  guardians(c, S, time);
   c.restore();
   features(c, S, time);
   climate(c, S, time);

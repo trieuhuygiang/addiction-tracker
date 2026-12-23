@@ -16,7 +16,7 @@
    <div id="plane">
      <picture id="initial">
        <% if(!home){ %><source media="(max-aspect-ratio: 3/5)" srcset="/sect/paintings/0.webp"><source media="(max-aspect-ratio: 21/20)" srcset="/sect/paintings/32.webp"><% } %>
-       <img id="painting" draggable="false" fetchpriority="high" alt="<%=works[home].title%>" src="/sect/paintings/<%=home||31%>.webp">
+       <img id="painting" draggable="false" fetchpriority="high" alt="<%=works[home].title%>" src="/sect/paintings/<%=home>=31?'spirit-'+home:home||31%>.webp">
      </picture>
      <canvas id="air" aria-hidden="true"></canvas>
    </div>
@@ -81,5 +81,5 @@
  <div role="status" id="status"></div>
 </main>
 <script type="application/json" id="art-data"><%- JSON.stringify({home,works,account:user.id,motion,light:prefs.reduce}).replace(/</g,'\\u003c') %></script>
-<script type="module" src="/sect/gallery.js?v=9.0.3"></script>
+<script type="module" src="/sect/gallery.js?v=9.3.0"></script>
 </body></html>

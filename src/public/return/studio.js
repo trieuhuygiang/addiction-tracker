@@ -1,6 +1,7 @@
-import { tr, hours, weather, seasons, forms, sceneArt, currentSky, clamp } from './places.js?v=9.0.3';
-import { render } from './winds.js?v=9.2.0';
-import { atlasUrl, badges, items, personalDefaults, sprite } from './garden.js?v=9.1.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=9.3.0';
+import { tr, hours, weather, seasons, forms, sceneArt, currentSky, clamp } from './places.js?v=9.3.0';
+import { render } from './winds.js?v=9.3.0';
+import { atlasUrl, badges, items, personalDefaults, sprite } from './garden.js?v=9.3.0';
 
 const presets = [
   [
@@ -107,6 +108,7 @@ const ambience = {
 const fields = [
   ...Object.keys(personalDefaults),
   'guard',
+  'retinue',
   'form',
   'hour',
   'climate',
@@ -139,7 +141,8 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
   const on = new AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: on.signal });
   const initial = readSkin(base);
-  let draft = clone(initial),
+  let slot = 0,
+    draft = clone(initial),
     selected = -1,
     tab = 0,
     dragging = null,
@@ -200,6 +203,7 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
             ${btn('clear', 'Dọn vật trang trí|Clear ornaments')}
           </section>
           <section data-panel="2" hidden>
+            ${editorMarkup()}
             ${select('guard', 'Thần thú|Guardian', ['Ẩn thần thú|Hide guardian', 'Theo tông môn|Follow sect', ...beasts], -2)}
             ${select('form', 'Hình thái|Form', forms)}
             ${Object.entries(ambience)
@@ -294,6 +298,7 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
     const sky = currentSky(p.hour || hourNow(), p.season, p.climate, Date.now());
     Object.assign(state, sky, {
       prefs: p,
+      retinue: p.guard === -1 ? shared.retinue || [] : p.retinue,
       species: p.guard === -1 ? (shared.species ?? 0) : p.guard,
       form: p.guard === -1 ? (shared.form ?? 1) : p.form,
     });
@@ -348,12 +353,31 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
       handles.append(b);
     });
   }
+  const getTeam = () =>
+    draft.guard === -1
+      ? roster(shared.species ?? 0, shared.form ?? 1, shared.retinue)
+      : roster(draft.guard, draft.form, draft.retinue);
+  function editTeam(next, index) {
+    if (!same(next, getTeam()) || draft.guard < 0) {
+      checkpoint();
+      [[draft.guard, draft.form], ...draft.retinue] = next;
+    }
+    slot = index;
+    sync();
+  }
   function sync() {
     all('[data-field]').forEach((control) => {
       const v = draft[control.dataset.field];
       if (control.type === 'checkbox') control.checked = v;
       else control.value = v;
     });
+    const party = getTeam();
+    if (slot >= party.length || draft.guard < 0) slot = 0;
+    drawRoster(dialog, beasts, party, slot, editTeam);
+    if (slot > 0) {
+      field('guard').value = party[slot][0];
+      field('form').value = party[slot][1];
+    }
     field('form').disabled = draft.guard < 0;
     all('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.tab === tab)));
     all('[data-panel]').forEach((b) => (b.hidden = +b.dataset.panel !== tab));
@@ -429,7 +453,13 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
     const key = e.target.dataset.field;
     if (e.target === el('which')) selected = +e.target.value;
     else if (key && !e.target.matches('textarea,input[type=text]')) {
+      if (key === 'guard' || key === 'form') {
+        const i = +field('guard').value;
+        if (i >= 0) return editTeam(replaceMember(getTeam(), slot, i, +field('form').value), slot);
+        slot = 0;
+      }
       checkpoint();
+      if (key === 'guard') draft.retinue = [];
       draft[key] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value;
       if (['hour', 'season', 'climate'].includes(key)) moved();
     } else return;
@@ -507,6 +537,11 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
       const patch = Object.fromEntries(
         fields.filter((key) => !same(initial[key], draft[key])).map((key) => [key, draft[key]]),
       );
+      if ('retinue' in patch || 'guard' in patch) {
+        patch.guard = draft.guard;
+        patch.form = draft.form;
+        patch.retinue = draft.retinue;
+      }
       if (!Object.keys(patch).length) return;
       busy = true;
       dialog.inert = true;
@@ -582,6 +617,7 @@ export function openStudio({ base, name, beasts, shared, calm, hourNow, seasonNo
             season: 0,
             climate: 12,
             guard: -1,
+            retinue: [],
             form: 1,
             greetings: true,
             nature: false,

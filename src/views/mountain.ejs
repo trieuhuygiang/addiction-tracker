@@ -67,8 +67,6 @@
  <dialog id="verse" class="panel" aria-labelledby="workTitle">
     <button class="close" aria-label="<%=tr('Đóng')%>">×</button>
     <small id="place"></small><h2 id="workTitle"></h2><p id="poem"></p>
-    <button class="gold" id="save"><%=t('Đặt làm cảnh trở về','Set as my opening view')%></button>
-    <output id="notice"></output>
  </dialog>
  <dialog id="options" class="panel" aria-labelledby="optionsTitle">
     <button class="close" aria-label="<%=tr('Đóng')%>">×</button>
@@ -78,11 +76,10 @@
     <div class="item"><label for="shadow"><%=t('Bóng thần thú','Distant guardian')%></label><input type="checkbox" id="shadow" checked></div>
     <div class="item"><span><%=t('Ngôn ngữ','Language')%></span><%- include('partials/language') %></div>
     <button id="fullscreen"><%=t('Toàn màn hình','Full screen')%></button>
-    <button id="restore"><%=t('Khôi phục cảnh mở đầu mặc định','Restore default opening view')%></button>
     <output id="result"></output>
  </dialog>
  <div role="status" id="status"></div>
 </main>
-<script type="application/json" id="art-data"><%- JSON.stringify({home,works,account:user.id,motion,rev,saved,mode,light:prefs.reduce}).replace(/</g,'\\u003c') %></script>
-<script type="module" src="/sect/gallery.js?v=9"></script>
+<script type="application/json" id="art-data"><%- JSON.stringify({home,works,account:user.id,motion,light:prefs.reduce}).replace(/</g,'\\u003c') %></script>
+<script type="module" src="/sect/gallery.js?v=9.0.3"></script>
 </body></html>

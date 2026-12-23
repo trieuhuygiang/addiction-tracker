@@ -2,6 +2,7 @@
 export function createSound() {
   let ctx,
     river,
+    water,
     music,
     fx,
     pref = {},
@@ -25,20 +26,22 @@ export function createSound() {
   function prefs(p) {
     pref = p;
     if (!ctx) return;
+    const cutoff = p.door
+      ? 420
+      : p.climate === 5
+        ? 3500
+        : p.climate === 1
+          ? 2450
+          : p.climate === 3
+            ? 530
+            : 950;
+    water.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.7);
     for (const [node, amount] of [
       [music, p.music ? 0.62 : 0],
       [fx, p.sound ? 0.65 : 0],
       [
         river,
-        p.nature
-          ? p.door
-            ? 0.009
-            : p.climate === 1 || p.climate === 5
-              ? 0.105
-              : p.near
-                ? 0.057
-                : 0.02
-          : 0,
+        p.nature ? (p.door ? 0.009 : p.climate === 1 || p.climate === 5 ? 0.105 : p.near ? 0.057 : 0.02) : 0,
       ],
     ])
       node.gain.setTargetAtTime(amount, ctx.currentTime, 0.05);
@@ -59,8 +62,8 @@ export function createSound() {
     const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
       arr = noise.getChannelData(0);
     for (let i = 0; i < arr.length; i++) arr[i] = 2 * Math.random() - 1;
-    const src = ctx.createBufferSource(),
-      water = ctx.createBiquadFilter();
+    const src = ctx.createBufferSource();
+    water = ctx.createBiquadFilter();
     src.buffer = noise;
     src.loop = true;
     water.type = 'lowpass';
@@ -146,9 +149,7 @@ export function createSound() {
     },
     chime() {
       if (pref.sound)
-        [196, 294, 392, 494, 587, 784, 988].forEach((f, i) =>
-          note(fx, f, f, 1.95, 0.094, 'sine', i * 0.14),
-        );
+        [196, 294, 392, 494, 587, 784, 988].forEach((f, i) => note(fx, f, f, 1.95, 0.094, 'sine', i * 0.14));
     },
   };
 }

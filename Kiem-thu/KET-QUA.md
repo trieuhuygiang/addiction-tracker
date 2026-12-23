@@ -1,3 +1,11 @@
+# Tông Môn · Kiểm thử bản 9.0.3
+
+- Đã chạy npm test trên bản 9.0.2 chép đè gói cập nhật 9.0.3. Đạt 27/27 kiểm thử. Cơ sở dữ liệu thử nghiệm có sẵn lựa chọn tranh, phòng riêng và góc máy của bản cũ. Máy chủ trả về bản đồ mặc định, giữ các thiết lập riêng và từ chối yêu cầu lưu vị trí.
+- Kiểm tra bằng Chromium trên Linux ở khung 1440 × 810 tiếng Việt và 390 × 844 tiếng Anh mô phỏng điện thoại. Thử phóng, kéo, vào Động Phủ, trở về Đạo tràng, vào lại Tông Môn, dùng nút Back trình duyệt và mở tranh theo liên kết. Trong cùng chuyến đi, nút Trở về vẫn phục hồi góc vừa xem. Khi mở lại từ Đạo tràng, bản đồ về góc mặc định.
+- Kiểm tra trên gói cập nhật với 17 điểm đến, Họa Các, sáu tranh toàn cảnh và 12 lựa chọn thời tiết, cùng chế độ tự động. Các mốc đổi thời tiết trong kiểm thử được mô phỏng. Không ghi thay đổi thời tiết tạm thời vào hồ sơ. Trong khi thử đã sửa lỗi trùng tên với hàm lịch và bổ sung kiểm tra cú pháp cho tất cả mô-đun Tông Môn.
+- Đã đối chiếu toàn bộ mã nguồn, ảnh trong src, package.json, tệp khóa, README và bài kiểm tra sau khi áp dụng gói cập nhật cho các bản 9.0.0, 9.0.1, 9.0.2. Tất cả đều khớp với bản 9.0.3 đầy đủ. Không cài lên máy chủ đang chạy và chưa thử bằng thiết bị di động thật.
+- Tệp 9.0.3.txt ghi kết quả. Video riêng Thoi-Tiet-Tong-Mon-v9.0.3.mp4 minh họa chín cảnh trong 36 giây, dùng mã vẽ của website với góc quay và thời điểm chuyển cảnh dựng sẵn, không có âm thanh. Trong website, chế độ Tự động theo mùa chọn thời tiết theo các mốc cách nhau ba phút. Hình ảnh và kết quả bên dưới là của những phiên bản trước.
+
 # Tông Môn · Kiểm thử bản 9.0.2
 
 - Tái hiện lỗi của bản 9.0.1 khi tải chậm hai ảnh Cửu Vĩ Thiên Hồ và Bạch Hổ ở hình thái Ấu Thú. Trình duyệt đã đọc được kích thước trước khi tải xong. Lệnh texImage2D trả về INVALID_VALUE. Phiên bản cũ vẫn giữ tài nguyên lỗi, khiến vùng vẽ hiện thành mảng đen.

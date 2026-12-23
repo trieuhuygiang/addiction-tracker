@@ -74,7 +74,6 @@ export const names = {
   return: 'Về Động Phủ|Return home',
   quiet: 'Thưởng cảnh|Hide controls',
   save: 'Lưu|Save',
-  place: 'Đặt làm cảnh trở về|Set as opening view',
   cancel: 'Hủy|Cancel',
   repeat: 'Xem lại|Replay',
   voyage: 'Theo bóng Côn Bằng|Follow Kunpeng',
@@ -109,12 +108,7 @@ export const scenes = [
     ['flow1', 1126, 625],
     ['flow2', 1409, 476],
   ],
-  [
-    ['hammer', 465, 463, 317, 213],
-    ['temper', 765, 694, 345, 108],
-    ['sword', 1398, 495, 305, 203],
-    ['draw'],
-  ],
+  [['hammer', 465, 463, 317, 213], ['temper', 765, 694, 345, 108], ['sword', 1398, 495, 305, 203], ['draw']],
   [['tea', 356, 571, 158, 100], ['rest', 848, 497, 156, 164], ['rain']],
   [['calendar', 333, 370, 422, 416], ['stats', 1263, 546, 175, 129], ['sky']],
   [['paint', 1029, 416, 372, 345], ['next', 383, 472], ['gallery']],
@@ -181,7 +175,34 @@ export const weather = [
   'Tuyết rơi|Snow',
   'Gió hoa đào|Petals',
   'Giông xa|Storm',
+  'Nắng xuyên mây|Sunbeams',
+  'Phong đỏ|Maple wind',
+  'Mưa sao băng|Meteors',
+  'Cực quang|Aurora',
+  'Cầu vồng|Rainbow',
+  'Đêm hoa đăng|Lanterns',
+  'Tự động theo mùa|Seasonal cycle',
 ];
+// Keep 0–5 stable for existing accounts. The cycle is derived, never written back.
+export const AUTO = 12;
+const fronts = [
+  [2, 4, 0, 1, 10, 6, 4, 2, 1, 6],
+  [0, 6, 2, 5, 1, 10, 6, 0, 1, 10],
+  [6, 7, 0, 2, 7, 1, 10, 6, 2, 7],
+  [3, 2, 0, 6, 3, 0, 2, 3, 2, 6],
+];
+export function currentSky(hour, season, choice, timestamp) {
+  const slot = Math.floor(timestamp / 180000);
+  const cycle =
+    hour === 4
+      ? [0, 8, 2, [4, 1, 7, 3][season - 1], 11, 0, 9, 2, season === 2 ? 5 : 8, 11]
+      : fronts[season - 1];
+  const climate = choice === AUTO ? cycle[slot % cycle.length] : choice;
+  // A celestial exhibition is temporary. It never alters the saved hour.
+  if ([8, 9, 11].includes(climate)) hour = 4;
+  if ([6, 10].includes(climate) && hour === 4) hour = 2;
+  return { climate, hour };
+}
 export const seasons = ['Theo tháng|By month', 'Xuân|Spring', 'Hạ|Summer', 'Thu|Fall', 'Đông|Winter'];
 export const forms = ['Ấu Thú|Young', 'Thành Niên|Adult', 'Thái Cổ Thần Thú|Primordial'];
 export const omens = [
@@ -204,7 +225,7 @@ export const defaults = {
   form: 1,
   companion: -1,
   hour: 0,
-  climate: 0,
+  climate: AUTO,
   season: 0,
   scroll: 0,
   vase: 0,
@@ -222,13 +243,17 @@ export const en = document.documentElement.lang === 'en';
 export const tr = (s) => s?.split('|')[en ? 1 : 0] ?? s;
 export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
-export const sceneArt = (id, night) => {
-  const key = {
-    0: night ? 'night' : 'map',
-    1: 'gate',
-    16: (narrow() ? 'portrait-' : '') + (night ? 'home' : 'day'),
-    18: 'hall',
-  }[id];
+export const sceneArt = (id, hour, climate) => {
+  let key;
+  if (id === 0) {
+    if (climate === 3) key = 'snow';
+    else if (climate === 1 || climate === 5) key = 'storm';
+    else if (climate === 10) key = 'noon';
+    else key = ['map', 'dawn', 'noon', 'map', 'night'][hour];
+  } else if (id === 16) {
+    key = (narrow() ? 'portrait-' : '') + (hour === 4 ? 'home' : 'day');
+  } else if (id === 1) key = 'gate';
+  else if (id === 18) key = 'hall';
   return key ? '/return/art/' + key + '.webp' : '/sect/paintings/' + (id === 19 ? 16 : id) + '.webp';
 };
 export const narrow = () => innerWidth / innerHeight < 0.56;

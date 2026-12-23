@@ -1,4 +1,12 @@
-# Lưu Tinh Thánh Tông v9.0.2
+# Lưu Tinh Thánh Tông v9.0.3
+
+## Trở về sơn môn
+
+Mỗi lần vào Tông Môn từ Đạo tràng, bạn sẽ thấy bản đồ ở vị trí mặc định và độ phóng 1×. Nút Trở về trong cùng chuyến đi vẫn đưa bạn về đúng góc nhìn vừa xem. Máy chủ bỏ qua vị trí và tranh mở đầu của bản cũ. Không cần sửa dữ liệu. Các lựa chọn riêng như thần thú, đồ trang trí, âm thanh và thời tiết vẫn theo tài khoản.
+
+Chạm vào ô giờ ở góc trên bên phải, chọn **Thời tiết → Tự động theo mùa** và lưu. Bầu trời đổi theo chu kỳ 3 phút, với các kiểu thời tiết khác nhau theo mùa và buổi trong ngày. Nếu chưa từng chọn thời tiết, chế độ tự động có sẵn. Chọn một trong 12 cảnh nếu bạn muốn giữ nguyên. Sao băng, cực quang và hoa đăng dùng bầu trời đêm. Cầu vồng và nắng xuyên mây cần ánh sáng ban ngày. Những lựa chọn này không thay đổi bộ đếm hoặc giờ đã lưu.
+
+Bản đồ có sáu tranh cùng bố cục cho bình minh, trưa, hoàng hôn, đêm trăng, mưa giông và tuyết. Trình duyệt tải tranh tương ứng khi cần. Có thể tắt chớp sáng, giảm chuyển động hoặc dùng chế độ tiết kiệm trong Tùy chọn.
 
 ## Thần thú hộ sơn
 
@@ -8,9 +16,9 @@ Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm
 
 Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 12 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
 
-## Cập nhật nhanh từ v9.0.0 hoặc v9.0.1
+## Cập nhật nhanh từ v9.0.0, v9.0.1 hoặc v9.0.2
 
-Nếu website đang dùng một trong hai bản trên, chỉ cần giải nén **Cap-nhat-Tong-Mon-v9.0.2.zip** vào thư mục có package.json và cho phép ghi đè. Gói này có bảy tệp giao diện trong src. Sao lưu tệp đã tự chỉnh trước khi cập nhật. Hãy khởi động lại tiến trình website đang chạy rồi nhấn Ctrl + F5 để tải trang mới. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hay chuyển dữ liệu.
+Sao lưu tệp đã tự chỉnh. Giải nén **Cap-nhat-Tong-Mon-v9.0.3.zip** vào thư mục có package.json và cho phép ghi đè. Khởi động lại tiến trình website để nạp phần máy chủ rồi nhấn Ctrl + F5 để tải lại giao diện. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hoặc chuyển dữ liệu.
 
 Trong **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, gọi 12 thần thú ở ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
 
@@ -28,15 +36,15 @@ Nếu đã chạy website, hãy đọc phần nâng cấp bên dưới trước 
 
 ## Ghé tông môn
 
-- Lần đầu, Hồi Sơn đưa bạn qua cổng. Chạm để bỏ qua. Nếu đã chọn tranh ở v8.4.1, trang mở tranh đó. Chọn **Vào sơn môn** để đi tới bản đồ. Có thể vào trực tiếp bằng đường dẫn `/tong-mon?map`.
+- Vào Tông Môn để xem bản đồ. Chọn **Tùy chọn → Hồi Sơn** khi muốn xem chuyến qua cổng. Bạn vẫn có thể vào Họa Các và mở một bức tranh trực tiếp.
 - Chạm vào mái nhà, đốm sáng, mặt nước hoặc vật dụng. Dùng **Sơn đồ** để đi thẳng, hiện tên thắng cảnh hoặc chọn một chuyến bay. Thu phóng quanh con trỏ, chụm hai ngón, kéo để xem phần bên ngoài khung. Khi ở trong một cảnh, nhấn **Trở về** để quay lại.
 - **M** mở Sơn đồ, **G** vào Họa Các, **H** về Động Phủ. **V** ẩn thanh điều khiển. Dùng phím mũi tên để di chuyển, **+** và **−** để phóng, **0** để đặt lại. Phím cách tạm dừng chuyến đi. Esc đóng bảng hoặc bỏ qua chuyến đi. Chạm để hiện lại thanh điều khiển.
-- Tại **Động Phủ**, chọn Bài trí để thay đèn, bình hoa, tranh, rèm và linh thú. Chọn **Tùy chọn → Đặt làm cảnh trở về** để lưu địa điểm cùng góc nhìn hiện tại. Trong Họa Các, vào **Đề từ** để lưu một bức tranh thay cho bản đồ. Thay đổi này chỉ áp dụng cho tài khoản của bạn.
+- Tại **Động Phủ**, chọn Bài trí để thay đèn, bình hoa, tranh, rèm và linh thú. Các thay đổi này vẫn được lưu riêng theo tài khoản.
 - Tại **Linh Thú Sơn**, chọn Triệu hồi để thay thần thú cá nhân, ẩn thú hoặc Theo tông môn. Chỉ quản trị viên có thể đặt thần thú mặc định và viết lời nhắn chung ở cuộn Tông sử. Cài đặt riêng vẫn được ưu tiên.
 - Chạm ô giờ ở góc phải để đổi thời gian ngắm cảnh, mùa và thời tiết. Giờ thực dựa vào múi giờ website. Không thay đổi thời gian tu luyện. Chọn **Du cảnh** để xem dị tượng. Nghi thức không tạo phần thưởng.
 - Trong **Tùy chọn**, bật riêng từng lớp âm thanh, chọn giảm chuyển động, tắt chớp sáng hoặc chế độ tiết kiệm. Âm thanh được tổng hợp bằng Web Audio, chỉ phát sau tương tác. Phím V hoặc lệnh Thưởng cảnh ẩn toàn bộ chữ.
 - Mặc định lời nguyện không ghi vào cơ sở dữ liệu. Chọn lưu riêng nếu muốn đọc lại trên thiết bị khác. Nhật ký, lịch, lời nguyện không xuất hiện trong thông báo chung.
-- Khi hai thiết bị vào cùng một địa chỉ và cùng tài khoản, trang game đang hiện sẽ kiểm tra thay đổi khoảng 6,5 giây một lần. Trong lúc mở bảng chọn hoặc du cảnh, việc nhận cập nhật chờ đến khi bạn thao tác xong. Góc mở đầu áp dụng lần tới khi vào Tông Môn. Nếu gặp xung đột, **Lấy bản mới** bỏ thay đổi cục bộ và dùng bản trên máy chủ. **Thử lại** gửi lại lựa chọn bạn vừa thực hiện sau khi lấy phiên bản mới.
+- Khi hai thiết bị vào cùng một địa chỉ và cùng tài khoản, trang game đang hiện sẽ kiểm tra thay đổi khoảng 6,5 giây một lần. Trong lúc mở bảng chọn hoặc du cảnh, việc nhận cập nhật chờ đến khi bạn thao tác xong. Nếu gặp xung đột, **Lấy bản mới** bỏ thay đổi cục bộ và dùng bản trên máy chủ. **Thử lại** gửi lại lựa chọn bạn vừa thực hiện sau khi lấy phiên bản mới.
 
 ## Nâng cấp an toàn từ v8.4.1
 
@@ -44,7 +52,7 @@ Nếu đã chạy website, hãy đọc phần nâng cấp bên dưới trước 
 2. Giữ nguyên thư mục bản cũ. Sao lưu tệp .env và các biến cấu hình riêng. Nếu dùng PGlite, sau khi dừng máy chủ hãy sao lưu cả thư mục data hoặc DATA_DIR, gồm cả tệp secret. Nếu dùng PostgreSQL, tạo bản sao lưu bằng pg_dump và lưu riêng cấu hình kết nối cùng SESSION_SECRET.
 3. Giải nén v9 vào thư mục mới. Chép cấu hình cũ vào trước lần chạy đầu. Với PGlite, chép bản sao dữ liệu cũ vào thư mục data của dự án mới hoặc đặt DATA_DIR tới bản sao. Với PostgreSQL, xác nhận kết nối đúng cơ sở dữ liệu. Không dùng chung thư mục PGlite giữa hai tiến trình.
 4. Chạy `npm run setup`. Mã khởi động thêm hai trường users.retreat, users.retreat_rev và bảng sanctuary_defaults. Không xóa lịch sử game v7, không kích hoạt lại API cũ. Không tạo admin mới nếu đã có thành viên.
-5. Đăng nhập bằng tài khoản cũ, kiểm tra bộ đếm, nhật ký, tùy chọn đồng hồ và tranh mở đầu. Trước khi chạy lại PM2, dừng phiên chạy tay bằng Ctrl+C và kiểm tra thư mục làm việc cùng đường dẫn src/server.js của dịch vụ. Chỉ chạy một tiến trình cho PGlite.
+5. Đăng nhập bằng tài khoản cũ, kiểm tra bộ đếm, nhật ký, tùy chọn đồng hồ và bản đồ Tông Môn. Trước khi chạy lại PM2, dừng phiên chạy tay bằng Ctrl+C và kiểm tra thư mục làm việc cùng đường dẫn src/server.js của dịch vụ. Chỉ chạy một tiến trình cho PGlite.
 
 ## Quay về bản cũ
 
@@ -114,7 +122,7 @@ Quyền sử dụng theo cảnh giới hiện tại do máy chủ tính từ m�
 
 - Nhấn G để mở Họa Các. Chọn Sơn Hà hoặc Thần Thú, kéo ngang cuộn tranh. Chọn Du cảnh để tự chuyển sau 12 giây mỗi tranh. Chạm để dừng. Phím Esc đóng bảng hoặc trở về. Khi đang toàn màn hình, trình duyệt có thể dùng lần nhấn Esc đầu tiên để thoát toàn màn hình.
 - Vuốt ngang hoặc dùng phím mũi tên để đổi tranh. Chọn Khung để đổi chế độ hiển thị. Cuộn, chạm hai lần, chụm hai ngón hoặc dùng phím + và − để thu phóng. Khi đang phóng lớn, kéo để xem chi tiết. Phím 0 hiển thị trọn tranh. Nút Lấp đầy có thể cắt mép, nút Trọn tranh khôi phục toàn bộ bố cục.
-- Mở Đề từ để đọc câu thơ hoặc chọn Đặt làm cảnh trở về. Máy chủ lưu riêng cho tài khoản, có hiệu lực khi mở lại Tông Môn. Vào Tùy chọn để khôi phục mặc định, đổi ngôn ngữ, âm thanh, chuyển động hoặc toàn màn hình (khi trình duyệt hỗ trợ). Âm thanh tắt khi vào trang. Chế độ giảm chuyển động của thiết bị và cài đặt tắt hiệu ứng chung được ưu tiên.
+- Mở Đề từ để đọc thơ. Trong Tùy chọn, bạn có thể đổi ngôn ngữ, âm thanh, chuyển động và toàn màn hình nếu trình duyệt hỗ trợ. Âm thanh tắt khi vào trang.
 - Ở Đạo tràng, nhấn Tĩnh tâm để đọc lời nhắc hoặc bắt đầu một phút yên tĩnh. Đóng bảng sẽ dừng hẹn giờ. Các hoạt động cá nhân không phát sinh thưởng.
 - Tệp tranh ở src/public/sect/paintings. Số 31 là đại cảnh ngang, 0 là đại cảnh điện thoại, 32 là đại cảnh máy tính bảng. Số 1 đến 17 là các thắng cảnh, 18 là Tử Khí Đông Lai, 19 đến 30 là bộ Thần Thú Du Thiên. Ảnh thu nhỏ nằm trong small. Họa Các dùng tranh gốc theo độ phân giải có sẵn, không nội suy lên 4K. Đại cảnh sử dụng một lớp Canvas động trên tranh tĩnh. Tranh trong Họa Các giữ nguyên nét vẽ tĩnh.
 
@@ -177,4 +185,4 @@ In English, open **Sanctuary → Designs → Enchanted** to preview the 20 new d
 
 Sau khi cài thư viện, chạy `npm test`. Bộ kiểm thử dùng thư mục tạm riêng, kiểm tra đăng ký, đăng nhập, ghi chép, lịch, chuỗi ngày, bộ đếm, quyền quản trị, công pháp và mở lại dữ liệu.
 
-Bản này kiểm tra thêm kho tranh, quyền đặt cảnh mở đầu, API đã dừng và việc giữ nguyên dữ liệu cũ.
+Bản này kiểm tra thêm kho tranh, việc trở về bản đồ mặc định, các kiểu thời tiết, API đã dừng và việc giữ nguyên dữ liệu cũ.

@@ -1,0 +1,85 @@
+> addiction-tracker@9.0.3 test
+> node --test
+
+✔ 29 cảnh giới và ngày nhuận (2.310797ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (7.205699ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (70.637453ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (4.351705ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (11.190307ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.42168ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (377.592505ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1543.715081ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (55.955978ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (3.549048ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (1865.380038ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (363.405626ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (46.470075ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (525.257902ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (1241.1165ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (24.07423ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (15.083529ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, luôn mở toàn cảnh khi quay về (955.994916ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (708.031476ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (403.463106ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (1414.007667ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (21572.065645ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (62.391981ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (0.772307ms)
+✔ V9.0.3 · Chu kỳ thời tiết, giờ ngắm cảnh và sáu tranh sơn môn (6.228794ms)
+✔ V9.0.3 · Trình duyệt có thể phân tích toàn bộ mô-đun Tông Môn (1237.717434ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (7087.069889ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23358.013317
+
+Chromium · Thao tác trên trang và chu kỳ mô phỏng trong quá trình phát triển
+1440 vi start translate3d(0px, 0px, 0px) scale(0.861244)
+1440 reentry, internal history, browser back and preferences OK
+1440 gallery OK
+1440 1 Giữa trưa · Mưa trúc storm.webp
+1440 2 Giữa trưa · Sương núi noon.webp
+1440 3 Giữa trưa · Tuyết rơi snow.webp
+1440 4 Giữa trưa · Gió hoa đào noon.webp
+1440 5 Giữa trưa · Giông xa storm.webp
+1440 6 Giữa trưa · Nắng xuyên mây noon.webp
+1440 7 Giữa trưa · Phong đỏ noon.webp
+1440 8 Đêm trăng · Mưa sao băng night.webp
+1440 9 Đêm trăng · Cực quang night.webp
+1440 10 Giữa trưa · Cầu vồng noon.webp
+1440 11 Đêm trăng · Đêm hoa đăng night.webp
+1440 0 Giữa trưa · Trời quang noon.webp
+1440 12 Giữa trưa · Cầu vồng noon.webp
+1440 automatic cycle OK, unchanged rev 14
+1440 power, motion, quiet OK
+390 en start translate3d(-554.824px, 0px, 0px) scale(0.896918)
+390 reentry, internal history, browser back and preferences OK
+390 gallery OK
+390 3 Day · Snow snow.webp
+390 9 Moonlight · Aurora night.webp
+390 12 Day · Rainbow noon.webp
+390 automatic cycle OK, unchanged rev 4
+390 power, motion, quiet OK
+
+Chromium · Kiểm tra lại trên gói cập nhật
+1440 vi start translate3d(0px, 0px, 0px) scale(0.861244)
+1440 12 manual modes, auto, six plates and appearance settings OK
+1440 17 destinations and Back OK
+1440 gallery and default map OK
+390 en start translate3d(-554.824px, 0px, 0px) scale(0.896918)
+390 12 manual modes, auto, six plates and appearance settings OK
+390 17 destinations and Back OK
+390 gallery and default map OK
+
+Đối chiếu tệp
+['src/views/mountain.ejs', 'src/views/valley.ejs', 'src/routes/mountain.js', 'src/public/sect/gallery.js', 'src/public/return/gold.css', 'src/public/return/places.js', 'src/public/return/valley.js', 'src/public/return/life.js', 'src/public/return/sound.js', 'src/public/return/rig.js', 'src/public/return/winds.js', 'src/public/return/spirit.js', 'src/public/return/panorama.js', 'src/public/return/art/dawn.webp', 'src/public/return/art/noon.webp', 'src/public/return/art/snow.webp', 'src/public/return/art/storm.webp', 'package.json', 'package-lock.json', 'test/app.test.js', 'README.md']
+Cap-nhat-Tong-Mon-v9.0.3.zip 21 3240241 bytes. OK
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.0.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.1.zip
+All runtime source files identical after applying patch to Luu-Tinh-Thanh-Tong-v9.0.2.zip

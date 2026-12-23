@@ -1,5 +1,6 @@
+import { scenery, atmosphere } from './panorama.js?v=9.0.3';
 import { behavior } from './life.js?v=9.0.2';
-import { points, clamp, lights } from './places.js';
+import { points, clamp, lights } from './places.js?v=9.0.3';
 import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.0.2';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
@@ -97,24 +98,59 @@ function cloud(c, x, y, w, o) {
   c.drawImage(haze, x - w * 0.5, y - w * 0.094, w, w * 0.18);
   c.restore();
 }
+// Small silhouettes with a sash, sleeves and a trailing robe. Walkers stay on the bridge.
+const bridge = [
+  [835, 600],
+  [827, 568],
+  [787, 533],
+  [766, 515],
+  [770, 495],
+  [799, 477],
+  [851, 460],
+  [895, 444],
+  [907, 423],
+  [889, 407],
+  [852, 394],
+  [836, 382],
+];
 function rider(c, x, y, s, k, t) {
+  const flying = k < 6,
+    step = sin(t * 6.7 + k),
+    hem = flying ? -7 + 1.6 * sin(4 * t + k) : 0;
   c.save();
   c.translate(x, y);
   c.scale(s, s);
-  c.fillStyle = k % 2 ? '#c5e8eb' : '#fff1c7';
-  c.beginPath();
-  c.moveTo(0, -15);
-  c.lineTo(-6, 0);
-  c.lineTo(10, -1);
-  c.fill();
-  dot(c, 1, -16, 2.7, '#342637', 1.2);
-  line(c, [1, -14, 7, -12, 10, -13], '#eee1b7', 2);
-  line(c, [0, -16, -7, -12, -15, -13 + sin(t * 5) * 2], '#252135', 1.3);
-  if (k < 6) {
-    line(c, [-93, 1, -9, 0, 22, 0], '#c5ffff65', 1.2);
-    line(c, [-11, 0, 22, 0], '#fffac4', 2);
-    mist(c, -23, 0, 52, '#7ffaff', 0.5, 0.05);
+  if (flying) {
+    const tail = c.createLinearGradient(-90, 0, 21, 0);
+    tail.addColorStop(0, '#8efcff00');
+    tail.addColorStop(1, '#aaffffda');
+    line(c, [-90, 1, 21, 0], tail, 1.75);
+    line(c, [-12, 0, 21, 0], '#fffac4', 1.55);
+    mist(c, -23, 0, 46, '#7ffaff', 0.45, 0.04);
+  } else {
+    dot(c, 0, 0, 6, '#301e3a64', 0.32);
+    c.translate(0, -abs(step) * 0.85);
+    line(c, [-1.6, step, 0, -6, 1.6, -step], '#493545', 1.7);
   }
+  c.fillStyle = k % 2 ? '#294865' : '#eae9d4';
+  c.strokeStyle = k % 2 ? '#dbb475' : '#72523d';
+  c.lineWidth = 0.7;
+  c.beginPath();
+  c.moveTo(-1, -14);
+  c.quadraticCurveTo(-5, -14, -6, -7);
+  c.lineTo(-3, -8);
+  c.quadraticCurveTo(-4, -4, -5 + hem, -1.6);
+  c.quadraticCurveTo(hem, -3, 5, -1.6);
+  c.lineTo(3, -9);
+  c.lineTo(6, -7);
+  c.quadraticCurveTo(6, -14, 2, -14);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  dot(c, 0, -16, 2.6, '#241c2d', 1.18);
+  dot(c, -0.5, -19, 1.36, '#2a2237');
+  line(c, [-0.7, -15, -2, -11, hem * 1.7 + step, -7], '#302638', 1.72);
+  line(c, [-3, -9, 3, -9], '#b45238', 1.16);
   c.restore();
 }
 function bird(c, x, y, r, t) {
@@ -137,52 +173,25 @@ function pathLight(c, x, y, u, v, q, color) {
   glow(c, x + (u - x) * z, y + (v - y) * z + 140 * z * (1 - z), 13, color, 0.9);
 }
 function world(c, S, t) {
-  const { prefs: p, hour, scene: id } = S,
-    night = hour === 4;
+  const { prefs: p, hour, scene: id } = S;
   if (id === 0) {
-    cloud(c, 349 + 100 * sin(t * 0.12) + S.x * 0.08, 261, 422, 0.5);
-    cloud(c, 1252 + 64 * cos(t * 0.14) + S.x * 0.05, 191, 384, 0.43);
-    water(c, 1125, 244, 32, 205, t, S.fx === 'vision2');
-    water(c, 1236, 256, 20, 189, t + 0.33, S.fx === 'vision2');
-    water(c, 1068, 122, 13, 96, t);
-    for (let j = 0; j < 59; j++) {
-      let x = 529 + 592 * rnd(j),
-        y = (x < 947 ? 400 : 485) + 75 * rnd(j + 343);
-      if (x > 714 && x < 926) continue;
-      c.globalAlpha = 0.25 + 0.22 * sin(t * 1.7 + j * 43);
-      dot(c, x + sin(t + j) * 4, y, 2 + rnd(j * 9) * 11, night ? '#ffcf86' : '#d4ffff', 0.11);
-    }
-    c.globalAlpha = 1;
-    for (let j = 0; j < 5; j++) {
-      let p = (0.14 + 0.052 * j + t / 87) % 1;
-      rider(c, 845 + 53 * sin(p * 6 - 2), 600 - 200 * p, 0.74 - 0.36 * p, 6 + j, t);
-    }
-    const r = (t + 9) % 59;
-    if (r < 28)
-      for (let j = 0; j < 4; j++)
-        rider(c, (r / 28) * 2180 - 141 - j * 54, 359 + 82 * sin(r * 0.23) + j * 14, 0.78 + j * 0.06, j, t);
-    const boat = (t % 53) / 53;
+    scenery(c, S, t);
     c.save();
-    c.translate(552 + 518 * boat, 446 + 98 * boat + 6 * sin(boat * 4));
-    if (boat < 0.299 || boat > 0.56) {
-      line(c, [-17, -4, -10, 0, 10, 0, 19, -4], '#572c13', 4);
-      line(c, [-9, -4, 10, -4], '#ce9049', 3);
-      rider(c, -4, -5, 0.47, 7, t);
-      line(c, [-6, -10, 15, 3], '#35251a', 1.5);
-      ripple(c, 0, 3, 22, 0.25);
+    for (let j = 0; j < 4; j++) {
+      const u = (0.18 + 0.24 * j + t / 77) % 1,
+        v = u * (bridge.length - 1);
+      const i = Math.floor(v),
+        [x, y] = bridge[i],
+        [a, b] = bridge[i + 1];
+      c.globalAlpha = min(1, u * 12, (1 - u) * 12);
+      rider(c, x + (a - x) * (v - i), y + (b - y) * (v - i), 0.71 - 0.34 * u, 6 + j, t);
     }
     c.restore();
-    for (let k = 0; k < 4; k++)
-      bird(c, 1603 - ((t * 21 + 344) % 1510) + k * 20, 154 + 23 * sin(t * 0.2) + k * k * 3, 7, t + 0.7 * k);
-    for (let j = 0; j < 12; j++)
-      glow(c, 842 + sin(j * 110) * j * 6, 124 + j * 20, 9, '#ffc875', 0.28 + 0.16 * cos(t * 3 + j));
-    flame(c, 194, 631, t, '#fa8228', 0.82);
-  }
-  if (id === 0 && !p.light) {
-    for (let j = 0; j < 6; j++) {
-      const a = 1550 + sin(t * 0.14 + j * 2) * 25 + j * 21;
-      ellipse(c, a + S.x * 0.025, 775 + j * 19, 8, 3.1, -0.65 + 0.17 * sin(t * 2 + j), '#ffcfdaec');
-    }
+    const r = (t + 1) % 59;
+    if (r < 28 && S.climate !== 5)
+      for (let j = 0; j < 3; j++)
+        rider(c, (r / 28) * 2180 - 141 - j * 54, 321 + 82 * sin(r * 0.23) + j * 14, 0.73 + j * 0.07, j, t);
+    flame(c, 208, 648, t, '#fa8228', 0.55);
   }
   if (id === 1) {
     cloud(c, 695 + 63 * sin(t * 0.11), 438, 461, 0.71);
@@ -200,6 +209,14 @@ function world(c, S, t) {
     let col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
     c.fillStyle = col;
     c.globalAlpha = hour === 4 ? (id === 16 || !id ? 0.07 : 0.39) : [0, 0.09, 0.02, 0.16][hour];
+    if (id === 0) {
+      // Preserve contrast in the panorama. Limit the dawn/dusk wash to the horizon.
+      const sky = c.createLinearGradient(0, 0, 0, 640);
+      sky.addColorStop(0, col);
+      sky.addColorStop(1, col + '00');
+      c.fillStyle = sky;
+      c.globalAlpha *= hour === 1 ? 1.6 : 0.63;
+    }
     c.fillRect(0, 0, 1672, 941);
     c.globalAlpha = 1;
   }
@@ -512,7 +529,7 @@ function animal(c, S, t) {
 }
 function climate(c, S, t) {
   const { prefs: p, scene: id } = S;
-  const cl = p.climate;
+  const cl = S.climate;
   if ([5, 13, 18].includes(id)) return;
   c.save();
   if (id === 16 || id === 1 || id === 9 || id === 4) {
@@ -528,33 +545,21 @@ function climate(c, S, t) {
     else c.rect(543, 0, 1129, 724);
     c.clip();
   }
-  if (p.season) {
+  if (p.season && id) {
     c.fillStyle = ['', '#ff8ab40e', '#29bca40c', '#f0822c20', '#b3e5ff29'][p.season];
     c.fillRect(0, 0, 1672, 941);
   }
-  if (cl === 1 || cl === 5) {
-    c.fillStyle = cl === 5 ? '#07182870' : '#061a343c';
+  if (id && (cl === 1 || cl === 5)) {
+    c.fillStyle = cl === 5 ? '#07182852' : '#061a3429';
     c.fillRect(0, 0, 1672, 941);
-    if (!p.quiet && !S.calm && cl === 5 && t % 11 < 0.37) thunder(c, 686, 0, 413, t);
   }
-  if (cl === 2 || cl === 5 || cl === 0)
-    for (let k = 0; k < (cl ? 9 : 3); k++)
-      cloud(c, ((273 * k) % 1650) + 140 * sin(0.16 * t + k), 276 + k * 55, 1033, cl ? 0.53 : 0.12);
-  const n = p.light ? 49 : cl === 1 || cl === 5 ? 315 : cl === 0 ? 25 : 129;
-  for (let j = 0; j < n; j++) {
-    const speed = 0.4 + 0.6 * rnd(j + 19),
-      rain = cl === 1 || cl === 5;
-    const y = ((rnd(j + 6) + t * (rain ? 0.94 : cl === 3 ? 0.076 : 0.036) * speed) % 1) * 963;
-    const x =
-      ((1720 * rnd(j) + sin(j + t * 0.71) * 23 + (rain ? -y * 0.207 : t * (8 + 12 * rnd(j))) + 1870) % 1760) -
-      32;
-    if (rain) line(c, [x, y, x - 4 * speed, y + 20 * speed], '#daf0ff60', 1.2 * speed);
-    else if (cl === 3 || (!cl && p.season === 4)) dot(c, x, y, 3.4 * speed, '#f9ffffce');
-    else if (cl === 4 || (!cl && [1, 3].includes(p.season)))
-      ellipse(c, x, y, 6 * speed, 3.4 * speed, t + j, p.season === 3 ? '#ffad63df' : '#ffc9dedc');
-    else if (S.hour === 4 || cl === 0)
-      glow(c, x, 385 + y * 0.5, 7 * speed, '#ffea80', 0.45 + 0.32 * sin(t * 3 + j));
-  }
+  if (S.front && !S.calm && !p.light && t - S.front.at < 2) {
+    const progress = clamp((t - S.front.at) / 2, 0, 1);
+    c.globalAlpha = 1 - progress;
+    atmosphere(c, S, t, S.front.from, cloud);
+    c.globalAlpha = progress;
+  } else S.front = null;
+  atmosphere(c, S, t, cl, cloud);
   c.restore();
 }
 function features(c, S, t) {
@@ -804,7 +809,6 @@ export function render(canvas, S, t) {
   const time = S.calm ? 1 : t;
   world(c, S, time);
   animal(c, S, time);
-  if (S.scene === 0) cloud(c, 486 + sin(time * 0.11) * 118 + S.x * 0.15, 559, 595, 0.2);
   features(c, S, time);
   climate(c, S, time);
   if (S.hover && !S.hidden) mist(c, S.hover[0], S.hover[1], 84, '#ffd16b', 0.26, 0.8);

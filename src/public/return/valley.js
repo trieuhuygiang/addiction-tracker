@@ -14,13 +14,14 @@ import {
   omens,
   forms,
   weather,
+  currentSky,
   seasons,
   lampTitles,
   lights,
-} from './places.js';
-import { render } from './winds.js?v=9.0.2';
+} from './places.js?v=9.0.3';
+import { render } from './winds.js?v=9.0.3';
 import { spirit } from './spirit.js?v=9.0.2';
-import { createSound } from './sound.js';
+import { createSound } from './sound.js?v=9.0.3';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -33,6 +34,7 @@ const screen = $('valley'),
   panel = $('body');
 const audio = createSound(),
   clock = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: D.zone });
+const sectMonth = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: D.zone });
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const escape = (x) =>
   String(x ?? '').replace(
@@ -159,25 +161,45 @@ function updateGuardianMarker() {
 }
 function prefs() {
   const p = (S.prefs = { ...defaults, ...data.prefs });
-  S.hour = p.hour || formatTime();
   S.calm = !D.motion || reduced.matches || p.reduce;
-  if (!p.season) p.season = [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][new Date().getMonth()];
+  if (!p.season) p.season = [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][Number(sectMonth.format(new Date())) - 1];
+  const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now());
+  if (started && S.scene === 0 && S.climate !== sky.climate && !S.calm && !p.light)
+    S.front = { from: S.climate, at: now };
+  S.hour = sky.hour;
+  S.climate = sky.climate;
   S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
   S.form = p.guard === -1 ? (data.shared.form ?? 1) : p.form;
   updateGuardianMarker();
   audio.day(S.hour - 1);
-  audio.prefs({ ...p, door: S.scene === 16 && p.door, near: [0, 6, 9, 13, 16, 19].includes(S.scene) });
-  $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[p.climate]);
-  if (started && !flight && !tour && $('land').getAttribute('src') !== sceneArt(S.scene, S.hour === 4))
+  audio.prefs({
+    ...p,
+    climate: S.climate,
+    door: S.scene === 16 && p.door,
+    near: [0, 6, 9, 13, 16, 19].includes(S.scene),
+  });
+  $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[S.climate]);
+  if (started && !flight && !tour && $('land').getAttribute('src') !== sceneArt(S.scene, S.hour, S.climate))
     changeArt();
 }
 async function changeArt() {
-  const url = sceneArt(S.scene, S.hour === 4),
+  const url = sceneArt(S.scene, S.hour, S.climate),
     img = new Image();
   img.src = url;
   try {
     await img.decode();
-    if (url === sceneArt(S.scene, S.hour === 4)) $('land').src = url;
+    if (url !== sceneArt(S.scene, S.hour, S.climate) || url === $('land').getAttribute('src')) return;
+    if (!S.calm && !S.prefs.light && !S.scene) {
+      const old = $('land').cloneNode(false);
+      old.removeAttribute('id');
+      old.alt = '';
+      old.className = 'previousSky';
+      paint.querySelector('.previousSky')?.remove();
+      paint.append(old);
+      const blend = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1900, easing: 'ease-in-out' });
+      blend.onfinish = () => old.remove();
+    }
+    $('land').src = url;
   } catch {
     say(tr('Chưa tải được tranh|Cannot load artwork'));
   }
@@ -207,7 +229,9 @@ async function refresh() {
       return;
     }
     if (!pending && !failure && !sheet.open) consume(v);
-  } catch {}
+  } catch {
+    if (started && !tour && !flight) prefs();
+  }
 }
 let writes = Promise.resolve();
 function save(changes, shared = false, notify = true) {
@@ -260,7 +284,15 @@ async function retry(discard) {
     say(tr('Cần kết nối lại.|Please reconnect.'));
   }
 }
-setInterval(refresh, 6500);
+setInterval(() => {
+  // An open panel may defer account sync. The weather follows the clock independently.
+  if (started && !document.hidden && !tour && !flight) {
+    const p = S.prefs;
+    const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now());
+    if (sky.hour !== S.hour || sky.climate !== S.climate) prefs();
+  }
+  refresh();
+}, 6500);
 window.addEventListener('online', refresh);
 document.addEventListener('visibilitychange', () => {
   last = 0;
@@ -311,7 +343,11 @@ function resize() {
     build();
     changeArt();
   }
-  const dpr = Math.min(window.devicePixelRatio || 1, S.prefs.light ? 1 : 1.6, 1920 / innerWidth);
+  const dpr = Math.min(
+    window.devicePixelRatio || 1,
+    S.prefs.light ? 1 : 2,
+    Math.sqrt((S.prefs.light ? 1300000 : 3700000) / (innerWidth * innerHeight)),
+  );
   canvas.width = innerWidth * dpr;
   canvas.height = innerHeight * dpr;
   // Reserve the logo row at the default view. The guardian still pans with the map.
@@ -432,7 +468,7 @@ async function go(id, opts = {}) {
   const seq = ++token,
     old = snapshot(),
     same = id === S.scene && started,
-    url = sceneArt(id, S.hour === 4);
+    url = sceneArt(id, S.hour, S.climate);
   const loading = setTimeout(() => {
     if (seq === token) $('loading').hidden = false;
   }, 370);
@@ -462,6 +498,8 @@ async function go(id, opts = {}) {
   }
   flight = null;
   S.scene = id;
+  S.front = null;
+  paint.querySelector('.previousSky')?.remove();
   shape();
   S.fx = '';
   started = true;
@@ -822,11 +860,22 @@ function sky() {
       picker('season', 'Mùa|Season', seasons, p.season) +
       '<p>' +
       tr(
-        'Chỉ áp dụng trong Tông Môn. Giờ tu luyện giữ nguyên.|Only affects the sect. Your counter stays unchanged.',
+        'Tự động đổi thời tiết mỗi 3 phút theo mùa và buổi trong ngày. Bạn cũng có thể chọn riêng một cảnh.|The seasonal cycle changes every 3 minutes with the season and time of day. Choose a single scene to keep it.',
       ) +
       '</p>' +
-      button('saveSky', title('save'), 'class="gold"'),
+      '<small id="skyNote"></small>' +
+      choices([button('saveSky', title('save'), 'class="gold"')]),
   );
+  const describe = () => {
+    const cl = +$('climate').value;
+    $('skyNote').textContent = [8, 9, 11].includes(cl)
+      ? tr('Cảnh này dùng bầu trời đêm.|This scene uses the night sky.')
+      : [6, 10].includes(cl)
+        ? tr('Cảnh này dùng ánh sáng ban ngày.|This scene uses daylight.')
+        : '';
+  };
+  $('climate').onchange = describe;
+  describe();
 }
 const switches = {
   nature: 'Thiên nhiên|Nature',
@@ -843,33 +892,11 @@ function settings() {
     title('settings'),
     choices([
       link('/dashboard', title('dashboard')),
+      button('gallery'),
       button('sky'),
       button('quiet'),
       ...(document.fullscreenEnabled ? [button('full', tr('Toàn màn hình|Full screen'))] : []),
     ]) +
-      '<h3>' +
-      tr('Khi trở về|On arrival') +
-      '</h3>' +
-      choices([
-        button('entryMap', tr('Sơn môn|Main map')),
-        button('entryScene', title('place')),
-        button('gallery'),
-      ]) +
-      '<small>' +
-      tr('Cảnh đã lưu|Saved view') +
-      ' · ' +
-      escape(
-        data.prefs.mode === 'place'
-          ? data.prefs.place === 18
-            ? E[2].title
-            : data.prefs.place === 19
-              ? E[16].title
-              : E[data.prefs.place]?.place
-          : data.prefs.mode === 'gallery' || (data.home && !data.prefs.mode)
-            ? E[data.home].title
-            : title('wide'),
-      ) +
-      '</small>' +
       '<h3>' +
       tr('Âm thanh và hiệu ứng|Sound and motion') +
       '</h3>' +
@@ -900,7 +927,7 @@ function decorate() {
       picker('companion', 'Linh thú|Companion', [tr('Không chọn|None'), ...allBeasts], p.companion, -1) +
       toggle('screened', 'Buông rèm|Curtain down', p.door) +
       choices([button('saveRoom', title('save'), 'class="gold"'), button('sky'), button('settings')]) +
-      (S.scene === 16 ? button('entryScene', title('place')) : button('home')),
+      (S.scene === 16 ? '' : button('home')),
   );
 }
 function summon(shared = false, keep = false) {
@@ -1338,18 +1365,6 @@ async function command(k) {
       close();
       return save(changes);
     }
-    case 'entryMap':
-      close();
-      return save({ mode: 'map', zoom: 100, focus: 500, vertical: 423, place: 1 });
-    case 'entryScene':
-      close();
-      return save({
-        mode: S.scene ? 'place' : 'map',
-        place: S.scene || 1,
-        focus: Math.round((1000 * S.cx) / 1672),
-        vertical: Math.round((1000 * S.cy) / 941),
-        zoom: Math.round(S.zoom * 100),
-      });
     case 'full':
       return document.fullscreenElement
         ? document.exitFullscreen()
@@ -1465,7 +1480,7 @@ async function command(k) {
       say(tr('Trà vừa chín. Mưa cũng vừa sang.|Tea is ready. Rain touches the eaves.'));
       break;
     case 'rain':
-      return save({ climate: p.climate === 1 ? 0 : 1 });
+      return save({ climate: S.climate === 1 ? 0 : 1 });
     case 'rest':
       return rest();
     case 'minute':
@@ -1625,16 +1640,11 @@ async function start() {
   prefs();
   resize();
   requestAnimationFrame(tick);
-  const place = !D.map && D.mode === 'place' ? D.prefs.place : 0;
-  const resume = (place || (!D.map && D.prefs.zoom && D.prefs.place === 1)) && {
-    cx: (1672 * (D.prefs.focus ?? 500)) / 1000,
-    cy: (941 * (D.prefs.vertical ?? 500)) / 1000,
-    z: (D.prefs.zoom ?? 100) / 100,
-  };
-  if (!D.map && !D.prefs.seen && !S.calm && !place && D.prefs.mode === undefined) {
-    save({ seen: true }, false, false);
-    intro();
-  } else await go(place || 0, { quick: true, view: resume || null });
+  await go(0, { quick: true });
   wake();
 }
+// Restoring a frozen page would otherwise revive the last visit, including tours and dialogs.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
 start();

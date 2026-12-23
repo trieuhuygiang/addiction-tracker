@@ -18,8 +18,8 @@ import {
   lampTitles,
   lights,
 } from './places.js';
-import { render } from './winds.js?v=9.0.1';
-import { spirit } from './spirit.js?v=9.0.1';
+import { render } from './winds.js?v=9.0.2';
+import { spirit } from './spirit.js?v=9.0.2';
 import { createSound } from './sound.js';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
@@ -428,6 +428,7 @@ async function go(id, opts = {}) {
   S.u = 0;
   demo = null;
   S.animal = null;
+  S.actor = null;
   const seq = ++token,
     old = snapshot(),
     same = id === S.scene && started,
@@ -936,8 +937,42 @@ function summon(shared = false, keep = false) {
       (S.species < 0 ? tr('Đã ẩn|Hidden') : allBeasts[S.species] + ' · ' + tr(forms[S.form])) +
       '</small></p>',
   );
-  const c = $('animal').getContext('2d');
+  const portrait = $('animal');
+  const c = portrait.getContext('2d');
+  let since = now,
+    greeted = -10,
+    lastTick = now,
+    pointer = null;
+  const gaze = { horizontal: 0, vertical: 0, interest: 0 };
+  const greet = () => {
+    greeted = now;
+    audio.cry(selected);
+  };
+  portrait.tabIndex = 0;
+  portrait.setAttribute('role', 'button');
+  portrait.setAttribute('aria-label', title('pet'));
+  portrait.style.cursor = 'pointer';
+  portrait.addEventListener('click', greet);
+  portrait.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) greet();
+    }
+  });
+  portrait.addEventListener('pointermove', (e) => {
+    const b = portrait.getBoundingClientRect();
+    pointer = {
+      x: (2 * (e.clientX - b.left)) / b.width - 1,
+      y: (2 * (e.clientY - b.top)) / b.height - 1,
+      at: now,
+    };
+  });
+  portrait.addEventListener('pointerleave', () => {
+    pointer = null;
+  });
   function select() {
+    since = now;
+    greeted = -10;
     selected = +$('species').value;
     form = +$('form').value;
     $('lore').textContent = E[19 + selected].verse;
@@ -946,7 +981,28 @@ function summon(shared = false, keep = false) {
   select();
   preview = (t) => {
     c.clearRect(0, 0, 580, 346);
-    spirit(c, selected, form, 290, 172, [200, 252, 303][form], t, 0, 1, null, S.prefs.light);
+    const progress = (now - greeted) / 2;
+    const weight = pointer ? clamp(3 - now + pointer.at, 0, 1) : 0;
+    const k = 1 - Math.exp(-6 * (now - lastTick));
+    lastTick = now;
+    gaze.interest += (weight - gaze.interest) * k;
+    gaze.horizontal += ((pointer?.x || 0) * weight - gaze.horizontal) * k;
+    gaze.vertical += ((pointer?.y || 0) * weight - gaze.vertical) * k;
+    gaze.greet = progress < 1 ? progress : -1;
+    const reaction = S.calm || progress >= 1 ? 0 : Math.sin(Math.PI * progress);
+    spirit(
+      c,
+      selected,
+      form,
+      290,
+      172,
+      [200, 252, 286][form],
+      S.calm ? 0 : t - since,
+      reaction,
+      1,
+      S.calm ? null : gaze,
+      S.prefs.light,
+    );
   };
 }
 function readSelec(...keys) {

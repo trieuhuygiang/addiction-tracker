@@ -1,0 +1,61 @@
+Kiểm tra Tông Môn 9.0.2
+
+Progressive network · 36 appearances: {'early': 0, 'uploads': 36, 'frames': 432, 'checked': 432, 'minLit': 14588, 'maxBlack': 69}
+
+Các tình huống mô phỏng
+reject color OK {'attempts': 2, 'draws': 2, 'decode': 2}
+black color OK {'attempts': 2, 'draws': 3, 'decode': 2}
+no-webgl color OK {'attempts': 0, 'draws': 0, 'decode': 2}
+low-power color OK {'attempts': 0, 'draws': 0, 'decode': 2}
+decode color OK {'attempts': 2, 'draws': 4, 'decode': 3}
+reload color OK {'attempts': 2, 'draws': 4, 'decode': 2}
+
+Bản vá trên mã nguồn 9.0.1
+Scene Linh Thú Sơn
+Scene + preview both colored True
+Preview greeting OK
+36 quick changes + saved phoenix OK 325
+Portrait 390x844, landscape 1366x768 OK 0
+
+Kiểm tra vị trí 184.320 mẫu trong 2 cảnh ở 8 kích thước, đạt.
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> addiction-tracker@9.0.2 test
+> node --test
+
+✔ 29 cảnh giới và ngày nhuận (1.87889ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (13.230806ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (120.861644ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (3.135149ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (15.608128ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.492396ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (383.01157ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1279.622661ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (49.389278ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (3.627772ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (1629.738433ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (338.252013ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (42.452615ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (593.807166ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (1186.342293ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (19.909792ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (11.522146ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, tách cảnh mở đầu theo tài khoản (607.339507ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (840.167727ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (331.795767ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (990.410699ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (18018.541745ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (40.829983ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (0.662242ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (5756.49643ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18597.094164

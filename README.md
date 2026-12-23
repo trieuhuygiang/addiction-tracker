@@ -1,14 +1,16 @@
-# Lưu Tinh Thánh Tông v9.0.1
+# Lưu Tinh Thánh Tông v9.0.2
 
-Đã bỏ tiêu đề phụ ở bản đồ toàn cảnh trong cả hai ngôn ngữ. Thần thú và mây dưới chân được hạ xuống để chừa chỗ cho logo và tên tông môn. Tên địa điểm vẫn hiện khi vào từng cảnh. Bản cập nhật này không đổi cấu trúc dữ liệu.
+## Thần thú hộ sơn
 
-Đưa chuột tới gần thần thú để nó chú ý và nghiêng đầu. Chạm vào thần thú để chào. Chạm vào dấu sáng giữa **Linh Thú Sơn** hoặc chọn địa điểm này trong **Sơn đồ** để xem cận cảnh và chọn hình thái. Mỗi loài có nhịp thở, dáng nghỉ và cử động riêng. Ấu thú cử động nhanh hơn hình thái Thái Cổ.
+Đã sửa lỗi thần thú biến thành mảng đen ở Linh Thú Sơn, khung xem trước, bản đồ và Động Phủ. Trang chờ tải và giải mã ảnh trước khi đưa vào WebGL. Nếu ảnh không tải được, trang tự thử lại tối đa hai lần. Nếu WebGL vẽ sai, hình đó sẽ dùng Canvas 2D với chuyển động đơn giản hơn.
+
+Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm vào hình trong bảng Triệu hồi. Ấu thú nhanh nhẹn hơn hình thái Thái Cổ. Bạch Hổ và hồ ly lấy đà, bật nhảy rồi tiếp đất. Chim đổi độ cao khi vỗ cánh hoặc lượn. Côn Bằng bơi giữa tầng mây. Tại Linh Thú Sơn, các loài có nhiều chỗ di chuyển hơn trên bản đồ.
 
 Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 12 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
 
-## Cập nhật nhanh từ v9.0.0
+## Cập nhật nhanh từ v9.0.0 hoặc v9.0.1
 
-Nếu đang dùng v9.0.0, giải nén **Cap-nhat-Tong-Mon-v9.0.1.zip** vào thư mục có package.json, cho phép ghi đè. Gói cập nhật thay năm tệp giao diện trong src và thêm tệp rig.js. Khởi động lại tiến trình website rồi tải lại trang. Không cần chạy npm install hoặc chuyển dữ liệu. Nếu đã chỉnh mã giao diện riêng, sao lưu các tệp đã sửa trước khi ghi đè.
+Nếu website đang dùng một trong hai bản trên, chỉ cần giải nén **Cap-nhat-Tong-Mon-v9.0.2.zip** vào thư mục có package.json và cho phép ghi đè. Gói này có bảy tệp giao diện trong src. Sao lưu tệp đã tự chỉnh trước khi cập nhật. Hãy khởi động lại tiến trình website đang chạy rồi nhấn Ctrl + F5 để tải trang mới. Trên điện thoại, đóng thẻ cũ rồi mở lại. Không cần chạy lại npm run setup hay chuyển dữ liệu.
 
 Trong **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, gọi 12 thần thú ở ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
 

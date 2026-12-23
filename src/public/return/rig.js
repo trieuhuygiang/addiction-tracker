@@ -1,3 +1,4 @@
+import { behavior } from './life.js?v=9.0.2';
 // Rig landmarks are in the local coordinates of each painting. The young animals
 // have shorter necks, a proportionally much larger head and, often, two visible eyes.
 // Per form: eye u, v, half-width, optional far eye u,v. Per species: shoulder,
@@ -158,13 +159,12 @@ const anatomy = [
     2.68,
   ],
 ];
-const { sin, cos, PI, min, max, exp, hypot } = Math;
+const { sin, cos, min, max, hypot } = Math;
 const ease = (a, b, x) => {
   const r = max(0, min(1, (x - a) / (b - a)));
   return r * r * (3 - 2 * r);
 };
-const pulse = (x, w) => exp((-x * x) / (w * w));
-export function pose(i, f, t, react, focus) {
+export function pose(i, f, t, react, focus, life = behavior(i, f, t, react, focus)) {
   const [kind, eyes, neck, hip, respiration, wave, wing, hz] = anatomy[i];
   const young = f === 0,
     fish = kind === 'whale',
@@ -173,13 +173,16 @@ export function pose(i, f, t, react, focus) {
     heavy = kind === 'shell';
   const age = [1.18, 1, 0.88][f],
     clock = t * age + i * 0.76;
-  const pace = clock * respiration + 0.15 * sin(0.78 * clock),
-    breath = sin(pace) + 0.16 * sin(2 * pace - 0.55);
-  const sway = clock * wave + 0.28 * sin(clock * 0.8);
+  const { ready, listen, relax, curious, crouch, greet, affection, nuzzle, pass, leap, impact } = life;
+  const pace = clock * respiration + 0.19 * sin(0.78 * clock) + 0.34 * life.waver,
+    breath = sin(pace) + 0.16 * sin(2 * pace - 0.55) + 0.52 * impact + 0.24 * curious;
+  const sway = clock * wave + 0.34 * sin(clock * 0.8) + life.fan * 1.45 + (fish ? pass : 0);
   // A burst of strokes is followed by a quiet glide. The wrist trails the shoulder.
   const group = sin(0.96 * clock + 0.21 * sin(clock * 0.66));
-  const flapping = fish ? 1 : min(1, 0.13 + 0.87 * ease(-0.72, -0.04, group) + react * 0.77);
-  const beat = clock * (hz || 1) + 0.32 * sin(clock * 1.6) + react * 0.9;
+  const flapping = fish
+    ? 1
+    : min(1, 0.1 + 0.78 * ease(-0.72, -0.04, group) + greet * 0.63 + ready * 0.42 + pass * 0.66);
+  const beat = clock * (hz || 1) + 0.32 * sin(clock * 1.6) + react * 0.9 + 0.51 * pass;
   const stroke = (delay) =>
     flapping * (sin(beat - delay) + 0.16 * sin(2 * (beat - delay) - 0.56)) +
     (1 - flapping) * 0.21 * sin(clock * 1.23);
@@ -187,35 +190,36 @@ export function pose(i, f, t, react, focus) {
     wrist = stroke(0.53);
   const look = focus?.interest || 0,
     attention = look + (1 - look) * react;
-  const glance = (clock + 1.3) % 10.6;
-  const alert = pulse(glance - 2.3, 0.62) + 0.64 * pulse(glance - 7.2, 1.02);
-  const twitch =
-    pulse(glance - 1.66, 0.18) - 0.57 * pulse(glance - 1.94, 0.14) + 0.6 * pulse(glance - 7, 0.16);
-  const blTime = (clock + 0.75) % 9.7;
-  const blink = max(
-    pulse(blTime - 1.28, 0.072),
-    pulse(blTime - 5.56, 0.084),
-    0.92 * pulse(blTime - 5.89, 0.061),
-    0.77 * react * react,
-  );
+  const alert = 0.85 * ready + listen + 0.45 * look;
+  const twitch = 0.85 * listen * sin(15 * clock) + 0.42 * curious + 0.56 * ready + 0.8 * nuzzle;
+  const blink = max(life.blink, 0.53 * relax, 0.83 * affection, 0.59 * impact);
   const dy = focus?.vertical || 0,
     dx = focus?.horizontal || 0;
   const nod =
-    (heavy ? 0.52 : 1) *
+    (heavy ? 0.78 : 1) *
     (0.039 * sin(pace - 0.54) +
       0.036 * sin(0.83 * clock) +
-      0.103 * alert +
-      0.12 * attention -
-      0.21 * dy +
-      0.125 * react * sin(6.3 * react - 0.65));
-  const turn = (heavy ? 0.56 : 1) * (0.11 * sin(clock * 0.91) + 0.26 * alert + 0.36 * dx);
+      0.15 * alert +
+      0.12 * leap -
+      0.08 * impact -
+      0.12 * crouch -
+      0.18 * relax -
+      (flying ? 0.11 : 0.22) * curious +
+      0.07 * attention -
+      0.22 * dy +
+      0.15 * greet -
+      0.18 * affection +
+      0.08 * nuzzle);
+  const turn = (heavy ? 0.71 : 1) * (0.12 * sin(clock * 0.91) + 0.29 * alert + 0.4 * dx + 0.12 * curious);
   const lean =
     0.007 * breath +
     (flying ? 0.019 * stroke(0.64) : fish ? 0.034 * cos(sway) : 0.011 * sin(sway * 0.56)) +
-    react * (heavy ? 0.035 : 0.066);
+    react * (heavy ? 0.021 : 0.046) +
+    life.bank * 0.59;
   const bob =
     (flying ? 0.026 * stroke(1.15) : fish ? 0.026 * sin(sway - 0.9) : heavy ? 0 : 0.007 * sin(pace - 0.5)) -
-    0.036 * react;
+    0.017 * react +
+    0.009 * relax;
   let [nx, ny] = neck;
   let [hx, hy] = hip;
   if (young) {
@@ -229,6 +233,7 @@ export function pose(i, f, t, react, focus) {
     wy = (wing?.[1] || 0) + (young ? (i === 7 ? 0.118 : 0.076) : 0);
   return {
     kind,
+    life,
     f,
     i,
     eye: eyes[f],
@@ -320,9 +325,45 @@ function joints(p, w, h) {
   const serpent = kind === 'long',
     hound = kind === 'hound',
     cat = kind === 'tiger';
-  const b = heavy ? 0.005 : 0.016;
-  const rib = hinge(root, nx * w, 0.72 * h, 0, 0, 0, 1 + b * 0.53 * breath, 1 + b * breath, -0.004 * breath);
-  const head = hinge(rib, nx * w, ny * h, nod, 0, turn, 1, 1, -0.007 * attention);
+  const {
+    ground,
+    leap,
+    crouch,
+    pass,
+    impact,
+    relax,
+    ready,
+    nuzzle,
+    greet,
+    step,
+    fan,
+    curious,
+    turn: bank,
+  } = p.life;
+  const b = heavy ? 0.009 : 0.023;
+  const bend = crouch + 0.66 * impact + 0.46 * nuzzle;
+  const rib = hinge(
+    root,
+    nx * w,
+    0.72 * h,
+    -0.063 * bend,
+    0,
+    0,
+    1 + b * 0.53 * breath,
+    1 + b * breath - 0.048 * bend,
+    -0.007 * breath + 0.028 * bend,
+  );
+  const head = hinge(
+    rib,
+    nx * w,
+    ny * h,
+    nod,
+    0.11 * curious,
+    turn,
+    1,
+    1,
+    -0.011 * attention + 0.013 * relax - 0.017 * ready,
+  );
   const ear = hinge(
     head,
     (p.eye[0] + 0.029) * w,
@@ -331,12 +372,18 @@ function joints(p, w, h) {
     0,
     twitch * 0.24,
   );
-  const spine = serpent ? 0.042 * sin(sway - 0.38) : fish ? 0.019 * sin(sway) : 0;
+  const spine = serpent
+    ? 0.059 * sin(sway - 0.38)
+    : fish
+      ? 0.033 * sin(sway)
+      : ground
+        ? 0.024 * bend - 0.022 * leap
+        : 0;
   const waist = hinge(
     root,
     0.44 * w,
     0.57 * h,
-    serpent ? 0.094 * cos(sway) : 0,
+    serpent ? 0.119 * cos(sway) : fish ? 0.067 * cos(sway) : -0.035 * bend,
     0,
     0.09 * sin(sway * 0.73),
     1,
@@ -344,13 +391,13 @@ function joints(p, w, h) {
     spine,
   );
   const swing = cat ? 0.265 : heavy ? 0.087 : fish ? 0.193 : serpent ? 0.234 : fox ? 0.11 : 0.144;
-  const a = swing * (1 + 0.58 * react + 0.25 * attention);
+  const a = swing * (1 + 0.34 * react + 0.45 * pass + 0.32 * attention - 0.33 * relax);
   const tail = hinge(waist, hx * w, hy * h, a * sin(sway - 0.42), 0.12 * cos(sway), 0.24 * sin(sway - 0.7));
   const tip = hinge(
     tail,
     (hx + (1 - hx) * 0.49) * w,
     hy * h,
-    a * 1.08 * sin(sway - 1.36),
+    a * 1.14 * sin(sway - 1.36) - (fox ? 0.18 : 0.11) * fan,
     0.19 * sin(sway - 0.76),
     0.26 * cos(sway),
   );
@@ -358,15 +405,38 @@ function joints(p, w, h) {
     tail,
     (hx + 0.05) * w,
     hy * h,
-    (fox ? 0.17 : 0.074) * sin(sway - 1.66),
+    (fox ? 0.18 : 0.074) * sin(sway - 1.66) + (fox ? 0.187 : 0.069) * fan,
     0.24 * sin(sway - 0.85),
     0.15 * cos(sway),
   );
-  const stride = heavy
-    ? 0
-    : (cat ? 0.117 : 0.076) * sin(clock * (cat ? 2.8 : 1.86)) + (p.f === 0 ? 0.19 : 0.128) * react;
-  const paw = hinge(rib, (nx + 0.026) * w, 0.622 * h, stride, 0.27 * sin(sway - 0.68), 0.12 * sin(sway));
-  const rear = hinge(waist, hx * w, 0.622 * h, -0.71 * stride, 0.24 * cos(sway), -0.14 * sin(sway));
+  // Push off with the hind legs, reach with the forelegs and fold the wrists on contact.
+  const walk = heavy ? 0.12 * pass * step : 0.043 * sin(clock * 1.63);
+  const reach = ground ? (cat ? 0.29 : 0.22) * leap + 0.11 * bank - 0.13 * bend + 0.19 * greet : 0;
+  const stride = walk + reach;
+  const paw = hinge(rib, (nx + 0.026) * w, 0.622 * h, stride, 0.18 * sin(sway - 0.68), 0.1 * sin(sway));
+  const rear = hinge(
+    waist,
+    hx * w,
+    0.622 * h,
+    -0.8 * walk - 0.63 * reach + 0.13 * leap * step,
+    0.14 * cos(sway),
+    -0.12 * sin(sway),
+  );
+  const wristFront = hinge(
+    paw,
+    (nx - 0.095) * w,
+    0.785 * h,
+    -0.11 * bend + 0.073 * leap - 0.178 * ready - 0.12 * greet,
+    0.19 * step,
+  );
+  const hock = hinge(rear, (hx + 0.123) * w, 0.778 * h, 0.23 * bend - 0.117 * leap + 0.11 * step * pass);
+  const farPaw = hinge(
+    rib,
+    (nx - 0.073) * w,
+    0.62 * h,
+    -walk + 0.42 * reach - 0.167 * step * pass,
+    0.16 * bank,
+  );
   // A real downstroke rotates the humerus into depth, then the carpus folds.
   const wing = hinge(
     rib,
@@ -384,7 +454,7 @@ function joints(p, w, h) {
     fish ? 0.26 * sin(sway - 0.72) : -0.09 - 0.119 * wrist,
     0.093 * wrist,
   );
-  return [root, rib, head, ear, waist, tail, tip, plume, paw, rear, wing, pinion];
+  return [root, rib, head, ear, waist, tail, tip, plume, paw, rear, wing, pinion, wristFront, hock, farPaw];
 }
 const resolution = 38,
   count = (resolution + 1) ** 2;
@@ -400,18 +470,25 @@ function skinFor(p) {
     for (let i = 0; i <= resolution; i++) {
       const u = i / resolution,
         v = j / resolution;
-      const weight = new Float32Array(12);
+      const weight = new Float32Array(15);
       weight[0] = 1;
       function bind(index, amount) {
         if (amount <= 0) return;
-        for (let k = 0; k < 12; k++) weight[k] *= 1 - amount;
+        for (let k = 0; k < weight.length; k++) weight[k] *= 1 - amount;
         weight[index] += amount;
       }
       bind(1, ease(0.67, 0.32, u) * ease(0.9, 0.59, v));
       bind(4, ease(0.28, 0.61, u) * (heavy ? 0.16 : 1));
-      if (!fish && !heavy) {
-        bind(8, ease(0.61, 0.834, v) * ease(0.52, 0.348, u));
-        bind(9, ease(0.62, 0.86, v) * ease(0.42, 0.573, u) * ease(0.843, 0.67, u));
+      if (!fish) {
+        const fore = ease(heavy ? 0.72 : 0.59, 0.81, v) * ease(0.52, 0.348, u);
+        const rear = ease(heavy ? 0.74 : 0.61, 0.83, v) * ease(0.42, 0.573, u) * ease(0.927, 0.761, u);
+        bind(8, fore);
+        bind(9, rear);
+        if (p.life.ground || heavy) {
+          bind(12, fore * ease(0.729, 0.88, v));
+          bind(13, rear * ease(0.73, 0.912, v));
+          bind(14, fore * ease(nx - 0.065, nx - 0.214, u) * ease(0.907, 0.73, v));
+        }
       }
       const plumes = fox || kind === 'qilin' || kind === 'deer' || kind === 'hound' || feline;
       const mask = plumes ? ease(0.86, 0.51, v) + ease(hx + 0.115, hx + 0.26, u) * ease(0.51, 0.86, v) : 1;
@@ -438,7 +515,7 @@ function skinFor(p) {
         bind(11, cover * ease(0.16, 0.45, hypot(u - wx, v - wy)));
       }
       const ids = [];
-      for (let k = 0; k < 12; k++) if (weight[k] > 0.0001) ids.push(k, weight[k]);
+      for (let k = 0; k < weight.length; k++) if (weight[k] > 0.0001) ids.push(k, weight[k]);
       mesh.push(ids);
     }
   if (skins.size >= 4) skins.delete(skins.keys().next().value);
@@ -554,22 +631,45 @@ function makeRenderer() {
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.SCISSOR_TEST);
   const loaded = new Map();
+  const rejected = new WeakSet();
+  // Validate the first frame only. Some drivers silently sample an incomplete
+  // texture as solid black, even when texImage2D did not throw.
+  const probe = document.createElement('canvas');
+  probe.width = probe.height = 16;
+  const sample = probe.getContext('2d', { willReadFrequently: true });
+  function hasColor(size) {
+    sample.clearRect(0, 0, 16, 16);
+    sample.drawImage(canvas, 0, side - size, size, size, 0, 0, 16, 16);
+    const rgba = sample.getImageData(0, 0, 16, 16).data;
+    for (let j = 0; j < rgba.length; j += 4) {
+      if (rgba[j + 3] > 48 && rgba[j] + rgba[j + 1] + rgba[j + 2] > 96) return true;
+    }
+    return false;
+  }
   return (ctx, img, d) => {
-    if (gl.isContextLost()) return false;
-    if (!loaded.has(img)) {
+    if (!img.complete || !img.naturalWidth || !img.naturalHeight || gl.isContextLost() || rejected.has(img))
+      return false;
+    const fresh = !loaded.has(img);
+    let texture = loaded.get(img);
+    if (fresh) {
       if (loaded.size >= 4) {
         const oldest = loaded.keys().next().value;
         gl.deleteTexture(loaded.get(oldest));
         loaded.delete(oldest);
       }
-      const texture = gl.createTexture();
+      texture = gl.createTexture();
+      if (!texture) return false;
       gl.bindTexture(gl.TEXTURE_2D, texture);
       for (const edge of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
         gl.texParameteri(gl.TEXTURE_2D, edge, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      loaded.set(img, texture);
-    } else gl.bindTexture(gl.TEXTURE_2D, loaded.get(img));
+      if (gl.getError() !== gl.NO_ERROR) {
+        gl.deleteTexture(texture);
+        rejected.add(img);
+        return false;
+      }
+    } else gl.bindTexture(gl.TEXTURE_2D, texture);
     const m = ctx.getTransform();
     const size = min(side, max(96, Math.ceil(d * box * hypot(m.a, m.b) * 1.12)));
     gl.viewport(0, 0, size, size);
@@ -577,6 +677,14 @@ function makeRenderer() {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    if (fresh) {
+      if (gl.getError() !== gl.NO_ERROR || !hasColor(size)) {
+        gl.deleteTexture(texture);
+        rejected.add(img);
+        return false;
+      }
+      loaded.set(img, texture);
+    }
     ctx.drawImage(canvas, 0, side - size, size, size, (-box * d) / 2, (-box * d) / 2, box * d, box * d);
     return true;
   };

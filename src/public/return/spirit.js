@@ -1,4 +1,4 @@
-import { pose, drawRig } from './rig.js?v=9.0.1';
+import { pose, drawRig } from './rig.js?v=9.0.2';
 export const hues = [
   '#77f9e7',
   '#cdecff',
@@ -15,15 +15,35 @@ export const hues = [
 ];
 const { max, min, sin, cos, PI, abs } = Math;
 const cache = new Map();
+function loadImage(id, attempt = 0) {
+  const img = new Image();
+  const entry = { img, attempt, ready: false, retryAt: Infinity };
+  const failed = () => {
+    if (attempt < 2) entry.retryAt = performance.now() + 1000 * (attempt + 1);
+  };
+  img.onerror = failed;
+  img.onload = async () => {
+    // WebP dimensions can be available long before the last bytes arrive.
+    try {
+      if (img.decode) await img.decode();
+    } catch {
+      failed();
+      return;
+    }
+    entry.ready = img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
+    if (!entry.ready) failed();
+  };
+  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp';
+  return entry;
+}
 export function texture(id) {
-  if (!cache.has(id)) {
-    const img = new Image();
-    img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp';
-    cache.set(id, img);
+  let entry = cache.get(id);
+  if (!entry || (!entry.ready && performance.now() >= entry.retryAt)) {
+    entry = loadImage(id, entry ? entry.attempt + 1 : 0);
+    cache.set(id, entry);
     if (cache.size > 12) cache.delete(cache.keys().next().value);
   }
-  const img = cache.get(id);
-  return img.naturalWidth ? img : null;
+  return entry.ready ? entry.img : null;
 }
 export function mist(c, x, y, r, color, alpha = 0.6, n = 0.4) {
   c.save();
@@ -134,18 +154,23 @@ function sparks(c, p, w, h, d) {
   }
   c.restore();
 }
-export function spirit(c, i, f, x, y, d, t, react = 0, dir = 1, focus = null, light = false) {
+export function spirit(c, i, f, x, y, d, t, react = 0, dir = 1, focus = null, light = false, action = null) {
   if (i < 0) return;
   const body = texture('beast' + i + '-' + f);
   if (!body) return;
-  const p = pose(i, f, t, react, focus);
+  const p = pose(i, f, t, react, focus, action || undefined);
+  // Companions and previews stay inside their smaller spaces.
+  if (!action) {
+    x += p.life.x * d * 0.23 * dir;
+    y += p.life.y * d * 0.18;
+  }
   const scale = d / max(body.width, body.height),
     w = body.width * scale,
     h = body.height * scale;
   c.save();
   c.translate(x, y);
   c.scale(dir, 1);
-  mist(c, 0, h * 0.42, w * 0.54, '#04192a', 0.42 + p.bob, 0.125);
+  mist(c, 0, h * 0.42, w * (0.54 - 0.12 * p.life.leap), '#04192a', 0.42 + p.bob - 0.23 * p.life.leap, 0.125);
   c.translate(d * (0.006 * sin(p.clock * 1.28) - 0.021 * react), d * p.bob);
   c.rotate(p.lean);
   mist(c, 0, 0, d * 0.64, hues[i], 0.12 + 0.06 * p.breath + 0.21 * p.attention, 0.8);

@@ -1,5 +1,6 @@
+import { behavior } from './life.js?v=9.0.2';
 import { points, clamp, lights } from './places.js';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.0.1';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.0.2';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -251,7 +252,19 @@ function smallRoom(c, S, t) {
     for (let i = 0; i < 4; i++)
       lotus(c, 1023 + 14 * sin(i * 4) + sin(t + i), 428 + sin(i * 13) * 22, 15, p.vase - 1);
   if (p.companion >= 0)
-    spirit(c, p.companion, 0, 760, 612, 87, t, S.fx === 'pet' ? sin(PI * S.u) : 0, -1, S.look, S.prefs.light);
+    spirit(
+      c,
+      p.companion,
+      0,
+      760,
+      612,
+      87,
+      t,
+      S.fx === 'pet' ? sin(PI * S.u) : 0,
+      -1,
+      S.fx === 'pet' ? { ...S.look, greet: S.u } : S.look,
+      S.prefs.light,
+    );
 }
 function home(c, S, t) {
   if (S.narrow) return smallRoom(c, S, t);
@@ -331,7 +344,7 @@ function home(c, S, t) {
       t,
       S.fx === 'pet' ? sin(PI * S.u) : 0,
       -1,
-      S.look,
+      S.fx === 'pet' ? { ...S.look, greet: S.u } : S.look,
       S.prefs.light,
     );
 }
@@ -350,52 +363,86 @@ function animal(c, S, t) {
     return;
   }
   const hero = id === 6 || id === 15;
-  const air = [0, 2, 5, 6, 7, 9].includes(i),
-    r = ((t + 1) % 57) / 11,
-    patrol = air && r < 1 ? sin(PI * r) ** 2 : 0;
-  let x = hero ? 825 : 419,
-    y = hero ? 439 : 209;
-  let d = [117, 194, 269][f] * (hero ? 2.12 : 1);
-  if (air) {
-    if (!hero) {
-      x += 16 * sin(t * 0.63 + i) - 78 * patrol;
-      y += 18 * patrol * cos(2 * PI * r);
-    }
-    y += sin(t * (i === 6 ? 0.91 : 1.38) + i) * (hero ? 13 : 8);
-  } else if (hero && i !== 3) y += 5 * sin(t * 1.43 + i);
+  const react = !S.calm && ['pet', 'summon', 'storm'].includes(S.fx) ? sin(S.u * PI) : 0;
+  const look = !S.calm && S.fx === 'pet' ? { ...S.look, greet: S.u } : S.look;
+  const actor = [id, i, f, S.calm].join('/');
+  if (S.actor !== actor) {
+    S.actor = actor;
+    S.entered = t;
+  }
+  const time = S.calm ? 0 : max(0, t - S.entered);
+  const move = behavior(i, f, time, react, look);
+  const body = texture('beast' + i + '-' + f);
+  if (!body) {
+    S.animal = null;
+    return;
+  }
+  const ratio = body.naturalHeight / max(body.naturalWidth, body.naturalHeight);
+  const air = move.air,
+    scale = S.k / S.zoom;
+  let x = 825,
+    y = 439,
+    d = [117, 194, 269][f] * 2.12;
+  let feet = 0;
   if (S.fx === 'voyage') {
     x = 1550 - 1390 * S.u;
     y = 347 - 126 * sin(PI * S.u);
     d = 121 + 330 * sin(PI * S.u);
-  }
-  const react = ['pet', 'summon', 'storm'].includes(S.fx) ? sin(S.u * PI) : 0;
-  if (id === 0 && S.fx !== 'voyage') {
-    if (!air) {
-      x = 393;
-      y = 197 + (i === 3 ? 0 : 3 * sin(t * 1.43 + i));
-    }
-    const scale = S.k / S.zoom;
+  } else if (hero) {
+    // Scale to the unzoomed view. Zooming or panning keeps the animal in the scene.
+    const span = innerWidth / scale,
+      depth = innerHeight / scale;
+    d = min(d * move.zoom, span * 0.73, (depth * 0.635) / max(ratio, 0.82));
+    const distance = min(air ? 590 : 475, max(0, span - d * 1.16) * 0.78);
+    const room = max(0, (span - d * 1.115) / 2);
+    x = 836 + clamp(distance * move.x, -room, room);
+    const ceiling = clamp(620 - depth * 0.5, 0, max(0, 941 - depth));
+    const center = ceiling + depth * 0.466;
+    const floor = min(941, ceiling + depth);
+    const clearance = d * (ratio * 0.5 + 0.056);
+    const baseline = clamp(center, ceiling + clearance + 44, floor - clearance - 44);
+    y = clamp(baseline + move.y * min(340, depth * 0.37), ceiling + clearance + 8, floor - clearance - 8);
+    feet = baseline + d * ratio * 0.45;
+  } else {
+    d = [117, 194, 269][f] * (0.98 + 0.5 * (move.zoom - 1));
     if (innerWidth < 800) {
       d *= 0.64;
-      const left = 836 - innerWidth / (2 * scale) + d / 2 + 8;
-      x = max(704, left + 22) + sin(t * 0.4) * 22;
-      y = max(251, points[2][1] + 64 + d / 2) + (air ? 4 * sin(t * 1.45) : 0);
+      const span = innerWidth / scale;
+      const left = 836 - span / 2 + d * 0.55 + 8;
+      x = clamp(max(704, left + 24) + move.x * 64, left, 836 + span / 2 - d * 0.55 - 8);
+      y = max(250, points[2][1] + 74 + d * 0.54) + move.y * 26;
     } else {
-      // Leave room for the Alchemy Pavilion label even at the bottom of a wingbeat.
       const floor = points[4][1] - 60;
-      const body = texture('beast' + i + '-' + f);
-      const ratio = body ? body.height / max(body.width, body.height) : 1;
-      const margin = air ? 18 : 8;
+      const margin = air ? 19 : 12;
       d = min(d, max(106, (floor - S.guardTop - margin * 2) / ratio));
       const half = (d * ratio) / 2;
-      y = clamp(y, S.guardTop + half + margin * 0.75, floor - half - margin * 0.65);
+      x = (air ? 406 : 393) + move.x * (air ? 155 : 123);
+      y = clamp(
+        (air ? 209 : 201) + move.y * 106,
+        S.guardTop + half + margin * 0.75,
+        floor - half - margin * 0.65,
+      );
     }
-    if (!air) cloud(c, x, y + d * 0.21, d * 1.6, 0.77);
+    feet = y - move.y * 44 + d * ratio * 0.42;
+    if (!air) cloud(c, x + move.x * 16, feet - d * 0.092, d * 1.6, 0.67);
   }
   const tint = hues[i];
   c.save();
   if (!hero) mist(c, x + 54, y + d * 0.57, d * 0.72, '#0d1b36', 0.26, 0.17);
-  if (hero && !air) cloud(c, x + sin(t * 0.64) * d * 0.065, y + d * 0.397, d * 1.66, 0.69);
+  if (hero && !air) {
+    cloud(c, x + sin(t * 0.64) * d * 0.065, feet, d * 1.66, 0.65);
+    mist(c, x, feet, d * (0.38 - 0.12 * move.leap), '#102843', 0.35 - 0.24 * move.leap, 0.1);
+  }
+  if (move.ground && !S.prefs.light && move.landing > 0 && move.landing < 0.86) {
+    // The landing stirs the cloud at the actual point of contact.
+    const u = move.landing / 0.86;
+    for (let j = 0; j < 18; j++) {
+      const side = j % 2 ? -1 : 1;
+      const px = x + side * d * (0.19 + u * (0.08 + 0.4 * rnd(j + 2)));
+      const py = feet - d * (u * (1 - u) * 0.32 * rnd(j + 21));
+      mist(c, px, py, d * (0.026 + 0.08 * u), '#f4faff', sin(PI * u) * 0.4, 0.56);
+    }
+  }
   if (i === 6 || i === 3) {
     const phase = (t * 0.34) % 1;
     ripple(c, x, y + d * 0.31, d * (0.26 + 0.43 * phase), sin(PI * phase) * 0.46);
@@ -457,9 +504,9 @@ function animal(c, S, t) {
       }
   }
   if (i === 0 || i === 9) cloud(c, x + d * 0.22, y + d * 0.2, d * 1.3, 0.51);
-  spirit(c, i, f, x, y, d, t, react, 1, S.look, S.prefs.light);
+  spirit(c, i, f, x, y, d, time, react, 1, look, S.prefs.light, move);
   if (!hero) cloud(c, x + 54 + 24 * cos(t * 0.43), y + d * 0.27, d * 1.46, 0.36);
-  else if (!air) cloud(c, x + d * (0.14 + 0.09 * cos(t * 0.59)), y + d * 0.43, d * 1.4, 0.4);
+  else if (!air) cloud(c, x + d * (0.14 + 0.09 * cos(t * 0.59)), feet + d * 0.036, d * 1.4, 0.4);
   c.restore();
   S.animal = { x, y, d };
 }

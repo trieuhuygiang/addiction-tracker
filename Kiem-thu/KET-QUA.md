@@ -1,3 +1,13 @@
+# Tông Môn · Kiểm thử bản 9.0.2
+
+- Tái hiện lỗi của bản 9.0.1 khi tải chậm hai ảnh Cửu Vĩ Thiên Hồ và Bạch Hổ ở hình thái Ấu Thú. Trình duyệt đã đọc được kích thước trước khi tải xong. Lệnh texImage2D trả về INVALID_VALUE. Phiên bản cũ vẫn giữ tài nguyên lỗi, khiến vùng vẽ hiện thành mảng đen.
+- Kiểm tra lại trên Chromium với máy chủ thử nghiệm giữ lại phần dữ liệu sau 16 KiB đầu của mỗi ảnh. Đã kiểm tra màu sắc và sự thay đổi giữa các khung hình của 12 loài, mỗi loài có ba hình thái, mỗi hình thái lấy 12 mẫu. Không có lần nào tải ảnh chưa hoàn tất vào WebGL. Không phát hiện mảng đen trong 432 mẫu.
+- Kiểm tra riêng khi giả lập lỗi giải mã lần đầu, WebGL báo lỗi, bộ đệm đồ họa trả về màu đen, thiết bị thiếu WebGL và chế độ tiết kiệm. Các trường hợp này vẫn hiển thị hình có màu sau khi thử lại hoặc chuyển sang Canvas.
+- Thử thay đổi nhanh 36 lần, xem hồ ly cùng Bạch Hổ, tương tác trong khung xem trước và lưu lựa chọn Phượng Hoàng trên phiên thử. Đối chiếu vị trí phần thân theo tám kích thước màn hình trong 32 giây tại bản đồ và Linh Thú Sơn. Phép thử tọa độ không tính từng hạt sáng hoặc đầu lông.
+- Đã đối chiếu toàn bộ tệp trong src khi áp dụng bản vá lên 9.0.0 và 9.0.1. Kết quả khớp với mã nguồn bản đầy đủ. Kiểm thử npm test đạt 25/25. Thử trên trình duyệt Chromium trong môi trường Linux với kích thước màn hình mô phỏng. Chưa kiểm tra trực tiếp trên điện thoại thật hoặc máy chủ đang hoạt động.
+- Tệp 9.0.2.txt ghi kết quả. Có thể chạy lại bài kiểm tra tải chậm bằng kiem-tra-than-thu.py nếu máy kiểm thử có Python, Playwright và Chromium. Các công cụ này chỉ dành cho kiểm thử. Website vẫn cài đặt bằng npm run setup.
+- Video minh họa riêng dài 30 giây dùng mã hoạt họa của 9.0.2 với thời gian, góc máy và tương tác dựng sẵn, không có âm thanh. Ảnh và video lưu từ 9.0.1 và 9.0.0 bên dưới thuộc các lần kiểm thử trước.
+
 # Tông Môn · Kiểm thử bản 9.0.1
 
 - Đã dùng bản 9.0.0 sạch, chép đè gói cập nhật sáu tệp và đối chiếu toàn bộ thư mục src với bản đầy đủ. Hai thư mục mã nguồn giống nhau. Đạt 25/25 kiểm thử npm test với cơ sở dữ liệu tạm.

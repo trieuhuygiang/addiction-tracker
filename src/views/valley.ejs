@@ -6,19 +6,20 @@
 <meta name="theme-color" content="#0c2030">
 <title><%=tr(title)%> · <%=name%></title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/return/gold.css">
+<link rel="stylesheet" href="/return/gold.css?v=9.0.1">
 </head>
 <body>
 <% const t=(vi,eng)=>en?eng:vi; %>
 <main id="valley" aria-label="<%=name%>">
  <div id="world" tabindex="0" aria-label="<%=t('Kéo để đi, cuộn để phóng. M để mở Sơn đồ.','Drag to move, scroll to zoom. M opens the map.')%>">
-  <div id="paint"><img id="land" draggable="false" alt=""><div id="objects"></div></div>
+  <div id="paint"><img id="land" draggable="false" alt=""></div>
   <canvas id="weather" aria-hidden="true"></canvas>
+  <div id="objects"></div>
  </div>
  <div id="shade"></div>
  <header class="hud">
  <a href="/dashboard" title="<%=tr('Đạo tràng')%>" aria-label="<%=tr('Đạo tràng')%>"><img src="/favicon.svg" alt=""></a>
- <div><small><%=name%></small><h1 id="name"></h1></div>
+ <div><small><%=name%></small><h1 id="name" hidden></h1></div>
  </header>
  <div class="hud" id="sky"><button data-c="sky" id="time"></button><button data-c="view" id="view"><%=t('Thưởng cảnh','Hide UI')%></button></div>
  <div id="story" hidden><span></span><button data-c="pause"></button><button data-c="stop"><%=t('Bỏ qua','Skip')%></button></div>
@@ -45,5 +46,5 @@
 <template id="lang"><%-include('partials/language')%></template>
 <noscript><a href="/tong-mon?gallery=0"><%=t("Họa Các","Gallery")%></a></noscript>
 <script type="application/json" id="art-data"><%-JSON.stringify({...entry,name,admin:user.is_admin,motion,zone,today,kilns,rank:ranks[entry.tier]}).replace(/</g,'\\u003c')%></script>
-<script type="module" src="/return/valley.js"></script>
+<script type="module" src="/return/valley.js?v=9.0.1"></script>
 </body></html>

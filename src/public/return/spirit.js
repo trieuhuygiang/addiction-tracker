@@ -1,31 +1,4 @@
-const joints = [
-  [0.68, 0.61, 0.38],
-  [0.73, 0.54, 0.39],
-  [0.39, 0.51, 0.62],
-  [0.72, 0.57, 0.32],
-  [0.72, 0.51, 0.42],
-  [0.34, 0.58, 0.62],
-  [0.4, 0.5, 0.56],
-  [0.34, 0.58, 0.66],
-  [0.46, 0.65, 0.53],
-  [0.43, 0.48, 0.56],
-  [0.68, 0.58, 0.41],
-  [0.67, 0.56, 0.4],
-];
-const eyes = [
-  [0.168, 0.4, 0.133, 0.34, 0.134, 0.36],
-  [0.26, 0.29, 0.16, 0.35, 0.16, 0.34],
-  [0.14, 0.43, 0.12, 0.41, 0.125, 0.4],
-  [0.16, 0.55, 0.13, 0.53, 0.13, 0.55],
-  [0.15, 0.37, 0.13, 0.32, 0.14, 0.29],
-  [0.13, 0.37, 0.12, 0.36, 0.13, 0.38],
-  [0.13, 0.5, 0.14, 0.55, 0.13, 0.52],
-  [0.17, 0.52, 0.11, 0.52, 0.13, 0.44],
-  [0.16, 0.53, 0.12, 0.44, 0.13, 0.5],
-  [0.17, 0.43, 0.14, 0.32, 0.13, 0.37],
-  [0.15, 0.43, 0.16, 0.33, 0.14, 0.3],
-  [0.16, 0.42, 0.14, 0.37, 0.15, 0.38],
-];
+import { pose, drawRig } from './rig.js?v=9.0.1';
 export const hues = [
   '#77f9e7',
   '#cdecff',
@@ -70,68 +43,127 @@ export function dot(c, x, y, r, color, s = 1) {
   c.ellipse(x, y, r, r * s, 0, 0, PI * 2);
   c.fill();
 }
-// The three paintings have different proportions. Each has an eye joint and a separate fin, wing, or tuft.
-export function spirit(c, i, f, x, y, d, t, react = 0, dir = 1) {
+// The far wing has its own stroke and disappears behind the chest on the return.
+// For the whale this is the far-side pectoral fin, below the body.
+function farWing(c, p, w, h, d) {
+  if (!p.flying && !p.fish) return;
+  const img = texture('beast' + p.i + '-3');
+  if (!img) return;
+  const length = d * (p.fish ? 0.34 : p.kind === 'wyrm' ? 0.512 : 0.5);
+  const q = length / max(img.width, img.height);
+  c.save();
+  c.translate(w * (p.wx - 0.56), h * (p.wy - 0.51));
+  c.rotate(p.fish ? 0.41 + 0.22 * sin(p.sway - 0.45) : -0.37 + 0.125 * p.wrist);
+  c.scale(q * (p.fish ? 0.76 : 0.72 - 0.17 * p.lift), q * (p.fish ? -0.94 : 0.81 - 0.29 * p.wrist));
+  c.globalAlpha *= 0.82;
+  c.drawImage(img, -img.width * 0.105, -img.height * 0.885);
+  c.restore();
+}
+const lids = [
+  '#618580',
+  '#bbb8c8',
+  '#af3920',
+  '#668776',
+  '#edc29b',
+  '#d9903c',
+  '#3f6d92',
+  '#8e5f25',
+  '#d6a5dc',
+  '#c48434',
+  '#b7d4dc',
+  '#94604a',
+];
+function eye(c, p, head, w, h, d, u, v, r) {
+  const a = u * w,
+    b = v * h;
+  let x = a - w / 2,
+    y = b - h / 2;
+  if (head) {
+    const z = head[8] * a + head[9] * b + head[11] * d;
+    const depth = 1 - (0.14 * z) / d;
+    x = (head[0] * a + head[1] * b + head[3] * d - w / 2) / depth;
+    y = (head[4] * a + head[5] * b + head[7] * d - h / 2) / depth;
+  }
+  const open = 1 - p.blink,
+    size = r * w;
+  c.save();
+  c.translate(x, y);
+  c.rotate((p.f === 0 ? -0.09 : -0.29) + (head ? p.nod : 0));
+  if (p.blink > 0.08) {
+    c.globalAlpha *= p.blink;
+    dot(c, 0, 0, size * 1.15, lids[p.i], p.f === 0 ? 1 : 0.55);
+    c.strokeStyle = '#27192c';
+    c.lineWidth = max(0.45, 0.19 * size);
+    c.beginPath();
+    c.moveTo(-size * 1.13, 0);
+    c.quadraticCurveTo(0, 0.57 * size, size * 1.23, -size * 0.17);
+    c.stroke();
+  }
+  c.globalAlpha = open;
+  mist(c, 0, 0, size * (p.f === 0 ? 1.26 : 2.7), hues[p.i], 0.31 + p.attention * 0.5, 0.5 * open + 0.14);
+  dot(
+    c,
+    size * (0.19 * p.dx - 0.14),
+    size * (0.2 * p.dy - 0.13),
+    size * (p.f === 0 ? 0.185 : 0.45),
+    '#fffbe9',
+    open,
+  );
+  c.restore();
+}
+function sparks(c, p, w, h, d) {
+  const fire = [2, 5, 7].includes(p.i),
+    cool = p.fish || p.heavy;
+  const n = p.f === 2 ? 20 : 10;
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  for (let k = 0; k < n; k++) {
+    const u = (p.clock * (fire ? 0.43 : cool ? 0.205 : 0.296) + k * 0.38196) % 1;
+    const angle = k * 2.4 + u * 0.66 + p.sway * 0.13;
+    const x = (0.51 * cos(angle) + 0.1 * u) * w,
+      y = (0.46 - u + 0.092 * sin(3 * angle)) * h;
+    c.globalAlpha = sin(u * PI) * (0.47 + 0.37 * p.attention);
+    const r = (0.0018 + 0.0015 * sin(k * 3.75)) * d + 0.27;
+    if (cool) {
+      c.beginPath();
+      c.arc(x, y, r * 1.68, 0, PI * 2);
+      c.strokeStyle = '#c8fcff';
+      c.lineWidth = 0.54;
+      c.stroke();
+    } else dot(c, x, y, r, p.i === 4 ? hues[k % 12] : fire ? '#ffcd65' : hues[p.i], fire ? 1.97 : 1);
+  }
+  c.restore();
+}
+export function spirit(c, i, f, x, y, d, t, react = 0, dir = 1, focus = null, light = false) {
   if (i < 0) return;
-  const base = 'beast' + i + '-',
-    body = texture(base + f),
-    wing = texture(base + 3);
+  const body = texture('beast' + i + '-' + f);
   if (!body) return;
-  const fly = [2, 5, 6, 7, 9].includes(i),
-    color = hues[i],
-    scale = d / max(body.width, body.height),
+  const p = pose(i, f, t, react, focus);
+  const scale = d / max(body.width, body.height),
     w = body.width * scale,
     h = body.height * scale;
-  const [jx, jy, jr] = joints[i],
-    ex = eyes[i][2 * f] * w,
-    ey = eyes[i][2 * f + 1] * h,
-    b = sin(t * (1.42 + i * 0.075)),
-    a = sin(t * (fly ? (i === 6 ? 1.1 : 2.9) : 1.15) + i);
   c.save();
-  c.translate(x, y - react * d * 0.055);
+  c.translate(x, y);
   c.scale(dir, 1);
-  mist(c, 0, h * 0.42, w * 0.55, '#04192a', 0.5, 0.14);
-  mist(c, 0, 0, d * 0.64, color, 0.24 + react * 0.24, 0.8);
-  c.translate(-w / 2, -h / 2);
-  function limb() {
-    if (!wing) return;
-    const q = (d * jr) / max(wing.width, wing.height);
-    c.save();
-    c.translate(jx * w, jy * h);
-    c.rotate((fly ? 0.28 : 0.16) * a + (i === 1 ? 0.51 : i === 8 ? -0.28 : 0) - react * 0.18);
-    c.scale(q, q * (fly ? 0.84 + a * 0.15 : 1));
-    c.drawImage(wing, -wing.width * 0.08, -wing.height * 0.88);
-    c.restore();
-  }
-  if (!fly) limb();
+  mist(c, 0, h * 0.42, w * 0.54, '#04192a', 0.42 + p.bob, 0.125);
+  c.translate(d * (0.006 * sin(p.clock * 1.28) - 0.021 * react), d * p.bob);
+  c.rotate(p.lean);
+  mist(c, 0, 0, d * 0.64, hues[i], 0.12 + 0.06 * p.breath + 0.21 * p.attention, 0.8);
+  farWing(c, p, w, h, d);
   c.save();
-  c.translate(w * 0.5, h * 0.92);
-  c.rotate(react * 0.079 + b * 0.008);
-  c.translate(-w * 0.5, -h * 0.92);
-  c.drawImage(body, 0, 0, w, h);
-  if (fly) limb();
-  const blink = min(1, abs(((t + i * 0.4) % 4.75) - 2.6) * 8);
-  mist(c, ex, ey, d * 0.029, color, 0.8, blink + 0.12);
-  dot(c, ex, ey, d * 0.0045, '#fff5bd', blink + 0.09);
-  if (i === 1 || i === 10 || i === 11)
-    mist(c, ex - d * 0.07, ey + d * 0.075, d * 0.071, '#f2fdff', 0.2 + 0.17 * b, 0.52);
-  c.restore();
-  if (f === 2 || react > 0) {
-    c.globalCompositeOperation = 'screen';
-    for (let k = 1; k <= 24; k++) {
-      let u = (t * 0.34 + k * 0.38) % 1;
-      c.save();
-      c.globalAlpha *= sin(u * PI) * 0.83;
-      dot(
-        c,
-        w * (0.55 + 0.53 * cos(k * 5.4 + t * 0.3)),
-        h * (0.88 - u) + sin(k * 33 + t) * w * 0.13,
-        d * (0.002 + 0.002 * u),
-        i === 4 ? hues[k % 12] : color,
-        i === 5 || i === 2 ? 2.4 : 1,
-      );
-      c.restore();
-    }
+  const head = drawRig(c, p, body, d, w, h, light);
+  if (!head) {
+    // Canvas-only devices retain the sweep, breathing, gaze, eyelids and greeting.
+    c.translate(0, h * 0.29);
+    c.rotate(0.38 * p.nod);
+    c.scale(1 + 0.005 * p.breath, 1 + 0.014 * p.breath);
+    c.translate(0, -h * 0.29);
+    c.drawImage(body, -w / 2, -h / 2, w, h);
   }
+  const [u, v, r, farU, farV] = p.eye;
+  eye(c, p, head, w, h, d, u, v, r);
+  if (farU) eye(c, p, head, w, h, d, farU, farV, r * 0.73);
+  c.restore();
+  if (!light && (f === 2 || p.attention > 0.1)) sparks(c, p, w, h, d);
   c.restore();
 }

@@ -18,8 +18,8 @@ import {
   lampTitles,
   lights,
 } from './places.js';
-import { render } from './winds.js';
-import { spirit } from './spirit.js';
+import { render } from './winds.js?v=9.0.1';
+import { spirit } from './spirit.js?v=9.0.1';
 import { createSound } from './sound.js';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
@@ -55,13 +55,7 @@ const picker = (key, label, arr, value, base = 0) =>
   '</select></label>';
 const choices = (items) => '<div class="choices">' + items.join('') + '</div>';
 const toggle = (key, label, value) =>
-  '<label>' +
-  tr(label) +
-  '<input type="checkbox" id="' +
-  key +
-  '" ' +
-  (value ? 'checked' : '') +
-  '></label>';
+  '<label>' + tr(label) + '<input type="checkbox" id="' + key + '" ' + (value ? 'checked' : '') + '></label>';
 const allBeasts = E.slice(19).map((w) => w.title);
 const S = {
   prefs: {},
@@ -160,6 +154,9 @@ function formatTime() {
   const h = Number(clock.format(new Date()));
   return h < 5 || h >= 19 ? 4 : h < 9 ? 1 : h < 16 ? 2 : 3;
 }
+function updateGuardianMarker() {
+  targets.querySelector('[data-c="site6"]')?.classList.toggle('ghost', S.species >= 0 && innerWidth >= 800);
+}
 function prefs() {
   const p = (S.prefs = { ...defaults, ...data.prefs });
   S.hour = p.hour || formatTime();
@@ -167,6 +164,7 @@ function prefs() {
   if (!p.season) p.season = [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][new Date().getMonth()];
   S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
   S.form = p.guard === -1 ? (data.shared.form ?? 1) : p.form;
+  updateGuardianMarker();
   audio.day(S.hour - 1);
   audio.prefs({ ...p, door: S.scene === 16 && p.door, near: [0, 6, 9, 13, 16, 19].includes(S.scene) });
   $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[p.climate]);
@@ -295,11 +293,10 @@ function placeCamera(cx, cy, z) {
   S.y = clamp(H / 2 - cy * S.k, H - 941 * S.k, 0);
   S.cx = (W / 2 - S.x) / S.k;
   S.cy = (H / 2 - S.y) / S.k;
-  paint.style.transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
+  const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
+  paint.style.transform = targets.style.transform = transform;
   targets.style.setProperty('--size', 1 / S.k);
 }
-paint.style.width = '1672px';
-paint.style.height = '941px';
 function shape() {
   S.narrow = S.scene === 16 && narrow();
   paint.classList.toggle('portrait', S.narrow);
@@ -317,6 +314,11 @@ function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, S.prefs.light ? 1 : 1.6, 1920 / innerWidth);
   canvas.width = innerWidth * dpr;
   canvas.height = innerHeight * dpr;
+  // Reserve the logo row at the default view. The guardian still pans with the map.
+  const mapScale = Math.max(innerWidth / 1672, innerHeight / 941);
+  const crop = Math.max(0, center(0)[1] - innerHeight / (2 * mapScale));
+  S.guardTop = crop + (document.querySelector('header img').getBoundingClientRect().bottom + 8) / mapScale;
+  updateGuardianMarker();
   placeCamera(S.cx ?? 836, S.cy ?? 470, S.zoom);
 }
 window.addEventListener('resize', resize);
@@ -359,11 +361,15 @@ function hotspot(key, label, box, major = false, ghost = false) {
 }
 function build() {
   S.hover = null;
+  S.look = null;
+  S.cursor = null;
   targets.replaceChildren();
   const n = S.scene;
-  $('name').textContent =
+  const heading = $('name');
+  heading.hidden = n === 0;
+  heading.textContent =
     n === 0
-      ? tr('Vạn Sơn Quy Tâm|A Thousand Peaks')
+      ? ''
       : n === 18
         ? tr('Cửu Trùng Kim Điện|Hall of Nine Heavens')
         : n === 19
@@ -390,12 +396,7 @@ function build() {
         hotspot(
           'pillar' + i,
           title('ward0') + ' ' + (i + 1),
-          [
-            836 + 521 * Math.cos((i * 2 * Math.PI) / 9),
-            413 + 226 * Math.sin((i * 2 * Math.PI) / 9),
-            90,
-            100,
-          ],
+          [836 + 521 * Math.cos((i * 2 * Math.PI) / 9), 413 + 226 * Math.sin((i * 2 * Math.PI) / 9), 90, 100],
           false,
           true,
         );
@@ -604,11 +605,7 @@ function tick(ms) {
     const v = flight,
       raw = clamp((now - v.at) / v.duration, 0, 1),
       q = raw * raw * (3 - 2 * raw);
-    placeCamera(
-      v.from.cx * (1 - q) + v.x * q,
-      v.from.cy * (1 - q) + v.y * q,
-      v.from.z * (1 - q) + v.z * q,
-    );
+    placeCamera(v.from.cx * (1 - q) + v.x * q, v.from.cy * (1 - q) + v.y * q, v.from.z * (1 - q) + v.z * q);
     if (raw === 1) flight = null;
   }
   if (demo) {
@@ -620,11 +617,37 @@ function tick(ms) {
       S.stroke = null;
     }
   }
+  updateGaze(delta);
   render(canvas, S, now);
   if (preview && sheet.open) preview(S.calm ? 0 : now);
 }
 function local(e) {
   return [(e.clientX - S.x) / S.k, (e.clientY - S.y) / S.k];
+}
+function notice(e) {
+  if (!S.calm && !tour && !sheet.open) S.cursor = { x: e.clientX, y: e.clientY, at: now };
+}
+function updateGaze(dt) {
+  const a = S.scene === 16 ? (S.narrow ? { x: 760, y: 612, d: 87 } : { x: 574, y: 604, d: 144 }) : S.animal;
+  if (!a || S.calm || tour || sheet.open) {
+    S.look = null;
+    return;
+  }
+  const gaze = (S.look ??= { horizontal: 0, vertical: 0, interest: 0 });
+  const k = 1 - Math.exp(-dt * 5.4);
+  let dx = 0,
+    dy = 0,
+    weight = 0;
+  if (S.cursor && !blockClick) {
+    const pointer = S.cursor;
+    dx = ((pointer.x - S.x) / S.k - a.x) / a.d;
+    dy = ((pointer.y - S.y) / S.k - a.y) / a.d;
+    if (S.scene === 16) dx = -dx;
+    weight = clamp((1.18 - Math.hypot(dx, dy)) * 1.75, 0, 1) * clamp(4.2 - now + pointer.at, 0, 1);
+  }
+  gaze.interest += (weight - gaze.interest) * k;
+  gaze.horizontal += (clamp(1.55 * dx, -1, 1) * weight - gaze.horizontal) * k;
+  gaze.vertical += (clamp(1.8 * dy, -1, 1) * weight - gaze.vertical) * k;
 }
 let drag = null,
   blockClick = false;
@@ -637,6 +660,7 @@ function interrupt() {
 }
 world.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
+  notice(e);
   const asleep = screen.classList.contains('sleep');
   wake();
   blockClick = false;
@@ -663,7 +687,11 @@ function distance() {
   const [[x, y], [u, v]] = [...pointers.values()];
   return Math.hypot(x - u, y - v);
 }
+world.addEventListener('pointerleave', (e) => {
+  if (e.pointerType === 'mouse') S.cursor = null;
+});
 window.addEventListener('pointermove', (e) => {
+  if (!e.buttons && e.pointerType === 'mouse') notice(e);
   if (!S.hidden) wake();
   const prev = pointers.get(e.pointerId);
   if (!prev || !drag) return;
@@ -893,10 +921,7 @@ function summon(shared = false, keep = false) {
           'class="gold"',
         ),
         ...(!shared
-          ? [
-              button('follow', tr('Theo tông môn|Follow sect')),
-              button('hide', tr('Ẩn thú|Hide guardian')),
-            ]
+          ? [button('follow', tr('Theo tông môn|Follow sect')), button('hide', tr('Ẩn thú|Hide guardian'))]
           : []),
       ]) +
       (D.admin
@@ -921,7 +946,7 @@ function summon(shared = false, keep = false) {
   select();
   preview = (t) => {
     c.clearRect(0, 0, 580, 346);
-    spirit(c, selected, form, 290, 166, [220, 308, 376][form], t);
+    spirit(c, selected, form, 290, 172, [200, 252, 303][form], t, 0, 1, null, S.prefs.light);
   };
 }
 function readSelec(...keys) {
@@ -1022,14 +1047,9 @@ function lanterns() {
       '</textarea>' +
       toggle('remember', 'Lưu riêng vào tài khoản|Save privately', false) +
       '<p>' +
-      tr(
-        'Nếu bỏ chọn, lời mới chỉ ở trong trang đang mở.|Unchecked, the new wish stays on this page only.',
-      ) +
+      tr('Nếu bỏ chọn, lời mới chỉ ở trong trang đang mở.|Unchecked, the new wish stays on this page only.') +
       '</p>' +
-      choices([
-        button('release', title('river')),
-        button('forget', tr('Xóa lời đã lưu|Forget saved wish')),
-      ]),
+      choices([button('release', title('river')), button('forget', tr('Xóa lời đã lưu|Forget saved wish'))]),
   );
 }
 let kiln = 0;
@@ -1310,11 +1330,7 @@ async function command(k) {
     case 'spin':
       if (!S.calm)
         $('pot').animate(
-          [
-            { transform: 'rotate(-10deg)' },
-            { transform: 'rotate(10deg)' },
-            { transform: 'rotate(0deg)' },
-          ],
+          [{ transform: 'rotate(-10deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0deg)' }],
           1300,
         );
       else $('pot').style.transform = 'rotate(10deg)';
@@ -1533,7 +1549,7 @@ document.addEventListener('click', (e) => {
     const [x, y] = local(e),
       a = S.animal;
     if (
-      Math.hypot(x - a.x, y - a.y) < a.d * 0.32 &&
+      Math.hypot(x - a.x, (y - a.y) * 1.12) < a.d * 0.48 &&
       (!k || k === 'call' || (k === 'site6' && Math.hypot(x - points[6][0], y - points[6][1]) > 20 / S.k))
     )
       k = 'pet';
@@ -1547,9 +1563,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (k)
-    command(k).catch(() =>
-      say(tr('Không thể mở lúc này. Thử lại sau.|Could not open. Please try again.')),
-    );
+    command(k).catch(() => say(tr('Không thể mở lúc này. Thử lại sau.|Could not open. Please try again.')));
 });
 async function start() {
   prefs();

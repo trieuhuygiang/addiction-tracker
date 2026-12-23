@@ -1,5 +1,5 @@
 import { points, clamp, lights } from './places.js';
-import { mist, dot, spirit, hues, texture } from './spirit.js';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.0.1';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -29,15 +29,7 @@ function lotus(c, x, y, r, palette) {
   mist(c, 0, 0, r * 1.5, color, 0.61);
   for (let i = -4; i <= 4; i++) {
     let a = i * 0.38;
-    ellipse(
-      c,
-      sin(a) * r * 0.52,
-      -cos(a) * r * 0.37,
-      r * 0.18,
-      r * 0.55,
-      a,
-      i % 2 ? color : color + 'cf',
-    );
+    ellipse(c, sin(a) * r * 0.52, -cos(a) * r * 0.37, r * 0.18, r * 0.55, a, i % 2 ? color : color + 'cf');
   }
   glow(c, 0, -r * 0.13, r * 0.36, '#ffdb73');
   c.restore();
@@ -96,15 +88,7 @@ haze.width = 512;
 haze.height = 132;
 for (let i = 0; i < 55; i++) {
   const k = rnd(i);
-  mist(
-    haze.getContext('2d'),
-    58 + 394 * k,
-    68 + sin(i) * 13,
-    33 + 30 * sin(k * PI),
-    '#eef8ff',
-    0.24,
-    0.78,
-  );
+  mist(haze.getContext('2d'), 58 + 394 * k, 68 + sin(i) * 13, 33 + 30 * sin(k * PI), '#eef8ff', 0.24, 0.78);
 }
 function cloud(c, x, y, w, o) {
   c.save();
@@ -175,14 +159,7 @@ function world(c, S, t) {
     const r = (t + 9) % 59;
     if (r < 28)
       for (let j = 0; j < 4; j++)
-        rider(
-          c,
-          (r / 28) * 2180 - 141 - j * 54,
-          359 + 82 * sin(r * 0.23) + j * 14,
-          0.78 + j * 0.06,
-          j,
-          t,
-        );
+        rider(c, (r / 28) * 2180 - 141 - j * 54, 359 + 82 * sin(r * 0.23) + j * 14, 0.78 + j * 0.06, j, t);
     const boat = (t % 53) / 53;
     c.save();
     c.translate(552 + 518 * boat, 446 + 98 * boat + 6 * sin(boat * 4));
@@ -195,13 +172,7 @@ function world(c, S, t) {
     }
     c.restore();
     for (let k = 0; k < 4; k++)
-      bird(
-        c,
-        1603 - ((t * 21 + 344) % 1510) + k * 20,
-        154 + 23 * sin(t * 0.2) + k * k * 3,
-        7,
-        t + 0.7 * k,
-      );
+      bird(c, 1603 - ((t * 21 + 344) % 1510) + k * 20, 154 + 23 * sin(t * 0.2) + k * k * 3, 7, t + 0.7 * k);
     for (let j = 0; j < 12; j++)
       glow(c, 842 + sin(j * 110) * j * 6, 124 + j * 20, 9, '#ffc875', 0.28 + 0.16 * cos(t * 3 + j));
     flame(c, 194, 631, t, '#fa8228', 0.82);
@@ -232,9 +203,7 @@ function world(c, S, t) {
     c.globalAlpha = 1;
   }
   if ([1, 2, 17, 0, 18].includes(id)) {
-    const [x, y] = { 1: [1314, 251], 0: [1455, 338], 2: [1353, 411], 17: [1319, 438], 18: [1191, 603] }[
-      id
-    ];
+    const [x, y] = { 1: [1314, 251], 0: [1455, 338], 2: [1353, 411], 17: [1319, 438], 18: [1191, 603] }[id];
     glow(c, x, y, 39 + sin(t * 3) * 4, lights[p.lamp]);
     dot(c, x, y, 6, lights[p.lamp], 1.36);
   }
@@ -281,7 +250,8 @@ function smallRoom(c, S, t) {
   if (p.vase)
     for (let i = 0; i < 4; i++)
       lotus(c, 1023 + 14 * sin(i * 4) + sin(t + i), 428 + sin(i * 13) * 22, 15, p.vase - 1);
-  if (p.companion >= 0) spirit(c, p.companion, 0, 760, 612, 87, t, S.fx === 'pet' ? 0.84 : 0, -1);
+  if (p.companion >= 0)
+    spirit(c, p.companion, 0, 760, 612, 87, t, S.fx === 'pet' ? sin(PI * S.u) : 0, -1, S.look, S.prefs.light);
 }
 function home(c, S, t) {
   if (S.narrow) return smallRoom(c, S, t);
@@ -350,7 +320,20 @@ function home(c, S, t) {
       0.96,
     );
   }
-  if (p.companion >= 0) spirit(c, p.companion, 0, 574, 604, 144, t, S.fx === 'pet' ? 0.84 : 0, -1);
+  if (p.companion >= 0)
+    spirit(
+      c,
+      p.companion,
+      0,
+      574,
+      604,
+      144,
+      t,
+      S.fx === 'pet' ? sin(PI * S.u) : 0,
+      -1,
+      S.look,
+      S.prefs.light,
+    );
 }
 function animal(c, S, t) {
   let { species: i, form: f, scene: id } = S;
@@ -368,48 +351,81 @@ function animal(c, S, t) {
   }
   const hero = id === 6 || id === 15;
   const air = [0, 2, 5, 6, 7, 9].includes(i),
-    r = S.fx === 'voyage' ? S.u * 11 : (t + 1) % 57,
-    patrol = r < 11 && air;
+    r = ((t + 1) % 57) / 11,
+    patrol = air && r < 1 ? sin(PI * r) ** 2 : 0;
   let x = hero ? 825 : 419,
-    y = hero ? 439 : 176;
+    y = hero ? 439 : 209;
   let d = [117, 194, 269][f] * (hero ? 2.12 : 1);
-  if (patrol && !hero) {
-    x = 451 - (126 * r) / 11;
-    y = 179 - 34 * sin(r * 0.62);
-  }
-  if (air) y += sin(t * 1.38) * 9;
+  if (air) {
+    if (!hero) {
+      x += 16 * sin(t * 0.63 + i) - 78 * patrol;
+      y += 18 * patrol * cos(2 * PI * r);
+    }
+    y += sin(t * (i === 6 ? 0.91 : 1.38) + i) * (hero ? 13 : 8);
+  } else if (hero && i !== 3) y += 5 * sin(t * 1.43 + i);
   if (S.fx === 'voyage') {
     x = 1550 - 1390 * S.u;
     y = 347 - 126 * sin(PI * S.u);
     d = 121 + 330 * sin(PI * S.u);
   }
   const react = ['pet', 'summon', 'storm'].includes(S.fx) ? sin(S.u * PI) : 0;
-  if (!hero && S.fx !== 'voyage' && !air) {
-    x = 393;
-    y = 164 - d * 0.21;
-    cloud(c, x, 145, d * 1.6, 0.77);
-  }
-  if (!hero && S.fx !== 'voyage' && innerWidth < 800) {
-    x = 704 + sin(t * 0.4) * 35;
-    y = 234;
-    d *= 0.69;
+  if (id === 0 && S.fx !== 'voyage') {
+    if (!air) {
+      x = 393;
+      y = 197 + (i === 3 ? 0 : 3 * sin(t * 1.43 + i));
+    }
+    const scale = S.k / S.zoom;
+    if (innerWidth < 800) {
+      d *= 0.64;
+      const left = 836 - innerWidth / (2 * scale) + d / 2 + 8;
+      x = max(704, left + 22) + sin(t * 0.4) * 22;
+      y = max(251, points[2][1] + 64 + d / 2) + (air ? 4 * sin(t * 1.45) : 0);
+    } else {
+      // Leave room for the Alchemy Pavilion label even at the bottom of a wingbeat.
+      const floor = points[4][1] - 60;
+      const body = texture('beast' + i + '-' + f);
+      const ratio = body ? body.height / max(body.width, body.height) : 1;
+      const margin = air ? 18 : 8;
+      d = min(d, max(106, (floor - S.guardTop - margin * 2) / ratio));
+      const half = (d * ratio) / 2;
+      y = clamp(y, S.guardTop + half + margin * 0.75, floor - half - margin * 0.65);
+    }
+    if (!air) cloud(c, x, y + d * 0.21, d * 1.6, 0.77);
   }
   const tint = hues[i];
   c.save();
   if (!hero) mist(c, x + 54, y + d * 0.57, d * 0.72, '#0d1b36', 0.26, 0.17);
-  if (i === 6 || i === 3) ripple(c, x, y + d * 0.31, d * (0.26 + 0.43 * ((t * 0.34) % 1)), 0.48);
+  if (hero && !air) cloud(c, x + sin(t * 0.64) * d * 0.065, y + d * 0.397, d * 1.66, 0.69);
+  if (i === 6 || i === 3) {
+    const phase = (t * 0.34) % 1;
+    ripple(c, x, y + d * 0.31, d * (0.26 + 0.43 * phase), sin(PI * phase) * 0.46);
+  }
   if (i === 7 || i === 5) mist(c, x, y, d * 0.71, '#ff9c22', 0.55, 0.84);
-  if (i === 4 || i === 8)
-    for (let j = -3; j <= 3; j++)
-      lotus(c, x + j * d * 0.112, y + d * 0.32 + sin(j) * 9, d * 0.044, i === 8 ? 3 : j % 2 ? 1 : 0);
+  if ((i === 4 || i === 8) && !S.prefs.light) {
+    c.save();
+    for (let j = 0; j < 19; j++) {
+      const phase = (rnd(j + 72) + t * (0.17 + 0.096 * rnd(j + 14))) % 1;
+      const spin = phase * PI * 2 + j * 2.4;
+      const px = x + d * ((rnd(j + 142) - 0.59) * 0.95 + phase * 0.29 + 0.105 * sin(spin));
+      const py = y + d * (0.44 - phase * (0.21 + 0.72 * rnd(j + 17)));
+      const r = d * (0.004 + 0.007 * rnd(j + 81));
+      c.globalAlpha = sin(phase * PI) * 0.76;
+      mist(c, px, py, r * 2.9, tint, 0.83, 0.82);
+      ellipse(c, px, py, r, r * (0.22 + 0.37 * abs(cos(spin))), spin, i === 8 ? '#ffe4ff' : '#fff5cc');
+    }
+    c.restore();
+  }
   if (react > 0.1) {
     if ((i === 1 || i === 9) && !S.calm && !S.prefs.quiet)
       thunder(c, x + d * 0.47, y - d * 0.38, d * 0.74, t);
+    c.save();
+    c.globalAlpha *= react;
     for (let k = 0; k < 28; k++) {
       const a = k * 2.4 + t * 0.5,
-        dr = d * (0.31 + 0.44 * S.u);
-      dot(c, x + dr * sin(a), y + dr * 0.62 * cos(a), 2.4, tint, 1.7);
+        dr = d * (0.19 + 0.44 * S.u + rnd(k) * 0.19);
+      dot(c, x + dr * sin(a), y + dr * 0.62 * cos(a) - d * S.u * 0.12, 0.7 + 1.7 * rnd(k + 23), tint, 1.7);
     }
+    c.restore();
     if (i === 11 || i === 10 || i === 3) ripple(c, x, y + d * 0.29, d * S.u, 0.9);
   }
   if (react > 0.1) {
@@ -420,14 +436,11 @@ function animal(c, S, t) {
         line(c, [px, py, px - 2, py + 13], '#aaeaff96', 1.1);
       }
     if (i === 1)
-      for (let k = 0; k < 30; k++)
-        dot(c, x + d * (rnd(k) - 0.5), y + d * (1 - S.u) * rnd(k), 2, '#ffffffa8');
+      for (let k = 0; k < 30; k++) dot(c, x + d * (rnd(k) - 0.5), y + d * (1 - S.u) * rnd(k), 2, '#ffffffa8');
     if (i === 2 || i === 5 || i === 7)
-      for (let k = 0; k < 11; k++)
-        flame(c, x + (k - 5) * d * 0.084, y + d * 0.29, t + k, tint, react * 0.64);
+      for (let k = 0; k < 11; k++) flame(c, x + (k - 5) * d * 0.084, y + d * 0.29, t + k, tint, react * 0.64);
     if (i === 3 || i === 6)
-      for (let k = 0; k < 3; k++)
-        ripple(c, x, y + d * 0.31, d * (0.3 + 0.64 * ((S.u + k / 3) % 1)), 0.52);
+      for (let k = 0; k < 3; k++) ripple(c, x, y + d * 0.31, d * (0.3 + 0.64 * ((S.u + k / 3) % 1)), 0.52);
     if (i === 10 || i === 11)
       for (let k = 0; k < 8; k++) {
         let a = k * 0.785,
@@ -444,8 +457,9 @@ function animal(c, S, t) {
       }
   }
   if (i === 0 || i === 9) cloud(c, x + d * 0.22, y + d * 0.2, d * 1.3, 0.51);
-  spirit(c, i, f, x, y, d, t, react);
+  spirit(c, i, f, x, y, d, t, react, 1, S.look, S.prefs.light);
   if (!hero) cloud(c, x + 54 + 24 * cos(t * 0.43), y + d * 0.27, d * 1.46, 0.36);
+  else if (!air) cloud(c, x + d * (0.14 + 0.09 * cos(t * 0.59)), y + d * 0.43, d * 1.4, 0.4);
   c.restore();
   S.animal = { x, y, d };
 }
@@ -485,8 +499,7 @@ function climate(c, S, t) {
       rain = cl === 1 || cl === 5;
     const y = ((rnd(j + 6) + t * (rain ? 0.94 : cl === 3 ? 0.076 : 0.036) * speed) % 1) * 963;
     const x =
-      ((1720 * rnd(j) + sin(j + t * 0.71) * 23 + (rain ? -y * 0.207 : t * (8 + 12 * rnd(j))) + 1870) %
-        1760) -
+      ((1720 * rnd(j) + sin(j + t * 0.71) * 23 + (rain ? -y * 0.207 : t * (8 + 12 * rnd(j))) + 1870) % 1760) -
       32;
     if (rain) line(c, [x, y, x - 4 * speed, y + 20 * speed], '#daf0ff60', 1.2 * speed);
     else if (cl === 3 || (!cl && p.season === 4)) dot(c, x, y, 3.4 * speed, '#f9ffffce');
@@ -683,13 +696,7 @@ function features(c, S, t) {
     if (fx === 'vision0') {
       mist(c, 1680 - 1540 * u, 493, 1150, '#c582fc', 0.86 * v);
       for (let i = 0; i < 62; i++)
-        lotus(
-          c,
-          1620 - 1505 * rnd(i),
-          445 + 339 * rnd(i + 41),
-          v * (15 + 44 * rnd(i + 111)),
-          i % 2 ? 3 : 0,
-        );
+        lotus(c, 1620 - 1505 * rnd(i), 445 + 339 * rnd(i + 41), v * (15 + 44 * rnd(i + 111)), i % 2 ? 3 : 0);
       const a = texture('/sect/paintings/18.webp');
       if (a && u > 0.69) {
         c.save();

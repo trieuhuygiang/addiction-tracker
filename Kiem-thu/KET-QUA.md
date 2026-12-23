@@ -1,3 +1,10 @@
+# Tông Môn · Kiểm thử bản 9.0.1
+
+- Đã dùng bản 9.0.0 sạch, chép đè gói cập nhật sáu tệp và đối chiếu toàn bộ thư mục src với bản đầy đủ. Hai thư mục mã nguồn giống nhau. Đạt 25/25 kiểm thử npm test với cơ sở dữ liệu tạm.
+- Chromium và Playwright đã thử tiếng Việt và Anh, thông tin ở góc trái bản đồ, vị trí các nhãn, vào Động Phủ rồi quay lại, mở Linh Thú Sơn, đưa chuột đến thần thú và tương tác bằng chuột hoặc chạm mô phỏng. Kiểm tra trên các kích thước màn hình mô phỏng, chưa thử điện thoại thật.
+- Đã vẽ từng hình thái tại hai thời điểm trong WebGL. Cả 36 hình thái đều hiện và thay đổi theo thời gian. Đã thử khi không có WebGL và khi bật tiết kiệm hiệu ứng cùng giảm chuyển động. Thử vị trí khung thân khi mở bản đồ ở tám kích thước, lấy mẫu mỗi 0,1 giây trong 57 giây. Phép thử hình học không bao gồm hạt sáng, đầu lông hay tư thế đặc biệt khi chạm.
+- Các ảnh 01, 07, 08, 09 và tệp 9.0.1.txt thuộc đợt kiểm thử này. Video Van-Son-Quy-Tam-v9.mp4 và các tài liệu còn lại được giữ từ v9.0.0 để tham khảo. Video riêng Than-Thu-Ho-Son-v9.0.1.mp4 minh họa chuyển động bằng mã vẽ của bản mới, với góc máy và thao tác chào được đặt trước, không có âm thanh.
+
 # Vạn Sơn Quy Tâm · Kiểm thử bản 9.0.0
 
 ## Môi trường và phạm vi

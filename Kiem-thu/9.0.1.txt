@@ -1,0 +1,59 @@
+Lưu Tinh Thánh Tông v9.0.1
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> addiction-tracker@9.0.1 test
+> node --test
+
+✔ 29 cảnh giới và ngày nhuận (2.101756ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (21.930791ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (211.995869ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (20.057604ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (69.933128ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.483958ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (668.359451ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1929.990788ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (54.251024ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (4.846411ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (2290.836978ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (373.304759ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (48.522171ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (626.484796ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (1243.498747ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (24.434632ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (15.627103ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, tách cảnh mở đầu theo tài khoản (673.701014ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (678.900183ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (534.952635ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (1329.719916ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (23898.978576ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (55.23815ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (1.325413ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (9952.383217ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24692.696546
+
+Kiểm tra gói cập nhật trên v9.0.0. Cột cuối đếm số lượt gọi vẽ WebGL trước mốc kiểm tra, không phải tốc độ khung hình.
+Đã tạo tài khoản admin. Hãy đổi mật khẩu mặc định trước khi mở truy cập công khai.
+vi 1920 1080 OK Động Phủ 31
+Touch OK Cửu Vĩ Thiên Hồ · Đào rơi rất khẽ, giấc mơ cò
+vi 390 844 OK Động Phủ 60
+Click Cửu Vĩ Thiên Hồ · Đào rơi rất khẽ, giấc mơ cò
+vi 1366 768 OK Động Phủ 58
+Light, reduced motion, navigation OK
+en 1920 1080 OK Hidden Retreat 52
+en 390 844 OK Hidden Retreat 66
+en 1366 768 OK Hidden Retreat 54
+
+Rendered forms / WebGL calls [36, 72]
+WebGL unavailable, moving Canvas fallback True
+
+Đối chiếu tọa độ thân với vùng logo ở góc nhìn mặc định. 164.160 mẫu trên tám kích thước, đạt.

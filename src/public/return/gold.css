@@ -210,16 +210,16 @@ button:disabled {
 #world:active {
   cursor: grabbing;
 }
-#paint {
+#paint,
+#objects {
+  width: 1672px;
+  height: 941px;
   overflow: visible;
   transform-origin: 0 0;
   will-change: transform;
 }
-#land {
-  pointer-events: none;
-}
+#land,
 #objects {
-  overflow: visible;
   pointer-events: none;
 }
 #shade,
@@ -287,6 +287,7 @@ header a {
   padding: 0;
 }
 header img {
+  aspect-ratio: 1;
   width: 54px;
   filter: drop-shadow(0 2px 5px #061016);
 }

@@ -1,6 +1,9 @@
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=9.4.0';
-import { openStudio } from './studio.js?v=9.4.0';
-import { personalDefaults, badges } from './garden.js?v=9.4.0';
+import { pillars } from './craft.js?v=10.0.0';
+import { precincts, excursions, projectSite } from './precincts.js?v=10.0.0';
+import { detailLayer } from './detail.js?v=10.0.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=10.0.0';
+import { openStudio } from './studio.js?v=10.0.0';
+import { personalDefaults, badges } from './garden.js?v=10.0.0';
 import {
   tr,
   title,
@@ -27,10 +30,10 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=9.4.0';
-import { render } from './winds.js?v=9.4.0';
-import { spirit } from './spirit.js?v=9.4.0';
-import { createSound } from './sound.js?v=9.4.0';
+} from './places.js?v=10.0.0';
+import { render } from './winds.js?v=10.0.0';
+import { spirit } from './spirit.js?v=10.0.0';
+import { createSound } from './sound.js?v=10.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -330,6 +333,7 @@ for (let e of ['pointerdown', 'keydown'])
   );
 const snapshot = () => ({
   id: S.scene,
+  mapTall: S.mapTall,
   cx: S.cx,
   cy: S.cy,
   z: S.zoom,
@@ -353,32 +357,11 @@ function placeCamera(cx, cy, z) {
   if (started) detail();
 }
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=9.4.0' : '');
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=10.0.0' : '');
 }
-// Decode at most one detail layer. Never swap the underlying image on a late response.
-let detailURL = '';
+const applyDetail = detailLayer(paint, $('land'));
 function detail() {
-  const src = $('land').getAttribute('src');
-  const url =
-    src && !src.includes('tall-') && !S.scene && !S.mapTall && !S.prefs.light && S.k * devicePixelRatio > 1.12
-      ? src.replace('.webp', '-fine.webp')
-      : '';
-  if (url === detailURL) return;
-  detailURL = url;
-  paint.querySelector('.fine')?.remove();
-  if (!url) return;
-  const img = new Image();
-  img.className = 'fine';
-  img.alt = '';
-  img.src = url;
-  img
-    .decode()
-    .then(() => {
-      if (url !== detailURL || $('land').getAttribute('src') !== src || paint.querySelector('.fine')) return;
-      $('land').after(img);
-      if (!S.calm) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 });
-    })
-    .catch(() => {});
+  applyDetail(S);
 }
 function shape() {
   S.mapTall = S.scene === 0 && isTall();
@@ -390,11 +373,15 @@ function shape() {
 }
 function resize() {
   const prior = S.narrow || S.mapTall;
+  const oldSites = sitesFor(S);
   shape();
   if (started && prior !== (S.narrow || S.mapTall)) {
-    S.cx = 836;
-    S.cy = 470;
-    S.zoom = 1;
+    if (!S.scene && S.zoom > 1.1) [S.cx, S.cy] = projectSite(S.cx, S.cy, oldSites, sitesFor(S));
+    else {
+      S.cx = 836;
+      S.cy = 470;
+      S.zoom = 1;
+    }
     flight = null;
     build();
     changeArt();
@@ -453,12 +440,52 @@ function hotspot(key, label, box, major = false, ghost = false) {
   targets.appendChild(b);
   return b;
 }
+function siteName(id) {
+  return id >= 18
+    ? {
+        18: title('hall'),
+        19: tr('Hiên Động Phủ|Private veranda'),
+        20: title('crossing'),
+        21: title('reverse'),
+      }[id]
+    : E[id].place;
+}
+function explore() {
+  const here = S.scene;
+  const links = precincts[here]?.[4] || [];
+  const path = links.map((id) => button('walk' + id, siteName(id))).join('');
+  const trails = excursions
+    .map(
+      ([name, ids], i) =>
+        '<li>' +
+        button('trail' + i, tr(name)) +
+        '<small>' +
+        ids.map(siteName).map(escape).join(' → ') +
+        '</small></li>',
+    )
+    .join('');
+  page(
+    title('paths'),
+    '<h3>' +
+      escape(siteName(here)) +
+      '</h3><div class="choices">' +
+      path +
+      button('near') +
+      button('wide') +
+      '</div><h3>' +
+      title('tour') +
+      '</h3><ol class="localRoads">' +
+      trails +
+      '</ol>',
+  );
+}
 function build() {
   S.hover = null;
   S.look = null;
   S.cursor = null;
   targets.replaceChildren();
   const n = S.scene;
+  $('paths').hidden = !n;
   const heading = $('name');
   heading.hidden = n === 0;
   heading.textContent =
@@ -467,8 +494,8 @@ function build() {
       : n === 18
         ? tr('Cửu Trùng Kim Điện|Hall of Nine Heavens')
         : n === 19
-          ? tr('Thủy Liêm U Cư|Behind the Falls')
-          : E[n].place;
+          ? siteName(19)
+          : siteName(n);
   $('back').textContent = n || historyViews.length ? title('back') : title('dashboard');
   $('guide').innerHTML = [
     ['plus', '+', tr('Phóng to|Zoom in')],
@@ -480,6 +507,13 @@ function build() {
   if (!n) {
     for (let i = 1; i < sitesFor(S).length; i++)
       hotspot('site' + i, E[i].place, sitesFor(S)[i], (S.mapTall ? [1, 2] : [1, 2, 4, 5, 16]).includes(i));
+    hotspot(
+      'crossing',
+      title('crossing'),
+      S.mapTall ? [...tallXY(445, 952), 90, 60] : [810, 491, 144, 53],
+      false,
+      true,
+    );
   } else {
     for (let [k, x, y, w, h] of S.narrow ? portraitRoom : scenes[n]) {
       if (k === 'door' && S.prefs.door) k = 'open';
@@ -487,20 +521,16 @@ function build() {
     }
     if (n === 14)
       for (let i = 0; i < 9; i++)
-        hotspot(
-          'pillar' + i,
-          title('ward0') + ' ' + (i + 1),
-          [836 + 521 * Math.cos((i * 2 * Math.PI) / 9), 413 + 226 * Math.sin((i * 2 * Math.PI) / 9), 90, 100],
-          false,
-          true,
-        );
+        hotspot('pillar' + i, title('ward0') + ' ' + (i + 1), [...pillars[i], 77, 94], false, true);
     if (n === 16 && S.prefs.companion >= 0)
       hotspot('pet', title('pet'), S.narrow ? [762, 609, 88, 72] : [576, 610, 135, 110], false, true);
   }
-  $('actions').innerHTML = ribbons[n].map((k) => button(k)).join('');
+  const links = { 2: ['reverse'], 18: ['threshold'], 10: ['unroof'], 17: ['reverse'] }[n] || [];
+  $('actions').innerHTML = [...ribbons[n], ...links].map((k) => button(k)).join('');
 }
 function center(id) {
-  if (id === 15) return [1244, 377];
+  if (id === 15 || id === 20 || id === 21) return [836, 470];
+  if (id === 19) return [953, 482];
   if (id === 17) return [843, 398];
   const first = scenes[id]?.[0];
   return id === 0
@@ -514,7 +544,8 @@ function center(id) {
 function wait(ms) {
   return new Promise((done) => setTimeout(done, ms));
 }
-let failedDest = null;
+let failedDest = null,
+  pendingScene = null;
 async function go(id, opts = {}) {
   close();
   view(false);
@@ -536,7 +567,11 @@ async function go(id, opts = {}) {
     if (seq === token) $('loading').hidden = false;
   }, 370);
   if (!opts.quick && started && !S.calm && !S.scene && id <= 17) flyTo(id);
+  if (!opts.quick && started && !S.calm && !S.scene && id === 20)
+    travel(...(S.mapTall ? tallXY(446, 950) : [819, 500]), 2.3, 0.69);
+  if (pendingScene && pendingScene.getAttribute('src') !== url) pendingScene.removeAttribute('src');
   const img = new Image();
+  pendingScene = img;
   img.src = url;
   try {
     await Promise.all([
@@ -551,10 +586,25 @@ async function go(id, opts = {}) {
     }
     return false;
   } finally {
+    if (pendingScene === img) pendingScene = null;
     clearTimeout(loading);
     if (seq === token) $('loading').hidden = true;
   }
   if (seq !== token) return false;
+  if (started && !same && !S.calm && !S.prefs.light) {
+    const b = $('land').getBoundingClientRect();
+    old.src = $('land').src;
+    old.style =
+      'position:absolute;pointer-events:none;left:' +
+      b.left +
+      'px;top:' +
+      b.top +
+      'px;width:' +
+      b.width +
+      'px;height:' +
+      b.height +
+      'px';
+  }
   if (started && !same && !opts.replace) {
     historyViews.push(old);
     if (historyViews.length > 24) historyViews.shift();
@@ -562,6 +612,11 @@ async function go(id, opts = {}) {
   flight = null;
   S.vessel = S.pond = null;
   S.scene = id;
+  S.opened = false;
+  S.openAt = -5;
+  S.orbitStart = null;
+  S.struck = false;
+  S.entryTime = now;
   screen.classList.toggle('mainMap', id === 0);
   $('welcome').hidden = true;
   S.front = null;
@@ -570,11 +625,30 @@ async function go(id, opts = {}) {
   S.fx = '';
   started = true;
   $('land').src = url;
-  $('land').alt = id === 18 ? E[2].title : id === 19 ? E[16].title : E[id].title;
+  $('land').alt = id === 18 ? E[2].title : id === 19 ? E[16].title : id >= 20 ? siteName(id) : E[id].title;
   const [cx, cy] = center(id),
     resume = opts.view;
-  placeCamera(resume?.cx ?? cx, resume?.cy ?? cy, resume?.z ?? 1);
-  if (!S.calm && !opts.quick)
+  const target =
+    resume && !id && resume.mapTall !== S.mapTall
+      ? resume.z > 1.1
+        ? projectSite(resume.cx, resume.cy, sitesFor(resume), sitesFor(S))
+        : [cx, cy]
+      : [resume?.cx ?? cx, resume?.cy ?? cy];
+  placeCamera(...target, resume?.z ?? 1);
+  if (!S.calm && started && old.id !== id && !S.prefs.light && old.src) {
+    const curtain = new Image();
+    curtain.src = old.src;
+    curtain.className = 'previousVisit';
+    curtain.alt = '';
+    curtain.style.cssText = old.style;
+    world.querySelector('.previousVisit')?.remove();
+    paint.after(curtain);
+    const fade = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: opts.quick ? 530 : 370,
+      easing: 'ease-out',
+    });
+    fade.onfinish = () => curtain.remove();
+  } else if (!S.calm && !opts.quick)
     paint.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 550, easing: 'ease-out' });
   build();
   prefs();
@@ -600,6 +674,7 @@ function back() {
   return go(0, { replace: true });
 }
 function effect(fx, d = 3) {
+  if (fx === 'bell' || fx === 'hammer') S.struck = false;
   S.u = 0;
   S.fx = fx;
   demo = { at: now, d: S.calm ? Math.min(d, 2.6) : d, fx };
@@ -643,17 +718,28 @@ async function nextClip() {
   }
   r.waiting = false;
   r.until = now + d;
+  if (r.homecoming && id === 19) audio.bell(0.21);
+  const next = r.steps[r.i + 1];
+  if (next && !S.prefs.light) {
+    const prefetch = new Image();
+    prefetch.fetchPriority = 'low';
+    prefetch.src = landscape(next[0]);
+    r.prefetch = prefetch;
+  }
   if (fx) {
     effect(fx, d);
-    if (fx === 'bell') audio.bell();
+
     if (fx.startsWith('vision') && fx !== 'vision1') audio.chime();
   }
   if (fx?.startsWith('vision') && !z) placeCamera(836, 394, 1);
   if (fx === 'vision2' && innerWidth / innerHeight < 1) placeCamera(1090, 394, 1);
+  if (r.homecoming && id === 2 && !S.calm) placeCamera(838, 664, 1.58);
   if (z) travel(x, y, z, d);
 }
 function stopShow(restore = true) {
   if (tour) {
+    tour.prefetch?.removeAttribute('src');
+    pendingScene?.removeAttribute('src');
     token++;
     $('loading').hidden = true;
   }
@@ -675,15 +761,14 @@ function glance(i, seconds) {
 }
 function intro() {
   slide(title('intro'), [
-    [1, 2.7, 'bell', 1.18, 840, 435],
-    glance(2, 2.8),
-    [0, 3.1, '', 2.24, ...(isTall() ? tallXY(455, 906) : [823, 510])],
-    glance(3, 3.2),
-    glance(5, 3.4),
-    [16, 3.4, 'tea', 1.18, 816, 627],
-    [19, 3.4, '', 1.04, 836, 427],
-    [0, 2.7, '', 1, ...center(0)],
+    [1, 3.65, 'bell', 1.22, 763, 431],
+    [20, 4.1, '', 1.43, 790, 463],
+    [2, 4.25, '', 1.31, 842, 307],
+    [11, 3.15, '', 1.18, 744, 357],
+    [16, 3.1, 'tea', 1.15, 827, 557],
+    [19, 4.3, 'tea', 1.04, 912, 461],
   ]);
+  if (tour) tour.homecoming = true;
 }
 function ritual(i, wide = false) {
   const id = wide ? 0 : [0, 17, 0, 16][i];
@@ -704,10 +789,41 @@ function ritual(i, wide = false) {
     ...(i === 0 ? [[0, 1, '', 1, 836, 430]] : i === 1 ? [[16, 2, 'tea']] : []),
   ]);
 }
+// Some mobile drivers and software WebGL incur a full GPU readback for each
+// articulated body. Sample only a settled overview, never a scene transition.
+// Keep the detailed rigs for inspection, greetings and the sanctuary itself.
+let sampleStart = 0,
+  sampleFrames = 0;
+function measureOverview(ms) {
+  const settled =
+    started &&
+    !S.scene &&
+    !S.calm &&
+    !S.prefs.light &&
+    !S.distantLite &&
+    !sheet.open &&
+    !tour &&
+    !flight &&
+    !S.fx &&
+    S.zoom < 1.4 &&
+    S.animals?.length > 1;
+  if (!settled || ms - last > 450) {
+    sampleFrames = sampleStart = 0;
+    return;
+  }
+  if (!sampleStart) sampleStart = ms;
+  else sampleFrames++;
+  const elapsed = ms - sampleStart;
+  if (elapsed >= 800) {
+    if ((1000 * sampleFrames) / elapsed < 26) S.distantLite = true;
+    sampleFrames = sampleStart = 0;
+  }
+}
 function tick(ms) {
   requestAnimationFrame(tick);
   if (document.hidden || $('studio').open) return;
   if (ms - last < (S.prefs.light ? 39 : S.calm ? 65 : 14)) return;
+  measureOverview(ms);
   const delta = last ? Math.min(0.2, (ms - last) / 1000) : 0;
   last = ms;
   if (!tour?.paused) now += delta;
@@ -734,6 +850,14 @@ function tick(ms) {
       S.fx = '';
       S.stroke = null;
     }
+  }
+  if (S.fx === 'hammer' && !S.struck && S.u >= 0.5) {
+    S.struck = true;
+    audio.strike(angle++);
+  }
+  if (S.fx === 'bell' && !S.struck && S.u >= 0.185) {
+    S.struck = true;
+    audio.bell();
   }
   updateGaze(delta);
   render(canvas, S, now);
@@ -777,7 +901,7 @@ let drag = null,
   blockClick = false;
 function interrupt() {
   if (!tour) return false;
-  const opening = tour.steps[0]?.[2] === 'bell' && tour.steps[1]?.[0] === 0;
+  const opening = tour.homecoming;
   stopShow(false);
   if (opening || !started) go(0, { quick: true, replace: true });
   return true;
@@ -938,7 +1062,7 @@ function atlas() {
     title('atlas'),
     '<div class="routes"><img src="' +
       overview +
-      '?v=9.4.0" alt="">' +
+      '?v=10.0.0" alt="">' +
       pins +
       '</div>' +
       choices([
@@ -1424,6 +1548,30 @@ async function command(k) {
     return;
   }
   if (k.startsWith('site')) return go(+k.slice(4));
+  if (/^walk\d+$/.test(k)) return go(+k.slice(4));
+  if (/^trail\d$/.test(k)) {
+    const [name, ids] = excursions[+k.slice(5)];
+    return slide(
+      tr(name),
+      ids.map((i) => [i, 4.5, '', 1.16, ...center(i)]),
+    );
+  }
+  if (k === 'paths') return explore();
+  if (k === 'near') {
+    close();
+    const [, x, y] = scenes[S.scene][0];
+    return travel(x, y, 2.18, 1.24);
+  }
+  if (k === 'unroof') {
+    S.opened = !S.opened;
+    S.openAt = now;
+    effect('unroof', 2.3);
+    return;
+  }
+  if (['threshold', 'reverse'].includes(k)) return go(21);
+  if (k === 'stair') return go(2);
+  if (k === 'toGate') return go(1);
+  if (k === 'crossing' || k === 'enter') return go(20);
   if (/^book-?\d/.test(k)) return reader(+k.slice(4));
   if (k.startsWith('omen')) return ritual(+k.slice(4), !!$('pan')?.checked);
   if (k.startsWith('pillar')) {
@@ -1448,7 +1596,6 @@ async function command(k) {
     case 'reload':
       return go(failedDest);
     case 'wide':
-    case 'enter':
       return go(0);
     case 'atlas':
     case 'model':
@@ -1553,7 +1700,7 @@ async function command(k) {
         ? document.exitFullscreen()
         : document.documentElement.requestFullscreen();
     case 'bell':
-      audio.bell();
+      S.struck = false;
       effect('bell', 4);
       break;
     case 'hall':
@@ -1568,6 +1715,7 @@ async function command(k) {
       return save({ notice }, true);
     }
     case 'sit':
+      travel(567, 527, 1.48, 1.5);
       return sit();
     case 'dashboard':
       return leave('/dashboard');
@@ -1650,11 +1798,11 @@ async function command(k) {
       break;
     case 'hammer':
       if (Math.abs(S.cx - 426) * S.k > innerWidth * 0.41) placeCamera(426, 471, 1);
-      audio.strike(angle++);
-      effect('hammer', 1.02);
+      S.struck = false;
+      effect('hammer', 1.8);
       break;
     case 'temper':
-      travel(750, 559, 1, 0.52);
+      travel(790, 557, 1, 0.52);
       effect('temper', 2.5);
       break;
     case 'sword':
@@ -1684,6 +1832,11 @@ async function command(k) {
       slide(title('rest'), [[S.scene, 60, '']]);
       break;
     case 'calendar':
+      if (!S.opened) {
+        S.opened = true;
+        S.openAt = now;
+      }
+      S.orbitStart = now;
       return calendar();
     case 'monthNext':
     case 'monthPrev':
@@ -1741,7 +1894,7 @@ async function command(k) {
     case 'storm':
       close();
       if (S.scene !== 15 && !(await go(15, { quick: true }))) return;
-      travel(1244, 355, 1, 0.96);
+      travel(818, 376, 1, 0.96);
       effect('storm', 6);
       break;
     case 'decorate':

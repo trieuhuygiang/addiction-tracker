@@ -1,4 +1,4 @@
-import { behavior } from './life.js?v=9.4.0';
+import { behavior } from './life.js?v=10.0.0';
 // Rig landmarks are in the local coordinates of each painting. The young animals
 // have shorter necks, a proportionally much larger head and, often, two visible eyes.
 // Per form: eye u, v, half-width, optional far eye u,v. Per species: shoulder,

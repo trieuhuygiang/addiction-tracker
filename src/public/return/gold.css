@@ -1191,3 +1191,69 @@ h3 {
     font-size: 16px;
   }
 }
+#paths {
+  position: absolute;
+  left: 2vw;
+  bottom: 6.8rem;
+  z-index: 3;
+  min-width: 86px;
+  min-height: 42px;
+  background: linear-gradient(160deg, #092d3dee, #081924f5);
+  color: #ffe4aa;
+  font: 600 18px var(--type);
+  padding: 9px 17px;
+  border: 1px solid #b39968;
+  box-shadow:
+    0 3px 18px #06192859,
+    inset 0 0 0 3px #0c1a26,
+    inset 0 0 0 4px #a98d5440;
+}
+#paths:hover,
+#paths:focus-visible {
+  background: #744a22;
+}
+#valley:is(.off, .sleep, .cinema) #paths {
+  pointer-events: none;
+}
+.localRoads {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.localRoads li {
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.32rem;
+}
+#body .localRoads button {
+  text-align: left;
+  color: #f7d591;
+}
+.localRoads small {
+  color: #baccc6;
+  line-height: 1.6;
+}
+@media (max-width: 800px) {
+  #paths {
+    left: 8px;
+    bottom: 184px;
+    font-size: 15px;
+    min-width: 64px;
+    padding: 8px;
+  }
+}
+@media (max-height: 500px) {
+  #paths {
+    bottom: 36%;
+  }
+}
+.mainMap .spot[data-c='crossing']::after {
+  opacity: 0;
+}
+.mainMap .spot[data-c='crossing']:hover::after,
+.mainMap .spot[data-c='crossing']:focus-visible::after {
+  opacity: 1;
+}
+.mainMap.enlarged .spot.major:not(:hover, :focus-visible) span {
+  opacity: 0;
+}

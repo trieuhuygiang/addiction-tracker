@@ -1,5 +1,5 @@
-import { mist, dot } from './spirit.js?v=9.4.0';
-import { rand, sat, ease, pulse, surface, shine, wave, sparks, wash } from './ether.js?v=9.4.0';
+import { mist, dot } from './spirit.js?v=10.0.0';
+import { rand, sat, ease, pulse, surface, shine, wave, sparks, wash } from './ether.js?v=10.0.0';
 const { sin, cos, PI, max, min } = Math;
 const cache = new Map();
 // Jian along local X. The two bevels meet on a raised central ridge.
@@ -124,7 +124,14 @@ function fly(c, fn, q, size, gold, alpha, phase, span, tilt = 1) {
   blade(c, x, y, Math.atan2(b - y, a - x), size, gold, phase, tilt);
   c.restore();
 }
-function stream(i, x, y, span) {
+// Looking south from the summit, the library is on the right and temple roofs below us.
+const ridges = [
+  [1503, 402],
+  [177, 329],
+  [1344, 583],
+  [359, 582],
+];
+function stream(i, x, y, span, summit) {
   const lane = i % 4,
     side = lane % 2 ? -1 : 1,
     phase = (rand(i + 23) - 0.5) * 0.65,
@@ -134,9 +141,14 @@ function stream(i, x, y, span) {
     const a = q * PI * 2.14 + phase + alt * 0.37,
       arm = max(0, 1 - q) ** 1.14,
       r = arm * (1000 + 201 * offset);
+    const radial = x + side * r * cos(a) * span;
+    const height = y + arm * (203 + alt * 176 + 210 * sin(a) + offset * 203) - sin(PI * q) * 84;
+    if (!summit) return [radial, height, sin(a) * arm];
+    const [ox, oy] = ridges[lane],
+      mix = ease(0.02, 0.49, q);
     return [
-      x + side * r * cos(a) * span,
-      y + arm * (203 + alt * 176 + 210 * sin(a) + offset * 203) - sin(PI * q) * 84,
+      radial * mix + (x + (ox + offset * 116 - x) * span) * (1 - mix),
+      height * mix + (oy + offset * 65 - 632 * q) * (1 - mix),
       sin(a) * arm,
     ];
   };
@@ -144,7 +156,7 @@ function stream(i, x, y, span) {
 export function converge(c, S, t) {
   const u = S.u,
     x = 843,
-    y = S.scene === 0 ? 371 : 427,
+    y = S.scene === 0 ? 371 : 321,
     light = S.prefs.light,
     v = pulse(u, 0, 0.25, 0.77, 1),
     focus = pulse(u, 0.34, 0.75, 0.79, 0.97),
@@ -159,7 +171,7 @@ export function converge(c, S, t) {
       life = 0.731 - delay + rand(i + 30) * 0.055,
       q = (u - delay) / life;
     if (q <= 0 || q >= 1) continue;
-    const fn = stream(i, x, y, span),
+    const fn = stream(i, x, y, span, S.scene === 17),
       z = fn(q)[2],
       angle = i * 0.9 + t,
       size = (33 + rand(i + 91) ** 3 * 182) * (1 + z * 0.93) * (1 - 0.83 * q);

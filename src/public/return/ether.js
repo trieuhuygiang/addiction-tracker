@@ -1,6 +1,6 @@
 // Seeded with world coordinates. The shape of a leader stays fixed through
 // the return stroke, even after a dropped frame or when the camera moves.
-import { mist, dot } from './spirit.js?v=9.4.0';
+import { mist, dot } from './spirit.js?v=10.0.0';
 const { min, max, floor, abs, sin, cos, PI } = Math;
 export const rand = (i) => abs(sin(i * 234.872 + 7.45) * 5291.789) % 1;
 export const sat = (x) => min(1, max(0, x));
@@ -204,8 +204,8 @@ export function discharge(c, x, y, X, Y, key, weight, reach, low = false) {
 export const strikes = [0.252, 0.514, 0.737];
 export function tempest(c, S, t) {
   const u = S.u,
-    x = 1244,
-    y = 491,
+    x = 814,
+    y = 116,
     low = S.prefs.light,
     quiet = S.prefs.quiet || S.calm,
     v = pulse(u, 0, 0.22, 0.76, 1);
@@ -213,7 +213,7 @@ export function tempest(c, S, t) {
   for (let j = 0; j < (low ? 4 : 8); j++)
     plume(
       c,
-      1030 + ((j % 4) - 1.5) * 419 + sin(t * 0.73 + j) * 82,
+      791 + ((j % 4) - 1.5) * 419 + sin(t * 0.73 + j) * 82,
       48 + (j % 3) * 35,
       583,
       238,
@@ -221,11 +221,11 @@ export function tempest(c, S, t) {
       0.79 * v,
       j * 0.14 - 0.4,
     );
-  mist(c, 1365, 142, 480, '#747aff', 0.45 * v, 0.68);
+  mist(c, 804, 142, 480, '#747aff', 0.45 * v, 0.68);
   mist(c, x, y, 304, '#5765ff', 0.52 * v, 0.32);
   for (let j = 0; j < 3; j++) {
     const z = u - strikes[j],
-      a = [1012, 1455, 1262][j],
+      a = [538, 1135, 886][j],
       b = [60, 59, 12][j];
     plume(c, a, b + 50, 332, 148, '#adbcff', v * pulse(z, -0.135, -0.015, 0.001, 0.115) * 0.88, j * 0.49);
     if (z < -0.118 || z > 0.191) continue;
@@ -243,7 +243,7 @@ export function tempest(c, S, t) {
       const w = z / 0.191;
       shine(c, x, y, 275, '#939dff', h * 0.57, 0.135);
       mist(c, x, y, 91, '#f8fcff', h * 0.77, 0.28);
-      wave(c, x, y + 4, 14 + 300 * Math.sqrt(w), 0.219, '#b7d5ff', (quiet ? 0.27 : 1) * (1 - w) ** 2, t);
+      wave(c, x, 490, 14 + 300 * Math.sqrt(w), 0.219, '#b7d5ff', (quiet ? 0.27 : 1) * (1 - w) ** 2, t);
       sparks(c, x, y, w, low ? 28 : 87, 0.73, true);
       for (let n = 0; n < 4; n++)
         plume(

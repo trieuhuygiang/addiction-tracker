@@ -1,7 +1,7 @@
 {
   "name": "addiction-tracker",
-  "version": "9.4.0",
-  "description": "Lưu Tinh Tông v9.4.0 · Nhật ký tu luyện",
+  "version": "10.0.0",
+  "description": "Lưu Tinh Tông v10.0.0 · Nhật ký tu luyện",
   "main": "src/server.js",
   "engines": {
     "node": ">=22"

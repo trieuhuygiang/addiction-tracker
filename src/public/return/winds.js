@@ -1,12 +1,13 @@
-import { discharge, tempest, plume } from './ether.js?v=9.4.0';
-import { converge, flight } from './blades.js?v=9.4.0';
-import { kiln, forge } from './furnace.js?v=9.4.0';
-import { portents } from './portents.js?v=9.4.0';
-import { drawGarden } from './garden.js?v=9.4.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=9.4.0';
-import { behavior } from './life.js?v=9.4.0';
-import { unit, marginTall, clamp, lights } from './places.js?v=9.4.0';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=9.4.0';
+import { craft } from './craft.js?v=10.0.0';
+import { discharge, tempest, plume } from './ether.js?v=10.0.0';
+import { converge, flight } from './blades.js?v=10.0.0';
+import { kiln, forge } from './furnace.js?v=10.0.0';
+import { portents } from './portents.js?v=10.0.0';
+import { drawGarden } from './garden.js?v=10.0.0';
+import { scenery, atmosphere, branches } from './panorama.js?v=10.0.0';
+import { behavior } from './life.js?v=10.0.0';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=10.0.0';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=10.0.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -91,9 +92,6 @@ function cloud(c, x, y, w, o) {
 // Small silhouettes with a sash, sleeves and a trailing robe. Walkers stay on the bridge.
 
 const bridge = [
-  [846, 644],
-  [845, 627],
-  [841, 611],
   [833, 594],
   [814, 581],
   [792, 568],
@@ -115,7 +113,7 @@ const bridge = [
   [845, 415],
 ];
 const phoneBridge = [
-  [480, 1184],
+  [480, 1136],
   [481, 1117],
   [464, 1069],
   [414, 1041],
@@ -203,6 +201,31 @@ function pathLight(c, x, y, u, v, q, color) {
   c.stroke();
   glow(c, x + (u - x) * z, y + (v - y) * z + 140 * z * (1 - z), 13, color, 0.9);
 }
+// Through the near parapet, the boat passes the far arch and vanishes behind stonework.
+const bridgeWater = new Path2D('M845 498 L1168 486 1243 521 1171 621 1085 611 881 577 1013 533 926 516Z');
+function crossing(c, S, t) {
+  const img = S.prefs.ferry !== false && texture('barge');
+  if (!img) return;
+  const phase = (t - S.entryTime) * 0.23 + 1.32;
+  const x = 1212 + 256 * cos(phase),
+    y = 571 + 10 * cos(phase) + sin(2 * t),
+    w = 89,
+    h = (w * img.naturalHeight) / img.naturalWidth;
+  c.save();
+  c.clip(bridgeWater);
+  const partial = new Path2D('M876 461 L1100 474 1101 559 977 600 846 563Z');
+  const channel = new Path2D();
+  channel.rect(0, 0, 1672, 941);
+  channel.addPath(partial);
+  c.clip(channel, 'evenodd');
+  c.translate(x, y);
+  c.scale(sin(phase) > 0 ? 1 : -1, 1);
+  c.drawImage(img, -w / 2, -h, w, h);
+  c.scale(1, -0.55);
+  c.globalAlpha = 0.27;
+  c.drawImage(img, -w / 2, -h, w, h);
+  c.restore();
+}
 function world(c, S, t) {
   const { prefs: p, hour, scene: id } = S;
   if (id === 0) {
@@ -214,6 +237,23 @@ function world(c, S, t) {
     }
     scenery(c, S, t);
     if (p.pilgrims !== false) {
+      procession(
+        c,
+        t + 12.7,
+        tall
+          ? [
+              [471, 590],
+              [471, 486],
+            ]
+          : [
+              [837, 259],
+              [837, 176],
+            ],
+        2,
+        0.41,
+        0.28,
+        22,
+      );
       procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
       procession(
         c,
@@ -221,20 +261,16 @@ function world(c, S, t) {
         tall
           ? [
               [471, 787],
-              [471, 668],
-              [469, 599],
-              [471, 502],
+              [471, 696],
             ]
           : [
               [837, 413],
-              [837, 328],
-              [836, 265],
-              [836, 203],
+              [837, 340],
             ],
-        4,
+        2,
         0.52,
-        0.3,
-        47,
+        0.39,
+        21,
       );
       procession(
         c,
@@ -276,15 +312,44 @@ function world(c, S, t) {
       );
     }
     flame(c, tall ? 158 : 197, tall ? 931 : 507, t, '#fa8228', 0.24);
-    flame(c, tall ? 247 : 337, tall ? 910 : 490, t, '#ffa735', 0.22);
+    flame(c, tall ? 156 : 197, tall ? 928 : 501, t, '#ffa735', 0.22);
     c.restore();
     const r = (t + 1) % 59;
     if (p.swords !== false && r < 28 && S.climate !== 5)
       for (let j = 0; j < 3; j++)
         rider(c, (r / 28) * 2180 - 141 - j * 54, 321 + 82 * sin(r * 0.23) + j * 14, 0.73 + j * 0.07, j, t);
   }
-  if (id === 1) {
-    water(c, 1080, 346, 13, 69, t);
+
+  if (id === 20) crossing(c, S, t);
+  if (id === 2 && p.pilgrims !== false) {
+    procession(
+      c,
+      t,
+      [
+        [832, 758],
+        [834, 627],
+        [837, 488],
+        [839, 373],
+      ],
+      2,
+      1.53,
+      0.78,
+      33,
+    );
+    procession(
+      c,
+      t + 8,
+      [
+        [270, 542],
+        [306, 524],
+        [372, 493],
+        [452, 489],
+      ],
+      2,
+      0.91,
+      0.72,
+      28,
+    );
   }
   if (id === 16 && !S.narrow) {
     water(c, 116, 104, 82, 416, t);
@@ -319,10 +384,10 @@ function world(c, S, t) {
   }
   if ([1, 2, 17, 0, 18].includes(id)) {
     const [x, y] = {
-      1: [1314, 251],
-      0: S.mapTall ? [736, 742] : [1184, 773],
+      1: [1314, 354],
+      0: S.mapTall ? tallXY(833, 747) : [1539, 348],
       2: [1353, 411],
-      17: [1319, 438],
+      17: [122, 427],
       18: [1191, 603],
     }[id];
     glow(c, x, y, 39 + sin(t * 3) * 4, lights[p.lamp]);
@@ -527,11 +592,22 @@ function anchor(S, move, ratio, time) {
     spread = last ? span * 0.25 : min(span * (portrait ? 0.092 : 0.156), (span / 2 - d) * 0.76);
     lift = depth * (pair ? 0.31 : 0.18);
   } else {
+    // Assign habitats by movement and depth. Leave the main bridge and stairs clear.
+    // The first pair share the mountain skyline. Different species use different heights.
     const row = j > 1;
-    x = 836 + side * span * (row ? (S.mapTall ? 0.29 : 0.235) : 0.252);
-    y = row ? (S.mapTall ? 569 : 604) : max(S.mapTall ? 129 : 173, top + 53);
+    const speciesShift = sin(S.species * 4.25) * 0.028;
+    const offset = move.air ? 0.243 : 0.296;
+    x = 836 + side * span * ((row ? (S.mapTall ? 0.303 : 0.27) : offset) + speciesShift);
+    y = row
+      ? S.mapTall
+        ? 569
+        : move.air
+          ? 526
+          : 584
+      : max(S.mapTall ? 136 : move.air ? 149 : 244, top + 53);
+    y += (j % 2 ? (row ? 24 : -25) : 0) + (move.air ? -24 : 0) + speciesShift * 516;
     d = min(span * (portrait ? 0.265 : 0.18), [122, 183, 229][f]);
-    spread = span * (portrait ? 0.043 : 0.09);
+    spread = span * (portrait ? 0.043 : move.air ? 0.11 : 0.045);
     lift = portrait ? 39 : 65;
   }
   const dir = x < 836 ? -1 : 1;
@@ -607,6 +683,16 @@ function animal(c, S, t) {
     const baseline = clamp(center, ceiling + clearance + 44, floor - clearance - 44);
     y = clamp(baseline + move.y * min(340, depth * 0.37), ceiling + clearance + 8, floor - clearance - 8);
     feet = baseline + d * ratio * 0.45;
+  }
+  // Crop in world space. A hidden creature should never intercept a tap.
+  if (!S.isPreview && !id && S.zoom > 1.4) {
+    const sx = S.x + x * S.k,
+      sy = S.y + y * S.k,
+      radius = d * S.k * 0.82;
+    if (sx + radius < 0 || sy + radius < 0 || sx - radius > innerWidth || sy - radius > innerHeight) {
+      S.animal = null;
+      return;
+    }
   }
   const tint = hues[i];
   c.save();
@@ -710,7 +796,8 @@ function animal(c, S, t) {
       );
     }
   }
-  spirit(c, i, f, x, y, d, time, react, dir, look, S.prefs.light, move);
+  const far = S.distantLite && id === 0 && S.count > 1 && S.zoom < 1.6 && !react;
+  spirit(c, i, f, x, y, d, time, react, dir, look, S.prefs.light || far, move);
   c.restore();
   S.animal = { x, y, d, dir, slot: S.slot, species: i, w: d * min(1, 1 / ratio), h: max(0.49, ratio) * d };
 }
@@ -719,7 +806,7 @@ function climate(c, S, t) {
   const cl = S.climate;
   if ([5, 13, 18].includes(id)) return;
   c.save();
-  if (id === 16 || id === 1 || id === 9 || id === 4) {
+  if ([16, 1, 9, 4, 11, 19, 12, 8, 13].includes(id)) {
     if (id === 16 && p.door) {
       c.restore();
       return;
@@ -727,7 +814,21 @@ function climate(c, S, t) {
     c.beginPath();
     if (id === 16 && S.narrow) c.rect(650, 122, 325, 425);
     else if (id === 16) c.rect(225, 26, 994, 497);
-    else if (id === 1) c.rect(293, 134, 1088, 595);
+    else if (id === 1) c.rect(508, 229, 885, 553);
+    else if (id === 9) {
+      c.rect(356, 150, 971, 516);
+      c.rect(0, 161, 260, 351);
+      c.rect(1430, 145, 239, 403);
+    } else if (id === 8) c.rect(916, 147, 449, 267);
+    else if (id === 11) c.ellipse(719, 462, 226, 222, 0, 0, Math.PI * 2);
+    else if (id === 12) {
+      c.moveTo(776, 0);
+      c.lineTo(1672, 0);
+      c.lineTo(1672, 941);
+      c.lineTo(953, 941);
+      c.lineTo(779, 510);
+      c.closePath();
+    } else if (id === 19) c.rect(109, 0, 1272, 596);
     else if (id === 4) c.ellipse(1271, 351, 323, 320, 0, 0, tau);
     else c.rect(543, 0, 1129, 724);
     c.clip();
@@ -748,32 +849,15 @@ function climate(c, S, t) {
 function features(c, S, t) {
   const { scene: id, fx, u } = S;
   if (id === 16) home(c, S, t);
-  if (id === 9) {
-    const bamboo = texture('bamboo');
-    if (bamboo) {
-      c.save();
-      c.translate(1648 + S.x * 0.032, 955);
-      c.rotate(0.01 * sin(t * 1.25));
-      c.globalAlpha = 0.79;
-      c.scale(-1, 1);
-      c.drawImage(bamboo, -210, -812, 466, 814);
-      c.restore();
-    }
-  }
-  if (id === 10) {
-    c.save();
-    c.translate(331, 365);
-    c.rotate(S.orbit || 0);
-    for (let i = 0; i < 12; i++)
-      dot(c, 189 * cos((i * PI) / 6), 189 * sin((i * PI) / 6), i ? 2 : 7, '#ffe7a9');
-    c.restore();
-  }
+  craft(c, S, t);
   if (id === 11 && S.picture) {
     const a = texture('/sect/paintings/' + (S.picture >= 31 ? 'spirit-' + S.picture : S.picture) + '.webp');
     if (a) {
       c.fillStyle = '#bd9058';
-      c.fillRect(762, 222, 516, 307);
-      c.drawImage(a, 770, 230, 500, 291);
+      c.fillRect(1301, 130, 300, 560);
+      const w = Math.min(a.naturalWidth, (a.naturalHeight * 284) / 544);
+      const h = (w * 544) / 284;
+      c.drawImage(a, (a.naturalWidth - w) * 0.5, (a.naturalHeight - h) * 0.5, w, h, 1309, 138, 284, 544);
     }
   }
   if (id === 4) kiln(c, S, t);
@@ -795,23 +879,17 @@ function features(c, S, t) {
     for (let j = 0; j < 3; j++)
       ripple(
         c,
-        id === 16 ? (S.narrow ? 835 : 801) : id === 9 ? 350 : 1276,
-        id === 16 ? (S.narrow ? 666 : 692) : id === 9 ? 561 : 620,
+        id === 16 ? (S.narrow ? 835 : 801) : id === 9 ? 380 : 1276,
+        id === 16 ? (S.narrow ? 666 : 692) : id === 9 ? 622 : 751,
         5 + 48 * ((u * 3 + j * 0.33) % 1),
         v,
       );
-  if (fx === 'bell') {
-    const j = clamp(Math.floor(u * 4), 0, 3);
-    for (let k = 0; k <= j; k++) {
-      const z = u * 4 - k,
-        [x, y] = [
-          [420, 450],
-          [800, 438],
-          [973, 251],
-          [1168, 302],
-        ][k];
-      mist(c, x, y, 91, '#fff699', max(0, 1 - z * 0.58), 1);
-      ripple(c, x, y, 34 + z * 133, max(0, 1 - z / 2));
+  if (fx === 'bell' && u >= 0.185) {
+    {
+      const z = (u - 0.185) * 3,
+        [x, y] = [369, 488];
+      mist(c, x, y, 107, '#ffd479', max(0, 0.38 - z * 0.34), 1);
+      ripple(c, x, y, 34 + z * 113, max(0, 0.28 - z / 4));
     }
     for (let k = 0; k < 12; k++)
       bird(c, 655 + 51 * k + 155 * u, 422 - u * (150 + 184 * rnd(k)), 6 + 4 * rnd(k), t + k);

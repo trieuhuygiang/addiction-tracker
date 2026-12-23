@@ -1,15 +1,21 @@
-# Lưu Tinh Tông v9.4.0
+# Lưu Tinh Tông v10.0.0
+
+## Vạn Sơn Triều Thánh
+
+**Cài mới trên Windows hoặc Ubuntu** bằng Node.js 22 trở lên. Mở thư mục có package.json, chạy `npm run setup` rồi vào http://localhost:3000 hoặc cổng PORT đã cấu hình. Đổi ngay mật khẩu quản trị mặc định trước khi mở truy cập mạng.
+
+**Nâng cấp từ v9.4.0** theo mục Cập nhật nhanh bên dưới. Nếu đã có tài khoản, hãy kiểm tra đường dẫn dữ liệu trước khi khởi động.
 
 ## Toàn cảnh Tông Môn
 
-Mở **Tông Môn** để nhìn từ Sơn Môn qua cầu đá đến Kim Điện. Bờ tây có tháp sách và bến luyện khí. Bờ đông có thác, thủy tạ và vườn đào. Trên điện thoại dọc, cảnh có bố cục riêng. Cả hai hướng có tranh bình minh, ban ngày, hoàng hôn, đêm, giông và tuyết. Nền ngang có thêm lớp cận cảnh 3344 × 1882, tự tải khi cần. Chế độ tiết kiệm bỏ qua lớp này.
+Mở **Tông Môn** để nhìn từ Sơn Môn qua cầu đá đến Kim Điện. Bờ tây có tháp sách và bến luyện khí. Bờ đông có thác, thủy tạ và vườn đào. Trên điện thoại dọc, cảnh có bố cục riêng. Cả hai hướng có tranh bình minh, ban ngày, hoàng hôn, đêm, giông và tuyết. Khi phóng từ 1,38×, chỉ các mảnh cận cảnh trong tầm nhìn được tải. Bộ mảnh ghép có kích thước 3344 × 1882 theo chiều ngang hoặc 1882 × 3344 theo chiều dọc. Chế độ tiết kiệm bỏ qua lớp này.
 
 - Chọn **Tây Sơn** hoặc **Đông Viện** ở hai mép cảnh để đến gần. Dùng **1:1** để lùi về toàn cảnh. Vào lại từ Đạo tràng luôn bắt đầu ở góc mặc định.
 - Chọn **Sơn đồ** hoặc nhấn **M**. Chọn tên khu trên tranh để quan sát từ xa, hoặc tên công trình bên dưới để vào thẳng một trong 17 nơi. Nếu một địa điểm nằm ngoài mép màn hình dọc, hãy kéo ngang hoặc mở Sơn đồ.
-- Thử chạm mặt hồ, chọn con thuyền hoặc mở **Du cảnh → Du hồ**. Chuyến **Hồi Sơn** đi qua cổng, cầu, chính điện, vườn đông và hiên nhà. Có thể tạm dừng và bỏ qua.
+- Thử chạm mặt hồ, chọn con thuyền hoặc mở **Du cảnh → Du hồ**. Chuyến **Hồi Sơn** đi qua cổng, cầu, chính điện, hành lang đông, phòng trà và hiên nhà. Có thể tạm dừng và bỏ qua.
 - Chọn **Chốn Về** để chỉnh thần thú, hoạt động và cảnh theo tài khoản. Tắt một lớp nếu muốn nhìn rõ kiến trúc. Chạm vào mục hiển thị giờ và thời tiết để chọn buổi, mùa hoặc kiểu thời tiết.
-- Có ảnh chụp bản này trong thư mục **Kiem-thu**, tên bắt đầu bằng **9.4.0**. Các ảnh cũ dùng để đối chiếu. Phiên bản này tập trung vào sơn đồ, giữ nguyên bộ tranh nội thất và Họa Các.
-
+- Mở **Lối đi** tại công trình để sang khu liền kề. Thử đi từ Sơn Môn qua Cầu Ngọc, lên Đại Điện, vào nội điện, bấm sa bàn rồi nhìn ngược qua thềm Vọng Sơn. Chọn một trong năm tuyến để xem tự động. Nhấn **V** để ẩn hoặc hiện điều khiển, **0** để về 1×, **H** để về phòng. Phím cách tạm dừng chuyến đi.
+- Ba góc nội điện, hiên nhà và góc nhìn ngược cùng góc đứng trên cầu bổ sung cho 17 khu. Tranh trong Họa Các sử dụng hệ số riêng. Tọa độ bài trí theo sơn đồ v9.4.0 được giữ nguyên. Bản vẽ và ảnh kiểm thử mới nằm trong gói Ho-So-Kien-Truc-v10.0.0.zip.
 
 ## Đội hộ sơn
 
@@ -59,14 +65,14 @@ Bản đồ có sáu tranh cùng bố cục cho bình minh, trưa, hoàng hôn, 
 
 Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm vào hình trong bảng Triệu hồi. Ấu thú nhanh nhẹn hơn hình thái Thái Cổ. Bạch Hổ và hồ ly lấy đà, bật nhảy rồi tiếp đất. Chim đổi độ cao khi vỗ cánh hoặc lượn. Côn Bằng bơi giữa tầng mây. Tại Linh Thú Sơn, các loài có nhiều chỗ di chuyển hơn trên bản đồ.
 
-Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 16 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
+Ở góc toàn cảnh với nhiều thú, nếu tốc độ đo được dưới 26 hình/giây, trang tự giảm chi tiết chuyển động của thú ở xa cho lượt xem này. Phóng từ 1,6×, chạm thú hoặc vào Linh Thú Sơn để xem chuyển động khớp chi tiết. Trình duyệt có WebGL sẽ vẽ chuyển động theo khớp trên tranh của 16 loài. **Tùy chọn → Tiết kiệm hiệu ứng** dùng bản Canvas nhẹ hơn, cũng là chế độ dự phòng khi WebGL không khả dụng. **Giảm chuyển động** giữ thần thú ở tư thế nghỉ. Lựa chọn thần thú và các cài đặt đã lưu vẫn được giữ nguyên.
 
-## Cập nhật nhanh từ v9.3.0
+## Cập nhật nhanh từ v9.4.0
 
 1. Dừng tiến trình web. Sao lưu mã cũ, cấu hình, .env và dữ liệu. Với PGlite, giữ cả thư mục data hoặc DATA_DIR và tệp secret. Với PostgreSQL, giữ bản sao lưu cơ sở dữ liệu và thông tin kết nối.
-2. Giải nén **Cap-nhat-Tong-Mon-v9.4.0.zip** vào đúng thư mục v9.3.0 có package.json. Cho phép ghi đè các tệp của gói. Nếu đã sửa mã nguồn riêng, hãy đối chiếu và ghép các thay đổi trước khi chạy.
-3. Khởi động lại theo cách đang dùng. Có thể dùng `npm start` nếu chạy trực tiếp, hoặc `pm2 restart <tên-tiến-trình>` nếu đã dùng PM2. Không chạy cả hai. Bản này giữ nguyên thư viện và lược đồ dữ liệu v9.3.0.
-4. Tải lại trang, kiểm tra Sơn đồ và Chốn Về. Nếu cần quay lại, dừng tiến trình, khôi phục mã nguồn v9.3.0 đã sao lưu và khởi động lại với đúng cấu hình cùng dữ liệu hiện tại. Đừng ghi đè dữ liệu mới bằng bản cũ.
+2. Giải nén **Cap-nhat-Tong-Mon-v10.0.0.zip** vào đúng thư mục v9.4.0 có package.json. Cho phép ghi đè các tệp của gói. Nếu đã sửa mã nguồn riêng, hãy đối chiếu và ghép các thay đổi trước khi chạy.
+3. Với bản chạy trực tiếp, chạy `npm run setup` để cài lại phụ thuộc và khởi động. Nếu giữ nguyên thư viện, khởi động theo cách đang dùng. Có thể dùng `npm start` nếu chạy trực tiếp, hoặc `pm2 restart <tên-tiến-trình>` nếu đã dùng PM2. Không chạy cả hai. Bản này giữ nguyên thư viện và lược đồ dữ liệu v9.4.0.
+4. Tải lại trang, kiểm tra Sơn đồ và Chốn Về. Nếu cần quay lại, dừng tiến trình, khôi phục mã nguồn v9.4.0 đã sao lưu và khởi động lại với đúng cấu hình cùng dữ liệu hiện tại. Đừng ghi đè dữ liệu mới bằng bản cũ.
 
 Với phiên bản khác, dùng gói đầy đủ và làm theo phần nâng cấp an toàn bên dưới.
 
@@ -236,3 +242,13 @@ In English, open **Sanctuary → Designs → Enchanted** to preview the 20 new d
 Sau khi cài thư viện, chạy `npm test`. Bộ kiểm thử dùng thư mục tạm riêng, kiểm tra đăng ký, đăng nhập, ghi chép, lịch, chuỗi ngày, bộ đếm, quyền quản trị, công pháp và mở lại dữ liệu.
 
 Bản này kiểm tra thêm kho tranh, việc trở về bản đồ mặc định, các kiểu thời tiết, API đã dừng và việc giữ nguyên dữ liệu cũ.
+
+## Tự kiểm tra bản nâng cấp
+
+Chạy `npm test` sau khi cài thư viện. Nếu có Python 3 và cả hai bản ZIP do bạn tin cậy, có thể kiểm thử bản vá riêng bằng lệnh sau từ thư mục dự án. Thay hai đường dẫn bằng vị trí tệp thực. Dùng `python` trên Windows nếu cần.
+
+```sh
+python3 scripts/check-upgrade.py ../Luu-Tinh-Tong-v9.4.0.zip ../Cap-nhat-Tong-Mon-v10.0.0.zip
+```
+
+Bài thử tạo tài khoản mẫu và 24 đồ trang trí trong một thư mục tạm, chạy lần lượt ba tiến trình cục bộ trên cổng 3941 và đối chiếu dữ liệu sau mỗi lần khởi động. Hãy để trống cổng này. Bài thử sử dụng PGlite riêng.

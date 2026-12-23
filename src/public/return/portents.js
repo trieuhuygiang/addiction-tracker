@@ -1,7 +1,7 @@
-import { atlasUrl, sprite } from './garden.js?v=9.4.0';
-import { mist, dot, texture } from './spirit.js?v=9.4.0';
-import { lights } from './places.js?v=9.4.0';
-import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=9.4.0';
+import { atlasUrl, sprite } from './garden.js?v=10.0.0';
+import { mist, dot, texture } from './spirit.js?v=10.0.0';
+import { lights } from './places.js?v=10.0.0';
+import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=10.0.0';
 const { sin, cos, PI, max, abs } = Math,
   TAU = PI * 2;
 function petals(c, u, t, n, x, y, r, color) {
@@ -194,12 +194,12 @@ function lamps(c, S, t) {
 }
 function river(c, S, t) {
   for (const [x, y, r] of [
-    [733, 862, 130],
-    [848, 749, 97],
-    [1048, 803, 111],
-    [941, 653, 59],
-    [1101, 632, 41],
-    [61, 734, 116],
+    [210, 212, 154],
+    [361, 247, 99],
+    [494, 301, 56],
+    [53, 393, 65],
+    [292, 395, 45],
+    [401, 384, 42],
   ])
     mist(c, x, y, r, '#ffab30', 0.28 + 0.08 * sin(t * 3 + x), 0.8);
   if (S.fx !== 'river') return;
@@ -207,9 +207,9 @@ function river(c, S, t) {
     atlas = texture(atlasUrl),
     v = pulse(u, 0, 0.093, 0.87, 1),
     color = lights[S.paper] || lights[0],
-    x = 844 + 299 * u + 92 * sin(u * PI) - 24 * sin(u * TAU),
-    y = 926 - 439 * u + 2 * sin(t * 3),
-    w = 179 - 156 * u;
+    x = 904 + 392 * u + 48 * sin(u * PI),
+    y = 779 - 280 * u + 2 * sin(t * 3),
+    w = 109 - 86 * u;
   c.save();
   c.globalAlpha = v;
   for (let j = 0; j < 3; j++) {
@@ -261,16 +261,33 @@ function prism(c, S, t) {
     v = S.fx === 'prism' ? sin(PI * u) : 0,
     colors = ['#84fbfc', '#ffe894', '#bba3ff'];
   wash(c, '#001c36', v * 0.32);
+  const axis = S.angle || 0;
+  c.save();
+  c.translate(480, 322);
+  c.rotate(0.59);
+  c.beginPath();
+  c.ellipse(0, 0, 138, 66, 0, 0, TAU);
+  c.clip();
+  const band = c.createLinearGradient(-120, -52, 120, 60);
+  const d = 0.28 + axis * 0.21;
+  band.addColorStop(0, '#10253255');
+  band.addColorStop(d - 0.09, '#ccddff18');
+  band.addColorStop(d, '#fffad4d9');
+  band.addColorStop(d + 0.14, colors[axis] + '55');
+  band.addColorStop(1, '#0a102733');
+  c.fillStyle = band;
+  c.fillRect(-148, -74, 296, 148);
+  c.restore();
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (let j = 0; j < 3; j++) {
-    const x = [239, 645, 1515][j],
-      y = [398, 434, 397][j],
+    const x = [145, 806, 1095][j],
+      y = [226, 405, 290][j],
       color = colors[(j + (S.angle || 0)) % 3],
-      a = 0.08 + 0.03 * sin(t + j) + 0.39 * v;
+      a = (j === S.angle ? 0.36 : 0.05) + 0.03 * sin(t + j) + 0.39 * v;
     mist(c, x, y, 158, color, a, 1.16);
-    const focus = 932 + sin(t * 0.82) * 18,
-      g = c.createLinearGradient(x, y, focus, 544);
+    const focus = 480 + sin(t * 0.82) * 6,
+      g = c.createLinearGradient(x, y, focus, 322);
     g.addColorStop(0, color + '00');
     g.addColorStop(0.08, color + '9a');
     g.addColorStop(0.6, color + '43');
@@ -282,14 +299,14 @@ function prism(c, S, t) {
       c.globalAlpha = a * (k % 7 ? 0.135 : 0.26);
       c.beginPath();
       c.moveTo(x + off, y + off * 0.61);
-      c.quadraticCurveTo((x + focus) * 0.5, 524 + off * 0.49 + 11 * sin(t * 0.8 + k), focus, 544);
+      c.quadraticCurveTo((x + focus) * 0.5, (y + 322) * 0.5 + off * 0.49 + 11 * sin(t * 0.8 + k), focus, 322);
       c.lineWidth = k % 7 ? 11 : 0.9;
       c.stroke();
     }
     for (let k = 0; k < 18; k++) {
       const z = (rand(k + 8) + t * 0.29) % 1,
         px = x + (focus - x) * z,
-        py = y * (1 - z) ** 2 + 2 * z * (1 - z) * 524 + 544 * z * z + (rand(k + 3) - 0.5) * 29;
+        py = y * (1 - z) ** 2 + 2 * z * (1 - z) * ((y + 322) * 0.5) + 322 * z * z + (rand(k + 3) - 0.5) * 29;
       c.globalAlpha = sin(z * PI) * a;
       dot(c, px, py, 1 + rand(k) * 1.55, color);
     }
@@ -297,10 +314,10 @@ function prism(c, S, t) {
   }
   c.restore();
   if (v) {
-    shine(c, 934, 544, 363, '#bbfbff', v * 0.38, 0.07);
+    shine(c, 480, 322, 260, '#bbfbff', v * 0.38, 0.07);
     for (let i = 0; i < 9; i++) {
       const z = (t * 0.33 + i / 9) % 1;
-      wave(c, 934, 546 + z * 384, 31 + z * 584, 0.15, colors[i % 3], v * sin(PI * z) * 0.7, t + i);
+      wave(c, 1302, 510 + z * 375, 24 + z * 237, 0.15, colors[i % 3], v * sin(PI * z) * 0.7, t + i);
     }
   }
 }
@@ -336,11 +353,15 @@ function ward(c, S, t) {
     dot(c, x, y, 1.7 * rand(i + 41) + 0.36, '#bfffe1', 1.5);
   }
   for (const [x, y] of [
-    [-316, -239],
-    [175, -132],
-    [613, -68],
-    [449, 53],
-    [-686, -161],
+    [-668, 82],
+    [-545, -1],
+    [-302, -32],
+    [-2, -42],
+    [298, -33],
+    [540, -8],
+    [673, 79],
+    [-772, 195],
+    [781, 191],
   ]) {
     c.globalAlpha = v;
     shine(c, x, y, 79, '#ffcc72', 0.36, 0.21);

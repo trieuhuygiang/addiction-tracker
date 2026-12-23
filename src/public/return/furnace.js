@@ -1,5 +1,17 @@
-import { mist, dot } from './spirit.js?v=9.4.0';
-import { rand, sat, ease, pulse, surface, noise, shine, plume, sparks, wash, wave } from './ether.js?v=9.4.0';
+import { mist, dot } from './spirit.js?v=10.0.0';
+import {
+  rand,
+  sat,
+  ease,
+  pulse,
+  surface,
+  noise,
+  shine,
+  plume,
+  sparks,
+  wash,
+  wave,
+} from './ether.js?v=10.0.0';
 const { sin, cos, PI, abs, floor } = Math;
 // Advect a turbulent temperature field. The two taps meet at the loop seam.
 // Build only the frames that are used, capped at 48.
@@ -178,21 +190,23 @@ export function forge(c, S, t) {
   const u = S.u,
     v = sin(PI * u),
     low = S.prefs.light;
-  burn(c, 454, 487, 126, 95, t, 0.63);
-  shine(c, 465, 479, 133, '#ff750c', 0.46 + 0.05 * sin(8 * t));
-  embers(c, 452, 493, 74, 128, t, low ? 8 : 20, 0.65);
-  if (S.fx === 'hammer') {
-    sparks(c, 426, 478, u, low ? 28 : 112, 1.2);
-    shine(c, 426, 478, 276, '#ff8c26', (1 - u) ** 3 * (S.prefs.quiet ? 0.29 : 1));
+  burn(c, 210, 395, 117, 85, t, 0.63);
+  shine(c, 215, 372, 133, '#ff750c', 0.46 + 0.05 * sin(8 * t));
+  embers(c, 201, 397, 74, 128, t, low ? 8 : 20, 0.65);
+  if (S.fx === 'hammer' && S.u >= 0.5) {
+    const u = (S.u - 0.5) * 2;
+    sparks(c, 409, 437, u, low ? 28 : 112, 1.2);
+    shine(c, 409, 437, 276, '#ff8c26', (1 - u) ** 3 * (S.prefs.quiet ? 0.29 : 1));
     shine(c, 418, 715, 155, '#ff891b', (1 - u) ** 2 * 0.7, 0.14);
   }
-  if (S.fx === 'temper') {
+  if (S.fx === 'temper' && S.u > 0.45) {
+    const u = (S.u - 0.45) / 0.55;
     for (let j = 0; j < (low ? 6 : 19); j++) {
       const z = sat((u - rand(j) * 0.31) * 1.4);
       plume(
         c,
-        749 + (rand(j + 7) - 0.5) * (98 + 172 * z) + 54 * sin(z * 3 + j) * z,
-        693 - z * 286,
+        843 + (rand(j + 7) - 0.5) * (98 + 172 * z) + 54 * sin(z * 3 + j) * z,
+        587 - z * 286,
         34 + 119 * z,
         36 + 69 * z,
         '#d6fdff',
@@ -202,8 +216,8 @@ export function forge(c, S, t) {
     }
     for (let i = 0; i < 3; i++) {
       const z = sat((u - i * 0.11) * 1.4);
-      wave(c, 750, 694, z * 226, 0.17, '#cff7ff', (1 - z) * v, t + i);
+      wave(c, 842, 589, z * 226, 0.17, '#cff7ff', (1 - z) * v, t + i);
     }
-    shine(c, 747, 687, 156, '#fff4e1', (1 - u) * 0.58);
+    shine(c, 833, 586, 156, '#fff4e1', (1 - u) * 0.58);
   }
 }

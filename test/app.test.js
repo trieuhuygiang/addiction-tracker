@@ -893,6 +893,11 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.equal(v.prefs.guard, 15);
     assert.equal(v.prefs.lamp, 4);
     assert.equal(v.prefs.wish, 'Private42</script>');
+    await t.test('V10 · Sa bàn và đội chung không phát tán bài trí, lời nguyện hoặc tu luyện', async () => {
+      assert.doesNotMatch(JSON.stringify(v.shared), /Private42|Private771|Vân Mộng Sơn|ornaments|journal|retreat|streak|wish|welcome|havenName/);
+      assert.equal(v.prefs.ornaments.length, 24);
+      assert.deepEqual((await state()).prefs.ornaments, haven.ornaments);
+    });
     assert.equal((await patch(root, payload({ guard: -1 }))).prefs.guard, -1);
     await send('/logout', {}, 302);
   });

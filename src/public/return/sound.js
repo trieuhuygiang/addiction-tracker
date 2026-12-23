@@ -1,4 +1,4 @@
-import { strikes } from './ether.js?v=9.4.0';
+import { strikes } from './ether.js?v=10.0.0';
 // Audio is synthesized locally after the first user gesture.
 export function createSound() {
   let ctx,
@@ -171,11 +171,11 @@ export function createSound() {
   }
   return {
     cue,
-    bell() {
+    bell(gain = 1) {
       if (!pref.sound) return;
       [0, 0.73, 1.52, 2.4].forEach((d, i) =>
         [98, 197, 290, 512, 785].forEach((f, j) =>
-          note(fx, f * (1 + 0.012 * i), f, 5.6 - j, 0.12 / (1 + j + i), 'sine', d),
+          note(fx, f * (1 + 0.012 * i), f, 5.6 - j, (0.12 * gain) / (1 + j + i), 'sine', d),
         ),
       );
     },

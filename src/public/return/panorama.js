@@ -1,7 +1,7 @@
-import { tallXY, unit, marginTall } from './places.js?v=9.4.0';
-import { discharge, plume } from './ether.js?v=9.4.0';
+import { tallXY, unit, marginTall } from './places.js?v=10.0.0';
+import { discharge, plume } from './ether.js?v=10.0.0';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
-import { mist, dot, texture } from './spirit.js?v=9.4.0';
+import { mist, dot, texture } from './spirit.js?v=10.0.0';
 
 const { sin, cos, PI, abs, floor, min, max } = Math;
 const random = (i) => abs(sin(i * 123.739 + 47.31) * 10092.17) % 1;
@@ -24,9 +24,8 @@ const cascades = [
   [1310, 262, 23, 67, -21],
   [1334, 256, 11, 70, -14],
   [1293, 281, 6, 52, -16],
-  [1278, 336, 28, 65, -29],
-  [1308, 332, 17, 63, -21],
-  [1259, 351, 12, 50, -15],
+  [1241, 306, 12, 56, -17],
+  [1226, 326, 10, 54, -14],
   [1210, 357, 18, 64, -36],
   [1177, 392, 16, 36, -9],
   [1232, 395, 24, 41, -9],
@@ -43,12 +42,16 @@ const falls = [
   [657, 758, 14, 55, -28],
 ];
 const windows = [
-  [837, 174, 40],
-  [839, 311, 18],
-  [724, 244, 17],
-  [974, 249, 18],
-  [723, 367, 17],
-  [1054, 362, 14],
+  [837, 324, 24],
+  [708, 329, 16],
+  [967, 329, 16],
+  [707, 251, 15],
+  [972, 251, 15],
+  [760, 225, 12],
+  [918, 225, 12],
+  [742, 162, 22],
+  [935, 162, 22],
+  [837, 161, 46],
   [205, 263, 19],
   [206, 224, 18],
   [206, 188, 16],
@@ -65,12 +68,14 @@ const windows = [
   [1513, 596, 24],
   [1328, 461, 14],
   [483, 409, 15],
-  [487, 774, 29],
-  [1183, 773, 29],
+  [542, 807, 17],
+  [637, 766, 14],
+  [1036, 767, 14],
+  [1137, 809, 17],
+  [741, 744, 14],
+  [929, 744, 14],
   [1327, 870, 34],
   [240, 883, 24],
-  [549, 853, 18],
-  [1127, 853, 18],
   [708, 506, 7],
   [779, 570, 8],
   [890, 577, 10],
@@ -281,24 +286,41 @@ function crane(c, x, y, s, phase) {
   c.restore();
 }
 
+// Solid near spans occlude the hull. The intersecting water masks keep the reflection off the piers.
+const pier = new Path2D(
+  'M696 528 L714 497 761 479 928 449 963 457 959 497 858 532 796 541 800 552 906 584 921 650 776 657 699 585Z',
+);
+const uprightPier = new Path2D(
+  'M330 963L429 908 592 848 601 918 451 983 447 1006 527 1070 576 1177 381 1160 326 1021Z',
+);
 function ferry(c, S, t) {
   const img = texture('barge');
   if (!img) return;
   const tall = S.mapTall,
-    u = wrap(t + 12, 44) / 44;
-  const x = tall ? 312 - 145 * u : 616 - 343 * u,
-    y = (tall ? 1007 + 90 * u : 531 + 70 * u) + 19 * sin(PI * u) + sin(t * 1.74);
-  const w = tall ? 138 + 38 * u : 112 + 28 * u,
+    phase = ((t + 15) * 2 * PI) / 94,
+    u = 0.5 - 0.5 * cos(phase);
+  const x = tall ? 256 + 467 * u : 424 + 1028 * u;
+  const y =
+    (tall ? 959 + 95 * u + 42 * sin(PI * u) : 550 + 109 * u - 39 * sin(PI * u) + 4 * sin(PI * 2 * u)) +
+    sin(t * 1.74);
+  const w = tall ? 96 + 16 * u : 82 + 30 * u,
     h = (w * img.naturalHeight) / img.naturalWidth;
-  const fade = min(1, 12 * u, 12 * (1 - u)),
-    [a, b] = tall ? tallXY(x, y - h / 2) : [x, y],
+  const fade = 1,
+    facing = sin(phase) > 0 ? -1 : 1,
     q = tall ? unit : 1;
-  if (fade > 0.2) S.vessel = { x: a, y: b, w: w * q, h: h * q };
+  const [a, b] = tall ? tallXY(x, y - h / 2) : [x, y - h / 2];
+  const occluder = tall ? uprightPier : pier;
+  const visible = tall ? x < 321 || x > 546 : x < 691 || x > 910;
+  if (visible) S.vessel = { x: a, y: b, w: w * q, h: h * q };
+  c.save();
+  const waterway = new Path2D(occluder);
+  waterway.rect(0, 0, 1672, 1672);
+  c.clip(waterway, 'evenodd');
   c.save();
   c.clip(tall ? phoneLake : lake);
   c.translate(x, y - 1);
   c.globalAlpha = 0.27 * fade;
-  c.scale(1, -0.67);
+  c.scale(facing, -0.67);
   for (let i = 0; i < 12; i++) {
     const f = i / 12;
     c.drawImage(
@@ -316,11 +338,12 @@ function ferry(c, S, t) {
   c.restore();
   c.save();
   c.translate(x, y);
+  c.scale(facing, 1);
   c.globalAlpha = fade;
   c.strokeStyle = '#e6fcffb9';
   for (let j = 0; j < 8; j++) {
     const f = wrap(0.26 * t + j / 8, 1);
-    c.globalAlpha = fade * (1 - f) * 0.6;
+    c.globalAlpha = fade * (1 - f) * 0.6 * abs(sin(phase));
     c.beginPath();
     c.ellipse(w * (f * 0.32), 0, w * 0.45 + 8 * f, 1.8 + 8 * f, -0.07, 0, PI * 2);
     c.stroke();
@@ -329,6 +352,7 @@ function ferry(c, S, t) {
   c.rotate(sin(1.53 * t) * 0.011);
   c.drawImage(img, -w / 2, -h, w, h);
   if (S.hour === 4 || S.hour === 3) mist(c, 0, -h * 0.49, w * 0.16, '#ffac32', 0.66 * fade, 0.46);
+  c.restore();
   c.restore();
 }
 function courtyard(c, S, t) {
@@ -407,6 +431,7 @@ export function scenery(c, S, t) {
   S.vessel = null;
   water(c, S, t);
   courtyard(c, S, t);
+  if (S.hour !== 3) S.duskStart = null;
   const lamps = S.mapTall ? phoneLights : windows;
   if (S.prefs.ferry !== false) ferry(c, S, t);
   const night = S.hour === 4;
@@ -416,7 +441,16 @@ export function scenery(c, S, t) {
   for (let i = 0; i < lamps.length; i += S.prefs.light ? 3 : 1) {
     const [x, y, r] = lamps[i];
     const pulse = 1 + 0.15 * sin(t * 2.07 + 3 * i) + 0.09 * sin(t * 4.1 + i);
-    mist(c, x, y, r * pulse, '#ffad36', k * pulse, 1.15);
+    const lit =
+      S.hour === 3
+        ? 0.16 +
+          0.84 *
+            min(
+              1,
+              max(0, (t - (S.duskStart ??= t)) * 0.72 - (S.mapTall ? (800 - y) / 72 : i < 10 ? i * 0.57 : 1)),
+            )
+        : 1;
+    mist(c, x, y, r * pulse, '#ffad36', k * pulse * lit, 1.15);
   }
   for (let i = 0; i < (S.prefs.light ? 5 : 18); i++) {
     const [a, b, d] = seeds[i],
@@ -660,24 +694,6 @@ function shower(c, S, t, cl) {
     const x =
       wrap(1840 * a + (rain ? y * wind : t * (14 + 39 * d) + 44 * sin(t * 0.72 + i) + gust * 15 * d), 1840) -
       74;
-    // Each tap creates a short disturbance, clipped to the water between the piers.
-    if (S.pond && !S.calm) {
-      const age = t - S.pond.at;
-      if (age > 2.3) S.pond = null;
-      else
-        for (let j = 0; j < 3; j++) {
-          const f = (age - j * 0.17) / 1.9;
-          if (f <= 0 || f >= 1) continue;
-          const x = tall ? (S.pond.x - marginTall) / unit : S.pond.x,
-            y = tall ? S.pond.y / unit : S.pond.y;
-          c.globalAlpha = 0.65 * (1 - f) ** 2;
-          c.lineWidth = 1.7 - f;
-          c.strokeStyle = '#f8fff5';
-          c.beginPath();
-          c.ellipse(x, y, 91 * f, 22 * f, 0, 0, PI * 2);
-          c.stroke();
-        }
-    }
     if (rain) {
       c.strokeStyle = d > 0.77 ? '#d9efffa3' : '#cee5ff69';
       c.lineWidth = depth * 1.1;

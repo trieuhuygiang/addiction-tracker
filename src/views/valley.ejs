@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c2030">
 <title><%=tr(title)%> · <%=name%></title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/return/gold.css?v=9.4.0">
-<link rel="stylesheet" href="/return/studio.css?v=9.4.0">
+<link rel="stylesheet" href="/return/gold.css?v=10.0.0">
+<link rel="stylesheet" href="/return/studio.css?v=10.0.0">
 </head>
 <body>
 <% const t=(vi,eng)=>en?eng:vi; %>
@@ -24,6 +24,7 @@
  </header>
  <div class="hud" id="sky"><button data-c="sky" id="time"></button><button data-c="studio" id="studioLaunch"><%=t("Chốn Về","My haven")%></button><button data-c="view" id="view"><%=t('Thưởng cảnh','Hide UI')%></button></div>
  <div id="story" hidden><span></span><button data-c="pause"></button><button data-c="stop"><%=t('Bỏ qua','Skip')%></button></div>
+ <button class="hud" id="paths" data-c="paths" hidden><%=t('Lối đi','Paths')%></button>
  <div id="guide" class="hud"></div>
  <div class="hud" id="banks">
    <button data-c="vista0"><%=t("Tây Sơn","West peaks")%></button>
@@ -53,5 +54,5 @@
 <template id="lang"><%-include('partials/language')%></template>
 <noscript><a href="/tong-mon?gallery=0"><%=t("Họa Các","Gallery")%></a></noscript>
 <script type="application/json" id="art-data"><%-JSON.stringify({...entry,name,admin:user.is_admin,motion,zone,today,kilns,rank:ranks[entry.tier]}).replace(/</g,'\\u003c')%></script>
-<script type="module" src="/return/valley.js?v=9.4.0"></script>
+<script type="module" src="/return/valley.js?v=10.0.0"></script>
 </body></html>

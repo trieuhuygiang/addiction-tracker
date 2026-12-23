@@ -1,23 +1,23 @@
 // Map coordinates refer to the original 1672 x 941 panorama, never screen pixels.
 export const points = [
   null,
-  [836, 749, 484, 212],
+  [836, 733, 642, 218],
   [836, 164, 368, 213],
-  [333, 195, 102, 84],
-  [307, 476, 163, 101],
+  [359, 174, 114, 86],
+  [252, 485, 103, 81],
   [203, 163, 142, 232],
   [407, 98, 109, 100],
   [1528, 452, 208, 84],
-  [142, 491, 153, 95],
+  [125, 485, 134, 95],
   [73, 201, 115, 84],
   [1504, 132, 180, 111],
   [1328, 533, 218, 79],
-  [1521, 581, 147, 131],
-  [1237, 396, 140, 99],
+  [1506, 587, 174, 137],
+  [1290, 363, 111, 84],
   [533, 263, 141, 105],
-  [1318, 106, 89, 83],
+  [1321, 106, 99, 88],
   [1520, 352, 194, 100],
-  [1184, 139, 132, 84],
+  [1183, 57, 105, 83],
 ];
 // The portrait illustration has its own landmarks. Keep a single camera coordinate space.
 export const isTall = () => innerWidth / innerHeight < 0.74;
@@ -30,20 +30,20 @@ export const phoneSites = [
   [470, 1326, 584, 242],
   [470, 449, 329, 177],
   [292, 395, 96, 109],
-  [232, 887, 122, 113],
+  [195, 889, 100, 96],
   [124, 514, 138, 264],
-  [338, 222, 109, 157],
+  [207, 221, 100, 98],
   [842, 855, 158, 103],
-  [101, 906, 133, 110],
+  [85, 907, 91, 80],
   [41, 565, 70, 79],
   [831, 439, 115, 140],
   [708, 968, 181, 94],
   [865, 1044, 118, 129],
-  [718, 743, 107, 140],
+  [712, 688, 98, 87],
   [241, 559, 103, 77],
-  [772, 271, 109, 141],
+  [767, 245, 108, 116],
   [827, 735, 160, 101],
-  [584, 296, 132, 109],
+  [590, 172, 111, 105],
 ];
 export const phonePoints = phoneSites.map((p) => p && [...tallXY(p[0], p[1]), p[2] * unit, p[3] * unit]);
 export const sitesFor = (s) => (s.mapTall ? phonePoints : points);
@@ -65,6 +65,14 @@ export const phoneView = [
 ];
 
 export const names = {
+  paths: 'Lối đi|Paths',
+  crossing: 'Cầu Ngọc|Jade Bridge',
+  reverse: 'Vọng Sơn|Southward view',
+  toGate: 'Đến Sơn Môn|To the gate',
+  stair: 'Lên điện|Climb to the hall',
+  threshold: 'Ra thềm|Step outside',
+  near: 'Cận cảnh|Look closer',
+  unroof: 'Mở đài|Open roof',
   back: 'Trở về|Back',
   atlas: 'Sơn đồ|Map',
   home: 'Động Phủ|Home',
@@ -138,37 +146,37 @@ export const scenes = [
     ['scroll', 398, 430, 174, 120],
     ['return', 1353, 411, 121, 110],
   ],
-  [['sit', 515, 550, 330, 180], ['rest'], ['dashboard']],
+  [['sit', 523, 572, 330, 180], ['rest'], ['dashboard']],
   [['fire', 432, 486, 310, 291], ['kilns', 870, 650, 230, 120], ['equip']],
   [
-    ['books', 395, 687, 461, 230],
-    ['resume', 770, 698, 116, 136],
+    ['books', 263, 416, 300, 370],
+    ['resume', 806, 754, 491, 124],
   ],
   [
     ['guardian', 844, 620, 252, 118],
     ['call', 1100, 360, 145, 152],
   ],
   [
-    ['garden', 295, 617, 300, 285],
+    ['garden', 289, 514, 300, 285],
     ['flow1', 1126, 625],
-    ['flow2', 1409, 476],
+    ['flow2', 1414, 737],
   ],
-  [['hammer', 465, 463, 317, 213], ['temper', 765, 694, 345, 108], ['sword', 1398, 495, 305, 203], ['draw']],
-  [['tea', 356, 571, 158, 100], ['rest', 848, 497, 156, 164], ['rain']],
+  [['hammer', 407, 447, 317, 213], ['temper', 847, 590, 345, 108], ['sword', 1398, 495, 305, 203], ['draw']],
+  [['tea', 376, 630, 158, 100], ['rest', 844, 794, 156, 164], ['rain']],
   [['calendar', 333, 370, 422, 416], ['stats', 1263, 546, 175, 129], ['sky']],
-  [['paint', 1029, 416, 372, 345], ['next', 383, 472], ['gallery']],
+  [['paint', 1452, 416, 280, 510], ['next', 720, 440], ['gallery']],
   [
     ['river', 905, 714, 308, 196],
-    ['lanterns', 423, 340, 200, 157],
+    ['lanterns', 207, 205, 175, 223],
   ],
   [
-    ['mirror', 516, 386, 296, 276],
-    ['prism', 1108, 514, 256, 224],
+    ['mirror', 480, 325, 324, 252],
+    ['prism', 1083, 287, 236, 205],
   ],
-  [['ward', 839, 396, 403, 229], ['wide']],
+  [['ward', 839, 704, 439, 179], ['wide']],
   [
     ['visions', 1142, 509, 329, 264],
-    ['storm', 704, 189, 249, 142],
+    ['storm', 814, 236, 174, 261],
   ],
   [
     ['tea', 803, 723, 170, 105],
@@ -187,15 +195,24 @@ export const scenes = [
     ['return', 1319, 438, 122, 106],
   ],
   [
-    ['model', 930, 560, 761, 255],
+    ['model', 836, 560, 761, 255],
     ['scroll', 274, 836, 361, 104],
     ['steps', 841, 346, 98, 101],
     ['return', 1191, 603, 83, 96],
   ],
   [
     ['inside', 571, 631],
-    ['tea', 1303, 608],
+    ['tea', 1303, 760],
     ['voyage', 880, 332],
+  ],
+  [
+    ['stair', 843, 243, 528, 269],
+    ['toGate', 837, 804, 344, 135],
+  ],
+  [
+    ['toGate', 841, 383, 247, 133],
+    ['hall', 819, 784, 433, 190],
+    ['look', 374, 355, 159, 95],
   ],
 ];
 Object.assign(names, {
@@ -291,6 +308,8 @@ export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
 export const sceneArt = (id, hour, climate, tall = false) => {
   let key;
+  if ([1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21].includes(id))
+    return '/return/arch/' + id + '.webp';
   if (id === 0) {
     if (climate === 3) key = 'snow';
     else if (climate === 1 || climate === 5) key = 'storm';
@@ -298,8 +317,7 @@ export const sceneArt = (id, hour, climate, tall = false) => {
     else key = ['map', 'dawn', 'noon', 'map', 'night'][hour];
   } else if (id === 16) {
     key = (narrow() ? 'portrait-' : '') + (hour === 4 ? 'home' : 'day');
-  } else if (id === 1) key = 'gate';
-  else if (id === 18) key = 'hall';
+  }
   return key
     ? '/return/art/' + (id === 0 && tall ? 'tall-' : '') + key + '.webp'
     : '/sect/paintings/' + (id === 19 ? 16 : id) + '.webp';

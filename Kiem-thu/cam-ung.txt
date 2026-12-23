@@ -1,0 +1,6 @@
+phone-day ['Tông Môn · Lưu Tinh Thánh Tông', 'Động Phủ', 'http://127.0.0.1:3516/return/art/portrait-day.webp']
+phone-night ['Tông Môn · Lưu Tinh Thánh Tông', 'Động Phủ', 'http://127.0.0.1:3516/return/art/portrait-home.webp']
+Tap, intro cut, narrow room, reduced motion OK
+Existing day-zero restrictions outside game OK
+3G latency progress and scene loaded OK
+Rotation, keyboard Gallery OK

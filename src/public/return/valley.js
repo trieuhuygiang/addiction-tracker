@@ -1,0 +1,1570 @@
+import {
+  tr,
+  title,
+  en,
+  narrow,
+  portraitRoom,
+  points,
+  scenes,
+  ribbons,
+  hours,
+  sceneArt,
+  clamp,
+  defaults,
+  omens,
+  forms,
+  weather,
+  seasons,
+  lampTitles,
+  lights,
+} from './places.js';
+import { render } from './winds.js';
+import { spirit } from './spirit.js';
+import { createSound } from './sound.js';
+const $ = (id) => document.getElementById(id);
+const D = JSON.parse($('art-data').textContent),
+  E = D.works;
+const screen = $('valley'),
+  world = $('world'),
+  paint = $('paint'),
+  canvas = $('weather'),
+  targets = $('objects'),
+  sheet = $('sheet'),
+  panel = $('body');
+const audio = createSound(),
+  clock = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: D.zone });
+const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+const escape = (x) =>
+  String(x ?? '').replace(
+    /[&<>"']/g,
+    (k) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[k],
+  );
+const button = (k, label = title(k), other = '') =>
+  '<button type="button" data-c="' + k + '" ' + other + '>' + escape(label) + '</button>';
+const link = (url, label) => '<a href="' + url + '">' + escape(label) + '</a>';
+const pad = (n) => ('0' + n).slice(-2),
+  option = (i, name, val) =>
+    '<option value="' + i + '" ' + (+val === i ? 'selected' : '') + '>' + escape(name) + '</option>';
+const picker = (key, label, arr, value, base = 0) =>
+  '<label>' +
+  tr(label) +
+  '<select id="' +
+  key +
+  '">' +
+  arr.map((v, i) => option(base + i, tr(v), value)).join('') +
+  '</select></label>';
+const choices = (items) => '<div class="choices">' + items.join('') + '</div>';
+const toggle = (key, label, value) =>
+  '<label>' +
+  tr(label) +
+  '<input type="checkbox" id="' +
+  key +
+  '" ' +
+  (value ? 'checked' : '') +
+  '></label>';
+const allBeasts = E.slice(19).map((w) => w.title);
+const S = {
+  prefs: {},
+  scene: 0,
+  zoom: 1,
+  x: 0,
+  y: 0,
+  k: 1,
+  u: 0,
+  fx: '',
+  hover: null,
+  angle: 0,
+  orbit: 0,
+  paper: 0,
+  branch: 0,
+  picture: 0,
+};
+let data = D,
+  pending = 0,
+  failure = null,
+  preview = null,
+  started = false;
+let token = 0,
+  now = 0,
+  last = 0,
+  hint,
+  snooze,
+  bookMark,
+  minute,
+  tour,
+  flight,
+  demo = null,
+  restorePoint = null;
+let paperText = null,
+  activeBook = null,
+  angle = 0,
+  books = [],
+  selected = 0,
+  form = 0,
+  sharedEdit = false,
+  month = D.today.slice(0, 7);
+const historyViews = [],
+  pointers = new Map();
+function say(s, ms = 3000) {
+  clearTimeout(hint);
+  $('message').textContent = s;
+  $('message').hidden = !s;
+  hint = setTimeout(() => ($('message').hidden = true), ms);
+}
+function wake() {
+  screen.classList.remove('sleep');
+  clearTimeout(snooze);
+  snooze = setTimeout(() => {
+    if (
+      !sheet.open &&
+      !flight &&
+      !S.fx &&
+      !document.activeElement.matches('button:focus-visible,a:focus-visible')
+    )
+      screen.classList.add('sleep');
+    else if (!sheet.open) wake();
+  }, 8800);
+}
+function view(off) {
+  S.hidden = off;
+  screen.classList.toggle('off', off);
+  wake();
+}
+function page(h, html) {
+  clearInterval(minute);
+  minute = 0;
+  preview = null;
+  $('heading').textContent = h;
+  panel.innerHTML = html;
+  sheet.scrollTop = 0;
+  if (!sheet.open) sheet.showModal();
+  wake();
+}
+function close() {
+  if (sheet.open) sheet.close();
+  preview = null;
+  clearInterval(minute);
+  minute = 0;
+  wake();
+}
+sheet.addEventListener('close', () => {
+  if (sheet.open) return;
+  clearInterval(minute);
+  preview = null;
+  wake();
+});
+sheet.addEventListener('click', (e) => {
+  if (e.target === sheet) close();
+});
+function formatTime() {
+  const h = Number(clock.format(new Date()));
+  return h < 5 || h >= 19 ? 4 : h < 9 ? 1 : h < 16 ? 2 : 3;
+}
+function prefs() {
+  const p = (S.prefs = { ...defaults, ...data.prefs });
+  S.hour = p.hour || formatTime();
+  S.calm = !D.motion || reduced.matches || p.reduce;
+  if (!p.season) p.season = [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][new Date().getMonth()];
+  S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
+  S.form = p.guard === -1 ? (data.shared.form ?? 1) : p.form;
+  audio.day(S.hour - 1);
+  audio.prefs({ ...p, door: S.scene === 16 && p.door, near: [0, 6, 9, 13, 16, 19].includes(S.scene) });
+  $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[p.climate]);
+  if (started && !flight && !tour && $('land').getAttribute('src') !== sceneArt(S.scene, S.hour === 4))
+    changeArt();
+}
+async function changeArt() {
+  const url = sceneArt(S.scene, S.hour === 4),
+    img = new Image();
+  img.src = url;
+  try {
+    await img.decode();
+    if (url === sceneArt(S.scene, S.hour === 4)) $('land').src = url;
+  } catch {
+    say(tr('Chưa tải được tranh|Cannot load artwork'));
+  }
+}
+function consume(v) {
+  if (v.account !== D.account) throw Error();
+  if (v.rev >= data.rev && v.version >= data.version) {
+    const old = S.prefs;
+    data = v;
+    prefs();
+    if (started && (old.companion !== S.prefs.companion || old.door !== S.prefs.door)) build();
+    if (old.light !== S.prefs.light) resize();
+  }
+}
+async function refresh() {
+  if (document.hidden || pending || failure || sheet.open || flight || tour) return;
+  try {
+    const r = await fetch('/api/retreat', { cache: 'no-store' });
+    if (r.redirected) {
+      location.replace('/login');
+      return;
+    }
+    if (!r.ok) throw Error();
+    const v = await r.json();
+    if (v.account !== D.account) {
+      location.replace('/tong-mon');
+      return;
+    }
+    if (!pending && !failure && !sheet.open) consume(v);
+  } catch {}
+}
+let writes = Promise.resolve();
+function save(changes, shared = false, notify = true) {
+  pending++;
+  const job = async () => {
+    try {
+      if (failure) {
+        failure.queue.push([changes, shared, notify]);
+        return false;
+      }
+      const rev = shared ? data.version : data.rev;
+      const r = await fetch('/api/retreat' + (shared ? '/shared' : ''), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account: D.account, rev, changes }),
+        signal: AbortSignal.timeout(8500),
+      });
+      if (!r.ok || r.redirected) throw Error(r.status === 409 ? 'conflict' : 'save');
+      const updated = await r.json();
+      consume(updated);
+      if (notify) say(tr('Đã lưu cho tài khoản này.|Saved to this account.'));
+      return true;
+    } catch (err) {
+      failure = { queue: [[changes, shared, notify]] };
+      $('retry').hidden = false;
+      $('retry').querySelector('span').textContent =
+        err.message === 'conflict'
+          ? tr('Có thay đổi trên thiết bị khác. Chưa lưu.|Newer changes found. Not saved.')
+          : tr('Chưa lưu được. Kiểm tra mạng.|Not saved. Check your connection.');
+      return false;
+    } finally {
+      pending--;
+    }
+  };
+  writes = writes.then(job, job);
+  return writes;
+}
+async function retry(discard) {
+  const prev = failure;
+  if (!prev) return;
+  try {
+    const r = await fetch('/api/retreat');
+    if (!r.ok) throw Error();
+    const v = await r.json();
+    consume(v);
+    failure = null;
+    $('retry').hidden = true;
+    if (!discard) for (const args of prev.queue) save(...args);
+  } catch {
+    say(tr('Cần kết nối lại.|Please reconnect.'));
+  }
+}
+setInterval(refresh, 6500);
+window.addEventListener('online', refresh);
+document.addEventListener('visibilitychange', () => {
+  last = 0;
+  refresh();
+});
+reduced.addEventListener('change', prefs);
+for (let e of ['pointerdown', 'keydown'])
+  document.addEventListener(
+    e,
+    () => {
+      if (S.prefs.sound || S.prefs.music || S.prefs.nature) audio.begin();
+    },
+    { passive: true },
+  );
+const snapshot = () => ({
+  id: S.scene,
+  cx: S.cx,
+  cy: S.cy,
+  z: S.zoom,
+  focus: document.activeElement?.dataset?.c,
+});
+function placeCamera(cx, cy, z) {
+  const W = innerWidth,
+    H = innerHeight;
+  const span = S.narrow ? 446 : 1672,
+    edge = (1672 - span) * 0.5;
+  S.zoom = clamp(z, 1, 3);
+  S.k = Math.max(W / span, H / 941) * S.zoom;
+  S.x = clamp(W / 2 - cx * S.k, W - (1672 - edge) * S.k, -edge * S.k);
+  S.y = clamp(H / 2 - cy * S.k, H - 941 * S.k, 0);
+  S.cx = (W / 2 - S.x) / S.k;
+  S.cy = (H / 2 - S.y) / S.k;
+  paint.style.transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
+  targets.style.setProperty('--size', 1 / S.k);
+}
+paint.style.width = '1672px';
+paint.style.height = '941px';
+function shape() {
+  S.narrow = S.scene === 16 && narrow();
+  paint.classList.toggle('portrait', S.narrow);
+}
+function resize() {
+  const prior = S.narrow;
+  shape();
+  if (started && prior !== S.narrow) {
+    S.cx = 836;
+    S.cy = 470;
+    S.zoom = 1;
+    build();
+    changeArt();
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, S.prefs.light ? 1 : 1.6, 1920 / innerWidth);
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  placeCamera(S.cx ?? 836, S.cy ?? 470, S.zoom);
+}
+window.addEventListener('resize', resize);
+function scale(amount, x = innerWidth / 2, y = innerHeight / 2) {
+  const ratio = clamp(S.zoom * amount, 1, 3) / S.zoom;
+  placeCamera(
+    S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio)) / S.k,
+    S.cy + ((y - innerHeight / 2) * (1 - 1 / ratio)) / S.k,
+    S.zoom * ratio,
+  );
+}
+function travel(x, y, z, duration = 0.85) {
+  if (S.calm) {
+    if (!tour) placeCamera(x, y, z);
+    return;
+  }
+  flight = { at: now, duration, from: snapshot(), x, y, z };
+}
+function flyTo(id) {
+  const dest = points[id];
+  if (dest && S.scene === 0) travel(dest[0], dest[1], Math.max(1.48, S.zoom * 1.28), 0.85);
+}
+function hotspot(key, label, box, major = false, ghost = false) {
+  const [x, y, w = 105, h = 85] = box;
+  const b = document.createElement('button');
+  b.className = 'spot' + (major ? ' major' : '') + (y < 150 ? ' below' : '') + (ghost ? ' ghost' : '');
+  b.dataset.c = key;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = '<span>' + escape(label) + '</span>';
+  Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  b.addEventListener('mouseenter', () => {
+    S.hover = [x, y];
+  });
+  b.addEventListener('mouseleave', () => (S.hover = null));
+  b.addEventListener('focus', () => {
+    if (b.matches(':focus-visible')) placeCamera(x, y, S.zoom);
+  });
+  targets.appendChild(b);
+  return b;
+}
+function build() {
+  S.hover = null;
+  targets.replaceChildren();
+  const n = S.scene;
+  $('name').textContent =
+    n === 0
+      ? tr('Vạn Sơn Quy Tâm|A Thousand Peaks')
+      : n === 18
+        ? tr('Cửu Trùng Kim Điện|Hall of Nine Heavens')
+        : n === 19
+          ? tr('Thủy Liêm U Cư|Behind the Falls')
+          : E[n].place;
+  $('back').textContent = n || historyViews.length ? title('back') : title('dashboard');
+  $('guide').innerHTML = [
+    ['plus', '+', tr('Phóng to|Zoom in')],
+    ['minus', '−', tr('Thu nhỏ|Zoom out')],
+    ['fit', '1:1', tr('Đặt lại|Reset')],
+  ]
+    .map(([k, l, a]) => button(k, l, 'aria-label="' + a + '"'))
+    .join('');
+  if (!n) {
+    for (let i = 1; i < points.length; i++)
+      hotspot('site' + i, E[i].place, points[i], [2, 4, 10, 16, 1].includes(i));
+  } else {
+    for (let [k, x, y, w, h] of S.narrow ? portraitRoom : scenes[n]) {
+      if (k === 'door' && S.prefs.door) k = 'open';
+      if (x) hotspot(k, title(k), [x, y, w, h], false, ['voyage', 'return'].includes(k));
+    }
+    if (n === 14)
+      for (let i = 0; i < 9; i++)
+        hotspot(
+          'pillar' + i,
+          title('ward0') + ' ' + (i + 1),
+          [
+            836 + 521 * Math.cos((i * 2 * Math.PI) / 9),
+            413 + 226 * Math.sin((i * 2 * Math.PI) / 9),
+            90,
+            100,
+          ],
+          false,
+          true,
+        );
+    if (n === 16 && S.prefs.companion >= 0)
+      hotspot('pet', title('pet'), S.narrow ? [762, 609, 88, 72] : [576, 610, 135, 110], false, true);
+  }
+  $('actions').innerHTML = ribbons[n].map((k) => button(k)).join('');
+}
+function center(id) {
+  const first = scenes[id]?.[0];
+  return id === 0
+    ? [836, 394]
+    : id === 16
+      ? [835, 460]
+      : id === 1
+        ? [677, 406]
+        : [first?.[1] || 836, first?.[2] || 470];
+}
+function wait(ms) {
+  return new Promise((done) => setTimeout(done, ms));
+}
+let failedDest = null;
+async function go(id, opts = {}) {
+  close();
+  view(false);
+  S.drawing = false;
+  S.stroke = null;
+  S.fx = '';
+  S.u = 0;
+  demo = null;
+  S.animal = null;
+  const seq = ++token,
+    old = snapshot(),
+    same = id === S.scene && started,
+    url = sceneArt(id, S.hour === 4);
+  const loading = setTimeout(() => {
+    if (seq === token) $('loading').hidden = false;
+  }, 370);
+  if (!opts.quick && started && !S.calm && !S.scene && id <= 17) flyTo(id);
+  const img = new Image();
+  img.src = url;
+  try {
+    await Promise.all([
+      img.decode(),
+      wait(started && !same && !opts.quick && !S.calm ? (old.id === 0 ? 704 : 240) : 0),
+    ]);
+  } catch {
+    if (seq === token) {
+      failedDest = id;
+      say(tr('Không tải được cảnh. Hãy thử lại.|Scene unavailable. Retry.'));
+      $('actions').innerHTML += button('reload', tr('Thử lại|Retry'));
+    }
+    return false;
+  } finally {
+    clearTimeout(loading);
+    if (seq === token) $('loading').hidden = true;
+  }
+  if (seq !== token) return false;
+  if (started && !same && !opts.replace) {
+    historyViews.push(old);
+    if (historyViews.length > 24) historyViews.shift();
+  }
+  flight = null;
+  S.scene = id;
+  shape();
+  S.fx = '';
+  started = true;
+  $('land').src = url;
+  $('land').alt = id === 18 ? E[2].title : id === 19 ? E[16].title : E[id].title;
+  const [cx, cy] = center(id),
+    resume = opts.view;
+  placeCamera(resume?.cx ?? cx, resume?.cy ?? cy, resume?.z ?? 1);
+  if (!S.calm && !opts.quick)
+    paint.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 550, easing: 'ease-out' });
+  build();
+  prefs();
+  wake();
+  if (resume?.focus) {
+    const b = document.querySelector('[data-c="' + resume.focus + '"]');
+    if (b) {
+      const exact = snapshot();
+      b.focus({ preventScroll: true });
+      placeCamera(exact.cx, exact.cy, exact.z);
+    }
+  }
+  if (id === 16 && !opts.quick && S.prefs.greetings)
+    say(tr('Đèn bên hiên vẫn sáng.|The porch light is still on.'), 2200);
+  if (id === 6 && !opts.quick) effect('summon', 2);
+  return true;
+}
+function back() {
+  if (tour) return stopShow();
+  const v = historyViews.pop();
+  if (v) return go(v.id, { replace: true, view: v });
+  if (!S.scene) return leave('/dashboard');
+  return go(0, { replace: true });
+}
+function effect(fx, d = 3) {
+  S.u = 0;
+  S.fx = fx;
+  demo = { at: now, d: S.calm ? Math.min(d, 2.6) : d, fx };
+  wake();
+}
+function slide(label, steps) {
+  close();
+  view(false);
+  stopShow();
+  restorePoint = snapshot();
+  $('story').hidden = false;
+  $('story').querySelector('span').textContent = label;
+  $('story').querySelector('[data-c="pause"]').textContent = tr('Tạm dừng|Pause');
+  screen.classList.add('cinema');
+  tour = { steps, i: -1, paused: false, until: 0 };
+  nextClip();
+}
+async function nextClip() {
+  const r = tour;
+  if (!r || r.waiting) return;
+  const step = r.steps[++r.i];
+  if (!step) {
+    const done = r.steps[0]?.[1] === 60;
+    stopShow(false);
+    if (done) {
+      audio.water();
+      effect('tea', 2);
+      say(tr('Hoàn tất|Complete'));
+    }
+    return;
+  }
+  const [id, d, fx, z, x, y] = step;
+  r.waiting = true;
+  if (id !== S.scene || !started) {
+    const ok = await go(id, { quick: true, replace: true });
+    if (!ok || tour !== r) {
+      if (r === tour) stopShow();
+      return;
+    }
+    if (!S.calm && started) paint.animate([{ opacity: 0.42 }, { opacity: 1 }], { duration: 520 });
+  }
+  r.waiting = false;
+  r.until = now + d;
+  if (fx) {
+    effect(fx, d);
+    if (fx === 'bell') audio.bell();
+    if (fx.startsWith('vision')) audio.chime();
+  }
+  if (z) travel(x, y, z, d);
+}
+function stopShow(restore = true) {
+  if (tour) {
+    token++;
+    $('loading').hidden = true;
+  }
+  const prev = restorePoint;
+  restorePoint = null;
+  flight = null;
+  tour = null;
+  demo = null;
+  S.fx = '';
+  S.u = 0;
+  screen.classList.remove('cinema');
+  $('story').hidden = true;
+  wake();
+  if (restore && prev && started) go(prev.id, { quick: true, replace: true, view: prev });
+}
+function intro() {
+  slide(title('intro'), [
+    [1, 2, 'bell', 1.14, 863, 418],
+    [0, 2.8, '', 1.3, 837, 588],
+    [0, 2.3, 'summon', 1, 836, 395],
+  ]);
+}
+function ritual(i, wide = false) {
+  const id = wide ? 0 : [0, 17, 0, 16][i];
+  slide(tr(omens[i]), [
+    [
+      id,
+      8,
+      'vision' + i,
+      ...(wide
+        ? []
+        : [
+            [1.21, 802, 370],
+            [1.28, 844, 290],
+            [1.48, 1090, 246],
+            [1.13, 858, 400],
+          ][i]),
+    ],
+    ...(i === 0 ? [[0, 1, '', 1, 836, 430]] : i === 1 ? [[16, 2, 'tea']] : []),
+  ]);
+}
+function tick(ms) {
+  requestAnimationFrame(tick);
+  if (document.hidden) return;
+  if (ms - last < (S.prefs.light ? 39 : S.calm ? 65 : 14)) return;
+  const delta = last ? Math.min(0.2, (ms - last) / 1000) : 0;
+  last = ms;
+  if (!tour?.paused) now += delta;
+  if (!started) return;
+  if (tour?.steps[0]?.[1] === 60) {
+    const s = Math.ceil(tour.until - now);
+    $('story').querySelector('span').textContent = s >= 60 ? '01:00' : '00:' + pad(Math.max(0, s));
+  }
+  if (tour && !tour.waiting && !tour.paused && now >= tour.until) nextClip();
+  if (flight) {
+    const v = flight,
+      raw = clamp((now - v.at) / v.duration, 0, 1),
+      q = raw * raw * (3 - 2 * raw);
+    placeCamera(
+      v.from.cx * (1 - q) + v.x * q,
+      v.from.cy * (1 - q) + v.y * q,
+      v.from.z * (1 - q) + v.z * q,
+    );
+    if (raw === 1) flight = null;
+  }
+  if (demo) {
+    const progress = clamp((now - demo.at) / demo.d, 0, 1);
+    S.u = S.calm ? 0.55 : progress;
+    if (progress >= 1) {
+      demo = null;
+      S.fx = '';
+      S.stroke = null;
+    }
+  }
+  render(canvas, S, now);
+  if (preview && sheet.open) preview(S.calm ? 0 : now);
+}
+function local(e) {
+  return [(e.clientX - S.x) / S.k, (e.clientY - S.y) / S.k];
+}
+let drag = null,
+  blockClick = false;
+function interrupt() {
+  if (!tour) return false;
+  const opening = tour.steps[0]?.[2] === 'bell' && tour.steps.length === 3;
+  stopShow(false);
+  if (opening || !started) go(0, { quick: true, replace: true });
+  return true;
+}
+world.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const asleep = screen.classList.contains('sleep');
+  wake();
+  blockClick = false;
+  if (S.hidden || asleep || interrupt()) {
+    view(false);
+    blockClick = true;
+    return;
+  }
+  flight = null;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  drag = { x: e.clientX, y: e.clientY, n: 0 };
+  if (S.drawing) {
+    S.stroke = local(e);
+    world.setPointerCapture(e.pointerId);
+  }
+  if (pointers.size === 2) {
+    token++;
+    $('loading').hidden = true;
+    blockClick = true;
+    drag.n = distance();
+  }
+});
+function distance() {
+  const [[x, y], [u, v]] = [...pointers.values()];
+  return Math.hypot(x - u, y - v);
+}
+window.addEventListener('pointermove', (e) => {
+  if (!S.hidden) wake();
+  const prev = pointers.get(e.pointerId);
+  if (!prev || !drag) return;
+  if (S.drawing) {
+    if (S.stroke?.length < 2000) S.stroke.push(...local(e));
+    blockClick = true;
+    return;
+  }
+  const [x, y] = prev;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) {
+    const [[a, b], [j, k]] = [...pointers.values()],
+      d = distance();
+    if (drag.n) scale(d / drag.n, (a + j) / 2, (b + k) / 2);
+    drag.n = d;
+    return;
+  }
+  if (!blockClick && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+  if (!blockClick) {
+    token++;
+    $('loading').hidden = true;
+    world.setPointerCapture(e.pointerId);
+  }
+  blockClick = true;
+  placeCamera(S.cx - (e.clientX - x) / S.k, S.cy - (e.clientY - y) / S.k, S.zoom);
+});
+function release(e) {
+  if (!pointers.delete(e.pointerId)) return;
+  if (S.drawing) {
+    S.drawing = false;
+    effect('sword', 2.8);
+    blockClick = true;
+  }
+  if (!pointers.size) drag = null;
+}
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+world.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    wake();
+    view(false);
+    interrupt();
+    flight = null;
+    scale(Math.exp(-0.0015 * e.deltaY), e.clientX, e.clientY);
+  },
+  { passive: false },
+);
+document.addEventListener('keydown', (e) => {
+  if (sheet.open) return;
+  wake();
+  if (S.hidden) {
+    view(false);
+    e.preventDefault();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (S.drawing) {
+      S.drawing = false;
+      S.stroke = null;
+      return;
+    }
+    if (!interrupt()) {
+      if (demo) stopShow();
+      else if (S.scene || historyViews.length) back();
+    }
+    return;
+  }
+  if (e.key === ' ' && tour) {
+    e.preventDefault();
+    command('pause');
+    return;
+  }
+  if (e.target.closest('button,a') && ['Enter', ' '].includes(e.key)) return;
+  if (interrupt()) return;
+  const k = e.key.toLowerCase();
+  const cmd = {
+    m: 'atlas',
+    g: 'gallery',
+    h: 'home',
+    '+': 'plus',
+    '=': 'plus',
+    '-': 'minus',
+    0: 'fit',
+    v: 'view',
+  }[k];
+  if (cmd) {
+    e.preventDefault();
+    command(cmd);
+  }
+  if (k.startsWith('arrow')) {
+    e.preventDefault();
+    flight = null;
+    placeCamera(
+      S.cx + (((k === 'arrowright') - (k === 'arrowleft')) * 110) / S.k,
+      S.cy + (((k === 'arrowdown') - (k === 'arrowup')) * 110) / S.k,
+      S.zoom,
+    );
+  }
+});
+function atlas() {
+  page(
+    title('atlas'),
+    '<p>' +
+      tr('Chọn một điểm đến hoặc bay theo một lộ trình.|Choose a destination or fly a route.') +
+      '</p>' +
+      choices([
+        button('wide'),
+        button('east', tr('Đường thác|Falls path')),
+        button('west', tr('Cầu lửa|Fire bridge')),
+      ]) +
+      '<div class="atlas">' +
+      E.slice(1, 18)
+        .map((w) => button('site' + w.id, w.place))
+        .join('') +
+      '</div>' +
+      choices([button('labels', tr('Hiện / ẩn tên|Toggle names')), button('quiet')]),
+  );
+}
+function sky() {
+  const p = { ...defaults, ...data.prefs };
+  page(
+    title('sky'),
+    picker('hour', 'Ánh sáng|Light', hours, p.hour) +
+      picker('climate', 'Thời tiết|Weather', weather, p.climate) +
+      picker('season', 'Mùa|Season', seasons, p.season) +
+      '<p>' +
+      tr(
+        'Chỉ áp dụng trong Tông Môn. Giờ tu luyện giữ nguyên.|Only affects the sect. Your counter stays unchanged.',
+      ) +
+      '</p>' +
+      button('saveSky', title('save'), 'class="gold"'),
+  );
+}
+const switches = {
+  nature: 'Thiên nhiên|Nature',
+  sound: 'Tương tác|Effects',
+  music: 'Cổ cầm và tiêu|Music',
+  light: 'Tiết kiệm hiệu ứng|Low power',
+  reduce: 'Giảm chuyển động|Reduce motion',
+  quiet: 'Tắt chớp sáng|Disable flashes',
+  greetings: 'Lời chào|Greetings',
+};
+function settings() {
+  const p = S.prefs;
+  page(
+    title('settings'),
+    choices([
+      link('/dashboard', title('dashboard')),
+      button('sky'),
+      button('quiet'),
+      ...(document.fullscreenEnabled ? [button('full', tr('Toàn màn hình|Full screen'))] : []),
+    ]) +
+      '<h3>' +
+      tr('Khi trở về|On arrival') +
+      '</h3>' +
+      choices([
+        button('entryMap', tr('Sơn môn|Main map')),
+        button('entryScene', title('place')),
+        button('gallery'),
+      ]) +
+      '<small>' +
+      tr('Cảnh đã lưu|Saved view') +
+      ' · ' +
+      escape(
+        data.prefs.mode === 'place'
+          ? data.prefs.place === 18
+            ? E[2].title
+            : data.prefs.place === 19
+              ? E[16].title
+              : E[data.prefs.place]?.place
+          : data.prefs.mode === 'gallery' || (data.home && !data.prefs.mode)
+            ? E[data.home].title
+            : title('wide'),
+      ) +
+      '</small>' +
+      '<h3>' +
+      tr('Âm thanh và hiệu ứng|Sound and motion') +
+      '</h3>' +
+      Object.entries(switches)
+        .map(([k, v]) => toggle('set' + k, v, p[k]))
+        .join('') +
+      choices([button('guardian'), button('decorate'), button('intro')]) +
+      $('lang').innerHTML,
+  );
+}
+function decorate() {
+  const p = S.prefs;
+  page(
+    title('decorate'),
+    picker('lamp', 'Đèn hiên|Porch light', lampTitles, p.lamp) +
+      picker(
+        'vase',
+        'Bình hoa|Flowers',
+        ['Mặc định|Original', 'Sen trắng|White lotus', 'Lan ngọc|Orchid', 'Sen hồng|Red lotus'],
+        p.vase,
+      ) +
+      picker(
+        'scroll',
+        'Tranh treo|Scroll',
+        [tr('Không treo|No scroll'), ...E.slice(1).map((w) => w.title)],
+        p.scroll,
+      ) +
+      picker('companion', 'Linh thú|Companion', [tr('Không chọn|None'), ...allBeasts], p.companion, -1) +
+      toggle('screened', 'Buông rèm|Curtain down', p.door) +
+      choices([button('saveRoom', title('save'), 'class="gold"'), button('sky'), button('settings')]) +
+      (S.scene === 16 ? button('entryScene', title('place')) : button('home')),
+  );
+}
+function summon(shared = false, keep = false) {
+  sharedEdit = shared;
+  if (!keep) {
+    selected = shared ? (data.shared.species ?? 0) : Math.max(0, S.species);
+    form = shared ? (data.shared.form ?? 1) : S.form;
+  }
+  page(
+    shared ? tr('Thần thú chung|Shared guardian') : E[6].place,
+    '<div class="figure"><canvas id="animal" width="580" height="346"></canvas></div>' +
+      picker('species', 'Thần thú|Guardian', allBeasts, selected) +
+      picker('form', 'Hình thái|Form', forms, form) +
+      '<p id="lore"></p>' +
+      choices([
+        button(
+          'summon',
+          shared ? tr('Đặt cho tông môn|Set for the sect') : title('guardian'),
+          'class="gold"',
+        ),
+        ...(!shared
+          ? [
+              button('follow', tr('Theo tông môn|Follow sect')),
+              button('hide', tr('Ẩn thú|Hide guardian')),
+            ]
+          : []),
+      ]) +
+      (D.admin
+        ? button(
+            shared ? 'guardian' : 'shared',
+            shared ? tr('Cá nhân|Personal') : tr('Quản trị · Thần thú chung|Admin · Shared guardian'),
+          )
+        : '') +
+      '<p><small>' +
+      tr('Đang dùng|Current') +
+      ' · ' +
+      (S.species < 0 ? tr('Đã ẩn|Hidden') : allBeasts[S.species] + ' · ' + tr(forms[S.form])) +
+      '</small></p>',
+  );
+  const c = $('animal').getContext('2d');
+  function select() {
+    selected = +$('species').value;
+    form = +$('form').value;
+    $('lore').textContent = E[19 + selected].verse;
+  }
+  $('species').onchange = $('form').onchange = select;
+  select();
+  preview = (t) => {
+    c.clearRect(0, 0, 580, 346);
+    spirit(c, selected, form, 290, 166, [220, 308, 376][form], t);
+  };
+}
+function readSelec(...keys) {
+  return Object.fromEntries(keys.map((k) => [k, +$(k).value]));
+}
+function rites() {
+  page(
+    title('visions'),
+    '<p>' +
+      tr(
+        'Chọn góc nhìn và xem ngay. Nghi thức không thay đổi cảnh giới.|Choose a view. A performance does not change your realm.',
+      ) +
+      '</p>' +
+      toggle('pan', 'Nhìn từ đại điện|Panoramic view', false) +
+      omens.map((v, i) => '<p>' + button('omen' + i, tr(v)) + '</p>').join('') +
+      button('storm'),
+  );
+}
+function tours() {
+  page(
+    title('tour'),
+    choices([
+      button('intro'),
+      button('east', tr('Qua rừng trúc|Through the grove')),
+      button('west', tr('Qua lầu sách|Through the library')),
+      button('voyage'),
+    ]) +
+      '<h3>' +
+      title('visions') +
+      '</h3>' +
+      omens.map((v, i) => '<p>' + button('omen' + i, tr(v)) + '</p>').join('') +
+      button('quiet'),
+  );
+}
+function scroll() {
+  page(
+    title('scroll'),
+    '<h3>' +
+      escape(D.name) +
+      '</h3><p>' +
+      tr(
+        'Thuở cầu ngọc còn chìm dưới vực, người khai sơn mỗi đêm thắp một ngọn đèn cạnh thác để dẫn đường cho đệ tử. Hôm nay, dù chín tầng điện đã sáng, tục ấy vẫn còn.|Before the jade bridge spanned the gorge, the founder kept a lantern beside the falls to guide the disciples home. Even with nine terraces lit, that light remains.',
+      ) +
+      '</p><h3>' +
+      tr('Lời nhắn chung|Sect notice') +
+      '</h3><p>' +
+      escape(data.shared.notice || tr('Sơn môn luôn rộng mở.|The gates are always open.')) +
+      '</p>' +
+      (D.admin
+        ? '<textarea id="note" maxlength="480" aria-label="' +
+          tr('Thông báo|Notice') +
+          '">' +
+          escape(data.shared.notice || '') +
+          '</textarea>' +
+          button('publish', tr('Lưu thông báo|Save notice'))
+        : ''),
+  );
+}
+function sit() {
+  page(
+    E[3].place,
+    '<img class="seal" alt="" src="' +
+      D.rank.crest +
+      '"><h3>' +
+      escape(D.rank.title) +
+      '</h3><p id="elapsed"></p>' +
+      choices([button('rest'), link('/dashboard', title('dashboard')), button('quiet')]),
+  );
+  const tick = () => {
+    let q = D.elapsed + (D.running ? Math.floor(performance.now() / 1000) : 0);
+    $('elapsed').textContent =
+      Math.floor(q / 86400) +
+      tr(' ngày · | days · ') +
+      [Math.floor(q / 3600) % 24, Math.floor(q / 60) % 60, q % 60].map(pad).join(':');
+  };
+  tick();
+  minute = setInterval(tick, 1000);
+}
+function rest() {
+  page(
+    title('rest'),
+    '<p>' +
+      tr(
+        'Buông lỏng đôi vai. Lắng nghe một âm thanh ở xa.|Relax your shoulders. Listen for a distant sound.',
+      ) +
+      '</p>' +
+      choices([button('minute', tr('Một phút|One minute')), button('quiet', tr('Ngồi yên|Stay awhile'))]),
+  );
+}
+function lanterns() {
+  page(
+    E[12].place,
+    picker('paper', 'Giấy đèn|Paper', lampTitles, S.paper) +
+      '<textarea maxlength="240" id="wish" aria-label="' +
+      title('lanterns') +
+      '">' +
+      escape(paperText ?? data.prefs.wish ?? '') +
+      '</textarea>' +
+      toggle('remember', 'Lưu riêng vào tài khoản|Save privately', false) +
+      '<p>' +
+      tr(
+        'Nếu bỏ chọn, lời mới chỉ ở trong trang đang mở.|Unchecked, the new wish stays on this page only.',
+      ) +
+      '</p>' +
+      choices([
+        button('release', title('river')),
+        button('forget', tr('Xóa lời đã lưu|Forget saved wish')),
+      ]),
+  );
+}
+let kiln = 0;
+function furnaces() {
+  const list = Object.entries(D.kilns);
+  const [key, label] = list[kiln];
+  page(
+    title('kilns'),
+    '<img alt="' +
+      escape(label) +
+      '" id="pot" src="/art/kilns/' +
+      key +
+      '.webp">' +
+      picker(
+        'model',
+        'Lò đan|Furnace',
+        list.map(([id, v]) => v),
+        kiln,
+      ) +
+      choices([
+        button('previous', '‹'),
+        button('spin', tr('Xoay ngắm|Turn')),
+        button('following', '›'),
+        button('equip'),
+      ]),
+  );
+  $('model').onchange = () => {
+    kiln = +$('model').value;
+    furnaces();
+  };
+}
+async function library(resume = false) {
+  if (!books.length) {
+    page(E[5].place, tr('Đang mở sách…|Opening books…'));
+    const r = await fetch('/api/retreat/texts');
+    if (!r.ok || r.redirected) throw Error();
+    books = await r.json();
+    if (!sheet.open) return;
+  }
+  if (resume && books.some((b) => b.id === data.prefs.book)) return reader(data.prefs.book);
+  const cats = [...new Set(books.map((b) => b.loai))];
+  page(
+    E[5].place,
+    picker('cat', 'Chủ đề|Subject', [tr('Tất cả|All'), ...cats], 0) +
+      '<div id="shelf"></div>' +
+      link('/cong-phap', tr('Kho công pháp|Techniques')),
+  );
+  function shelf() {
+    $('shelf').innerHTML = books
+      .filter((b) => !+$('cat').value || b.loai === cats[+$('cat').value - 1])
+      .map((b) => '<p>' + button('book' + b.id, b.ten) + '</p>')
+      .join('');
+  }
+  $('cat').onchange = shelf;
+  shelf();
+}
+function reader(id) {
+  const b = books.find((x) => x.id === id);
+  if (!b) return;
+  const initial = id === data.prefs.book ? data.prefs.page || 0 : 0;
+  page(b.ten, '<p>' + escape(b.noi_dung) + '</p>' + button('books', tr('Kệ sách|Bookshelf')));
+  activeBook = id;
+  save({ book: id, page: initial }, false, false);
+  requestAnimationFrame(() => {
+    sheet.scrollTop = (initial * (sheet.scrollHeight - sheet.clientHeight)) / 10000;
+  });
+}
+sheet.addEventListener('scroll', () => {
+  if (
+    !sheet.open ||
+    activeBook === null ||
+    $('heading').textContent !== books.find((b) => b.id === activeBook)?.ten
+  )
+    return;
+  const page = clamp(
+      Math.round((10000 * sheet.scrollTop) / Math.max(1, sheet.scrollHeight - sheet.clientHeight)),
+      0,
+      10000,
+    ),
+    book = activeBook;
+  clearTimeout(bookMark);
+  bookMark = setTimeout(() => save({ book, page }, false, false), 450);
+});
+async function calendar(delta = 0) {
+  const [y, m] = month.split('-').map(Number),
+    dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+  if (dt.getUTCFullYear() < 1000 || dt.getUTCFullYear() > 9999) return;
+  month = dt.toISOString().slice(0, 7);
+  const stamp = month;
+  S.orbit += (delta * Math.PI) / 6;
+  page(
+    E[10].place,
+    choices([button('monthPrev', '‹'), month, button('monthNext', '›')]) +
+      '<div id="dates"></div>' +
+      link('/calendar/' + month.replace('-', '/'), tr('Mở lịch|View calendar')),
+  );
+  const r = await fetch('/api/retreat/days/' + month + '?account=' + D.account);
+  if (!r.ok || r.redirected) throw Error();
+  const entries = await r.json();
+  if (stamp !== month || !$('dates')) return;
+  const n = new Date(Date.UTC(y, m - 1 + delta + 1, 0)).getUTCDate(),
+    week = tr('T2 T3 T4 T5 T6 T7 CN|Mo Tu We Th Fr Sa Su').split(' ');
+  let html =
+    week.map((d) => '<small>' + d + '</small>').join('') + '<i></i>'.repeat((dt.getUTCDay() + 6) % 7);
+  for (let i = 1; i <= n; i++) {
+    const date = month + '-' + pad(i);
+    html +=
+      date > D.today
+        ? '<span>' + i + '</span>'
+        : '<a class="' +
+          (entries.includes(date) ? 'marked' : '') +
+          '" href="/entries/' +
+          date +
+          '">' +
+          i +
+          '</a>';
+  }
+  $('dates').innerHTML =
+    '<div class="cal">' +
+    html +
+    '</div><p>' +
+    tr('Màu vàng là ngày có ghi chép riêng.|Gold marks your private entries.') +
+    '</p>';
+}
+async function leave(path) {
+  await writes;
+  if (!failure) location.assign(path);
+}
+
+async function command(k) {
+  wake();
+  if (!k) return;
+  if (tour && !['stop', 'pause'].includes(k)) stopShow(false);
+  if (!['close', 'pause', 'stop', 'music', 'bell', 'call', 'pet', 'retry', 'discard'].includes(k))
+    audio.tap();
+  if (k.startsWith('site')) return go(+k.slice(4));
+  if (/^book-?\d/.test(k)) return reader(+k.slice(4));
+  if (k.startsWith('omen')) return ritual(+k.slice(4), !!$('pan')?.checked);
+  if (k.startsWith('pillar')) {
+    S.pillar = +k.slice(6);
+    k = 'ward';
+  }
+  if (/^note\d/.test(k)) {
+    audio.pluck(+k.slice(4));
+    return;
+  }
+  const p = S.prefs;
+  switch (k) {
+    case 'close':
+      close();
+      break;
+    case 'back':
+      return back();
+    case 'retry':
+      return retry(false);
+    case 'discard':
+      return retry(true);
+    case 'reload':
+      return go(failedDest);
+    case 'wide':
+    case 'enter':
+      return go(0);
+    case 'atlas':
+    case 'model':
+      return atlas();
+    case 'labels':
+      close();
+      screen.classList.toggle('labels');
+      break;
+    case 'plus':
+      scale(1.25);
+      break;
+    case 'minus':
+      scale(0.8);
+      break;
+    case 'fit': {
+      const [x, y] = center(S.scene);
+      placeCamera(x, y, 1);
+      break;
+    }
+    case 'view':
+    case 'quiet':
+      close();
+      view(true);
+      break;
+    case 'stop':
+      return restorePoint?.id === 0 && tour?.steps[0]?.[2] === 'bell' ? interrupt() : stopShow();
+    case 'pause':
+      if (tour) {
+        tour.paused = !tour.paused;
+        $('story').querySelector('[data-c="pause"]').textContent = tour.paused
+          ? tr('Tiếp tục|Play')
+          : tr('Tạm dừng|Pause');
+      }
+      break;
+    case 'home':
+    case 'return':
+    case 'inside':
+      return go(16);
+    case 'skyward':
+      return go(2);
+    case 'look':
+      return go(19);
+    case 'gallery':
+      return leave('/tong-mon?gallery=0#collection');
+    case 'tour':
+      return tours();
+    case 'intro':
+      return intro();
+    case 'east':
+    case 'west': {
+      const route = k === 'east' ? [1, 7, 9, 13, 16, 2] : [1, 5, 4, 8, 11, 2];
+      return slide(
+        k === 'east' ? tr('Đường thác|Falls path') : tr('Cầu lửa|Fire bridge'),
+        route.map((n) => [
+          n,
+          3.7,
+          n === 1 ? 'bell' : n === 4 ? 'fire' : n === 7 ? 'garden' : '',
+          1.23,
+          ...center(n),
+        ]),
+      );
+    }
+    case 'settings':
+      return settings();
+    case 'sky':
+      return sky();
+    case 'saveSky': {
+      const changes = readSelec('climate', 'hour', 'season');
+      close();
+      return save(changes);
+    }
+    case 'entryMap':
+      close();
+      return save({ mode: 'map', zoom: 100, focus: 500, vertical: 423, place: 1 });
+    case 'entryScene':
+      close();
+      return save({
+        mode: S.scene ? 'place' : 'map',
+        place: S.scene || 1,
+        focus: Math.round((1000 * S.cx) / 1672),
+        vertical: Math.round((1000 * S.cy) / 941),
+        zoom: Math.round(S.zoom * 100),
+      });
+    case 'full':
+      return document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen();
+    case 'bell':
+      audio.bell();
+      effect('bell', 4);
+      break;
+    case 'hall':
+      return go(18);
+    case 'steps':
+      return go(2);
+    case 'scroll':
+      return scroll();
+    case 'publish': {
+      const notice = $('note').value;
+      close();
+      return save({ notice }, true);
+    }
+    case 'sit':
+      return sit();
+    case 'dashboard':
+      return leave('/dashboard');
+    case 'fire':
+      audio.water();
+      effect('fire', 4);
+      break;
+    case 'kilns':
+      return furnaces();
+    case 'following':
+    case 'previous':
+      kiln = (kiln + (k === 'following' ? 1 : 30)) % 31;
+      return furnaces();
+    case 'spin':
+      if (!S.calm)
+        $('pot').animate(
+          [
+            { transform: 'rotate(-10deg)' },
+            { transform: 'rotate(10deg)' },
+            { transform: 'rotate(0deg)' },
+          ],
+          1300,
+        );
+      else $('pot').style.transform = 'rotate(10deg)';
+      break;
+    case 'equip':
+      return leave('/dashboard#kiln-gallery');
+    case 'books':
+    case 'resume':
+      return library(k === 'resume');
+    case 'guardian':
+      return summon();
+    case 'shared':
+      if (D.admin) return summon(true);
+      break;
+    case 'follow':
+    case 'hide':
+    case 'summon': {
+      const isShared = k === 'summon' && sharedEdit,
+        guard = k === 'hide' ? -2 : k === 'follow' ? -1 : selected;
+      close();
+      const ok = await save(isShared ? { species: selected, form } : { guard, form }, isShared, false);
+      if (ok) {
+        say(
+          isShared
+            ? tr('Đã đặt thần thú chung.|Sect guardian updated.')
+            : S.species >= 0
+              ? allBeasts[S.species]
+              : tr('Đã ẩn.|Hidden.'),
+        );
+        if (S.species >= 0) {
+          if (![0, 6].includes(S.scene)) await go(6);
+          effect('summon', 2.6);
+          audio.cry(S.species);
+        }
+      }
+      break;
+    }
+    case 'call':
+    case 'pet': {
+      let i = S.scene === 16 ? p.companion : S.species;
+      if (i < 0) return summon();
+      audio.cry(i);
+      effect('pet', 2.4);
+      say(allBeasts[i] + ' · ' + E[i + 19].verse);
+      break;
+    }
+    case 'flow1':
+    case 'flow2':
+    case 'garden':
+      S.branch = k === 'garden' ? 0 : +k.slice(-1);
+      audio.water();
+      effect('garden', 5);
+      break;
+    case 'hammer':
+      audio.strike(angle++);
+      effect('hammer', 0.65);
+      break;
+    case 'temper':
+      audio.water();
+      effect('temper', 2.5);
+      break;
+    case 'sword':
+      audio.pluck(4);
+      S.stroke = null;
+      effect('sword', 3.4);
+      break;
+    case 'draw':
+      S.drawing = true;
+      S.fx = '';
+      demo = null;
+      say(tr('Vẽ một nét trên mặt hồ.|Draw a stroke on the lake.'));
+      break;
+    case 'tea':
+      effect('tea', 3.5);
+      audio.water();
+      say(tr('Trà vừa chín. Mưa cũng vừa sang.|Tea is ready. Rain touches the eaves.'));
+      break;
+    case 'rain':
+      return save({ climate: p.climate === 1 ? 0 : 1 });
+    case 'rest':
+      return rest();
+    case 'minute':
+      close();
+      slide(title('rest'), [[S.scene, 60, '']]);
+      break;
+    case 'calendar':
+      return calendar();
+    case 'monthNext':
+    case 'monthPrev':
+      return calendar(k === 'monthNext' ? 1 : -1);
+    case 'stats':
+      return leave('/summary');
+    case 'paint':
+      return leave('/tong-mon?gallery=' + (S.picture || 11));
+    case 'next':
+      S.picture = (S.picture % 30) + 1;
+      say(E[S.picture].title);
+      break;
+    case 'lanterns':
+      return lanterns();
+    case 'release': {
+      S.paper = +$('paper').value;
+      paperText = $('wish').value;
+      const remember = $('remember').checked;
+      close();
+      if (remember) save({ wish: paperText });
+      audio.water();
+      effect('river', 6);
+      break;
+    }
+    case 'forget':
+      paperText = '';
+      close();
+      return save({ wish: '' });
+    case 'river':
+      audio.water();
+      effect('river', 6);
+      break;
+    case 'mirror':
+      S.angle = (S.angle + 1) % 3;
+      audio.pluck(S.angle + 2);
+      if (!S.angle) effect('prism', 4);
+      break;
+    case 'prism':
+      effect('prism', 5);
+      audio.chime();
+      break;
+    case 'ward': {
+      const z = S.zoom;
+      if (z < 1.1 && !S.calm) placeCamera(S.cx, S.cy, 1.28);
+      effect('ward', 6);
+      audio.chime();
+      travel(836, 470, 1, 4);
+      break;
+    }
+    case 'visions':
+      return rites();
+    case 'storm':
+      close();
+      effect('storm', 6);
+      if (!p.quiet) audio.cry(3);
+      break;
+    case 'decorate':
+      return decorate();
+    case 'saveRoom': {
+      const changes = {
+        ...readSelec('lamp', 'vase', 'scroll', 'companion'),
+        door: $('screened').checked,
+      };
+      close();
+      await save(changes);
+      break;
+    }
+    case 'door':
+    case 'open':
+      await save({ door: !p.door }, false, false);
+      break;
+    case 'diary':
+      return leave('/entries');
+    case 'music':
+      audio.pluck(0);
+      page(
+        title('music'),
+        '<p>' +
+          tr('Chọn từng dây đàn.|Touch each string.') +
+          '</p>' +
+          choices(
+            ['Cung', 'Thương', 'Giốc', 'Chủy', 'Vũ', 'Thiếu cung', 'Thiếu thương'].map((n, i) =>
+              button('note' + i, en ? ['D', 'E', 'G', 'A', 'B', 'D′', 'E′'][i] : n),
+            ),
+          ) +
+          toggle('setsound', tr('Bật tiếng đàn|Enable strings'), p.sound),
+      );
+      break;
+    case 'legend':
+      return ritual(1);
+    case 'ride':
+      return slide(title(k), [
+        [0, 3.6, 'vision1', 1.74, 1438, 320],
+        [16, 2, 'tea'],
+      ]);
+    case 'voyage':
+      return slide(title(k), [
+        [16, 4, 'voyage'],
+        [0, 5, 'voyage', 1.27, 1320, 322],
+        [16, 2.2, 'tea'],
+      ]);
+  }
+}
+document.addEventListener('change', (e) => {
+  if (e.target.id.startsWith('set') && e.target.type === 'checkbox') {
+    const k = e.target.id.slice(3);
+    if (!Object.hasOwn(switches, k)) return;
+    audio.begin();
+    const value = e.target.checked;
+    audio.prefs({ ...S.prefs, [k]: value });
+    if (k === 'sound' && value) audio.pluck(0);
+    save({ [k]: value }, false, false).then((ok) => {
+      if (!ok) close();
+      resize();
+    });
+  }
+});
+document.addEventListener('click', (e) => {
+  const inside = world.contains(e.target);
+  if (inside && blockClick && e.detail) {
+    blockClick = false;
+    return;
+  }
+  if (inside && S.hidden) {
+    view(false);
+    return;
+  }
+  let k = e.target.closest('[data-c]')?.dataset.c;
+  if (inside && S.animal && e.detail) {
+    const [x, y] = local(e),
+      a = S.animal;
+    if (
+      Math.hypot(x - a.x, y - a.y) < a.d * 0.32 &&
+      (!k || k === 'call' || (k === 'site6' && Math.hypot(x - points[6][0], y - points[6][1]) > 20 / S.k))
+    )
+      k = 'pet';
+  }
+  if (k === 'music' && inside && e.detail && S.prefs.sound) {
+    const [x] = local(e),
+      i = clamp(Math.floor((x - (S.narrow ? 882 : 1060)) / (S.narrow ? 22 : 67)), 0, 6);
+    audio.pluck(i);
+    effect('pluck', 0.67);
+    S.string = i;
+    return;
+  }
+  if (k)
+    command(k).catch(() =>
+      say(tr('Không thể mở lúc này. Thử lại sau.|Could not open. Please try again.')),
+    );
+});
+async function start() {
+  prefs();
+  resize();
+  requestAnimationFrame(tick);
+  const place = !D.map && D.mode === 'place' ? D.prefs.place : 0;
+  const resume = (place || (!D.map && D.prefs.zoom && D.prefs.place === 1)) && {
+    cx: (1672 * (D.prefs.focus ?? 500)) / 1000,
+    cy: (941 * (D.prefs.vertical ?? 500)) / 1000,
+    z: (D.prefs.zoom ?? 100) / 100,
+  };
+  if (!D.map && !D.prefs.seen && !S.calm && !place && D.prefs.mode === undefined) {
+    save({ seen: true }, false, false);
+    intro();
+  } else await go(place || 0, { quick: true, view: resume || null });
+  wake();
+}
+start();

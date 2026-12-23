@@ -8,6 +8,7 @@ const { localize } = require('./i18n');
 const app = express();
 const landscapes = require('./landscapes');
 const access = require('./utils/unlocks');
+app.locals.basicTexts = require("./sect/texts");
 app.locals.gates = access.gates;
 app.locals.rewards = access.rewards;
 app.locals.landscapes = landscapes;

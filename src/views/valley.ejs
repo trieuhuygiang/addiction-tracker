@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="<%=language%>" data-world="<%=user.site_theme%>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2030">
+<title><%=tr(title)%> · <%=name%></title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/return/gold.css">
+</head>
+<body>
+<% const t=(vi,eng)=>en?eng:vi; %>
+<main id="valley" aria-label="<%=name%>">
+ <div id="world" tabindex="0" aria-label="<%=t('Kéo để đi, cuộn để phóng. M để mở Sơn đồ.','Drag to move, scroll to zoom. M opens the map.')%>">
+  <div id="paint"><img id="land" draggable="false" alt=""><div id="objects"></div></div>
+  <canvas id="weather" aria-hidden="true"></canvas>
+ </div>
+ <div id="shade"></div>
+ <header class="hud">
+ <a href="/dashboard" title="<%=tr('Đạo tràng')%>" aria-label="<%=tr('Đạo tràng')%>"><img src="/favicon.svg" alt=""></a>
+ <div><small><%=name%></small><h1 id="name"></h1></div>
+ </header>
+ <div class="hud" id="sky"><button data-c="sky" id="time"></button><button data-c="view" id="view"><%=t('Thưởng cảnh','Hide UI')%></button></div>
+ <div id="story" hidden><span></span><button data-c="pause"></button><button data-c="stop"><%=t('Bỏ qua','Skip')%></button></div>
+ <div id="guide" class="hud"></div>
+ <div id="bottom" class="hud">
+  <div id="actions"></div>
+  <nav>
+   <button data-c="back" id="back"></button>
+   <button data-c="atlas"><%=t('Sơn đồ','Map')%></button>
+   <button data-c="home"><%=t('Động Phủ','Home')%></button>
+   <button data-c="gallery"><%=t('Họa Các','Gallery')%></button>
+   <button data-c="tour"><%=t('Du cảnh','Tours')%></button>
+   <button data-c="settings"><%=t('Tùy chọn','Options')%></button>
+  </nav>
+ </div>
+ <div id="message" role="status" hidden></div>
+ <aside id="retry" hidden><span></span> <button data-c="retry"><%=t('Thử lại','Retry')%></button><button data-c="discard"><%=t('Lấy bản mới','Sync latest')%></button></aside>
+ <div id="loading" hidden><%=t('Đang mở cảnh…','Opening scene…')%></div>
+</main>
+<dialog id="sheet" aria-labelledby="heading">
+ <div class="caption"><h2 id="heading"></h2><button data-c="close" aria-label="<%=t('Đóng','Close')%>">×</button></div>
+ <section id="body"></section>
+</dialog>
+<template id="lang"><%-include('partials/language')%></template>
+<noscript><a href="/tong-mon?gallery=0"><%=t("Họa Các","Gallery")%></a></noscript>
+<script type="application/json" id="art-data"><%-JSON.stringify({...entry,name,admin:user.is_admin,motion,zone,today,kilns,rank:ranks[entry.tier]}).replace(/</g,'\\u003c')%></script>
+<script type="module" src="/return/valley.js"></script>
+</body></html>

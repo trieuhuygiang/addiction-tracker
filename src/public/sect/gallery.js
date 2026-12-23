@@ -1,6 +1,6 @@
 import { landscape, ambience } from './nature.js';
 const $ = (id) => document.getElementById(id);
-const { works, home, account, motion } = JSON.parse($('art-data').textContent);
+let { works, home, account, motion, rev, saved, mode, light } = JSON.parse($('art-data').textContent);
 const en = document.documentElement.lang === 'en',
   t = (vi, english) => (en ? english : vi);
 const portrait = matchMedia('(max-aspect-ratio: 21/20)');
@@ -15,12 +15,13 @@ const art = (id) =>
   '/sect/paintings/' + (id || (phone.matches ? 0 : portrait.matches ? 32 : 31)) + '.webp';
 const photos = [works.slice(1, 19), works.slice(19)];
 const dialog = () => document.querySelector('dialog[open]');
+if (light) $('reduce').checked = true;
 const reduce = () => !motion || systemMotion.matches || $('reduce').checked;
 const air = landscape($('air')),
   audio = ambience();
 let index = home,
   group = Number(index >= 19),
-  pref = home,
+  pref = mode === 'gallery' ? saved : -1,
   seq = 0,
   slide = false,
   timer,
@@ -113,7 +114,7 @@ function reset() {
   update();
 }
 function update() {
-  $('exit').hidden = !!index;
+  $('exit').hidden = false;
   $('return').hidden = !index;
   $('prev').hidden = $('next').hidden = !index;
   $('fit').textContent = whole ? t('Lấp đầy', 'Fill') : t('Trọn tranh', 'Fit');
@@ -125,7 +126,7 @@ function update() {
     pref === index
       ? t('Cảnh trở về hiện tại', 'Current opening view')
       : t('Đặt làm cảnh trở về', 'Set as my opening view');
-  $('restore').disabled = !pref;
+  $('restore').disabled = pref === -1;
   $('place').textContent = works[index].place;
   $('poem').textContent = works[index].verse;
   $('workTitle').textContent = works[index].title;
@@ -172,7 +173,9 @@ async function show(id, saved = null) {
     requestAnimationFrame(() => requestAnimationFrame(() => (old.style.opacity = '0')));
     fade = setTimeout(removeOld, 1600);
   }
-  $('initial').querySelectorAll('source').forEach((source) => source.remove());
+  $('initial')
+    .querySelectorAll('source')
+    .forEach((source) => source.remove());
   index = id;
   group = Number(id >= 19);
   pic.src = img.src;
@@ -356,10 +359,12 @@ async function save(id, out) {
     const r = await fetch('/api/gallery/home', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ home: id, account }),
+      body: JSON.stringify({ home: id, account, rev, reset: out === 'result' }),
     });
     if (!r.ok) throw Error();
-    pref = (await r.json()).home;
+    const data = await r.json();
+    rev = data.rev;
+    pref = out === 'result' ? -1 : data.home;
     $(out).textContent = t('Đã lưu cho tài khoản này.', 'Saved for this account.');
   } catch {
     $(out).textContent = t('Chưa lưu được. Hãy tải lại trang.', 'Could not save. Reload this page.');
@@ -375,10 +380,7 @@ $('fullscreen').onclick = async () => {
     else await document.documentElement.requestFullscreen();
     $('options').close();
   } catch {
-    $('result').textContent = t(
-      'Trình duyệt không hỗ trợ toàn màn hình.',
-      'Full screen is unavailable.',
-    );
+    $('result').textContent = t('Trình duyệt không hỗ trợ toàn màn hình.', 'Full screen is unavailable.');
   }
 };
 document.addEventListener('fullscreenchange', () => {
@@ -598,3 +600,4 @@ document.addEventListener('keydown', (e) => {
     draw();
   }
 });
+if (location.hash === '#collection') openGallery();

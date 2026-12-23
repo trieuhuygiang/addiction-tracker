@@ -1,0 +1,5 @@
+v841 READY {'account': 2, 'theme': 'bamboo', 'face': 'kiln', 'kiln': 'chu-tuoc', 'color': 'ancient', 'tier': 15}
+setup upgrade OK
+Old gallery, active session, counter/theme and diary preserved
+New entry point on mobile login after restart OK
+npm run setup fresh admin OK

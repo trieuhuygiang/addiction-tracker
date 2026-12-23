@@ -1,0 +1,40 @@
+# Vạn Sơn Quy Tâm · Kiểm thử bản 9.0.0
+
+## Môi trường và phạm vi
+
+Dùng tài khoản thử trong cơ sở dữ liệu tạm, Node.js 24.24.0 trên Debian Linux, Chromium 158 chạy tự động bằng Playwright. Đã thử cài mới và nâng cấp bằng npm run setup trên Linux. Chưa chạy trực tiếp trên Windows, Ubuntu, Safari, Firefox hoặc điện thoại thật. Không sử dụng hay sửa máy chủ thật của chủ website.
+
+- PGlite đạt 25/25 bài kiểm thử, gồm khởi tạo tài khoản trên cơ sở dữ liệu trống và kiểm tra sau khởi động lại. PostgreSQL thử nghiệm cục bộ đạt 24/24, không chạy ca riêng cho thư mục PGlite. Chạy npm test để lặp lại các bài kiểm thử tích hợp mặc định.
+- Đã khởi tạo v8.4.1 riêng, ghi nhật ký, đặt bộ đếm 155 ngày, giao diện Trúc Lâm và tranh số 23. Đã dừng máy chủ, sao chép dữ liệu, khởi động bằng v9 và đối chiếu tài khoản, nhật ký, phiên, bậc cùng giao diện. Đổi cảnh trở về sang Động Phủ, khởi động lại và đăng nhập ở kích thước điện thoại. Đã kiểm tra cài mới với admin mặc định trên dữ liệu trống khác.
+- Hai phiên trình duyệt cùng tài khoản nhận thay đổi thời gian và thời tiết. Hai tài khoản khác nhau có đèn và thần thú riêng. Người thường không thể sửa cấu hình chung. Đã thử gửi bản sửa cũ và hai yêu cầu đồng thời cùng phiên bản. Máy chủ chỉ chấp nhận một yêu cầu. Đã thử mất mạng khi lưu, sau đó kết nối lại và thử lại.
+- Đã thử 360 × 800, 390 × 844, 768 × 1024, 1366 × 768, 1920 × 1080 và 844 × 390. Đối chiếu phạm vi thanh điều hướng và nút thao tác. Thử chạm, đổi từ dọc sang ngang, cắt cảnh, mở Họa Các bằng phím G, chuyển tranh, đặt tranh số 0, bật giảm chuyển động, giảm hiệu ứng và tắt chớp sáng. Giả lập giới hạn mạng 512 KiB/s với độ trễ 450 ms, quan sát chỉ báo và cảnh tải thành công.
+- Bản đồ đêm 1366 × 768 đạt khoảng 58 lần vẽ/giây, Động Phủ khung dọc 390 × 844 khoảng 60 lần vẽ/giây. Đo số lần vẽ lại lớp Canvas trong khoảng 2,5 giây. Đây là hai mẫu đo trình duyệt trên máy kiểm thử. Tốc độ trên thiết bị thật còn tùy phần cứng.
+- Đã kiểm tra 29 bậc, 63 kiểu đồng hồ, 7 màu, 17 giao diện website và quyền chọn bên ngoài Tông Môn. Không kích hoạt lại kinh tế của v7. Không tự thay đổi mốc tu luyện do trình diễn.
+
+## 17 điểm đã mở trong trình duyệt với thành viên mới
+
+| Điểm đến | Thao tác đã thử |
+|---|---|
+| Sơn Môn | Qua cổng, gióng chuông và mở bản đồ |
+| Tông Chủ Đại Điện | Vào nội điện, kiểm tra sa bàn 17 điểm và tông sử |
+| Tu Luyện Phong | Mở góc tọa thiền và đọc bộ đếm |
+| Luyện Đan Các | Kiểm tra danh sách 31 lò, đổi mẫu ngắm và sang bộ chọn đồng hồ |
+| Tàng Kinh Các | Mở kệ sách, đọc sách và kiểm tra lưu mã sách |
+| Linh Thú Sơn | Thử 12 loài × 3 hình thái ở bảng chọn, triệu hồi Cửu Vĩ và gọi thú |
+| Linh Dược Viên | Dẫn nước, chuyển nhánh Hỏa liên |
+| Luyện Khí Các | Rèn, tôi, múa kiếm, kéo nét kiếm |
+| Ngộ Đạo Nhai | Rót trà, khởi động, tạm dừng và dừng phiên tĩnh tâm |
+| Thiên Cơ Các | Mở lịch riêng, xem tháng trước |
+| Vân Du Lang | Đổi tranh và kiểm tra cửa vào tranh |
+| Trường Minh Điện | Viết và thả lời nguyện tạm, kiểm tra không ghi nội dung lên máy chủ |
+| Lưu Ly Động | Xoay gương, trình diễn tinh hà |
+| Hộ Sơn Đại Trận | Khai trận |
+| Độ Kiếp Đài | Gọi sấm, mở từng dị tượng, tạm dừng và bỏ qua |
+| Động Phủ | Thử đèn, tranh, linh thú, bàn trà, đàn, cảnh mở đầu, đồng bộ ngang dọc |
+| Vạn Tiên Đài | Khởi chạy Vạn Kiếm Quy Tông và bỏ qua |
+
+## Giới hạn và cách thể hiện
+
+Trò chơi dùng tranh nhiều lớp, chuyển động Canvas và vùng chạm gắn với từng cảnh. Máy quay chuyển giữa các góc vẽ sẵn. Cảnh xa và góc cận có thể khác nhau về hình dáng công trình. Nhóm cảnh chính có tranh mới. Các thắng cảnh khác dùng lại tranh v8.4.1 có thêm tương tác và hiệu ứng. Chuyển động thần thú dựa trên hình thể vẽ sẵn, khớp cánh hoặc đuôi, điểm mắt, hơi thở, quầng sáng và phản ứng môi trường. Mức chi tiết chuyển động riêng của các chi, người qua lại và vật lý thay đổi theo cảnh. Một số chi tiết điện ảnh trong đề bài được giản lược, gồm đoàn người sinh hoạt, hiệu ứng che khuất, tuyết đọng và thay đổi vật liệu theo mùa. Lò đan dùng ảnh minh họa xoay nhẹ trong mặt phẳng. Cảnh tu luyện, thời tiết và nghi lễ dùng hoạt cảnh ngắn. Âm thanh tự tổng hợp, không dùng bản thu nhạc cụ.
+
+Phim MP4 dài khoảng 22 giây, quay màn hình trình duyệt trên bản chạy, không thu âm. Các ảnh JPG cũng là ảnh chụp từ trình duyệt. Tệp TXT ghi lại từng lượt thử. Kiểm thử tự động kiểm tra hành vi đã liệt kê, không chấm điểm mỹ thuật cho từng khung hình.

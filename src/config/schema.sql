@@ -146,3 +146,12 @@ UPDATE users SET real_clock_start=GREATEST(clock_start,created_at) AT TIME ZONE 
 
 -- V8. Zero represents the original panorama. Version 7 data remains intact.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS gallery_home INTEGER NOT NULL DEFAULT 0;
+
+-- A new sanctuary does not touch the retired game's tables.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS retreat JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS retreat_rev INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS sanctuary_defaults (
+ id INTEGER PRIMARY KEY CHECK (id=1), settings JSONB NOT NULL DEFAULT '{}',
+ revision INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO sanctuary_defaults(id) VALUES(1) ON CONFLICT DO NOTHING;

@@ -1,6 +1,55 @@
-# Lưu Tinh Thánh Tông v8.4.1 · Mở khóa theo cảnh giới
+# Lưu Tinh Thánh Tông v9.0.0 · Vạn Sơn Quy Tâm
 
-Bản này phát triển từ v8.4.0, giữ nguyên tranh nền tĩnh và bố cục Đạo tràng.
+Phiên bản này dùng mã nguồn v8.4.1. Khi vào **Tông Môn** ở cuối thanh điều hướng, bạn có thể ghé 17 nơi trên sơn đồ, gọi 12 thần thú ở ba hình thái, bài trí nhà riêng và xem bốn dị tượng. Tất cả đều có sẵn từ ngày đầu. Quy tắc mở khóa giao diện web và đồng hồ bên Đạo tràng vẫn áp dụng như trước.
+
+## Chạy nhanh
+
+Cần Node.js 22 trở lên có npm và mạng để tải thư viện lần đầu. Trên Windows dùng PowerShell hoặc Command Prompt. Trên Ubuntu dùng Terminal. Mở thư mục đã giải nén có tệp package.json rồi chạy
+
+```sh
+npm run setup
+```
+
+Mở [trang chủ](http://localhost:3000), đăng nhập và chọn [Tông Môn](http://localhost:3000/tong-mon). Cổng mặc định là 3000. Có thể đổi bằng biến môi trường PORT. Bản cài mới với cơ sở dữ liệu trống tạo admin với mật khẩu 1. Hãy thay ngay trong Quản trị trước khi cho người khác truy cập. Có thể đặt INITIAL_ADMIN_PASSWORD trong môi trường trước khi cài mới.
+
+Nếu đã chạy website, hãy đọc phần nâng cấp bên dưới trước khi dùng lệnh này. Trên máy đang chạy dịch vụ, không mở thêm một máy chủ trùng cổng hoặc cùng thư mục dữ liệu.
+
+## Ghé tông môn
+
+- Lần đầu, Hồi Sơn đưa bạn qua cổng. Chạm để bỏ qua. Nếu đã chọn tranh ở v8.4.1, trang mở tranh đó. Chọn **Vào sơn môn** để đi tới bản đồ. Có thể vào trực tiếp bằng đường dẫn `/tong-mon?map`.
+- Chạm vào mái nhà, đốm sáng, mặt nước hoặc vật dụng. Dùng **Sơn đồ** để đi thẳng, hiện tên thắng cảnh hoặc chọn một chuyến bay. Thu phóng quanh con trỏ, chụm hai ngón, kéo để xem phần bên ngoài khung. Khi ở trong một cảnh, nhấn **Trở về** để quay lại.
+- **M** mở Sơn đồ, **G** vào Họa Các, **H** về Động Phủ. **V** ẩn thanh điều khiển. Dùng phím mũi tên để di chuyển, **+** và **−** để phóng, **0** để đặt lại. Phím cách tạm dừng chuyến đi. Esc đóng bảng hoặc bỏ qua chuyến đi. Chạm để hiện lại thanh điều khiển.
+- Tại **Động Phủ**, chọn Bài trí để thay đèn, bình hoa, tranh, rèm và linh thú. Chọn **Tùy chọn → Đặt làm cảnh trở về** để lưu địa điểm cùng góc nhìn hiện tại. Trong Họa Các, vào **Đề từ** để lưu một bức tranh thay cho bản đồ. Thay đổi này chỉ áp dụng cho tài khoản của bạn.
+- Tại **Linh Thú Sơn**, chọn Triệu hồi để thay thần thú cá nhân, ẩn thú hoặc Theo tông môn. Chỉ quản trị viên có thể đặt thần thú mặc định và viết lời nhắn chung ở cuộn Tông sử. Cài đặt riêng vẫn được ưu tiên.
+- Chạm ô giờ ở góc phải để đổi thời gian ngắm cảnh, mùa và thời tiết. Giờ thực dựa vào múi giờ website. Không thay đổi thời gian tu luyện. Chọn **Du cảnh** để xem dị tượng. Nghi thức không tạo phần thưởng.
+- Trong **Tùy chọn**, bật riêng từng lớp âm thanh, chọn giảm chuyển động, tắt chớp sáng hoặc chế độ tiết kiệm. Âm thanh được tổng hợp bằng Web Audio, chỉ phát sau tương tác. Phím V hoặc lệnh Thưởng cảnh ẩn toàn bộ chữ.
+- Mặc định lời nguyện không ghi vào cơ sở dữ liệu. Chọn lưu riêng nếu muốn đọc lại trên thiết bị khác. Nhật ký, lịch, lời nguyện không xuất hiện trong thông báo chung.
+- Khi hai thiết bị vào cùng một địa chỉ và cùng tài khoản, trang game đang hiện sẽ kiểm tra thay đổi khoảng 6,5 giây một lần. Trong lúc mở bảng chọn hoặc du cảnh, việc nhận cập nhật chờ đến khi bạn thao tác xong. Góc mở đầu áp dụng lần tới khi vào Tông Môn. Nếu gặp xung đột, **Lấy bản mới** bỏ thay đổi cục bộ và dùng bản trên máy chủ. **Thử lại** gửi lại lựa chọn bạn vừa thực hiện sau khi lấy phiên bản mới.
+
+## Nâng cấp an toàn từ v8.4.1
+
+1. Đóng các thẻ trình duyệt cũ. Ghi lại đường dẫn dự án, phiên bản Node, biến môi trường và cấu hình dịch vụ. Dừng ứng dụng. Nếu đang dùng PM2, xem tên tiến trình bằng `pm2 list`, sau đó dừng đúng tiến trình đó.
+2. Giữ nguyên thư mục bản cũ. Sao lưu tệp .env và các biến cấu hình riêng. Nếu dùng PGlite, sau khi dừng máy chủ hãy sao lưu cả thư mục data hoặc DATA_DIR, gồm cả tệp secret. Nếu dùng PostgreSQL, tạo bản sao lưu bằng pg_dump và lưu riêng cấu hình kết nối cùng SESSION_SECRET.
+3. Giải nén v9 vào thư mục mới. Chép cấu hình cũ vào trước lần chạy đầu. Với PGlite, chép bản sao dữ liệu cũ vào thư mục data của dự án mới hoặc đặt DATA_DIR tới bản sao. Với PostgreSQL, xác nhận kết nối đúng cơ sở dữ liệu. Không dùng chung thư mục PGlite giữa hai tiến trình.
+4. Chạy `npm run setup`. Mã khởi động thêm hai trường users.retreat, users.retreat_rev và bảng sanctuary_defaults. Không xóa lịch sử game v7, không kích hoạt lại API cũ. Không tạo admin mới nếu đã có thành viên.
+5. Đăng nhập bằng tài khoản cũ, kiểm tra bộ đếm, nhật ký, tùy chọn đồng hồ và tranh mở đầu. Trước khi chạy lại PM2, dừng phiên chạy tay bằng Ctrl+C và kiểm tra thư mục làm việc cùng đường dẫn src/server.js của dịch vụ. Chỉ chạy một tiến trình cho PGlite.
+
+## Quay về bản cũ
+
+Dừng v9. Sao lưu riêng mọi thay đổi sau nâng cấp. Khôi phục phiên bản cũ, cấu hình cũ và một bản sao dữ liệu trước nâng cấp vào vị trí riêng. Với PostgreSQL, khôi phục vào một cơ sở dữ liệu riêng và trỏ lại kết nối. Kiểm tra bản cũ hoạt động rồi mới chuyển dịch vụ về đó. Dữ liệu mới ghi sau thời điểm sao lưu sẽ không nằm trong bản sao cũ.
+
+## Tài nguyên và kiểm thử
+
+Đại cảnh, hiên nhà và tòa nội điện nằm trong src/public/return/art. Các tranh gốc được giữ nguyên trong src/public/sect/paintings. Bộ thần thú gồm ba hình thái vẽ riêng cho mỗi loài và bộ phận động được lấy từ bản game v7 của dự án. Những phần hình mới được tạo cho phiên bản này. Âm thanh phát sinh tại trình duyệt. Giữ các tệp giấy phép trong gói phụ thuộc khi phân phối kèm thư viện. Phông chữ EB Garamond và Be Vietnam Pro được cung cấp qua Fontsource theo SIL Open Font License.
+
+Chạy `npm test` sau khi cài thư viện. Xem thư mục Kiem-thu để đọc bảng kiểm, giới hạn thực tế, ảnh từ trình duyệt và video. Các tệp trong thư mục này không được phục vụ cho khách truy cập.
+
+## English quick start
+
+Use Node.js 22 or later. Back up your old database, secret and environment first. Stop the old process. Extract the new files in a separate folder and copy your configuration and a backup of the local data folder before first launch. Run `npm run setup`. Visit http://localhost:3000. A fresh database starts with admin and password 1 unless INITIAL_ADMIN_PASSWORD is set. Change the password before exposing the service.
+
+Open Sect. Press M for the map, H for Home, G for Gallery and V to hide the controls. Click landmarks or use the atlas. Choose Options to set the opening view, adjust motion or enable audio. Gallery → Verse saves a painting instead. All sites, guardian forms and performances are immediately available. Website themes and clock designs outside the sect still follow the original realm rules.
+
 
 ## Tài khoản quản trị khi cài mới
 
@@ -48,68 +97,20 @@ Quyền sử dụng theo cảnh giới hiện tại do máy chủ tính từ m�
 | Tiên Vương | 850 | — | Lò Vạn Kiếm, Kiếm Trận | — |
 | Tiên Đế | 1000 | Kim Phượng Triều Dương | Lò Phượng Hoàng, Lò Thiên Cung, Vân Khuyết, Tinh Khải | — |
 
-## Có gì mới trong v8.4.0
 
-Sau khi nâng cấp, tải lại một lần các trang còn mở từ phiên bản cũ. Trên hai thiết bị, đăng nhập cùng một tài khoản trên cùng website. Chọn **Giao diện → Lưu** để thay nền hoặc **Đạo tràng → Đổi mẫu → Tiên cảnh → Áp dụng** để thay khung đồng hồ.
+## Họa Các
 
-Trang đang hiển thị kiểm tra giao diện, kiểu mặt đồng hồ, khung và màu đồng hồ khoảng 8 giây một lần. Khi quay lại trang hoặc kết nối mạng trở lại, trình duyệt kiểm tra ngay. Tab ẩn tạm dừng kiểm tra. Không cần làm mới trang khi đổi giao diện. Nếu bạn đang xem thử một cảnh khác, nhấn **Hủy** để trở về lựa chọn vừa đồng bộ. Nhật ký chưa gửi được giữ trong trang khi đồng bộ giao diện.
-
-Đã vẽ lại 11 khung Tiên cảnh đầu tiên. Giữ nguyên mã lựa chọn cũ nên tài khoản đang dùng một trong 11 mẫu sẽ thấy tranh mới ngay sau khi nâng cấp. 20 khung còn lại và toàn bộ lò đan vẫn giữ nguyên. Bản này không đổi cấu trúc cơ sở dữ liệu.
-
-## Các bản trước
-
-Bản 8.3.2 làm nền khung đồng hồ, điểm danh, nhật ký, lịch và thống kê trong hơn trên 16 giao diện tiên cảnh. Giao diện Nguyên bản giữ nguyên. Trình duyệt hỗ trợ tùy chọn giảm độ trong suốt sẽ dùng nền đặc khi bật tùy chọn này.
-
-Bản 8.3.1 bỏ tên cảnh, câu thơ và đường trang trí phía trên đồng hồ. Cả 16 giao diện dùng cùng bố cục Đạo tràng với Nguyên bản. Tên cảnh vẫn hiển thị trong phần chọn giao diện.
-
-Bản 8.3.0 thêm 16 giao diện và giữ tùy chọn Nguyên bản. Sau khi đăng nhập, chọn chiếc quạt trên thanh điều hướng hoặc mục Giao diện ở cuối trang. Trên điện thoại, mở thực đơn rồi chọn Giao diện. Nhấn vào một bức tranh để thử, dùng hai mũi tên để chuyển cảnh. Nhấn Lưu để áp dụng cho tài khoản hoặc Hủy để trở lại giao diện trước. Bạn có thể đổi giao diện khi đang viết nhật ký. Trên máy khác, đăng nhập cùng tài khoản hoặc tải lại trang đang mở để thấy thay đổi.
-
-Khi khởi động, máy chủ tự thêm cột users.site_theme. Tài khoản cũ dùng giao diện Nguyên bản cho tới khi tự chọn. Tranh nền dùng lại các tệp WebP của Tông Môn. Giao diện đổi màu thanh công cụ trong Tông Môn và giữ nguyên tranh trưng bày, đồng hồ cùng tùy chọn ngôn ngữ. Có thể tắt chuyển động trong hệ điều hành hoặc mục quản trị.
-
-Bản 8.2.0 thêm sương và linh khí cho 29 tranh cảnh giới trong Đạo tràng, danh sách và chế độ xem lớn. Hiệu ứng tự dừng khi tranh ngoài màn hình, khi ẩn trang hoặc khi bật giảm chuyển động trong hệ điều hành. Quản trị viên có thể tắt chuyển động chung. Không thay đổi cơ sở dữ liệu.
-
-Bản 8.1.0 bổ sung 11 khung đồng hồ Tiên cảnh. Vào **Đạo tràng → Đổi mẫu → Tiên cảnh** để xem 11 mẫu đầu tiên. Chọn mẫu rồi nhấn **Áp dụng**. Mẫu được lưu theo tài khoản và giữ nguyên mốc bắt đầu đếm. Bản 8.1.0 dùng chung cơ sở dữ liệu với bản 8.0.0.
-
-## Cài đặt trên Windows hoặc Ubuntu
-
-Cài Node.js 22 trở lên có npm. Cần mạng khi npm tải các gói lần đầu. Giải nén vào thư mục riêng. Trong PowerShell hoặc Terminal, mở thư mục chứa package.json rồi chạy
-
-```sh
-npm run setup
-```
-
-Mở http://localhost:3000 nếu chưa đặt PORT khác. Khi chạy bằng PM2, chỉ dùng một tiến trình cho PGlite. Dừng tiến trình cũ trước khi thử lệnh setup. Sau khi kiểm tra, nhấn Ctrl+C để dừng phiên chạy tay trước khi khởi động dịch vụ.
-
-## Nâng cấp từ v7.3.5, v8.0.0, v8.1.0, v8.2.0, v8.3.0, v8.3.1, v8.3.2 hoặc v8.4.0
-
-1. Ghi lại thư mục chạy và cấu hình dịch vụ hiện tại. Dừng hẳn máy chủ cũ. Không để hai bản cùng chạy trên một cơ sở dữ liệu.
-2. Sao lưu nguyên thư mục ứng dụng bao gồm .env, dữ liệu và khóa phiên. Với PGlite, sao chép nguyên thư mục data hoặc DATA_DIR sau khi đã dừng máy chủ. Với PostgreSQL, dùng pg_dump để sao lưu cơ sở dữ liệu trước khi khởi động v8. Giữ bản sao riêng, ngoài thư mục phục vụ web.
-3. Giải nén ZIP v8 vào một thư mục mới. Chép .env và bản sao thư mục data cũ sang đúng vị trí nếu dùng dữ liệu cục bộ. Nếu dùng DATA_DIR riêng, kiểm tra đường dẫn thực tế. Với PostgreSQL, giữ kết nối và SESSION_SECRET cũ. Không chép node_modules từ máy khác.
-4. Chạy npm run setup trong thư mục v8. Cơ sở dữ liệu tự thêm users.gallery_home với giá trị mặc định 0 cho đại cảnh. Tài khoản, nhật ký, đồng hồ, tên tông môn và các bảng lưu lịch sử trò chơi được giữ lại. Các thao tác cũ tại /api/tong-mon trả về HTTP 410 cho phiên đã đăng nhập. Đóng các thẻ v7 đang mở.
-5. Kiểm tra bằng tài khoản cũ, xem nhật ký, bộ đếm và chọn một tranh. Đăng nhập lại ở thiết bị khác để kiểm tra. Nếu dùng PM2, kiểm tra rằng cấu hình trỏ đến src/server.js và thư mục làm việc của v8 trước khi chạy lại.
-
-## Khôi phục
-
-Dừng v8 và sao lưu dữ liệu phát sinh từ sau khi nâng cấp. Chạy lại đúng mã nguồn của phiên bản đã sao lưu cùng .env và bản sao lưu trước nâng cấp. Dùng thư mục data dự phòng riêng hoặc khôi phục bản pg_dump vào một cơ sở dữ liệu riêng rồi đặt lại kết nối. Các bản ghi mới sau thời điểm sao lưu sẽ không có trong bản sao cũ. Không xóa hoặc ghi đè dữ liệu v8 khi chưa kiểm tra xong.
-
-## Tông Môn
-
-- Mở Tông Môn ở cuối thanh điều hướng. Di chuột, chạm hoặc dùng bàn phím để hiện lại điều khiển. Những nơi có thể ghé thăm sẽ hiện tên khi rê chuột. Dùng Họa Các để xem toàn bộ tranh.
 - Nhấn G để mở Họa Các. Chọn Sơn Hà hoặc Thần Thú, kéo ngang cuộn tranh. Chọn Du cảnh để tự chuyển sau 12 giây mỗi tranh. Chạm để dừng. Phím Esc đóng bảng hoặc trở về. Khi đang toàn màn hình, trình duyệt có thể dùng lần nhấn Esc đầu tiên để thoát toàn màn hình.
 - Vuốt ngang hoặc dùng phím mũi tên để đổi tranh. Chọn Khung để đổi chế độ hiển thị. Cuộn, chạm hai lần, chụm hai ngón hoặc dùng phím + và − để thu phóng. Khi đang phóng lớn, kéo để xem chi tiết. Phím 0 hiển thị trọn tranh. Nút Lấp đầy có thể cắt mép, nút Trọn tranh khôi phục toàn bộ bố cục.
 - Mở Đề từ để đọc câu thơ hoặc chọn Đặt làm cảnh trở về. Máy chủ lưu riêng cho tài khoản, có hiệu lực khi mở lại Tông Môn. Vào Tùy chọn để khôi phục mặc định, đổi ngôn ngữ, âm thanh, chuyển động hoặc toàn màn hình (khi trình duyệt hỗ trợ). Âm thanh tắt khi vào trang. Chế độ giảm chuyển động của thiết bị và cài đặt tắt hiệu ứng chung được ưu tiên.
 - Ở Đạo tràng, nhấn Tĩnh tâm để đọc lời nhắc hoặc bắt đầu một phút yên tĩnh. Đóng bảng sẽ dừng hẹn giờ. Các hoạt động cá nhân không phát sinh thưởng.
-- Tệp tranh ở src/public/sect/paintings. Số 31 là đại cảnh ngang, 0 là đại cảnh điện thoại, 32 là đại cảnh máy tính bảng. Số 1 đến 17 là các thắng cảnh, 18 là Tử Khí Đông Lai, 19 đến 30 là bộ Thần Thú Du Thiên. Ảnh thu nhỏ nằm trong small. V8 dùng tranh gốc theo độ phân giải có sẵn, không nội suy lên 4K. Đại cảnh sử dụng một lớp Canvas động trên tranh tĩnh. Tranh trong Họa Các giữ nguyên nét vẽ tĩnh.
-
-## English
-
-Open Sect → Gallery to browse Landscapes and Guardians. Press G for the gallery, use arrow keys or swipe to move between paintings, and press 0 to fit. Open Verse to choose your opening view. Options includes language, sound, motion and a reset for the opening view. Artwork, fonts and sound synthesis are local. To upgrade, stop v7, back up your database and .env, extract v8 separately, preserve the database configuration and session secret, and run npm run setup with Node.js 22 or newer.
+- Tệp tranh ở src/public/sect/paintings. Số 31 là đại cảnh ngang, 0 là đại cảnh điện thoại, 32 là đại cảnh máy tính bảng. Số 1 đến 17 là các thắng cảnh, 18 là Tử Khí Đông Lai, 19 đến 30 là bộ Thần Thú Du Thiên. Ảnh thu nhỏ nằm trong small. Họa Các dùng tranh gốc theo độ phân giải có sẵn, không nội suy lên 4K. Đại cảnh sử dụng một lớp Canvas động trên tranh tĩnh. Tranh trong Họa Các giữ nguyên nét vẽ tĩnh.
 
 ## Dùng lại dữ liệu PostgreSQL
 
 Bản ZIP chỉ chứa mã nguồn và tài nguyên. Nếu đã có máy chủ PostgreSQL, sao lưu cơ sở dữ liệu trước khi nâng cấp. Giữ tệp `.env` cũ trong thư mục dự án **trước lần chạy đầu**. Dùng `DATABASE_URL` hoặc bộ biến `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. Thêm tùy chọn SSL vào chuỗi kết nối nếu nhà cung cấp yêu cầu. Tài khoản kết nối cần được phép tạo và cập nhật bảng.
 
-Khi có cấu hình kết nối, ứng dụng dùng PostgreSQL và tự cập nhật cấu trúc bảng khi khởi động. Khi chạy cục bộ mà không có cấu hình này, ứng dụng dùng PGlite riêng. Hai nguồn dữ liệu không tự đồng bộ. Giữ nguyên tên đăng nhập, mật khẩu và dữ liệu hiện có khi nâng cấp. Các phiên cũ cần đăng nhập lại. Nếu còn tài khoản quản trị dùng mật khẩu mặc định của bản cũ, hãy đổi ngay bằng mã khôi phục trước khi mở truy cập.
+Khi có cấu hình kết nối, ứng dụng dùng PostgreSQL và tự cập nhật cấu trúc bảng khi khởi động. Khi chạy cục bộ mà không có cấu hình này, ứng dụng dùng PGlite riêng. Hai nguồn dữ liệu không tự đồng bộ. Giữ nguyên tên đăng nhập, mật khẩu và dữ liệu hiện có khi nâng cấp. Nếu thay đổi khóa phiên, các thiết bị cần đăng nhập lại. Nếu còn tài khoản quản trị dùng mật khẩu mặc định của bản cũ, hãy đổi ngay bằng mã khôi phục trước khi mở truy cập.
 
 Khi triển khai bằng Render, đặt `NODE_ENV=production`, `DATABASE_URL` và `SESSION_SECRET` ngẫu nhiên riêng. Đặt `USE_HTTPS=true` sau proxy HTTPS. Lệnh build là `npm ci`, lệnh khởi động là `npm start`. Chế độ production cần PostgreSQL. Tệp `render.yaml` có sẵn cấu hình mẫu. Bản cục bộ mặc định chỉ nghe trên 127.0.0.1.
 
@@ -164,4 +165,4 @@ In English, open **Sanctuary → Designs → Enchanted** to preview the 20 new d
 
 Sau khi cài thư viện, chạy `npm test`. Bộ kiểm thử dùng thư mục tạm riêng, kiểm tra đăng ký, đăng nhập, ghi chép, lịch, chuỗi ngày, bộ đếm, quyền quản trị, công pháp và mở lại dữ liệu.
 
-V8 kiểm tra thêm kho tranh, quyền đặt cảnh mở đầu, API đã dừng và việc giữ nguyên dữ liệu cũ.
+Bản này kiểm tra thêm kho tranh, quyền đặt cảnh mở đầu, API đã dừng và việc giữ nguyên dữ liệu cũ.

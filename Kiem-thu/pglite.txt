@@ -1,0 +1,40 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> addiction-tracker@9.0.0 test
+> node --test
+
+✔ 29 cảnh giới và ngày nhuận (1.467631ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (14.351711ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (175.860515ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (17.050588ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (38.645942ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.755969ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (215.827531ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1122.903693ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (44.981991ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (3.060788ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (1141.382086ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (378.222799ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (30.813841ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (371.132028ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (787.591875ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (19.359632ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (10.572118ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, tách cảnh mở đầu theo tài khoản (513.409165ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (399.155046ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (256.001292ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (934.005406ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (13453.771817ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (24.107299ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (0.634395ms)
+✔ Tạo admin đúng một lần khi cài mới, giữ mật khẩu và quyền sau khởi động lại (4362.938232ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13989.007785

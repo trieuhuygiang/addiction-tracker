@@ -1,0 +1,892 @@
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-400-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-400-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-vietnamese-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/be-vietnam-pro/be-vietnam-pro-latin-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/eb-garamond/eb-garamond-vietnamese-500-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-500-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/eb-garamond/eb-garamond-vietnamese-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/eb-garamond/eb-garamond-latin-600-normal.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  font:
+    15px/1.5 'Be Vietnam Pro',
+    sans-serif;
+  color-scheme: dark;
+  --ink: #071d28;
+  --gold: #ffdd99;
+  --cream: #fff3d6;
+  --hair: #ccac709c;
+  --jade: #a8efde;
+  --type: 'EB Garamond', serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+main,
+#world,
+#weather,
+#paint,
+#land,
+#objects,
+#shade {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #061622;
+  color: var(--cream);
+}
+body,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+a,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-decoration: none;
+}
+button,
+a,
+select {
+  cursor: pointer;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.8rem;
+  min-height: 42px;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+button:hover,
+a:hover {
+  color: white;
+  background-color: #ffc5651a;
+}
+:focus-visible {
+  outline: 2px solid #ffe388;
+  outline-offset: -2px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+#world {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+}
+#world:active {
+  cursor: grabbing;
+}
+#paint {
+  overflow: visible;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+#land {
+  pointer-events: none;
+}
+#objects {
+  overflow: visible;
+  pointer-events: none;
+}
+#shade,
+#weather {
+  pointer-events: none;
+}
+#shade {
+  background:
+    linear-gradient(180deg, #020e218c, transparent 16%, transparent 76%, #030d1eb8),
+    radial-gradient(ellipse at top left, #0114218a, transparent 32%);
+}
+.hud,
+#shade,
+.spot:after,
+.spot span {
+  transition: opacity 0.5s;
+}
+.off .hud,
+.off #shade,
+.off .spot:after,
+.off .spot span,
+.cinema .hud,
+.cinema .spot:after,
+.cinema .spot span,
+.sleep .hud,
+.sleep .spot:after,
+.sleep .spot span,
+.sleep #shade {
+  opacity: 0;
+  pointer-events: none !important;
+}
+.off #objects *,
+.cinema #objects *,
+.off #message,
+.sleep #objects * {
+  pointer-events: none !important;
+}
+.off #message {
+  display: none;
+}
+header,
+#sky,
+#guide,
+#bottom,
+#message,
+#story,
+#retry,
+#loading {
+  position: absolute;
+  z-index: 3;
+}
+header {
+  top: max(19px, env(safe-area-inset-top));
+  left: 2vw;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  text-shadow:
+    0 1px 5px #000,
+    0 0 15px #000;
+}
+header a {
+  pointer-events: auto;
+  padding: 0;
+}
+header img {
+  width: 54px;
+  filter: drop-shadow(0 2px 5px #061016);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--type);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.05;
+}
+h1 {
+  font-size: clamp(25px, 2.45vw, 44px);
+}
+small,
+legend {
+  color: var(--gold);
+  font-size: 12px;
+}
+header small {
+  font-size: 10px;
+  letter-spacing: 0.19em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+#sky,
+nav,
+#story,
+#retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #102833ef, #061620f5);
+  border: 1px solid var(--hair);
+  box-shadow:
+    0 4px 28px #0007,
+    inset 0 0 0 3px #071722,
+    inset 0 0 0 4px #ecbd702a;
+  border-radius: 4px;
+}
+#sky {
+  top: max(22px, env(safe-area-inset-top));
+  right: 2.1vw;
+  font-size: 13px;
+}
+#sky button + button,
+nav button + button {
+  border-left: 1px solid #e7bd763b;
+}
+#time {
+  color: var(--gold);
+}
+#bottom {
+  bottom: max(19px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+  max-width: 98vw;
+  width: max-content;
+}
+#bottom button,
+#bottom nav,
+#bottom a,
+#actions {
+  pointer-events: auto;
+}
+#valley:is(.off, .sleep, .cinema) .hud * {
+  pointer-events: none !important;
+}
+nav {
+  max-width: 98vw;
+  padding: 5px 8px;
+  position: relative;
+}
+nav button {
+  min-width: 92px;
+  padding: 0.45rem 1.25rem;
+  font: 600 19px var(--type);
+  color: #ffe7b9;
+}
+nav button:hover,
+nav button:focus-visible,
+#actions button:hover {
+  background: linear-gradient(90deg, transparent, #bfa26d44, transparent);
+  text-shadow: 0 0 12px gold;
+}
+nav:before,
+nav:after,
+.caption:before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: #ffe4a3;
+  box-shadow: 0 0 10px #dc9033;
+  left: -5px;
+}
+nav:after {
+  right: -5px;
+  left: auto;
+}
+#actions:not(:empty) {
+  display: flex;
+  max-width: 95vw;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#actions button,
+#guide button,
+#message,
+#loading {
+  font-size: 14px;
+  border: 1px solid var(--hair);
+  color: #ffedc5;
+  background: #081c29e8;
+  border-radius: 3px;
+  box-shadow: 0 2px 10px #03121f45;
+}
+#actions button:first-child {
+  background: linear-gradient(115deg, #edc17d, #ffedba);
+  color: #2c1b0e;
+  font-weight: 600;
+}
+#guide {
+  right: 2.1vw;
+  bottom: 26px;
+  display: grid;
+  gap: 5px;
+}
+#guide button {
+  font-size: 18px;
+  width: 42px;
+  padding: 0;
+}
+#message,
+#story,
+#loading,
+#retry {
+  bottom: 23%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 9px 18px;
+  max-width: 92vw;
+  width: max-content;
+  pointer-events: none;
+  z-index: 5;
+}
+#story,
+#retry {
+  pointer-events: auto;
+  bottom: 5%;
+  font-size: 14px;
+  gap: 8px;
+}
+#story span {
+  color: var(--gold);
+  font: 600 21px var(--type);
+}
+#story button,
+#retry button {
+  border-left: 1px solid var(--hair);
+}
+#retry {
+  bottom: auto;
+  top: 15%;
+  background: #47271c;
+}
+#loading {
+  bottom: 47%;
+}
+.spot {
+  --size: 1;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  min-height: 0;
+  display: block;
+  touch-action: none;
+  outline: none;
+  padding: 0;
+  border-radius: 50%;
+}
+.spot:hover {
+  background: radial-gradient(ellipse, #ffd76836, transparent 72%);
+}
+.spot:after,
+.spot span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+}
+.spot:after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #fff7c6;
+  border: 1px solid #fff;
+  transform: translate(-50%, -50%) scale(var(--size)) rotate(45deg);
+  box-shadow:
+    0 0 0 3px #50311580,
+    0 0 0 4px #ffda84,
+    0 0 19px 7px #ffb63f9e;
+}
+.spot span {
+  font: 600 16px/1.2 var(--type);
+  color: var(--cream);
+  background: linear-gradient(#0f2b36ed, #031925ed);
+  width: max-content;
+  padding: 6px 13px;
+  border: 1px solid var(--hair);
+  box-shadow: 0 2px 8px #00192585;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) scale(var(--size)) translateY(-35px);
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+.spot.below span {
+  transform: translate(-50%, -50%) scale(var(--size)) translateY(35px);
+}
+.spot:is(.major, :hover, :focus-visible) span,
+.labels .spot span {
+  opacity: 1;
+}
+.spot:is(:hover, :focus-visible) {
+  z-index: 4;
+}
+.spot:is(:hover, :focus-visible) span {
+  background: #ffdfa0;
+  color: #2b190d;
+}
+.spot.ghost:after {
+  opacity: 0;
+}
+.spot.ghost:hover:after,
+.spot.ghost:focus-visible:after {
+  opacity: 1;
+}
+dialog {
+  padding: 0;
+  position: fixed;
+  margin: auto 2vw auto auto;
+  color: #f5ecd6;
+  background: linear-gradient(160deg, #153444f5, #071923f7 60%);
+  width: min(410px, 95vw);
+  max-width: 95vw;
+  border: 1px solid var(--hair);
+  box-shadow:
+    0 18px 70px #0007,
+    inset 0 0 0 4px #081b24,
+    inset 0 0 0 5px #c2ad6d5c;
+  border-radius: 6px;
+  max-height: 90dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+dialog::backdrop {
+  background: #00112640;
+}
+.caption {
+  position: sticky;
+  top: 0;
+  padding: 20px 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0d2936;
+  z-index: 2;
+  border-bottom: 1px solid #97745060;
+}
+.caption:before {
+  left: 14px;
+  width: 6px;
+  height: 6px;
+}
+h2 {
+  padding-left: 11px;
+  font-size: 28px;
+  color: var(--gold);
+}
+h3 {
+  font-size: 23px;
+  color: var(--gold);
+  margin: 14px 0 8px;
+}
+.caption button {
+  font: 26px var(--type);
+  padding: 2px;
+  width: 44px;
+}
+#body {
+  padding: 16px 22px 24px;
+  font-size: 14px;
+}
+#body p {
+  margin: 0.3em 0 1em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #dfebec;
+  line-height: 1.7;
+}
+#body :is(button, a, select, input, textarea) {
+  padding: 9px 11px;
+  min-height: 42px;
+  border: 1px solid #c6ae744d;
+  background: #00131b66;
+  color: #ffe6ad;
+  border-radius: 3px;
+}
+#body :is(a, button):hover,
+#body [aria-pressed='true'],
+#body .gold {
+  background: #efd198;
+  color: #132530;
+}
+#body :is(.row, .choices) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+#body label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 7px 0;
+}
+#body input[type='checkbox'] {
+  width: 18px;
+  min-height: 24px;
+  accent-color: #ebc47b;
+}
+#body select {
+  max-width: 65%;
+  background: #0b2431;
+}
+#body textarea,
+#body input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  margin-bottom: 9px;
+}
+#body img {
+  display: block;
+  width: 100%;
+  max-height: 30vh;
+  object-fit: contain;
+}
+#body .seal {
+  width: 85px;
+  float: left;
+  margin-right: 16px;
+}
+#body .atlas {
+  background:
+    linear-gradient(#101f26b3, #101f26ef),
+    url(./art/night.webp) center/cover;
+  margin: 0 -12px 12px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#body .atlas button {
+  justify-content: flex-start;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #f3d09844;
+  background: none;
+  color: #fff0c3;
+  font: 600 17px var(--type);
+}
+#body .atlas button:hover {
+  color: white;
+  background: #e3b76042;
+}
+#body .cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+#body .cal a {
+  padding: 2px;
+  min-height: 34px;
+}
+#body .cal .marked {
+  background: #fcdb9c;
+  color: #14242a;
+}
+#body .figure {
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(#25606d88, transparent 70%);
+  margin-bottom: 8px;
+}
+#body .figure canvas {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 940px) {
+  nav button {
+    min-width: 0;
+    padding: 8px 11px;
+    font-size: 17px;
+  }
+  #guide {
+    bottom: 140px;
+  }
+  header small {
+    font-size: 9px;
+  }
+  header img {
+    width: 39px;
+  }
+  header {
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  header {
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+  }
+  h1 {
+    font-size: 23px;
+    max-width: 59vw;
+  }
+  header small {
+    letter-spacing: 0.1em;
+    font-size: 8px;
+  }
+  #sky {
+    right: 10px;
+    top: max(14px, env(safe-area-inset-top));
+    font-size: 11px;
+  }
+  #sky button {
+    padding: 6px;
+    min-height: 36px;
+  }
+  #view {
+    display: none;
+  }
+  nav {
+    padding: 3px;
+    width: 96vw;
+  }
+  nav button {
+    min-width: 0;
+    flex: 1;
+    white-space: normal;
+    text-align: center;
+    font-family: 'Be Vietnam Pro';
+    font-size: 11px;
+    padding: 5px 4px;
+    min-height: 47px;
+    line-height: 1.3;
+  }
+  #bottom {
+    gap: 6px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #actions:not(:empty) {
+    gap: 4px;
+  }
+  #actions button {
+    padding: 6px 8px;
+    font-size: 12px;
+    min-height: 37px;
+  }
+  #guide {
+    bottom: 172px;
+    right: 10px;
+  }
+  #guide button {
+    min-height: 34px;
+    width: 34px;
+    font-size: 15px;
+  }
+  #story,
+  #message,
+  #retry {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  #story button,
+  #retry button {
+    padding: 6px;
+  }
+  #story span {
+    font-size: 16px;
+  }
+  dialog {
+    margin: auto auto max(6px, env(safe-area-inset-bottom));
+    width: 98vw;
+    max-height: 67dvh;
+  }
+  #body {
+    padding: 12px 17px 24px;
+    font-size: 13px;
+  }
+  .caption {
+    padding: 10px 16px 8px;
+  }
+  h2 {
+    font-size: 25px;
+  }
+  .spot span {
+    font-size: 14px;
+  }
+}
+@media (max-height: 540px) {
+  #bottom {
+    bottom: 6px;
+  }
+  #guide {
+    bottom: 12px;
+  }
+  header {
+    top: 6px;
+  }
+  #sky {
+    top: 8px;
+  }
+  nav button,
+  #actions button {
+    font-size: 13px;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+  #message {
+    bottom: 31%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+#message {
+  bottom: auto;
+  top: 14%;
+  font-size: 13px;
+}
+#valley.sleep .hud * {
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  #sky {
+    max-width: 33vw;
+  }
+  #time {
+    line-height: 1.3;
+  }
+  #name {
+    font-size: clamp(18px, 5.6vw, 23px);
+    max-width: 49vw;
+  }
+  header small {
+    font-size: 7.5px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  nav button {
+    min-width: 0;
+    font-size: 17px;
+    padding: 0.45rem 0.7rem;
+  }
+}
+@media (max-height: 520px) {
+  #guide {
+    display: none;
+  }
+}
+#paint.portrait #land {
+  width: 446px;
+  left: 613px;
+}
+#valley.cinema #message {
+  display: none;
+}
+@media (max-width: 600px) {
+  #sky {
+    max-width: 31vw;
+  }
+  #time {
+    white-space: normal;
+    line-height: 1.25;
+    padding: 7px;
+  }
+}

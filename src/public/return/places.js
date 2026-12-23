@@ -1,0 +1,245 @@
+// Map coordinates refer to the original 1672 x 941 panorama, never screen pixels.
+export const points = [
+  null,
+  [837, 720, 320, 205],
+  [842, 111, 386, 168],
+  [607, 172, 148, 90],
+  [370, 384, 215, 121],
+  [157, 218, 142, 224],
+  [399, 187, 144, 137],
+  [1520, 461, 185, 107],
+  [189, 593, 212, 184],
+  [519, 356, 98, 64],
+  [1473, 194, 192, 136],
+  [804, 494, 138, 129],
+  [1280, 529, 185, 103],
+  [1131, 417, 118, 102],
+  [700, 311, 139, 95],
+  [1267, 131, 119, 117],
+  [1446, 324, 166, 86],
+  [1103, 208, 146, 100],
+];
+export const names = {
+  back: 'Trở về|Back',
+  atlas: 'Sơn đồ|Map',
+  home: 'Động Phủ|Home',
+  gallery: 'Họa Các|Gallery',
+  tour: 'Du cảnh|Tours',
+  settings: 'Tùy chọn|Options',
+  intro: 'Hồi Sơn|Homecoming',
+  bell: 'Gióng chuông|Ring the bell',
+  enter: 'Qua cổng|Cross the gate',
+  hall: 'Vào nội điện|Enter hall',
+  scroll: 'Tông sử|Sect annals',
+  model: 'Sa bàn|Relief map',
+  steps: 'Sân điện|Courtyard',
+  sit: 'Tọa thiền|Meditate',
+  dashboard: 'Đạo tràng|Sanctuary',
+  fire: 'Quạt lửa|Stoke the fire',
+  kilns: 'Ngắm lò|View furnaces',
+  equip: 'Đổi đồng hồ|Clock designs',
+  books: 'Chọn sách|Books',
+  resume: 'Đọc tiếp|Resume',
+  guardian: 'Triệu hồi|Summon',
+  call: 'Gọi thần thú|Call guardian',
+  pet: 'Chạm linh thú|Greet spirit',
+  garden: 'Dẫn nước|Channel water',
+  hammer: 'Rèn kiếm|Forge',
+  temper: 'Tôi kiếm|Quench',
+  sword: 'Múa kiếm|Sword dance',
+  draw: 'Vẽ kiếm khí|Trace a stroke',
+  tea: 'Rót trà|Pour tea',
+  rest: 'Tĩnh tâm|Stillness',
+  sky: 'Thiên tượng|Sky',
+  calendar: 'Xoay thiên cầu|Turn the armillary',
+  stats: 'Thống kê|Stats',
+  paint: 'Bước vào tranh|Enter painting',
+  next: 'Đổi tranh|Next painting',
+  lanterns: 'Viết lời nguyện|Make a wish',
+  river: 'Thả đèn|Float lantern',
+  mirror: 'Xoay gương|Turn mirror',
+  prism: 'Chiếu tinh hà|Light the cave',
+  ward: 'Khai trận|Awaken ward',
+  wide: 'Toàn cảnh|Panorama',
+  visions: 'Dị tượng|Visions',
+  storm: 'Gọi sấm|Thunder',
+  decorate: 'Bài trí|Decorate',
+  diary: 'Nhật ký|Journal',
+  music: 'Gảy đàn|Play guqin',
+  door: 'Buông rèm|Lower screen',
+  open: 'Vén rèm|Raise screen',
+  look: 'Ra hiên|On the balcony',
+  legend: 'Vạn Kiếm Quy Tông|A Thousand Swords Return',
+  ride: 'Ngự kiếm về nhà|Fly home',
+  return: 'Về Động Phủ|Return home',
+  quiet: 'Thưởng cảnh|Hide controls',
+  save: 'Lưu|Save',
+  place: 'Đặt làm cảnh trở về|Set as opening view',
+  cancel: 'Hủy|Cancel',
+  repeat: 'Xem lại|Replay',
+  voyage: 'Theo bóng Côn Bằng|Follow Kunpeng',
+  skyward: 'Ngắm núi|Mountain view',
+  inside: 'Vào nhà|Go inside',
+};
+// Action, x, y, hit width, hit height, with extra keyboard-accessible actions in the ribbon.
+export const scenes = [
+  [],
+  [
+    ['bell', 445, 391, 278, 310],
+    ['enter', 871, 614, 339, 208],
+    ['intro', 946, 247, 200, 131],
+  ],
+  [
+    ['hall', 851, 293, 502, 312],
+    ['scroll', 398, 430, 174, 120],
+    ['return', 1353, 411, 121, 110],
+  ],
+  [['sit', 515, 550, 330, 180], ['rest'], ['dashboard']],
+  [['fire', 432, 486, 310, 291], ['kilns', 870, 650, 230, 120], ['equip']],
+  [
+    ['books', 395, 687, 461, 230],
+    ['resume', 770, 698, 116, 136],
+  ],
+  [
+    ['guardian', 844, 620, 252, 118],
+    ['call', 1100, 360, 145, 152],
+  ],
+  [
+    ['garden', 295, 617, 300, 285],
+    ['flow1', 1126, 625],
+    ['flow2', 1409, 476],
+  ],
+  [
+    ['hammer', 465, 463, 317, 213],
+    ['temper', 765, 694, 345, 108],
+    ['sword', 1398, 495, 305, 203],
+    ['draw'],
+  ],
+  [['tea', 356, 571, 158, 100], ['rest', 848, 497, 156, 164], ['rain']],
+  [['calendar', 333, 370, 422, 416], ['stats', 1263, 546, 175, 129], ['sky']],
+  [['paint', 1029, 416, 372, 345], ['next', 383, 472], ['gallery']],
+  [
+    ['river', 905, 714, 308, 196],
+    ['lanterns', 423, 340, 200, 157],
+  ],
+  [
+    ['mirror', 516, 386, 296, 276],
+    ['prism', 1108, 514, 256, 224],
+  ],
+  [['ward', 839, 396, 403, 229], ['wide']],
+  [
+    ['visions', 1142, 509, 329, 264],
+    ['storm', 704, 189, 249, 142],
+  ],
+  [
+    ['tea', 803, 723, 170, 105],
+    ['music', 1304, 739, 489, 154],
+    ['diary', 327, 775, 420, 120],
+    ['decorate', 1315, 173, 157, 220],
+    ['door', 1470, 389, 135, 306],
+    ['skyward', 943, 190, 236, 163],
+    ['voyage', 800, 656, 87, 49],
+    ['books', 1608, 282, 84, 214],
+    ['look'],
+  ],
+  [
+    ['legend', 567, 548, 302, 165],
+    ['ride', 1030, 405, 252, 129],
+    ['return', 1319, 438, 122, 106],
+  ],
+  [
+    ['model', 930, 560, 761, 255],
+    ['scroll', 274, 836, 361, 104],
+    ['steps', 841, 346, 98, 101],
+    ['return', 1191, 603, 83, 96],
+  ],
+  [
+    ['inside', 571, 631],
+    ['tea', 1303, 608],
+    ['voyage', 880, 332],
+  ],
+];
+Object.assign(names, {
+  flow1: 'Ngọc lan|Jade orchid',
+  flow2: 'Hỏa liên|Fire lotus',
+  rain: 'Mưa trúc|Bamboo rain',
+  ward0: 'Trụ ngọc|Jade pillar',
+});
+export const ribbons = scenes.map((list) => list.map(([key]) => key));
+ribbons[16] = ['tea', 'music', 'diary', 'decorate', 'look'];
+export const hours = [
+  'Giờ thực|Real time',
+  'Bình minh|Dawn',
+  'Giữa trưa|Day',
+  'Hoàng hôn|Dusk',
+  'Đêm trăng|Moonlight',
+];
+export const weather = [
+  'Trời quang|Clear',
+  'Mưa trúc|Rain',
+  'Sương núi|Mist',
+  'Tuyết rơi|Snow',
+  'Gió hoa đào|Petals',
+  'Giông xa|Storm',
+];
+export const seasons = ['Theo tháng|By month', 'Xuân|Spring', 'Hạ|Summer', 'Thu|Fall', 'Đông|Winter'];
+export const forms = ['Ấu Thú|Young', 'Thành Niên|Adult', 'Thái Cổ Thần Thú|Primordial'];
+export const omens = [
+  'Tử Khí Đông Lai|Violet Mists from the East',
+  'Vạn Kiếm Quy Tông|A Thousand Swords Return',
+  'Thiên Hà Đảo Lưu|Rivers Rise to Heaven',
+  'Vạn Gia Đăng Hỏa|Ten Thousand Lights',
+];
+export const lights = ['#ffba4f', '#71ffe2', '#ffa5bd', '#8ad9ff', '#d5a4ff', '#ff724d'];
+export const lampTitles = [
+  'Mật ong|Honey',
+  'Ngọc|Jade',
+  'Đào|Peach',
+  'Biển|Sea',
+  'Tử đằng|Wisteria',
+  'Son|Vermilion',
+];
+export const defaults = {
+  guard: -1,
+  form: 1,
+  companion: -1,
+  hour: 0,
+  climate: 0,
+  season: 0,
+  scroll: 0,
+  vase: 0,
+  lamp: 0,
+  greetings: true,
+  door: false,
+  nature: false,
+  music: false,
+  sound: false,
+  light: false,
+  reduce: false,
+  quiet: false,
+};
+export const en = document.documentElement.lang === 'en';
+export const tr = (s) => s?.split('|')[en ? 1 : 0] ?? s;
+export const title = (k) => tr(names[k] || k);
+export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
+export const sceneArt = (id, night) => {
+  const key = {
+    0: night ? 'night' : 'map',
+    1: 'gate',
+    16: (narrow() ? 'portrait-' : '') + (night ? 'home' : 'day'),
+    18: 'hall',
+  }[id];
+  return key ? '/return/art/' + key + '.webp' : '/sect/paintings/' + (id === 19 ? 16 : id) + '.webp';
+};
+export const narrow = () => innerWidth / innerHeight < 0.56;
+export const portraitRoom = [
+  ['tea', 834, 683, 78, 70],
+  ['music', 962, 679, 167, 77],
+  ['diary', 708, 719, 147, 65],
+  ['decorate', 966, 231, 86, 128],
+  ['door', 997, 490, 48, 150],
+  ['skyward', 851, 351, 162, 69],
+  ['voyage', 833, 476, 205, 62],
+  ['books', 1024, 553, 45, 67],
+  ['look'],
+];

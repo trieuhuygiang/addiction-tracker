@@ -1,0 +1,38 @@
+waiting for server to start.... done
+server started
+✔ 29 cảnh giới và ngày nhuận (1.224034ms)
+✔ Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD (3.389206ms)
+✔ 31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng (54.03061ms)
+✔ 29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ (6.233511ms)
+✔ Mỗi tầng có tranh riêng và chuyển đúng giây cuối ngày (20.359933ms)
+✔ Chuỗi qua năm mới và ngày bỏ trống (0.485101ms)
+▶ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ
+  ✔ Tên website và tên mặc định khi nâng cấp (53.093843ms)
+  ✔ Ghi nhớ phiên, hết hạn và đăng xuất (1115.531532ms)
+  ✔ Nhật ký chỉ ghi trạng thái và ghi chú (42.065933ms)
+  ✔ Không tạo hoặc cấp quyền admin khi nâng cấp cơ sở dữ liệu đang có thành viên (1.698239ms)
+  ✔ Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp (1117.556328ms)
+  ✔ 16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu (229.097234ms)
+  ✔ Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ (28.886648ms)
+  ▶ Đổi lò theo tài khoản và giữ nguyên bộ đếm
+    ✔ 31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò (434.263885ms)
+  ✔ Đổi lò theo tài khoản và giữ nguyên bộ đếm (832.978705ms)
+  ✔ Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng (15.450185ms)
+  ✔ Lịch sử quản trị theo tài khoản, theo thời gian và theo múi giờ (10.403913ms)
+  ✔ V8 · ngừng kinh tế, giữ dữ liệu cũ, tách cảnh mở đầu theo tài khoản (432.454595ms)
+  ✔ Ngôn ngữ theo tài khoản, độc lập với trình duyệt và nội dung cá nhân (462.252168ms)
+  ✔ Khách chọn tiếng Anh, tài khoản mới kế thừa lựa chọn (312.013287ms)
+  ✔ V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè (872.650853ms)
+✔ Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ (9440.556608ms)
+✔ Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần thú và ảnh nhỏ (62.362545ms)
+✔ 29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu (0.69677ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9720.884724
+waiting for server to shut down.... done
+server stopped

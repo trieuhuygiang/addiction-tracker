@@ -199,10 +199,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       face: 'circle',
       kiln: 'chu-tuoc',
     });
-    assert.equal(
-      (await db.one('SELECT counter_kiln FROM users WHERE id=1')).counter_kiln,
-      'thanh-long',
-    );
+    assert.equal((await db.one('SELECT counter_kiln FROM users WHERE id=1')).counter_kiln, 'thanh-long');
     await send('/api/clock-appearance', { face: 'kiln', kiln: 'chu-tuoc' }, 200);
     await send('/dashboard');
     assertRemembered();
@@ -272,123 +269,108 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       ]);
     },
   );
-  await t.test(
-    'Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp',
-    async () => {
-      const { rewards } = require('../src/utils/unlocks');
-      const theme = (key, status) => send('/api/site-theme', { account: 1, theme: key }, status);
-      const face = (key, status) =>
-        send('/api/clock-appearance', { account: 1, face: 'kiln', kiln: key }, status);
-      const color = (key, status) => send('/api/counter-theme', { account: 1, theme: key }, status);
-      const read = async () => JSON.parse(await send('/api/appearance'));
-      for (const [i, row] of rewards.entries()) {
-        if (i) {
-          await send('/clock/edit', { days: row.days - 1, hours: 23, minutes: 59 });
-          assert.equal((await read()).tier, i - 1);
-          const previous = await read();
-          for (const key of row.site) await theme(key, 403);
-          for (const key of row.clock) await face(key, 403);
-          for (const key of row.color) await color(key, 403);
-          assert.deepEqual(await read(), previous);
-        }
-        await send('/clock/edit', { days: row.days, hours: 0, minutes: 0 });
-        assert.equal((await read()).tier, i);
-        for (const key of row.site) await theme(key, 200);
-        for (const key of row.clock) if (key !== 'circle') await face(key, 200);
-        for (const key of row.color) await color(key, 303);
+  await t.test('Quyền chọn giao diện theo bậc hiện tại, kiểm tra cả khi gửi trực tiếp', async () => {
+    const { rewards } = require('../src/utils/unlocks');
+    const theme = (key, status) => send('/api/site-theme', { account: 1, theme: key }, status);
+    const face = (key, status) =>
+      send('/api/clock-appearance', { account: 1, face: 'kiln', kiln: key }, status);
+    const color = (key, status) => send('/api/counter-theme', { account: 1, theme: key }, status);
+    const read = async () => JSON.parse(await send('/api/appearance'));
+    for (const [i, row] of rewards.entries()) {
+      if (i) {
+        await send('/clock/edit', { days: row.days - 1, hours: 23, minutes: 59 });
+        assert.equal((await read()).tier, i - 1);
+        const previous = await read();
+        for (const key of row.site) await theme(key, 403);
+        for (const key of row.clock) await face(key, 403);
+        for (const key of row.color) await color(key, 403);
+        assert.deepEqual(await read(), previous);
       }
-      await theme('phoenix', 200);
-      await face('thien-cung', 200);
-      await color('neon', 303);
-      await send('/clock/edit', { days: 0, hours: 0, minutes: 0 });
-      const fallback = {
-        account: 1,
-        theme: 'classic',
-        face: 'kiln',
-        kiln: 'chu-tuoc',
-        color: 'ancient',
-        tier: 0,
-      };
-      assert.deepEqual(await read(), fallback);
-      assert.equal(JSON.parse(await send('/api/counter-theme')).counterTheme, 'ancient');
-      assert.equal(
-        JSON.parse(await send('/api/clock-appearance', { face: 'circle' }, 200)).kiln,
-        'chu-tuoc',
-      );
-      await send('/api/clock-appearance', { face: 'kiln' }, 200);
-      assert.deepEqual(await read(), fallback);
-      await send(
-        '/api/site-theme',
-        { theme: 'phoenix', account: 1, is_admin: 'true', tier: 28 },
-        403,
-      );
-      assert.deepEqual(
-        await db.one('SELECT site_theme,counter_kiln,counter_theme FROM users WHERE id=1'),
-        {
-          site_theme: 'phoenix',
-          counter_kiln: 'thien-cung',
-          counter_theme: 'neon',
-        },
-      );
-      await send('/clock/edit', { days: 1000, hours: 0, minutes: 0 });
-      assert.equal((await read()).theme, 'phoenix');
-      assert.equal((await read()).kiln, 'thien-cung');
-      await theme('classic', 200);
-      await face('chu-tuoc', 200);
-      await color('ancient', 303);
-      await send('/clock/edit', { days: 0, hours: 0, minutes: 0 });
-    },
-  );
+      await send('/clock/edit', { days: row.days, hours: 0, minutes: 0 });
+      assert.equal((await read()).tier, i);
+      for (const key of row.site) await theme(key, 200);
+      for (const key of row.clock) if (key !== 'circle') await face(key, 200);
+      for (const key of row.color) await color(key, 303);
+    }
+    await theme('phoenix', 200);
+    await face('thien-cung', 200);
+    await color('neon', 303);
+    await send('/clock/edit', { days: 0, hours: 0, minutes: 0 });
+    const fallback = {
+      account: 1,
+      theme: 'classic',
+      face: 'kiln',
+      kiln: 'chu-tuoc',
+      color: 'ancient',
+      tier: 0,
+    };
+    assert.deepEqual(await read(), fallback);
+    assert.equal(JSON.parse(await send('/api/counter-theme')).counterTheme, 'ancient');
+    assert.equal(
+      JSON.parse(await send('/api/clock-appearance', { face: 'circle' }, 200)).kiln,
+      'chu-tuoc',
+    );
+    await send('/api/clock-appearance', { face: 'kiln' }, 200);
+    assert.deepEqual(await read(), fallback);
+    await send('/api/site-theme', { theme: 'phoenix', account: 1, is_admin: 'true', tier: 28 }, 403);
+    assert.deepEqual(await db.one('SELECT site_theme,counter_kiln,counter_theme FROM users WHERE id=1'), {
+      site_theme: 'phoenix',
+      counter_kiln: 'thien-cung',
+      counter_theme: 'neon',
+    });
+    await send('/clock/edit', { days: 1000, hours: 0, minutes: 0 });
+    assert.equal((await read()).theme, 'phoenix');
+    assert.equal((await read()).kiln, 'thien-cung');
+    await theme('classic', 200);
+    await face('chu-tuoc', 200);
+    await color('ancient', 303);
+    await send('/clock/edit', { days: 0, hours: 0, minutes: 0 });
+  });
   // Run the complete catalogue and sync checks as a zero-day administrator.
   await db.query('UPDATE users SET is_admin=true WHERE id=1');
-  await t.test(
-    '16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu',
-    async () => {
-      const catalog = require('../src/landscapes');
-      const route = '/api/site-theme';
-      const before = await db.one('SELECT * FROM users WHERE id=1');
-      assert.equal(before.site_theme, 'classic');
-      assert.equal(Object.keys(catalog).length, 17);
-      const images = new Set();
-      for (const [theme, info] of Object.entries(catalog)) {
-        if (theme === 'classic') continue;
-        assert.ok(info.vi && info.en);
-        for (const dir of ['small', 'paintings']) {
-          assert.ok(
-            fs.existsSync(path.join(__dirname, '../src/public/sect', dir, info.art + '.webp')),
-          );
-        }
-        images.add(info.art);
-        assert.deepEqual(JSON.parse(await send(route, { account: 1, theme }, 200)), {
-          account: '1',
-          theme,
-        });
-        const dashboard = await send('/dashboard');
-        assert.doesNotMatch(dashboard, /landscape-caption|landscape-name|data-verse=/);
-        assert.ok(dashboard.includes('data-world="' + theme + '"'));
-        const remote = JSON.parse(await send('/api/appearance'));
-        assert.deepEqual(remote, {
-          account: 1,
-          theme,
-          face: before.counter_face,
-          kiln: before.counter_kiln,
-          color: before.counter_theme,
-          tier: 28,
-        });
-        assert.equal(setCookie, '');
+  await t.test('16 giao diện riêng theo tài khoản, giữ đồng hồ, ngôn ngữ và tranh mở đầu', async () => {
+    const catalog = require('../src/landscapes');
+    const route = '/api/site-theme';
+    const before = await db.one('SELECT * FROM users WHERE id=1');
+    assert.equal(before.site_theme, 'classic');
+    assert.equal(Object.keys(catalog).length, 17);
+    const images = new Set();
+    for (const [theme, info] of Object.entries(catalog)) {
+      if (theme === 'classic') continue;
+      assert.ok(info.vi && info.en);
+      for (const dir of ['small', 'paintings']) {
+        assert.ok(fs.existsSync(path.join(__dirname, '../src/public/sect', dir, info.art + '.webp')));
       }
-      assert.equal(images.size, 16);
-      await send(route, { account: 2, theme: 'fox' }, 409);
-      await send(route, { theme: 'fox' }, 409);
-      for (const theme of ['constructor', '../bad', '__proto__', '']) {
-        await send(route, { account: 1, theme }, 400);
-      }
-      assert.match(await send('/tong-mon'), /data-world="thunder"/);
-      assert.match(await send('/entries'), /data-world="thunder"/);
-      await send(route, { account: 1, theme: 'classic' }, 200);
-      assert.deepEqual(await db.one('SELECT * FROM users WHERE id=1'), before);
-    },
-  );
+      images.add(info.art);
+      assert.deepEqual(JSON.parse(await send(route, { account: 1, theme }, 200)), {
+        account: '1',
+        theme,
+      });
+      const dashboard = await send('/dashboard');
+      assert.doesNotMatch(dashboard, /landscape-caption|landscape-name|data-verse=/);
+      assert.ok(dashboard.includes('data-world="' + theme + '"'));
+      const remote = JSON.parse(await send('/api/appearance'));
+      assert.deepEqual(remote, {
+        account: 1,
+        theme,
+        face: before.counter_face,
+        kiln: before.counter_kiln,
+        color: before.counter_theme,
+        tier: 28,
+      });
+      assert.equal(setCookie, '');
+    }
+    assert.equal(images.size, 16);
+    await send(route, { account: 2, theme: 'fox' }, 409);
+    await send(route, { theme: 'fox' }, 409);
+    for (const theme of ['constructor', '../bad', '__proto__', '']) {
+      await send(route, { account: 1, theme }, 400);
+    }
+    assert.match(await send('/tong-mon'), /data-world="thunder"/);
+    assert.match(await send('/entries'), /data-world="thunder"/);
+    await send(route, { account: 1, theme: 'classic' }, 200);
+    assert.deepEqual(await db.one('SELECT * FROM users WHERE id=1'), before);
+  });
   await t.test(
     'Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ',
     async () => {
@@ -445,10 +427,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');
       await send(preferences, { face: 'kiln' }, 200);
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');
-      assert.deepEqual(
-        await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'),
-        before,
-      );
+      assert.deepEqual(await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'), before);
     });
     await send(preferences, { face: 'kiln', kiln: 'van-kiem' }, 200);
     for (const body of [
@@ -471,10 +450,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(await send('/dashboard'), /data-style="circle" data-kiln="van-kiem"/);
     await send(preferences, { face: 'kiln' }, 200);
     assert.equal(JSON.parse(await send(preferences)).kiln, 'van-kiem');
-    assert.deepEqual(
-      await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'),
-      before,
-    );
+    assert.deepEqual(await db.one('SELECT clock_start,counter_theme FROM users WHERE id=1'), before);
     await send(preferences, { face: 'kiln', kiln: 'chu-tuoc' }, 200);
   });
   await db.query('UPDATE users SET is_admin=false WHERE id=1');
@@ -506,18 +482,15 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
   await send('/logout', {}, 302);
   await db.query('UPDATE users SET is_admin=true');
   await send('/login', account);
-  await t.test(
-    'Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng',
-    async () => {
-      const html = await send('/dashboard');
-      assert.equal(html.match(/href="\/admin"/g)?.length, 1);
-      assert.match(
-        html,
-        /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/,
-      );
-      assert.doesNotMatch(await send('/admin'), /minlength=/);
-    },
-  );
+  await t.test('Quản trị nằm cuối chân trang, sau Cảnh giới và ngoài thanh điều hướng', async () => {
+    const html = await send('/dashboard');
+    assert.equal(html.match(/href="\/admin"/g)?.length, 1);
+    assert.match(
+      html,
+      /<footer[^>]*>[^]*href="\/canh-gioi"[^]*href="\/admin"[^>]*>Quản trị<[^]*<\/footer>/,
+    );
+    assert.doesNotMatch(await send('/admin'), /minlength=/);
+  });
 
   await send('/cong-phap/create', { ten: 'Tâm pháp', noi_dung: 'Thử nghiệm' });
   assert.match(await send('/cong-phap'), /Thử nghiệm/);
@@ -614,9 +587,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     ]);
     const snapshot = async () =>
       Promise.all(
-        ['disciples', 'cultivation_awards', 'mountain'].map((table) =>
-          db.rows('SELECT * FROM ' + table),
-        ),
+        ['disciples', 'cultivation_awards', 'mountain'].map((table) => db.rows('SELECT * FROM ' + table)),
       );
     const before = await snapshot();
     const state = async () => {
@@ -729,10 +700,95 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     }
     await send('/signup', { username: 'NewGuest', password: 'new!', confirmPassword: 'new!' });
     assert.match(await send('/dashboard'), /<html lang="en"[^>]*>/);
-    assert.equal(
-      (await db.one("SELECT language FROM users WHERE username='NewGuest'")).language,
-      'en',
+    assert.equal((await db.one("SELECT language FROM users WHERE username='NewGuest'")).language, 'en');
+    await send('/logout', {}, 302);
+  });
+  await t.test('V9 · Tất cả điểm đến và hình thái, quyền riêng tư và chống ghi đè', async () => {
+    cookie = '';
+    await send('/login', { username: 'NewGuest', password: 'new!' });
+    const state = async () => JSON.parse(await send('/api/retreat'));
+    const patch = async (path, body, status = 200) => {
+      const r = await fetch('http://127.0.0.1:' + server.address().port + path, {
+        method: 'POST',
+        headers: { cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      assert.equal(r.status, status, JSON.stringify(body));
+      if (status === 200) return r.json();
+    };
+    const root = '/api/retreat';
+    let v = await state();
+    const id = v.account;
+    const payload = (changes, rev = v.rev) => ({ account: id, rev, changes });
+    const clock = async () =>
+      db.one('SELECT clock_start,counter_kiln,site_theme FROM users WHERE id=$1', [id]);
+    const initial = await clock();
+    await patch(root + '/shared', payload({ species: 5 }, v.version), 403);
+    await patch(root, payload({ is_admin: true }), 400);
+    await patch(root, payload({ guard: 12 }), 400);
+    await patch(root, payload({ form: -1 }), 400);
+    await patch(root, payload({ place: 20 }), 400);
+    await patch(root, { ...payload({ lamp: 2 }), account: 1 }, 409);
+    const first = v.rev;
+    for (let place = 1; place <= 17; place++) {
+      v = await patch(root, payload({ mode: 'place', place, focus: 500, vertical: 500, zoom: 100 }));
+      assert.equal(v.prefs.place, place);
+    }
+    for (let guard = 0; guard < 12; guard++)
+      for (let form = 0; form < 3; form++) {
+        v = await patch(root, payload({ guard, form }));
+        assert.equal(v.prefs.guard, guard);
+        assert.equal(v.prefs.form, form);
+      }
+    for (let climate = 0; climate < 6; climate++) {
+      v = await patch(root, payload({ climate, season: climate % 5, hour: climate % 5 }));
+      assert.equal(v.prefs.climate, climate);
+    }
+    await patch(root, payload({ lamp: 2 }, first), 409);
+    v = await patch(
+      root,
+      payload({ lamp: 4, scroll: 30, companion: 6, wish: 'Private42</script>', book: -1, page: 835 }),
     );
+    assert.doesNotMatch(await send('/tong-mon'), /Private42<\/script>/);
+    const a = payload({ door: true }),
+      b = payload({ door: false });
+    const results = await Promise.all(
+      [a, b].map((body) =>
+        fetch('http://127.0.0.1:' + server.address().port + root, {
+          method: 'POST',
+          headers: { cookie, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      ),
+    );
+    assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+    v = await state();
+    await patch('/api/gallery/home', { account: id, home: 18, rev: first }, 409);
+    v = await patch('/api/gallery/home', { account: id, home: 0, rev: v.rev });
+    assert.match(await send('/tong-mon'), /id="viewer"/);
+    assert.match(await send('/tong-mon?map'), /id="valley"/);
+    assert.deepEqual(initial, await clock());
+    const member = cookie;
+    cookie = '';
+    await send('/login', account);
+    const admin = await state();
+    assert.equal(admin.prefs.wish, undefined);
+    const sharedBody = {
+      account: admin.account,
+      rev: admin.version,
+      changes: { species: 2, form: 0, notice: 'Welcome' },
+    };
+    await patch(root + '/shared', sharedBody);
+    await patch(root + '/shared', sharedBody, 409);
+    await patch(root + '/shared', { ...sharedBody, changes: { wish: 'no' } }, 400);
+    await send('/logout', {}, 302);
+    cookie = member;
+    v = await state();
+    assert.equal(v.shared.species, 2);
+    assert.equal(v.prefs.guard, 11);
+    assert.equal(v.prefs.lamp, 4);
+    assert.equal(v.prefs.wish, 'Private42</script>');
+    assert.equal((await patch(root, payload({ guard: -1 }))).prefs.guard, -1);
     await send('/logout', {}, 302);
   });
 });
@@ -749,9 +805,7 @@ test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 12 thần
       assert.notEqual(vi[id].verse, en[id].verse);
     }
     for (const folder of id === 0 || id >= 31 ? ['paintings'] : ['paintings', 'small']) {
-      const bytes = fs.readFileSync(
-        path.join(__dirname, '../src/public/sect', folder, id + '.webp'),
-      );
+      const bytes = fs.readFileSync(path.join(__dirname, '../src/public/sect', folder, id + '.webp'));
       assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8 ');
       const w = bytes.readUInt16LE(26) & 0x3fff,
         h = bytes.readUInt16LE(28) & 0x3fff;

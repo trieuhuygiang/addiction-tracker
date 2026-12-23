@@ -1,0 +1,35 @@
+Desktop FPS 58.4
+night ['Tông Môn · Lưu Tinh Thánh Tông', 'Vạn Sơn Quy Tâm', 'http://127.0.0.1:3516/return/art/night.webp']
+great ['Tông Môn · Lưu Tinh Thánh Tông', 'Cửu Trùng Kim Điện', 'http://127.0.0.1:3516/return/art/hall.webp']
+night-home ['Tông Môn · Lưu Tinh Thánh Tông', 'Động Phủ', 'http://127.0.0.1:3516/return/art/home.webp']
+PASS place 1 bell
+PASS place 2 scroll
+PASS place 3 sit
+PASS place 4 kilns
+PASS place 5 books
+guard ['Tông Môn · Lưu Tinh Thánh Tông', 'Linh Thú Sơn', 'http://127.0.0.1:3516/sect/paintings/6.webp']
+PASS place 6 guardian
+PASS place 7 garden
+PASS place 8 hammer
+PASS place 9 tea
+PASS place 10 calendar
+PASS place 11 next
+PASS place 12 lanterns
+PASS place 13 mirror
+PASS place 14 ward
+PASS place 15 storm
+PASS place 16 decorate
+PASS place 17 legend
+Phone FPS 60.4
+360 800 True
+390 844 True
+mobile-haven ['Tông Môn · Lưu Tinh Thánh Tông', 'Động Phủ', 'http://127.0.0.1:3516/return/art/portrait-home.webp']
+768 1024 True
+1366 768 True
+1920 1080 True
+844 390 True
+Cross-device update OK
+Offline retry OK
+0 gallery
+atlas-en ['Sect · Sect of the Pure Heart', 'A Thousand Peaks', 'http://127.0.0.1:3516/return/art/map.webp']
+Permissions, gallery, English OK. Page errors: []

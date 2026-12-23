@@ -133,6 +133,7 @@ import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
     dialog.querySelector('[data-filter="all"]').focus({ preventScroll: true });
     dialog.scrollTop = 0;
   };
+  if (location.hash === "#kiln-gallery") open.click();
   dialog.addEventListener('close', () => preview.replaceChildren());
   for (const [key, option] of options) option.onclick = () => choose(key);
   apply.onclick = () => (selected === 'circle' ? save('circle') : save('kiln', selected));

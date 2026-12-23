@@ -30,7 +30,7 @@
      <button id="in" aria-label="<%=t('Phóng to','Zoom in')%>">+</button>
    </div>
    <div id="bar">
-     <a href="/dashboard" id="exit"><%=tr('Đạo tràng')%></a>
+     <a href="/tong-mon?map" id="exit"><%=t("Vào sơn môn","Enter sect")%></a>
      <button id="return" hidden><%=t('Trở về','Back')%></button>
      <button id="browse" aria-haspopup="dialog"><img src="/favicon.svg?v=7.3.3" alt=""><%=t('Họa Các','Gallery')%></button>
      <button id="info" aria-haspopup="dialog"><%=t('Đề từ','Verse')%></button>
@@ -83,6 +83,6 @@
  </dialog>
  <div role="status" id="status"></div>
 </main>
-<script type="application/json" id="art-data"><%- JSON.stringify({home,works,account:user.id,motion}).replace(/</g,'\\u003c') %></script>
-<script type="module" src="/sect/gallery.js?v=8"></script>
+<script type="application/json" id="art-data"><%- JSON.stringify({home,works,account:user.id,motion,rev,saved,mode,light:prefs.reduce}).replace(/</g,'\\u003c') %></script>
+<script type="module" src="/sect/gallery.js?v=9"></script>
 </body></html>

@@ -1,4 +1,4 @@
-import { texture, mist } from './spirit.js?v=12.0.0';
+import { texture, mist } from './spirit.js?v=12.1.0';
 
 export const personalDefaults = {
   havenName: '',

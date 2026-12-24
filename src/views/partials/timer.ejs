@@ -1,5 +1,5 @@
 <div class="timer <%=user.counter_theme%>" role="timer" aria-label="<%=tr("Thời gian tu luyện")%>"
-     data-account="<%=user.id%>" data-style="<%=user.counter_face%>" data-kiln="<%=user.counter_kiln%>" <%=living.has(user.counter_kiln)?"data-living":""%>
+     data-account="<%=user.id%>" data-style="<%=user.counter_face%>" data-kiln="<%=user.counter_kiln%>" <%=living.has(user.counter_kiln)?"data-ring":""%>
      data-server="<%=Date.now()%>" data-start="<%=running?new Date(running).getTime():''%>">
   <img class="kiln" src="/art/<%=user.counter_kiln%>-clock.webp?v=8.4.0" width="900" height="900" alt="" fetchpriority="high">
   <div class="face">

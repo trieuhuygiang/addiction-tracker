@@ -1,0 +1,6 @@
+Lưu Tinh Tông v12.1.0 · Vạn Tượng Sinh Động
+
+npm test: 42/42 đạt, có bài kiểm tra cả 82 mặt đồng hồ đều có phần động.
+Đã xem bằng mắt cả 82 mặt và bản đồ vùng chuyển động của 62 tranh gốc. Đã phóng to 6 tranh để soi thác, sóng, lửa và lông vũ theo thời gian.
+Đã thử trong trình duyệt: Đạo tràng máy tính 1440 và điện thoại 390, cửa sổ Đổi mẫu, đổi mẫu liên tiếp thật nhanh, Mặt tròn, cuộn khỏi màn hình thì ngừng vẽ, giảm chuyển động, không có WebGL, mất WebGL giữa chừng.
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

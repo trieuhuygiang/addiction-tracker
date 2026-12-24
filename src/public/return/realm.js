@@ -2,8 +2,8 @@
 // stores depth, water, foliage and mist. Smoke is computed at a low resolution, then
 // hidden by the full-resolution depth, so it passes behind a pagoda and over the lake.
 // Nothing here is required. Without WebGL 2 the original canvas scene is used.
-import { relief, toneFor, reliefKey } from './relief.js?v=12.0.0';
-import { gather, paint, cells, reach } from './vista.js?v=12.0.0';
+import { relief, toneFor, reliefKey } from './relief.js?v=12.1.0';
+import { gather, paint, cells, reach } from './vista.js?v=12.1.0';
 const { min, max, sin, exp, floor } = Math;
 const smooth = (x) => {
   const u = min(1, max(0, x));
@@ -381,7 +381,7 @@ export function createRealm(canvas) {
   }
   async function loadMap(key) {
     if (maps.has(key)) return maps.get(key);
-    const img = await load('/return/relief/' + key + '.webp?v=12.0.0');
+    const img = await load('/return/relief/' + key + '.webp?v=12.1.0');
     if (maps.has(key)) return maps.get(key);
     // Four grey sheets are stacked in one file, so no colour compression can mix them.
     const w = img.naturalWidth,
@@ -410,7 +410,7 @@ export function createRealm(canvas) {
     const s = sprites.get(name);
     if (s) return s.texture ? s : null;
     sprites.set(name, {});
-    load('/return/art/' + name + '.webp?v=12.0.0')
+    load('/return/art/' + name + '.webp?v=12.1.0')
       .then((img) => {
         if (lost) return;
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);

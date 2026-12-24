@@ -1,6 +1,6 @@
 // Timed mechanical details, expressed in the local coordinates of each illustration.
-import { clamp } from './places.js?v=12.0.0';
-import { mist, dot, texture } from './spirit.js?v=12.0.0';
+import { clamp } from './places.js?v=12.1.0';
+import { mist, dot, texture } from './spirit.js?v=12.1.0';
 const { PI, cos, sin, min, max } = Math,
   TAU = PI * 2;
 const step = (u, a, b) => {

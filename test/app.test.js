@@ -62,39 +62,39 @@ test('31 lò và 51 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riên
     assert.equal(frames.size, 82);
   }
 });
-test('V12 · 20 giao diện thần khí có thần thú cao cấp, khung, khí giới và bộ lọc riêng', async () => {
+test('V12.1 · 82 mặt đồng hồ đều có phần động: 20 linh hoàn và 62 tranh gốc', async () => {
+  const load = (name) => {
+    const code = fs.readFileSync(path.join(__dirname, '../src/public/js', name), 'utf8');
+    return import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  };
   const ids = require('../src/living.json');
-  const frames = require('../src/frames.json');
-  const { gates } = require('../src/utils/unlocks');
-  const code = fs.readFileSync(path.join(__dirname, '../src/public/js/living-scenes.js'), 'utf8');
-  const { scenes } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-  assert.equal(ids.length, 20);
-  assert.deepEqual(Object.keys(scenes).sort(), [...ids].sort());
+  const all = { ...require('../src/frames.json'), ...require('../src/kilns.json') };
+  const { rings, RIM } = await load('living-scenes.js');
+  const { paintings } = await load('living-paintings.js');
   const css = fs.readFileSync(path.join(__dirname, '../src/public/css/style.css'), 'utf8');
-  const art = path.join(__dirname, '../src/public/art/living');
-  const guardians = new Set();
-  const weapons = new Set();
+  const webp = (file) =>
+    fs.readFileSync(path.join(__dirname, '../src/public/art/living', file)).toString('ascii', 8, 12);
+  assert.equal(ids.length, 20);
+  assert.deepEqual(Object.keys(rings).sort(), [...ids].sort());
+  assert.deepEqual([...Object.keys(rings), ...Object.keys(paintings)].sort(), Object.keys(all).sort());
   for (const id of ids) {
-    const scene = scenes[id];
-    assert.ok(frames[id] && gates.clock[id] > 0, id);
-    for (const part of ['khung', 'khi']) {
-      const bytes = fs.readFileSync(path.join(art, scene.art + '-' + part + '.webp'));
-      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-    }
-    weapons.add(scene.art);
-    assert.ok(scene.beasts.length >= 1 && scene.beasts.length <= 4);
-    for (const [species] of scene.beasts) {
-      guardians.add(species);
-      assert.ok(fs.existsSync(path.join(__dirname, '../src/public/return/art/beast' + species + '-2.webp')));
-    }
+    const ring = rings[id];
+    assert.equal(webp(ring.art + '-vanh.webp'), 'WEBP');
+    assert.ok(ring.kind >= 0 && ring.kind <= 7 && [3, 6].includes(ring.tones.length), id);
     // The digits sit exactly inside the carved rim.
-    const [x, y] = scene.dial;
     const rule = css.slice(css.indexOf("[data-kiln='" + id + "']")).split('}')[0];
-    assert.ok(Math.abs(parseFloat(rule.match(/--dial-x: ([\d.]+)/)[1]) - (50 + 50 * x)) < 0.01, id);
-    assert.ok(Math.abs(parseFloat(rule.match(/--dial-y: ([\d.]+)/)[1]) - (50 - 50 * y)) < 0.01, id);
+    assert.match(rule, /--dial-x: 50%;\s+--dial-y: 50%;/);
+    assert.ok(parseFloat(rule.match(/--diameter: ([\d.]+)/)[1]) < 100 * RIM, id);
   }
-  assert.equal(weapons.size, 20);
-  assert.equal(guardians.size, 16);
+  for (const [id, face] of Object.entries(paintings)) {
+    assert.equal(webp(id + '-net.webp'), 'WEBP');
+    assert.equal(face.tones.length, 2);
+    assert.ok((face.parts || []).length <= 12);
+    for (const part of face.parts || []) assert.equal(part.length, 8, id);
+  }
+  // No guardians are pasted around a clock any more.
+  const source = fs.readFileSync(path.join(__dirname, '../src/public/js/living.js'), 'utf8');
+  assert.ok(!/spirit|beast/.test(source));
 });
 test('29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ', () => {
   const { getLanguage } = require('../src/i18n');
@@ -442,7 +442,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         assert.ok(dashboard.includes('>' + label + '</button>'));
         assert.ok(!dashboard.includes('>Lò ' + label + '</button>'));
         assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 51);
-        assert.equal((dashboard.match(/class="kiln-option"[^>]* data-living/g) || []).length, 20);
+        assert.equal((dashboard.match(/class="kiln-option"[^>]* data-ring/g) || []).length, 20);
       }
       await send(preferences, { face: 'circle' }, 200);
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');

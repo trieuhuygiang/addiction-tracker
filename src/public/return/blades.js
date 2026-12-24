@@ -1,5 +1,5 @@
-import { mist, dot } from './spirit.js?v=12.1.0';
-import { rand, sat, ease, pulse, surface, shine, wave, sparks, wash } from './ether.js?v=12.1.0';
+import { mist, dot } from './spirit.js?v=13.0.1';
+import { rand, sat, ease, pulse, surface, shine, wave, sparks, wash } from './ether.js?v=13.0.1';
 const { sin, cos, PI, max, min } = Math;
 const cache = new Map();
 // Jian along local X. The two bevels meet on a raised central ridge.

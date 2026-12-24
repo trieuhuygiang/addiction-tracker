@@ -1,4 +1,4 @@
-import { pose, drawRig } from './rig.js?v=12.1.0';
+import { pose, drawRig } from './rig.js?v=13.0.1';
 export const hues = [
   '#77f9e7',
   '#cdecff',
@@ -37,7 +37,7 @@ function loadImage(id, attempt = 0) {
     entry.ready = img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
     if (!entry.ready) failed();
   };
-  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=12.1.0';
+  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=13.0.1';
   return entry;
 }
 export function texture(id) {

@@ -153,3 +153,36 @@ test('V11.1 · Hào quang chính khí có mặt ở mọi khung tranh, tâm sán
       assert.ok(t.halo > 0.5 && t.aura.length === 3);
     }
 });
+
+test('V13 · Đại cảnh Cửu Trùng Thiên đủ tranh, phủ kín khung nhìn ngang và dọc', async () => {
+  const { plans, bounds } = await lib('grand');
+  const has = (file) => assert.ok(fs.existsSync(path.join(root, 'return', file)), file);
+  for (const side of ['wide', 'tall']) {
+    const { back, front } = plans[side],
+      all = [...back, ...front],
+      box = bounds(side === 'tall');
+    for (const [name, x, y, w, f, o = {}] of all) {
+      if (['light', 'rays'].includes(name)) continue;
+      assert.ok([x, y, w, f].every(Number.isFinite) && w > 0 && f > 0, name);
+      if (name === 'mist') assert.ok(o.h > 0);
+      else has((name === 'barge' ? 'art/' : 'vista/') + name + '.webp');
+      if (o.sail) assert.ok(o.sail.length === 4 && o.sail.every(Number.isFinite), name);
+    }
+    // Planes are drawn from the horizon to the visitor. The lake lies at depth 1.
+    assert.ok(back.filter((r) => r[4]).every((r) => r[4] < 1) && front.filter((r) => r[4]).every((r) => r[4] >= 1));
+    // The outer world holds the whole old panorama.
+    assert.ok(box.y < 0 && box.y + box.h > 941 && box.x + box.w / 2 === 836);
+  }
+  for (const sky of ['trua', 'sang', 'chieu', 'dem', 'giong', 'tuyet']) has('vista/troi-' + sky + '.webp');
+  has('vista/vien.webp');
+  has('vista/tall-vien.webp');
+});
+
+test('V13.0.1 · Mã vẽ luôn tự tính mức thu nhỏ của tranh, không để chip đồ họa đoán', () => {
+  // On Apple hardware an implicit level inside a branch draws dotted outlines over the paintings.
+  for (const file of ['return/realm.js', 'return/grand.js', 'js/living-shaders.js']) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.ok(source.includes('textureLod('), file);
+    assert.doesNotMatch(source, /(?<![A-Za-z])texture\((?:u[A-Z]\w*|tex|map)\s*,/, file);
+  }
+});

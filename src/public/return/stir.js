@@ -1,5 +1,5 @@
 // Small lives of the valley: birds around the towers, koi, drifting petals and qi.
-import { mist, dot } from './spirit.js?v=12.1.0';
+import { mist, dot } from './spirit.js?v=13.0.1';
 const { sin, cos, PI, floor, abs, max, min } = Math;
 const rnd = (i) => abs(sin(i * 91.727 + 13.17) * 7919.31) % 1;
 // x, y, spread x, spread y of the crowns, then the fall and the kind of petal.

@@ -1,0 +1,6 @@
+Lưu Tinh Tông v13.0.1 · Sửa sọc chấm trên iPhone
+
+npm test: 44/44 đạt.
+Nguyên nhân: trong nhánh rẽ của mã vẽ, chip đồ họa của Apple chọn nhầm bản thu nhỏ nhất của tranh. Đã mô phỏng lại đúng hình lỗi rồi sửa: mã vẽ tự tính mức thu nhỏ ở mọi chỗ đọc tranh.
+Đã vẽ lại cả 82 mặt đồng hồ, so với bản cũ: hình giữ nguyên. Đã so 6 cảnh Tông Môn.
+Chưa thử trên iPhone thật.

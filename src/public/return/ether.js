@@ -1,6 +1,6 @@
 // Seeded with world coordinates. The shape of a leader stays fixed through
 // the return stroke, even after a dropped frame or when the camera moves.
-import { mist, dot } from './spirit.js?v=12.1.0';
+import { mist, dot } from './spirit.js?v=13.0.1';
 const { min, max, floor, abs, sin, cos, PI } = Math;
 export const rand = (i) => abs(sin(i * 234.872 + 7.45) * 5291.789) % 1;
 export const sat = (x) => min(1, max(0, x));
@@ -19,7 +19,7 @@ export function wash(c, color, v) {
   c.save();
   c.globalAlpha *= sat(v);
   c.fillStyle = color;
-  c.fillRect(0, 0, 1672, 941);
+  c.fillRect(-1600, -1600, 4900, 4200);
   c.restore();
 }
 export function shine(c, x, y, r, color, v, h = 0.16) {

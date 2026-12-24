@@ -21,6 +21,9 @@ export const quadVertex = `#version 300 es
 uniform vec4 box;out vec2 uv,at;
 void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;uv=q*.5+.5;at=q*box.zw+box.xy;gl_Position=vec4(at/1.12,0,1);}`;
 
+// A picture with mipmaps is always read at a level that the page works out (uniform `level`).
+// Inside a branch the graphics card cannot work it out itself: Apple's then picks the smallest
+// level along the edge of the branch, which draws brown dotted outlines over the painting.
 // ---------------------------------------------------------------- energy around a rim
 // kind: 0 fire, 1 water, 2 cloud, 3 storm, 4 ice, 5 stardust, 6 corona, 7 wind, 8 petals and vines
 export const energyFragment = head + `
@@ -139,8 +142,8 @@ void main(){
 
 // The carved rim itself, with light that travels over the metal.
 export const rimFragment = head + `
-in vec2 uv,at;out vec4 color;uniform sampler2D tex;uniform float R,surge;uniform vec3 mid,hot;
-void main(){vec2 u=vec2(uv.x,1.-uv.y);float r=length(at),a=atan(at.y,at.x);vec4 c=texture(tex,u);
+in vec2 uv,at;out vec4 color;uniform sampler2D tex;uniform float R,surge,level;uniform vec3 mid,hot;
+void main(){vec2 u=vec2(uv.x,1.-uv.y);float r=length(at),a=atan(at.y,at.x);vec4 c=textureLod(tex,u,level);
  float sh=textureLod(tex,u+vec2(.006,-.012),3.6).a*.55;
  float lum=dot(c.rgb,vec3(.3,.55,.15));
  float s=pow(max(0.,cos(a-T*.5)),26.)+.6*pow(max(0.,cos(a-T*.5+2.4)),40.);c.rgb+=vec3(1.,.93,.78)*c.a*s*(lum*.8+.02);
@@ -165,10 +168,10 @@ void main(){vec2 q=at-dial.xy;float r=length(q),R=dial.z;float d=smoothstep(R+.0
 // map, right half: r = gives way to the wind, g = shines by itself, b = heat (flicker)
 export const paintingFragment = head + `
 in vec2 uv,at;out vec4 color;uniform sampler2D tex,map;uniform vec3 dial,mid,hot;
-uniform float surge,wind,speed,reach;uniform int count;uniform vec4 zone[12],pin[12];
-vec3 left(vec2 u){vec3 q=texture(map,vec2(clamp(u.x,.004,.996)*.5,u.y)).rgb;q.b*=1.5;return q;}
-vec3 right(vec2 u){return texture(map,vec2(.5+clamp(u.x,.004,.996)*.5,u.y)).rgb*vec3(2.5,2.,1.5);}
-vec4 look(vec2 u){vec2 b=step(vec2(0),u)*step(u,vec2(1));return texture(tex,u)*b.x*b.y;}
+uniform float surge,wind,speed,reach,level;uniform int count;uniform vec4 zone[12],pin[12];
+vec3 left(vec2 u){vec3 q=textureLod(map,vec2(clamp(u.x,.004,.996)*.5,u.y),0.).rgb;q.b*=1.5;return q;}
+vec3 right(vec2 u){return textureLod(map,vec2(.5+clamp(u.x,.004,.996)*.5,u.y),0.).rgb*vec3(2.5,2.,1.5);}
+vec4 look(vec2 u){vec2 b=step(vec2(0),u)*step(u,vec2(1));return textureLod(tex,u,level)*b.x*b.y;}
 void main(){
  vec2 u=vec2(at.x*.5+.5,.5-at.y*.5),u0=u;
  // Hanging and hinged pieces turn about the point that holds them.

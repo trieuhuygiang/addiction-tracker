@@ -1,9 +1,9 @@
-import { pillars } from './craft.js?v=12.1.0';
-import { precincts, excursions, projectSite } from './precincts.js?v=12.1.0';
-import { detailLayer } from './detail.js?v=12.1.0';
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=12.1.0';
-import { openStudio } from './studio.js?v=12.1.0';
-import { personalDefaults, badges } from './garden.js?v=12.1.0';
+import { pillars } from './craft.js?v=13.0.1';
+import { precincts, excursions, projectSite } from './precincts.js?v=13.0.1';
+import { detailLayer } from './detail.js?v=13.0.1';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=13.0.1';
+import { openStudio } from './studio.js?v=13.0.1';
+import { personalDefaults, badges } from './garden.js?v=13.0.1';
 import {
   tr,
   title,
@@ -31,12 +31,13 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=12.1.0';
-import { render } from './winds.js?v=12.1.0';
-import { spirit } from './spirit.js?v=12.1.0';
-import { createSound } from './sound.js?v=12.1.0';
-import { createRealm } from './realm.js?v=12.1.0';
-import { reliefKey } from './relief.js?v=12.1.0';
+} from './places.js?v=13.0.1';
+import { render } from './winds.js?v=13.0.1';
+import { spirit } from './spirit.js?v=13.0.1';
+import { createSound } from './sound.js?v=13.0.1';
+import { createRealm } from './realm.js?v=13.0.1';
+import { reliefKey } from './relief.js?v=13.0.1';
+import { bounds } from './grand.js?v=13.0.1';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -129,12 +130,7 @@ function wake() {
   screen.classList.remove('sleep');
   clearTimeout(snooze);
   snooze = setTimeout(() => {
-    if (
-      !sheet.open &&
-      !flight &&
-      !S.fx &&
-      !document.activeElement.matches('button:focus-visible,a:focus-visible')
-    )
+    if (!sheet.open && !flight && !S.fx && !document.activeElement.matches('button:focus-visible,a:focus-visible'))
       screen.classList.add('sleep');
     else if (!sheet.open) wake();
   }, 8800);
@@ -218,16 +214,10 @@ async function changeArt() {
     await img.decode();
     if (url !== landscape(S.scene) || url === $('land').getAttribute('src')) return;
     if (S.prefs.light) realm.hide();
-    else await realm.prepare(reliefKey(S));
+    else await realm.prepare(reliefKey(S), S);
     if (url !== landscape(S.scene)) return;
     if (!S.prefs.light) realm.show(img, url, S);
-    if (
-      !realm.active &&
-      !S.calm &&
-      !S.prefs.light &&
-      !S.scene &&
-      $('land').src.includes('tall-') === S.mapTall
-    ) {
+    if (!realm.active && !S.calm && !S.prefs.light && !S.scene && $('land').src.includes('tall-') === S.mapTall) {
       const old = $('land').cloneNode(false);
       old.removeAttribute('id');
       old.alt = '';
@@ -261,10 +251,13 @@ function relight() {
   if (S.prefs.light) return realm.hide();
   const land = $('land'),
     url = landscape(S.scene);
-  realm.prepare(reliefKey(S)).then((ok) => {
-    if (ok && !S.prefs.light && land.getAttribute('src') === url && land.complete) realm.show(land, url, S);
+  realm.prepare(reliefKey(S), S).then((ok) => {
+    if (!ok || S.prefs.light || land.getAttribute('src') !== url || !land.complete) return;
+    realm.show(land, url, S);
+    if (!S.scene) goHome();
   });
 }
+$('realm').addEventListener('webglcontextrestored', () => setTimeout(relight));
 async function refresh() {
   if ($('studio').open || document.hidden || pending || failure || sheet.open || flight || tour) return;
   try {
@@ -358,6 +351,15 @@ for (let e of ['pointerdown', 'keydown'])
     },
     { passive: true },
   );
+const homeHeight = () => (S.mapTall ? 275 : 264);
+// Set when the outer world was in view and has to load again: a turned phone, a lost graphics context.
+let longing = false;
+const atHome = () => longing || (S.grand && (S.zoom <= S.floor * 1.002 || flight?.z === S.floor));
+const goHome = () => {
+  placeCamera(836, 470, S.floor || 1);
+  if (S.grand) placeCamera(S.home.cx, S.home.cy, S.floor);
+  longing = !S.grand && !S.scene && !S.prefs.light;
+};
 const snapshot = () => ({
   id: S.scene,
   mapTall: S.mapTall,
@@ -371,11 +373,23 @@ function placeCamera(cx, cy, z) {
     H = innerHeight;
   const span = S.mapTall ? spanTall : S.narrow ? 446 : 1672,
     edge = (1672 - span) * 0.5;
-  S.zoom = clamp(z, 1, 3);
+  const base = Math.max(W / span, H / 941);
+  // The overview is a world of its own around the old panorama, so the camera may stand
+  // much farther back. Without the living layer only the panorama itself exists.
+  S.grand = S.scene === 0 && !S.prefs.light && realm.grand(S.mapTall);
+  const G = S.grand ? bounds(S.mapTall) : { x: edge, y: 0, w: span, h: 941 };
+  S.floor = S.grand ? Math.max(W / G.w, H / G.h) / base : 1;
+  S.home = {
+    k: base * S.floor,
+    cx: G.x + G.w / 2,
+    cy: S.grand ? clamp(homeHeight(), G.y + H / 2 / (base * S.floor), G.y + G.h - H / 2 / (base * S.floor)) : 470,
+  };
+  S.zoom = clamp(z, S.floor, 3);
   screen.classList.toggle('enlarged', S.zoom > 1.1);
-  S.k = Math.max(W / span, H / 941) * S.zoom;
-  S.x = clamp(W / 2 - cx * S.k, W - (1672 - edge) * S.k, -edge * S.k);
-  S.y = clamp(H / 2 - cy * S.k, H - 941 * S.k, 0);
+  screen.classList.toggle('grandView', S.grand && S.zoom < Math.min(0.86, S.floor * 1.35));
+  S.k = base * S.zoom;
+  S.x = clamp(W / 2 - cx * S.k, W - (G.x + G.w) * S.k, -G.x * S.k);
+  S.y = clamp(H / 2 - cy * S.k, H - (G.y + G.h) * S.k, -G.y * S.k);
   S.cx = (W / 2 - S.x) / S.k;
   S.cy = (H / 2 - S.y) / S.k;
   const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
@@ -384,7 +398,7 @@ function placeCamera(cx, cy, z) {
   if (started) detail();
 }
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=12.1.0' : '');
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=13.0.1' : '');
 }
 const applyDetail = detailLayer(paint, $('land'), (key, id, img) => realm.tile(key, id, img));
 function detail() {
@@ -399,7 +413,8 @@ function shape() {
   paint.classList.toggle('portrait', S.narrow);
 }
 function resize() {
-  const prior = S.narrow || S.mapTall;
+  const prior = S.narrow || S.mapTall,
+    wasHome = atHome();
   const oldSites = sitesFor(S);
   shape();
   if (started && prior !== (S.narrow || S.mapTall)) {
@@ -426,11 +441,12 @@ function resize() {
   S.guardTop = crop + (document.querySelector('header img').getBoundingClientRect().bottom + 8) / mapScale;
   updateGuardianMarker();
   placeCamera(S.cx ?? 836, S.cy ?? 470, S.zoom);
+  if (wasHome) goHome();
 }
 window.addEventListener('resize', resize);
 function scale(amount, x = innerWidth / 2, y = innerHeight / 2) {
   flight = null;
-  const ratio = clamp(S.zoom * amount, 1, 3) / S.zoom;
+  const ratio = clamp(S.zoom * amount, S.floor || 1, 3) / S.zoom;
   placeCamera(
     S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio)) / S.k,
     S.cy + ((y - innerHeight / 2) * (1 - 1 / ratio)) / S.k,
@@ -516,13 +532,7 @@ function build() {
   const heading = $('name');
   heading.hidden = n === 0;
   heading.textContent =
-    n === 0
-      ? ''
-      : n === 18
-        ? tr('Cửu Trùng Kim Điện|Hall of Nine Heavens')
-        : n === 19
-          ? siteName(19)
-          : siteName(n);
+    n === 0 ? '' : n === 18 ? tr('Cửu Trùng Kim Điện|Hall of Nine Heavens') : n === 19 ? siteName(19) : siteName(n);
   $('back').textContent = n || historyViews.length ? title('back') : title('dashboard');
   $('guide').innerHTML = [
     ['plus', '+', tr('Phóng to|Zoom in')],
@@ -541,6 +551,8 @@ function build() {
       false,
       true,
     );
+    const top = S.mapTall ? [836, -40, 420, 210] : [836, -215, 620, 330];
+    hotspot('heaven', tr('Cửu Trùng Thiên|Ninth Heaven'), top, true).classList.add('sky');
   } else {
     for (let [k, x, y, w, h] of S.narrow ? portraitRoom : scenes[n]) {
       if (k === 'door' && S.prefs.door) k = 'open';
@@ -567,6 +579,15 @@ function center(id) {
       : id === 1
         ? [800, 430]
         : [first?.[1] || 836, first?.[2] || 470];
+}
+// The first sight of the sect: from the gate of the ninth heaven, down through the clouds.
+function arrive(first) {
+  goHome();
+  if (!S.grand || S.calm) return;
+  const { cx, cy } = S.home;
+  if (first) placeCamera(836, S.mapTall ? -170 : -300, Math.max(S.floor * 1.9, 0.95));
+  else placeCamera(836, S.mapTall ? 420 : 400, Math.max(S.floor * 1.5, 0.8));
+  flight = { at: now + (first ? 0.9 : 0), duration: first ? 5.4 : 2.3, from: snapshot(), x: cx, y: cy, z: S.floor };
 }
 function wait(ms) {
   return new Promise((done) => setTimeout(done, ms));
@@ -612,7 +633,7 @@ async function go(id, opts = {}) {
   try {
     await Promise.all([
       img.decode(),
-      S.prefs.light ? 0 : realm.prepare(reliefKey(next)),
+      S.prefs.light ? 0 : realm.prepare(reliefKey(next), { ...next, climate: S.climate }),
       wait(
         clouds
           ? opts.quick
@@ -684,6 +705,7 @@ async function go(id, opts = {}) {
         : [cx, cy]
       : [resume?.cx ?? cx, resume?.cy ?? cy];
   placeCamera(...target, resume?.z ?? 1);
+  if (!id && !opts.view && !tour) arrive(!historyViews.length && !lastScene);
   const first = !historyViews.length && !lastScene;
   lastScene = true;
   if (S.prefs.light) realm.hide();
@@ -772,8 +794,7 @@ async function nextClip() {
       if (r === tour) stopShow();
       return;
     }
-    if (!S.calm && started && !realm.active)
-      paint.animate([{ opacity: 0.42 }, { opacity: 1 }], { duration: 520 });
+    if (!S.calm && started && !realm.active) paint.animate([{ opacity: 0.42 }, { opacity: 1 }], { duration: 520 });
   }
   r.waiting = false;
   r.until = now + d;
@@ -926,6 +947,9 @@ function tick(ms) {
     realm.open(0.7);
   }
   if (!S.realm) S.vista = [];
+  if (S.grand && !realm.grand(S.mapTall)) goHome();
+  if (longing && (S.scene || flight || tour || S.zoom > 1.02)) longing = false;
+  if (longing && realm.active && realm.grand(S.mapTall)) goHome();
   S.realm = realm.frame(S, now, ms, canvas.width / innerWidth);
   const seen = String(clamp(1 - realm.covered() * 1.25, 0, 1));
   if (canvas.style.opacity !== seen) canvas.style.opacity = targets.style.opacity = seen;
@@ -1114,9 +1138,7 @@ document.addEventListener('keydown', (e) => {
 function atlas() {
   const overview = sceneArt(0, S.hour, S.climate);
   const pins = vistas
-    .map(([name, x, y], i) =>
-      button('vista' + i, tr(name), 'style="left:' + x / 16.72 + '%;top:' + y / 9.41 + '%"'),
-    )
+    .map(([name, x, y], i) => button('vista' + i, tr(name), 'style="left:' + x / 16.72 + '%;top:' + y / 9.41 + '%"'))
     .join('');
   const groups = vistas
     .map(
@@ -1132,7 +1154,7 @@ function atlas() {
     title('atlas'),
     '<div class="routes"><img src="' +
       overview +
-      '?v=12.1.0" alt="">' +
+      '?v=13.0.1" alt="">' +
       pins +
       '</div>' +
       choices([
@@ -1216,12 +1238,7 @@ function decorate() {
         ['Mặc định|Original', 'Sen trắng|White lotus', 'Lan ngọc|Orchid', 'Sen hồng|Red lotus'],
         p.vase,
       ) +
-      picker(
-        'scroll',
-        'Tranh treo|Scroll',
-        [tr('Không treo|No scroll'), ...E.slice(1).map((w) => w.title)],
-        p.scroll,
-      ) +
+      picker('scroll', 'Tranh treo|Scroll', [tr('Không treo|No scroll'), ...E.slice(1).map((w) => w.title)], p.scroll) +
       picker('companion', 'Linh thú|Companion', [tr('Không chọn|None'), ...allBeasts], p.companion, -1) +
       toggle('screened', 'Buông rèm|Curtain down', p.door) +
       choices([button('saveRoom', title('save'), 'class="gold"'), button('sky'), button('settings')]) +
@@ -1244,11 +1261,7 @@ function summon(shared = false, keep = false) {
       picker('form', 'Hình thái|Form', forms, form) +
       '<p id="lore"></p>' +
       choices([
-        button(
-          'summon',
-          shared ? tr('Đặt cho tông môn|Set for the sect') : title('guardian'),
-          'class="gold"',
-        ),
+        button('summon', shared ? tr('Đặt cho tông môn|Set for the sect') : title('guardian'), 'class="gold"'),
         ...(!shared
           ? [button('follow', tr('Theo tông môn|Follow sect')), button('hide', tr('Ẩn thú|Hide guardian'))]
           : []),
@@ -1423,9 +1436,7 @@ function rest() {
   page(
     title('rest'),
     '<p>' +
-      tr(
-        'Buông lỏng đôi vai. Lắng nghe một âm thanh ở xa.|Relax your shoulders. Listen for a distant sound.',
-      ) +
+      tr('Buông lỏng đôi vai. Lắng nghe một âm thanh ở xa.|Relax your shoulders. Listen for a distant sound.') +
       '</p>' +
       choices([button('minute', tr('Một phút|One minute')), button('quiet', tr('Ngồi yên|Stay awhile'))]),
   );
@@ -1512,11 +1523,7 @@ function reader(id) {
   });
 }
 sheet.addEventListener('scroll', () => {
-  if (
-    !sheet.open ||
-    activeBook === null ||
-    $('heading').textContent !== books.find((b) => b.id === activeBook)?.ten
-  )
+  if (!sheet.open || activeBook === null || $('heading').textContent !== books.find((b) => b.id === activeBook)?.ten)
     return;
   const page = clamp(
       Math.round((10000 * sheet.scrollTop) / Math.max(1, sheet.scrollHeight - sheet.clientHeight)),
@@ -1546,20 +1553,13 @@ async function calendar(delta = 0) {
   if (stamp !== month || !$('dates')) return;
   const n = new Date(Date.UTC(y, m - 1 + delta + 1, 0)).getUTCDate(),
     week = tr('T2 T3 T4 T5 T6 T7 CN|Mo Tu We Th Fr Sa Su').split(' ');
-  let html =
-    week.map((d) => '<small>' + d + '</small>').join('') + '<i></i>'.repeat((dt.getUTCDay() + 6) % 7);
+  let html = week.map((d) => '<small>' + d + '</small>').join('') + '<i></i>'.repeat((dt.getUTCDay() + 6) % 7);
   for (let i = 1; i <= n; i++) {
     const date = month + '-' + pad(i);
     html +=
       date > D.today
         ? '<span>' + i + '</span>'
-        : '<a class="' +
-          (entries.includes(date) ? 'marked' : '') +
-          '" href="/entries/' +
-          date +
-          '">' +
-          i +
-          '</a>';
+        : '<a class="' + (entries.includes(date) ? 'marked' : '') + '" href="/entries/' + date + '">' + i + '</a>';
   }
   $('dates').innerHTML =
     '<div class="cal">' +
@@ -1639,6 +1639,7 @@ async function command(k) {
     effect('unroof', 2.3);
     return;
   }
+  if (k === 'heaven') return go(18);
   if (['threshold', 'reverse'].includes(k)) return go(21);
   if (k === 'stair') return go(2);
   if (k === 'toGate') return go(1);
@@ -1683,6 +1684,11 @@ async function command(k) {
       break;
     case 'fit': {
       flight = null;
+      if (S.grand) {
+        if (S.calm) goHome();
+        else travel(S.home.cx, S.home.cy, S.floor, 1.6);
+        break;
+      }
       const [x, y] = center(S.scene);
       placeCamera(x, y, 1);
       break;
@@ -1721,13 +1727,7 @@ async function command(k) {
       const route = k === 'east' ? [1, 7, 9, 13, 16, 2] : [1, 5, 4, 8, 11, 2];
       return slide(
         k === 'east' ? tr('Đường thác|Falls path') : tr('Cầu lửa|Fire bridge'),
-        route.map((n) => [
-          n,
-          3.7,
-          n === 1 ? 'bell' : n === 4 ? 'fire' : n === 7 ? 'garden' : '',
-          1.23,
-          ...center(n),
-        ]),
+        route.map((n) => [n, 3.7, n === 1 ? 'bell' : n === 4 ? 'fire' : n === 7 ? 'garden' : '', 1.23, ...center(n)]),
       );
     }
     case 'studio':
@@ -1767,9 +1767,7 @@ async function command(k) {
       return save(changes);
     }
     case 'full':
-      return document.fullscreenElement
-        ? document.exitFullscreen()
-        : document.documentElement.requestFullscreen();
+      return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     case 'bell':
       S.struck = false;
       effect('bell', 4);
@@ -2046,10 +2044,7 @@ document.addEventListener('click', (e) => {
     const marker = k?.startsWith('site') ? sitesFor(S)[+k.slice(4)] : null;
     if (
       a &&
-      (!k ||
-        k === 'call' ||
-        k === 'guardian' ||
-        (marker && Math.hypot(x - marker[0], y - marker[1]) > 19 / S.k))
+      (!k || k === 'call' || k === 'guardian' || (marker && Math.hypot(x - marker[0], y - marker[1]) > 19 / S.k))
     ) {
       S.petIndex = a.slot;
       k = 'pet';
@@ -2080,8 +2075,7 @@ document.addEventListener('click', (e) => {
     S.string = i;
     return;
   }
-  if (k)
-    command(k).catch(() => say(tr('Không thể mở lúc này. Thử lại sau.|Could not open. Please try again.')));
+  if (k) command(k).catch(() => say(tr('Không thể mở lúc này. Thử lại sau.|Could not open. Please try again.')));
 });
 async function start() {
   prefs();

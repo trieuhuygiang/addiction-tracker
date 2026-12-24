@@ -1,4 +1,19 @@
-# Lưu Tinh Tông v12.1.0
+# Lưu Tinh Tông v13.0.1
+
+**Sửa lỗi 13.0.1**: mặt đồng hồ trên iPhone không còn các đường chấm nâu và vệt dọc chạy trên tranh. Cảnh Tông Môn được sửa cùng cách. Quầng sáng dưới đồng hồ không còn bị cắt ngang.
+
+## Cửu Trùng Thiên
+
+- **Toàn cảnh Tông Môn mở rộng ra ngoài khung tranh cũ.** Thiên cung chín tầng đứng trên biển mây sau Kim Điện. Hai bên là thành trên vách núi có cầu đá và thác, đảo bay, rặng núi xa. Cổ tùng treo chuông ở góc gần nhất.
+- **Có tầng xa gần thật.** Mỗi lớp di chuyển với tốc độ riêng khi kéo, phóng hoặc nghiêng theo con trỏ. Đến gần hồ thì mây rẽ ra, cảnh cũ hiện đủ chi tiết.
+- **Sáu bầu trời**: bình minh, trưa, hoàng hôn, đêm ngân hà, giông và tuyết. Ban đêm cửa sổ thiên cung sáng đèn.
+- **Vật sống**: đàn hạc, các đội ngự kiếm bay theo hình mũi tên, tiên thuyền cưỡi mây. Thần thú đang triệu hồi bay quanh thiên cung.
+- **Lần đầu vào**, mây mở ra từ đỉnh thiên cung rồi cảnh lùi dần tới Sơn Môn. Chọn **Cửu Trùng Thiên** để vào nội điện. **1:1** hoặc phím **0** đưa bạn về toàn cảnh rộng.
+- Phần này cần WebGL 2. Máy yếu sẽ bớt sương, giảm độ phân giải, sau cùng mới trở về toàn cảnh cũ. **Tiết kiệm hiệu ứng** dùng toàn cảnh cũ. **Giảm chuyển động** giữ đại cảnh đứng yên.
+
+**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v13.0.1.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
+
+## Bản 12.1.0
 
 ## Vạn Tượng Sinh Động
 
@@ -7,8 +22,6 @@
 - **62 mẫu có sẵn giữ nguyên tranh gốc**. Chuyển động nằm trên chính nét vẽ: thác đổ, sóng cuộn, lửa lò cháy, mây trôi, lông vũ và cành lá lay theo gió, chuông, đèn lồng và tua rua đung đưa, bướm vỗ cánh, ngọc phát sáng.
 - Chạm vào đồng hồ để linh khí bùng lên một nhịp.
 - Phần động cần WebGL 2. Khi trình duyệt không hỗ trợ, khi tắt hiệu ứng động hoặc khi máy bật giảm chuyển động, trang hiện bức tranh tĩnh. Đồng hồ ngừng vẽ khi cuộn khỏi màn hình và tự giảm độ phân giải trên máy yếu.
-
-**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v12.1.0.zip** đè lên thư mục có package.json rồi khởi động lại. Dùng được từ 10.0.0 trở lên.
 
 ## Bản 11.1.0
 

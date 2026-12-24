@@ -1,0 +1,6 @@
+Lưu Tinh Tông v13.0.0 · Cửu Trùng Thiên
+
+npm test: 43/43 đạt, có bài kiểm tra đại cảnh đủ tranh và phủ kín khung nhìn.
+Đã xem trong trình duyệt: 1440x810, 1000x760, 844x390 và điện thoại dọc 390x844; bình minh, trưa, hoàng hôn, đêm, mưa, giông, tuyết, cực quang, đêm hoa đăng.
+Đã thử: bay vào lần đầu, phóng gần, kéo, phím 0, vào Cửu Trùng Thiên rồi quay lại, Du cảnh và Dị tượng, xoay màn hình, giảm chuyển động, tiết kiệm hiệu ứng, không có WebGL, mất rồi khôi phục WebGL, máy quá chậm tự về toàn cảnh cũ.
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

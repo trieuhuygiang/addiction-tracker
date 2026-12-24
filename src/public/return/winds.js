@@ -1,18 +1,19 @@
-import { craft } from './craft.js?v=12.1.0';
-import { discharge, tempest, plume } from './ether.js?v=12.1.0';
-import { converge, flight } from './blades.js?v=12.1.0';
-import { kiln, forge } from './furnace.js?v=12.1.0';
-import { portents } from './portents.js?v=12.1.0';
-import { drawGarden } from './garden.js?v=12.1.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=12.1.0';
-import { stir } from './stir.js?v=12.1.0';
-import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=12.1.0';
-import { aura } from './aura.js?v=12.1.0';
-import { through } from './vista.js?v=12.1.0';
-import { relief, reliefKey } from './relief.js?v=12.1.0';
-import { behavior } from './life.js?v=12.1.0';
-import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=12.1.0';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=12.1.0';
+import { caravan } from './caravan.js?v=13.0.1';
+import { craft } from './craft.js?v=13.0.1';
+import { discharge, tempest, plume } from './ether.js?v=13.0.1';
+import { converge, flight } from './blades.js?v=13.0.1';
+import { kiln, forge } from './furnace.js?v=13.0.1';
+import { portents } from './portents.js?v=13.0.1';
+import { drawGarden } from './garden.js?v=13.0.1';
+import { scenery, atmosphere, branches } from './panorama.js?v=13.0.1';
+import { stir } from './stir.js?v=13.0.1';
+import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=13.0.1';
+import { aura } from './aura.js?v=13.0.1';
+import { through } from './vista.js?v=13.0.1';
+import { relief, reliefKey } from './relief.js?v=13.0.1';
+import { behavior } from './life.js?v=13.0.1';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=13.0.1';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=13.0.1';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -242,8 +243,7 @@ function world(c, S, t) {
     }
     behindGate(c, tall, () => {
       scenery(c, S, t);
-      if (p.pilgrims !== false)
-        procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
+      if (p.pilgrims !== false) procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
     });
     if (p.pilgrims !== false) {
       procession(
@@ -334,7 +334,7 @@ function world(c, S, t) {
     flame(c, tall ? 156 : 197, tall ? 928 : 501, t, '#ffa735', 0.22);
     c.restore();
     const r = (t + 1) % 59;
-    if (p.swords !== false && r < 28 && S.climate !== 5)
+    if (p.swords !== false && r < 28 && S.climate !== 5 && !S.grand)
       for (let j = 0; j < 3; j++)
         rider(c, (r / 28) * 2180 - 141 - j * 54, 321 + 82 * sin(r * 0.23) + j * 14, 0.73 + j * 0.07, j, t);
   }
@@ -373,8 +373,7 @@ function world(c, S, t) {
   if (id === 16 && !S.narrow) {
     water(c, 116, 104, 82, 416, t);
 
-    for (let i = 0; i < 10; i++)
-      glow(c, 877 + 24 * i, 450 - 5 * i, 8, '#ffb843', 0.67 + 0.16 * sin(t * 2 + i));
+    for (let i = 0; i < 10; i++) glow(c, 877 + 24 * i, 450 - 5 * i, 8, '#ffb843', 0.67 + 0.16 * sin(t * 2 + i));
   }
   const valleyMist = {
     3: [648, 542],
@@ -386,7 +385,7 @@ function world(c, S, t) {
     19: [956, 489],
   }[id];
   if (valleyMist && !S.realm) cloud(c, valleyMist[0] + 95 * sin(t * 0.11), valleyMist[1], 492, 0.14);
-  if (![5, 8, 10, 12, 13, 15, 17, 18].includes(id)) {
+  if (![5, 8, 10, 12, 13, 15, 17, 18].includes(id) && !S.grand) {
     let col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
     c.fillStyle = col;
     c.globalAlpha = hour === 4 ? (id === 16 || !id ? 0.07 : 0.39) : [0, 0.09, 0.02, 0.16][hour];
@@ -401,7 +400,7 @@ function world(c, S, t) {
     c.fillRect(0, 0, 1672, 941);
     c.globalAlpha = 1;
   }
-  if ([1, 2, 17, 0, 18].includes(id)) {
+  if ([1, 2, 17, 0, 18].includes(id) && !(S.grand && S.mapTall)) {
     const [x, y] = {
       1: [1311, 262],
       0: S.mapTall ? tallXY(833, 747) : [1539, 348],
@@ -410,7 +409,7 @@ function world(c, S, t) {
       18: [1191, 603],
     }[id];
     glow(c, x, y, 39 + sin(t * 3) * 4, lights[p.lamp]);
-    dot(c, x, y, 6, lights[p.lamp], 1.36);
+    dot(c, x, y, 2.4, lights[p.lamp], 1.36);
   }
 }
 function smallRoom(c, S, t) {
@@ -452,8 +451,7 @@ function smallRoom(c, S, t) {
     }
   }
   if (p.vase)
-    for (let i = 0; i < 4; i++)
-      lotus(c, 1023 + 14 * sin(i * 4) + sin(t + i), 428 + sin(i * 13) * 22, 15, p.vase - 1);
+    for (let i = 0; i < 4; i++) lotus(c, 1023 + 14 * sin(i * 4) + sin(t + i), 428 + sin(i * 13) * 22, 15, p.vase - 1);
   if (p.companion >= 0)
     spirit(
       c,
@@ -580,9 +578,7 @@ function home(c, S, t) {
 function guardians(c, S, t) {
   const group = S.scene === 0 || S.scene === 6;
   const team =
-    group && S.species >= 0 && S.fx !== 'voyage'
-      ? [[S.species, S.form], ...(S.retinue || [])]
-      : [[S.species, S.form]];
+    group && S.species >= 0 && S.fx !== 'voyage' ? [[S.species, S.form], ...(S.retinue || [])] : [[S.species, S.form]];
   const animals = [],
     prior = S.animal?.slot ?? 0;
   S.pack ??= [];
@@ -641,13 +637,7 @@ function anchor(S, move, ratio, time) {
     const speciesShift = sin(S.species * 4.25) * 0.028;
     const offset = move.air ? 0.243 : 0.296;
     x = 836 + side * span * ((row ? (S.mapTall ? 0.303 : 0.27) : offset) + speciesShift);
-    y = row
-      ? S.mapTall
-        ? 569
-        : move.air
-          ? 526
-          : 584
-      : max(S.mapTall ? 136 : move.air ? 149 : 244, top + 53);
+    y = row ? (S.mapTall ? 569 : move.air ? 526 : 584) : max(S.mapTall ? 136 : move.air ? 149 : 244, top + 53);
     y += (j % 2 ? (row ? 24 : -25) : 0) + (move.air ? -24 : 0) + speciesShift * 516;
     d = min(span * (portrait ? 0.265 : 0.18), [122, 183, 229][f]);
     spread = span * (portrait ? 0.043 : move.air ? 0.11 : 0.045);
@@ -658,6 +648,41 @@ function anchor(S, move, ratio, time) {
   x += dir * spread * (move.x + patrol);
   y += lift * (move.y + 0.057 * float);
   d *= clamp(move.zoom + 0.04 * float, 0.89, 1.096);
+  if (S.grand && !close) {
+    // From afar the guardians rule the sky around the ninth heaven, at the scale of a palace.
+    const u = clamp((S.zoom / S.floor - 1.12) / 0.75, 0, 1),
+      q = 1 - u * u * (3 - 2 * u);
+    if (q > 0) {
+      const tall = S.mapTall,
+        reach = [0.66, 0.86, 1][f];
+      const seat = (
+        tall
+          ? [
+              [1050, -318, 250],
+              [622, -300, 230],
+              [1070, 190, 190],
+              [602, 200, 190],
+            ]
+          : [
+              [1330, -370, 430],
+              [340, -350, 400],
+              [1500, 60, 330],
+              [150, 80, 330],
+            ]
+      )[j % 4];
+      const big = seat[2] * reach * clamp(move.zoom + 0.05 * float, 0.88, 1.1);
+      const X =
+          seat[0] + (seat[0] < 836 ? -1 : 1) * (tall ? 34 : 110) * (move.x + 1.3 * wave * (move.air ? 0.5 : 0.12)),
+        Y = seat[1] + (tall ? 34 : 60) * (move.y + 0.16 * float);
+      return {
+        x: x + (X - x) * q,
+        y: y + (Y - y) * q,
+        d: d + (big - d) * q,
+        dir: seat[0] < 836 ? -1 : 1,
+        feet: y + (Y - y) * q + (d + (big - d) * q) * ratio * 0.426,
+      };
+    }
+  }
   const half = d * 0.525;
   x = clamp(x, 836 - span * 0.5 + half + 3, 836 + span * 0.5 - half - 3);
   if (!close) y = max(top + half * r + 9, y);
@@ -775,17 +800,7 @@ function animal(c, S, t) {
   }
   if (react > 0.1) {
     if ((i === 1 || i === 9) && !S.calm && !S.prefs.quiet)
-      discharge(
-        c,
-        x + d * 0.47,
-        y - d * 0.38,
-        x + d * 0.36,
-        y + d * 0.31,
-        Math.floor(t * 3),
-        react * 0.68,
-        1,
-        true,
-      );
+      discharge(c, x + d * 0.47, y - d * 0.38, x + d * 0.36, y + d * 0.31, Math.floor(t * 3), react * 0.68, 1, true);
     c.save();
     c.globalAlpha *= react;
     for (let k = 0; k < 28; k++) {
@@ -860,8 +875,8 @@ function climate(c, S, t) {
     else if (id === 1) {
       // The opening of the gate, without the bell that hangs in front of it.
       [
-        548, 126, 1250, 126, 1300, 168, 1374, 172, 1374, 742, 308, 742, 308, 522, 420, 526, 560, 516, 540,
-        420, 530, 240, 512, 168,
+        548, 126, 1250, 126, 1300, 168, 1374, 172, 1374, 742, 308, 742, 308, 522, 420, 526, 560, 516, 540, 420, 530,
+        240, 512, 168,
       ].forEach((x, i, list) => i % 2 || c.lineTo(x, list[i + 1]));
       c.closePath();
     } else if (id === 9) {
@@ -940,8 +955,7 @@ function features(c, S, t) {
       mist(c, x, y, 107, '#ffd479', max(0, 0.38 - z * 0.34), 1);
       ripple(c, x, y, 34 + z * 113, max(0, 0.28 - z / 4));
     }
-    for (let k = 0; k < 12; k++)
-      bird(c, 655 + 51 * k + 155 * u, 422 - u * (150 + 184 * rnd(k)), 6 + 4 * rnd(k), t + k);
+    for (let k = 0; k < 12; k++) bird(c, 655 + 51 * k + 155 * u, 422 - u * (150 + 184 * rnd(k)), 6 + 4 * rnd(k), t + k);
   }
   if (fx === 'summon')
     for (const a of S.animals || []) {
@@ -961,12 +975,22 @@ export function render(canvas, S, t) {
   aura(c, S, time);
   world(c, S, time);
   if (S.scene === 0) drawGarden(c, S, time);
+  // The outer sky has its own traffic. Close to the lake the old, smaller life remains.
+  if (S.grand) caravan(c, S, time, rider, 1 - clamp((S.zoom / S.floor - 1.5) / 0.9, 0, 1) * 0.75);
   c.save();
   if (S.scene === 15 && S.fx === 'storm') c.globalAlpha *= Math.min(1, S.u * 6, (1 - S.u) * 6);
   guardians(c, S, time);
   c.restore();
   features(c, S, time);
-  climate(c, S, time);
-  if (!S.scene) branches(c, S, time);
+  if (S.grand) {
+    // Rain, snow and petals fall in front of the visitor, not only over the lake.
+    const b = max(innerWidth / 1672, innerHeight / 941),
+      r = canvas.width / innerWidth;
+    c.save();
+    c.setTransform(b * r, 0, 0, b * r, (innerWidth / 2 - 836 * b) * r, (innerHeight / 2 - 470 * b) * r);
+    climate(c, S, time);
+    c.restore();
+  } else climate(c, S, time);
+  if (!S.scene && !S.grand) branches(c, S, time);
   if (S.hover && !S.hidden) mist(c, S.hover[0], S.hover[1], 84, '#ffd16b', 0.26, 0.8);
 }

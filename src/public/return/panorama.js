@@ -1,7 +1,7 @@
-import { tallXY, unit, marginTall } from './places.js?v=12.1.0';
-import { discharge, plume } from './ether.js?v=12.1.0';
+import { tallXY, unit, marginTall } from './places.js?v=13.0.1';
+import { discharge, plume } from './ether.js?v=13.0.1';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
-import { mist, dot, texture } from './spirit.js?v=12.1.0';
+import { mist, dot, texture } from './spirit.js?v=13.0.1';
 
 const { sin, cos, PI, abs, floor, min, max } = Math;
 const random = (i) => abs(sin(i * 123.739 + 47.31) * 10092.17) % 1;
@@ -301,8 +301,7 @@ function ferry(c, S, t) {
     u = 0.5 - 0.5 * cos(phase);
   const x = tall ? 256 + 467 * u : 424 + 1028 * u;
   const y =
-    (tall ? 959 + 95 * u + 42 * sin(PI * u) : 550 + 109 * u - 39 * sin(PI * u) + 4 * sin(PI * 2 * u)) +
-    sin(t * 1.74);
+    (tall ? 959 + 95 * u + 42 * sin(PI * u) : 550 + 109 * u - 39 * sin(PI * u) + 4 * sin(PI * 2 * u)) + sin(t * 1.74);
   const w = tall ? 96 + 16 * u : 82 + 30 * u,
     h = (w * img.naturalHeight) / img.naturalWidth;
   const fade = 1,
@@ -446,11 +445,7 @@ export function scenery(c, S, t) {
     const lit =
       S.hour === 3
         ? 0.16 +
-          0.84 *
-            min(
-              1,
-              max(0, (t - (S.duskStart ??= t)) * 0.72 - (S.mapTall ? (800 - y) / 72 : i < 10 ? i * 0.57 : 1)),
-            )
+          0.84 * min(1, max(0, (t - (S.duskStart ??= t)) * 0.72 - (S.mapTall ? (800 - y) / 72 : i < 10 ? i * 0.57 : 1)))
         : 1;
     mist(c, x, y, r * pulse, '#ffad36', k * pulse * lit, 1.15);
   }
@@ -624,10 +619,10 @@ function skyLayer(c, S, t, cl) {
   if (cl === 1 || cl === 5 || cl === 3) {
     const g = c.createLinearGradient(0, 0, 0, 900);
     const night = S.hour === 4;
-    g.addColorStop(0, night ? '#0614379a' : cl === 5 ? '#151b394d' : '#b5dcff12');
-    g.addColorStop(1, night ? '#1323624b' : S.hour === 3 ? '#ff874b1c' : '#b8ddff00');
+    g.addColorStop(0, night ? (S.grand ? '#06143740' : '#0614379a') : cl === 5 ? '#151b394d' : '#b5dcff12');
+    g.addColorStop(1, night ? (S.grand ? '#1323621c' : '#1323624b') : S.hour === 3 ? '#ff874b1c' : '#b8ddff00');
     c.fillStyle = g;
-    c.fillRect(0, 0, 1672, 941);
+    c.fillRect(-1600, -1600, 4900, 4200);
   }
 }
 function lanterns(c, S, t) {
@@ -694,8 +689,7 @@ function shower(c, S, t, cl) {
       depth = 0.32 + 0.77 * d;
     const y = wrap(1040 * b + t * (rain ? 990 : snow ? 84 : 62) * depth, 1040) - 37;
     const x =
-      wrap(1840 * a + (rain ? y * wind : t * (14 + 39 * d) + 44 * sin(t * 0.72 + i) + gust * 15 * d), 1840) -
-      74;
+      wrap(1840 * a + (rain ? y * wind : t * (14 + 39 * d) + 44 * sin(t * 0.72 + i) + gust * 15 * d), 1840) - 74;
     if (rain) {
       c.strokeStyle = d > 0.77 ? '#d9efffa3' : '#cee5ff69';
       c.lineWidth = depth * 1.1;

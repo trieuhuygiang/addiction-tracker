@@ -1,12 +1,12 @@
 // Living clock faces. One WebGL canvas serves the whole page: it moves to the gallery
 // preview while that is open and returns to the dashboard afterwards. Without WebGL, or when
 // the visitor asks for calm, the still picture underneath stays.
-import { rings, RIM } from './living-scenes.js?v=12.1.0';
-import { paintings } from './living-paintings.js?v=12.1.0';
+import { rings, RIM } from './living-scenes.js?v=13.0.1';
+import { paintings } from './living-paintings.js?v=13.0.1';
 import {
   VIEW, quadVertex, energyFragment, rimFragment, dialFragment, paintingFragment, airFragment,
   moteVertex, moteFragment,
-} from './living-shaders.js?v=12.1.0';
+} from './living-shaders.js?v=13.0.1';
 
 const { min, max, exp, round } = Math;
 const mix = (a, b, u) => a + (b - a) * u;
@@ -80,6 +80,7 @@ function upload(image, premultiply = true) {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, premultiply ? gl.BROWSER_DEFAULT_WEBGL : gl.NONE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  t.side = image.naturalWidth;
   if (premultiply) gl.generateMipmap(gl.TEXTURE_2D);
   return t;
 }
@@ -98,8 +99,8 @@ async function load(id) {
     return image;
   };
   const files = own(rings, id)
-    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=12.1.0']
-    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=12.1.0'];
+    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=13.0.1']
+    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=13.0.1'];
   const images = await Promise.all(files.map(get));
   if (!gl) throw new Error('context');
   const textures = images.map((image, k) => upload(image, k === 0));
@@ -163,7 +164,7 @@ function draw(t) {
     gl.uniform1i(at.kind, ring.kind);
     gl.uniform1i(at.blend, ring.blend || 0);
     quad(at);
-    at = use('rim', t, { R: RIM, surge, mid, hot });
+    at = use('rim', t, { R: RIM, surge, mid, hot, level: levelOf(stage.art[0]) });
     bind(0, stage.art[0], at.tex);
     quad(at);
     motes(t, ring.motes, MOTES, { dial, mid, hot, burst: surge, orbit: ring.orbit || 0 });
@@ -178,6 +179,7 @@ function draw(t) {
   const uv = [dial[0] / 2 + 0.5, 0.5 - dial[1] / 2, dial[2] / 2];
   at = use('painting', t, {
     dial: uv, mid, hot, surge, wind: face.wind ?? 1, speed: face.speed ?? 0.42, reach: face.reach ?? 0.044,
+    level: levelOf(stage.art[0], VIEW),
   });
   const parts = face.parts || [];
   gl.uniform1i(at.count, parts.length);
@@ -192,6 +194,8 @@ function draw(t) {
   motes(t, face.motes, 34, { dial, mid, hot, burst: surge, orbit: face.orbit || 0 });
 }
 
+// How far the picture shrinks on its way to the canvas, as a mipmap level.
+const levelOf = (texture, spread = 1) => max(0, Math.log2((texture.side * spread) / canvas.width));
 const measure = (id) => (own(rings, id) ? [0, 0, RIM] : paintings[id].dial);
 function resize() {
   const css = stage.host.clientWidth * VIEW,

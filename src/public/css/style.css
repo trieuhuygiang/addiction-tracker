@@ -1579,7 +1579,7 @@ progress::-webkit-progress-value {
   content: '';
   position: absolute;
   inset: 9% 8% 1%;
-  background: radial-gradient(ellipse at 50% 74%, #fe8e2940, transparent 64%);
+  background: radial-gradient(ellipse 50% 26% at 50% 74%, #fe8e2940, transparent);
   z-index: -1;
 }
 .timer[data-style='circle'] .kiln,

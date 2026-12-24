@@ -23,7 +23,10 @@ export function bindKilnSearch(input, grid, empty, onChange = () => {}) {
     const query = simplify(input.value);
     let count = 0;
     for (const [button, label] of choices) {
-      button.hidden = (group !== 'all' && button.dataset.kind !== group) || !label.includes(query);
+      const member =
+        group === 'all' ||
+        (group === 'living' ? 'living' in button.dataset : button.dataset.kind === group);
+      button.hidden = !member || !label.includes(query);
       if (!button.hidden) count++;
     }
     empty.hidden = count !== 0;

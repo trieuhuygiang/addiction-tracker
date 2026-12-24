@@ -40,7 +40,7 @@ test('Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD', 
   }
   assert.equal(images.size, 5);
 });
-test('31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
+test('31 lò và 51 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
   const kilns = require('../src/kilns.json');
   assert.equal(Object.keys(kilns).length, 31);
   const artwork = require('../src/frames.json');
@@ -49,7 +49,7 @@ test('31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riên
     assert.ok(!Object.hasOwn(kilns, id));
     assert.ok(english[id] && english[id] !== name, id);
   }
-  assert.equal(Object.keys(artwork).length, 31);
+  assert.equal(Object.keys(artwork).length, 51);
   const all = { ...kilns, ...artwork };
   for (const thumb of [false, true]) {
     const frames = new Set();
@@ -59,8 +59,42 @@ test('31 lò và 31 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riên
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
       frames.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
     }
-    assert.equal(frames.size, 62);
+    assert.equal(frames.size, 82);
   }
+});
+test('V12 · 20 giao diện thần khí có thần thú cao cấp, khung, khí giới và bộ lọc riêng', async () => {
+  const ids = require('../src/living.json');
+  const frames = require('../src/frames.json');
+  const { gates } = require('../src/utils/unlocks');
+  const code = fs.readFileSync(path.join(__dirname, '../src/public/js/living-scenes.js'), 'utf8');
+  const { scenes } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  assert.equal(ids.length, 20);
+  assert.deepEqual(Object.keys(scenes).sort(), [...ids].sort());
+  const css = fs.readFileSync(path.join(__dirname, '../src/public/css/style.css'), 'utf8');
+  const art = path.join(__dirname, '../src/public/art/living');
+  const guardians = new Set();
+  const weapons = new Set();
+  for (const id of ids) {
+    const scene = scenes[id];
+    assert.ok(frames[id] && gates.clock[id] > 0, id);
+    for (const part of ['khung', 'khi']) {
+      const bytes = fs.readFileSync(path.join(art, scene.art + '-' + part + '.webp'));
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    }
+    weapons.add(scene.art);
+    assert.ok(scene.beasts.length >= 1 && scene.beasts.length <= 4);
+    for (const [species] of scene.beasts) {
+      guardians.add(species);
+      assert.ok(fs.existsSync(path.join(__dirname, '../src/public/return/art/beast' + species + '-2.webp')));
+    }
+    // The digits sit exactly inside the carved rim.
+    const [x, y] = scene.dial;
+    const rule = css.slice(css.indexOf("[data-kiln='" + id + "']")).split('}')[0];
+    assert.ok(Math.abs(parseFloat(rule.match(/--dial-x: ([\d.]+)/)[1]) - (50 + 50 * x)) < 0.01, id);
+    assert.ok(Math.abs(parseFloat(rule.match(/--dial-y: ([\d.]+)/)[1]) - (50 - 50 * y)) < 0.01, id);
+  }
+  assert.equal(weapons.size, 20);
+  assert.equal(guardians.size, 16);
 });
 test('29 huy hiệu riêng biệt có tên và ý nghĩa song ngữ', () => {
   const { getLanguage } = require('../src/i18n');
@@ -399,7 +433,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         new RegExp('class="kiln" src="/art/' + kiln + '-clock[.]webp[?]v=8[.]4[.]0"'),
       );
     }
-    await t.test('31 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò', async () => {
+    await t.test('51 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò', async () => {
       const frames = require('../src/frames.json');
       for (const [id, label] of Object.entries(frames)) {
         await send(preferences, { face: 'kiln', kiln: id, account: 1 }, 200);
@@ -407,7 +441,8 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         assert.ok(dashboard.includes('src="/art/' + id + '-clock.webp?v=8.4.0"'));
         assert.ok(dashboard.includes('>' + label + '</button>'));
         assert.ok(!dashboard.includes('>Lò ' + label + '</button>'));
-        assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 31);
+        assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 51);
+        assert.equal((dashboard.match(/class="kiln-option"[^>]* data-living/g) || []).length, 20);
       }
       await send(preferences, { face: 'circle' }, 200);
       assert.equal(JSON.parse(await send(preferences)).kiln, 'son-thuy');
@@ -661,7 +696,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     assert.match(englishPage, />Tĩnh tâm<\/textarea>/);
     const dashboard = await send('/dashboard');
     assert.match(dashboard, /Clock designs/);
-    assert.match(dashboard, /Enchanted · 31/);
+    assert.match(dashboard, /Enchanted · 51/);
     assert.match(dashboard, /Jade Dragon/);
     assert.match(dashboard, /Ink Landscape/);
     assert.match(await send('/tong-mon'), /Violet Mists from the East/);
@@ -937,7 +972,7 @@ test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 16 thần
   assert.equal(hashes.size, 71);
 });
 
-test('29 mốc bao phủ chính xác 17 nền, 63 mẫu đồng hồ và 7 màu', () => {
+test('29 mốc bao phủ chính xác 17 nền, 83 mẫu đồng hồ và 7 màu', () => {
   const { gates, rewards } = require('../src/utils/unlocks');
   const sets = {
     site: require('../src/landscapes'),

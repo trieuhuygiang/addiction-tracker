@@ -14,6 +14,7 @@
     <div class="kiln-library">
       <div class="design-groups" role="group" aria-label="<%=tr("Nhóm giao diện")%>">
         <button type="button" data-filter="all" aria-pressed="true"><%=tr('Tất cả')%></button>
+        <button type="button" data-filter="living" aria-pressed="false"><%=tr('Thần khí')%> · <%=living.size%></button>
         <button type="button" data-filter="frame" aria-pressed="false"><%=tr('Tiên cảnh')%> · <%=Object.keys(frames).length%></button>
         <button type="button" data-filter="kiln" aria-pressed="false"><%=tr('Lò đan')%> · <%=Object.keys(kilns).length%></button>
       </div>
@@ -21,10 +22,11 @@
       <p id="kiln-empty" role="status" hidden><%=tr("Không có mẫu phù hợp. Hãy thử tên khác.")%></p>
       <div class="kiln-options" role="group" aria-label="<%=tr("Mẫu đồng hồ")%>">
         <% for (const [id,k] of Object.entries(gates.clock)) { const name = id==='circle'?tr('Mặt tròn'):designs[id]; %>
-          <button type="button" class="kiln-option" data-realm="<%=k%>" <%=k>user.tier?"disabled":""%> data-kind="<%=id==='circle'?'circle':Object.hasOwn(frames,id)?'frame':'kiln'%>" data-kiln="<%=id%>" aria-pressed="false">
+          <button type="button" class="kiln-option" data-realm="<%=k%>" <%=k>user.tier?"disabled":""%> data-kind="<%=id==='circle'?'circle':Object.hasOwn(frames,id)?'frame':'kiln'%>" data-kiln="<%=id%>" <%=living.has(id)?"data-living":""%> aria-pressed="false">
             <span class="miniature" aria-hidden="true">
               <% if(id!=='circle'){ %><img loading="lazy" src="/art/kilns/<%=id%>.webp?v=8.4.0" alt="" width="160" height="160"><% } %>
             </span>
+            <% if(living.has(id)){ %><span class="living-mark"><%=tr('Động')%></span><% } %>
             <span class="design-name"><%=name%></span>
             <span class="gate-day"><%=dayText(ranks[k].days)%></span>
             <span class="gate-realm"><%=ranks[k].title%></span>
@@ -34,4 +36,4 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="/js/kilns.js?v=9"></script>
+<script type="module" src="/js/kilns.js?v=12.0.0"></script>

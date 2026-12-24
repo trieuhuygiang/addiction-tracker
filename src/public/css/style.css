@@ -3018,3 +3018,179 @@ progress::-webkit-progress-value {
 .sanctum > .realm-air {
   z-index: -3;
 }
+
+/* Living faces: the frame, the weapon and its guardian are drawn on one canvas. */
+[data-kiln='thanh-long-dao'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #d9edb3;
+}
+[data-kiln='bach-ho-kich'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #daebff;
+}
+[data-kiln='chu-tuoc-phien'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #ffb969;
+}
+[data-kiln='huyen-vu-thuan'] {
+  --dial-x: 50%;
+  --dial-y: 50%;
+  --diameter: 44.85%;
+  --kiln-light: #b3f4e9;
+}
+[data-kiln='ky-lan-nhu-y'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #e5f0b2;
+}
+[data-kiln='phuong-vu-cung'] {
+  --dial-x: 50%;
+  --dial-y: 50%;
+  --diameter: 44.85%;
+  --kiln-light: #ffdfa6;
+}
+[data-kiln='con-bang-kich'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #b8e3ff;
+}
+[data-kiln='kim-o-luan'] {
+  --dial-x: 50%;
+  --dial-y: 50%;
+  --diameter: 44.85%;
+  --kiln-light: #ffe194;
+}
+[data-kiln='cuu-vi-tan'] {
+  --dial-x: 50%;
+  --dial-y: 50%;
+  --diameter: 44.85%;
+  --kiln-light: #ffcfdd;
+}
+[data-kiln='ung-long-chuy'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #e2d7b3;
+}
+[data-kiln='bach-trach-kinh'] {
+  --dial-x: 50%;
+  --dial-y: 49%;
+  --diameter: 44.85%;
+  --kiln-light: #e0f6ff;
+}
+[data-kiln='de-thinh-chung'] {
+  --dial-x: 50%;
+  --dial-y: 60%;
+  --diameter: 43.88%;
+  --kiln-light: #edc9b9;
+}
+[data-kiln='than-loc-truong'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #e2f9bd;
+}
+[data-kiln='ty-huu-dinh'] {
+  --dial-x: 50%;
+  --dial-y: 49%;
+  --diameter: 44.85%;
+  --kiln-light: #ffcf79;
+}
+[data-kiln='tien-hac-tieu'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #eef9eb;
+}
+[data-kiln='thien-lang-nhan'] {
+  --dial-x: 50%;
+  --dial-y: 50%;
+  --diameter: 44.85%;
+  --kiln-light: #d4e3ff;
+}
+[data-kiln='tu-tuong-kiem'] {
+  --dial-x: 50%;
+  --dial-y: 50%;
+  --diameter: 42.9%;
+  --kiln-light: #f7e5af;
+}
+[data-kiln='long-phung-kiem'] {
+  --dial-x: 50%;
+  --dial-y: 56.5%;
+  --diameter: 44.85%;
+  --kiln-light: #ffd394;
+}
+[data-kiln='nhat-nguyet-thap'] {
+  --dial-x: 50%;
+  --dial-y: 58.5%;
+  --diameter: 42.9%;
+  --kiln-light: #e9e0c6;
+}
+[data-kiln='hong-hoang-ho'] {
+  --dial-x: 46%;
+  --dial-y: 46%;
+  --diameter: 42.9%;
+  --kiln-light: #efd1bd;
+}
+.timer[data-living]:before {
+  background: none;
+}
+.timer[data-living][data-style='kiln'] .face {
+  background: none;
+  text-shadow: 0 1px 5px #020814;
+}
+.timer[data-living] .kiln {
+  filter: none;
+}
+.timer[data-living] .kiln,
+.timer .living {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  max-width: none;
+}
+.timer .living {
+  pointer-events: none;
+  animation: living-in 0.5s ease-out;
+}
+@media (min-width: 760px) {
+  .sanctum .timer[data-living] {
+    scale: 0.95;
+  }
+}
+.timer.alive .kiln {
+  visibility: hidden;
+}
+.timer.alive {
+  cursor: pointer;
+}
+@keyframes living-in {
+  from {
+    opacity: 0;
+  }
+}
+.living-mark {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 5px;
+  padding: 1px 6px 2px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2a1804;
+  background: linear-gradient(110deg, #ffe9b0, #e9b65c);
+}
+.kiln-option[data-living] .miniature:after {
+  display: none;
+}

@@ -1,5 +1,5 @@
 import { tr, en } from '/js/language.js';
-import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
+import { bindKilnSearch } from './kiln-search.js?v=12.0.0';
 (() => {
   const clock = document.querySelector('.sanctum .timer');
   const dialog = document.getElementById('kiln-gallery');
@@ -29,10 +29,34 @@ import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
   const endpoint = '/api/clock-appearance';
   const name = (id) => options.get(id).querySelector('.design-name').textContent.trim();
 
+  // Faces with a guardian are drawn live. Everyone else, and every device that asks for
+  // calm or lacks the graphics, sees the painted face.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let wanted = 0;
+  async function enliven() {
+    const host = dialog.open ? preview.firstElementChild : clock;
+    const turn = ++wanted;
+    const lively =
+      document.body.classList.contains('motion') && !calm.matches && !navigator.connection?.saveData;
+    const awake = host && lively && host.dataset.style === 'kiln' && 'living' in host.dataset;
+    if (!awake && !clock.dataset.stirred) return;
+    try {
+      const module = await import('./living.js?v=12.0.0');
+      if (turn !== wanted) return;
+      clock.dataset.stirred = '1';
+      if (awake) await module.enter(host, host.dataset.kiln);
+      else module.leave();
+    } catch {
+      // The painted face is already in place.
+    }
+  }
+  calm.addEventListener?.('change', enliven);
+
   function display(element, face, kiln) {
     element.dataset.style = face;
     if (kiln !== element.dataset.kiln) {
       element.dataset.kiln = kiln;
+      element.toggleAttribute('data-living', 'living' in (options.get(kiln)?.dataset || {}));
       element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp?v=8.4.0';
     }
   }
@@ -50,6 +74,7 @@ import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
         button.textContent =
           (en || options.get(data.kiln).dataset.kind !== 'kiln' ? '' : tr('Lò ')) + name(data.kiln);
     }
+    enliven();
   }
 
   function choose(id) {
@@ -65,6 +90,7 @@ import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
     caption.textContent = name(id);
     apply.disabled = id === current();
     apply.textContent = apply.disabled ? tr('Đang dùng') : tr('Áp dụng');
+    if (dialog.open) enliven();
   }
 
   function reportError(message) {
@@ -127,14 +153,20 @@ import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
     filter('all');
     const copy = clock.cloneNode(true);
     copy.removeAttribute('role');
+    copy.classList.remove('alive');
+    copy.querySelector('.living')?.remove();
     preview.replaceChildren(copy);
     choose(current());
     dialog.showModal();
+    enliven();
     dialog.querySelector('[data-filter="all"]').focus({ preventScroll: true });
     dialog.scrollTop = 0;
   };
   if (location.hash === "#kiln-gallery") open.click();
-  dialog.addEventListener('close', () => preview.replaceChildren());
+  dialog.addEventListener('close', () => {
+    preview.replaceChildren();
+    enliven();
+  });
   for (const [key, option] of options) option.onclick = () => choose(key);
   apply.onclick = () => (selected === 'circle' ? save('circle') : save('kiln', selected));
   for (const button of switches) {
@@ -186,4 +218,5 @@ import { bindKilnSearch } from './kiln-search.js?v=8.4.1';
       apply.textContent = selected === current() ? tr('Đang dùng') : tr('Áp dụng');
     }
   });
+  enliven();
 })();

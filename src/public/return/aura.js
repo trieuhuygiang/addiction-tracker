@@ -1,7 +1,7 @@
 // The light of the sect for devices without the relief layer. It is painted once per place,
 // cut out by the same depth map, then only breathes. Roofs and near peaks stay in front.
-import { relief, reliefKey } from './relief.js?v=11.1.0';
-import { marginTall, spanTall } from './places.js?v=11.1.0';
+import { relief, reliefKey } from './relief.js?v=12.0.0';
+import { marginTall, spanTall } from './places.js?v=12.0.0';
 const { sin, abs, min, max, PI } = Math;
 const rnd = (i) => abs(sin(i * 57.31 + 9.1) * 8123.7) % 1;
 const ready = new Map();
@@ -66,7 +66,7 @@ export function aura(c, S, t) {
     const img = new Image();
     img.onload = () =>
       ready.set(key, compose(img, halo, key.startsWith('portrait') ? 863 : key === 'tall-map' ? 941 : 1672));
-    img.src = '/return/relief/' + key + '.webp?v=11.1.0';
+    img.src = '/return/relief/' + key + '.webp?v=12.0.0';
   }
   const light = ready.get(key);
   if (!light) return;

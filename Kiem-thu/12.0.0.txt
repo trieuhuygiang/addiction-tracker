@@ -1,0 +1,6 @@
+Lưu Tinh Tông v12.0.0 · Thần Thú Thần Khí
+
+npm test: 42/42 đạt, có bài kiểm tra riêng cho 20 mặt đồng hồ động.
+Đã xem bằng mắt cả 20 mặt: lúc nghỉ, và lúc thần khí ra chiêu. Đã xem vòng bay của thần thú trên 6 mặt.
+Đã thử trong trình duyệt: Đạo tràng máy tính 1440 và điện thoại 390, cửa sổ Đổi mẫu, đổi mẫu liên tiếp thật nhanh, Mặt tròn, cuộn khỏi màn hình thì ngừng vẽ, giảm chuyển động, không có WebGL, mất WebGL giữa chừng.
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

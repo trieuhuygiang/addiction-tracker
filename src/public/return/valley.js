@@ -1,9 +1,9 @@
-import { pillars } from './craft.js?v=11.1.0';
-import { precincts, excursions, projectSite } from './precincts.js?v=11.1.0';
-import { detailLayer } from './detail.js?v=11.1.0';
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=11.1.0';
-import { openStudio } from './studio.js?v=11.1.0';
-import { personalDefaults, badges } from './garden.js?v=11.1.0';
+import { pillars } from './craft.js?v=12.0.0';
+import { precincts, excursions, projectSite } from './precincts.js?v=12.0.0';
+import { detailLayer } from './detail.js?v=12.0.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=12.0.0';
+import { openStudio } from './studio.js?v=12.0.0';
+import { personalDefaults, badges } from './garden.js?v=12.0.0';
 import {
   tr,
   title,
@@ -31,12 +31,12 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=11.1.0';
-import { render } from './winds.js?v=11.1.0';
-import { spirit } from './spirit.js?v=11.1.0';
-import { createSound } from './sound.js?v=11.1.0';
-import { createRealm } from './realm.js?v=11.1.0';
-import { reliefKey } from './relief.js?v=11.1.0';
+} from './places.js?v=12.0.0';
+import { render } from './winds.js?v=12.0.0';
+import { spirit } from './spirit.js?v=12.0.0';
+import { createSound } from './sound.js?v=12.0.0';
+import { createRealm } from './realm.js?v=12.0.0';
+import { reliefKey } from './relief.js?v=12.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -384,7 +384,7 @@ function placeCamera(cx, cy, z) {
   if (started) detail();
 }
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=11.1.0' : '');
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=12.0.0' : '');
 }
 const applyDetail = detailLayer(paint, $('land'), (key, id, img) => realm.tile(key, id, img));
 function detail() {
@@ -1132,7 +1132,7 @@ function atlas() {
     title('atlas'),
     '<div class="routes"><img src="' +
       overview +
-      '?v=11.1.0" alt="">' +
+      '?v=12.0.0" alt="">' +
       pins +
       '</div>' +
       choices([

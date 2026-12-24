@@ -44,6 +44,7 @@ app.use(
 );
 Object.assign(app.locals, require('./utils/progress'), {
   // Existing clients use counter_kiln as the identifier for any illustrated clock.
+  living: new Set(require('./living.json')),
   designs: { ...require('./frames.json'), ...require('./kilns.json') },
   themes: {
     ancient: 'Kim quang',

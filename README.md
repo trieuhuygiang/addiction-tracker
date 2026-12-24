@@ -1,11 +1,22 @@
-# Lưu Tinh Tông v11.1.0
+# Lưu Tinh Tông v12.0.0
+
+## Thần Thú Thần Khí
+
+- **20 mặt đồng hồ động** trong nhóm Tiên cảnh. Mỗi mặt có một khung chạm nổi 3D, một món thần khí và thần thú hình thái cao cấp. Ba mặt có hai thần thú, Tứ Tượng Vạn Kiếm có đủ bốn.
+- **Thần thú sống thật**: thở, chớp mắt, vẫy cánh, nhìn theo con trỏ. Thú biết bay thỉnh thoảng lượn một vòng quanh khung, khuất sau khung ở nửa dưới nên không che số.
+- **Thần khí tự ra chiêu** khoảng 12 giây một lần: đao xoay, chùy gọi sét, chuông ngân, cung bắn tên sáng, hồ lô hút linh khí. Chạm vào đồng hồ để gọi chiêu ngay.
+- Vào **Đạo tràng → Đổi mẫu → Thần khí**. Quản trị viên dùng được cả 20. Thành viên mở dần từ ngày 4 đến ngày 1000.
+- Phần động cần WebGL 2. Khi trình duyệt không hỗ trợ, khi tắt hiệu ứng động hoặc khi máy bật giảm chuyển động, trang hiện đúng bức đó ở dạng tĩnh. Đồng hồ tự dừng vẽ khi cuộn khỏi màn hình và tự giảm độ phân giải trên máy yếu.
+
+**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v12.0.0.zip** đè lên thư mục có package.json rồi khởi động lại. Dùng được từ 10.0.0 trở lên.
+
+## Bản 11.1.0
 
 ## Hào Quang Chính Khí
 
 - **Hào quang vàng kim** tỏa từ sau chính điện, từ mặt trời, ngai vàng hoặc cột đài, tùy từng nơi. Tia sáng dài ngắn khác nhau, chuyển động chậm, bụi sáng bay lên. Mái điện và núi gần đứng trước ánh sáng, mây xa được chiếu xuyên qua. Có ở toàn cảnh ngang, dọc và mọi khu bên trong.
 - **Không còn vòng thái cực, bát quái** ở bất kỳ khung tranh nào. Nếu vẫn thấy vòng cũ, máy chủ hoặc trình duyệt đang dùng bản 10.1.0. Khởi động lại máy chủ rồi tải lại trang.
 
-**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v11.1.0.zip** đè lên thư mục có package.json rồi khởi động lại. Dùng được từ 10.0.0, 10.1.0 và 11.0.0.
 
 ## Bản 11.0.0
 
@@ -167,7 +178,7 @@ Khi nâng cấp cơ sở dữ liệu đã có tài khoản, chương trình khô
 
 ## Mở khóa theo cảnh giới
 
-Các tài khoản quản trị luôn dùng được toàn bộ 17 giao diện web, 63 mẫu đồng hồ và 7 màu. Thành viên bắt đầu với hai giao diện, năm mẫu đồng hồ và hai màu. Mỗi dòng dưới đây là những lựa chọn được mở thêm. Mỗi mốc được tính sau đủ số ngày trọn vẹn trên bộ đếm.
+Các tài khoản quản trị luôn dùng được toàn bộ 17 giao diện web, 83 mẫu đồng hồ và 7 màu. Thành viên bắt đầu với hai giao diện, năm mẫu đồng hồ và hai màu. Mỗi dòng dưới đây là những lựa chọn được mở thêm. Mỗi mốc được tính sau đủ số ngày trọn vẹn trên bộ đếm.
 
 Vào **Cảnh giới** để xem phần thưởng của từng bậc. Trong mục **Giao diện** và **Đổi mẫu**, mỗi mẫu chưa mở có tên cảnh giới và số ngày cần đạt. Màu mới nằm trong **Chỉnh bộ đếm**. Lựa chọn sẽ đồng bộ với các thiết bị cùng tài khoản.
 
@@ -177,33 +188,33 @@ Quyền sử dụng theo cảnh giới hiện tại do máy chủ tính từ m�
 |---|---:|---|---|---|
 | Luyện Khí - Tầng 1 | 0 | Nguyên bản, Trúc Lâm Thính Vũ | Lò Chu Tước, Lò Thanh Trúc, Sơn Thủy, Trúc Ảnh, Mặt tròn | Kim quang, Thanh trúc |
 | Luyện Khí - Tầng 2 | 2 | — | Lò Thanh Liên, Ngọc Bích | — |
-| Luyện Khí - Tầng 3 | 4 | Dao Trì Xuân Sắc | Lò Đào Hoa, Anh Đào | — |
-| Luyện Khí - Tầng 4 | 7 | — | Lò Phong Vân, Hồng Phong | Bạch ngọc |
+| Luyện Khí - Tầng 3 | 4 | Dao Trì Xuân Sắc | Lò Đào Hoa, Anh Đào, **Tiên Hạc Ngọc Tiêu** | — |
+| Luyện Khí - Tầng 4 | 7 | — | Lò Phong Vân, Hồng Phong, **Thần Lộc Linh Mộc** | Bạch ngọc |
 | Luyện Khí - Tầng 5 | 10 | Vạn Đăng Dạ Nguyệt | Lò Địa Hỏa, Đăng Hoa | — |
-| Luyện Khí - Tầng 6 | 14 | — | Lò Hải Châu, Cẩm Lý | Bích hải |
-| Luyện Khí - Tầng 7 | 18 | Bích Ngọc Động Thiên | Lò Ngọc Điệp, Dạ Huỳnh | — |
+| Luyện Khí - Tầng 6 | 14 | — | Lò Hải Châu, Cẩm Lý, **Bạch Trạch Côn Lôn Kính** | Bích hải |
+| Luyện Khí - Tầng 7 | 18 | Bích Ngọc Động Thiên | Lò Ngọc Điệp, Dạ Huỳnh, **Huyền Vũ Trấn Hải** | — |
 | Luyện Khí - Tầng 8 | 23 | — | Lò Tuyết Mai, Tuyết Lang | — |
-| Luyện Khí - Tầng 9 | 30 | Đào Hoa Hồ Ảnh | Lò Cửu Vĩ, Hỏa Hồ | — |
-| Trúc Cơ - Sơ Kỳ | 40 | Bạch Hổ Tuyết Sơn | Lò Bạch Hổ, Tuyết Hổ | Ngân sương |
+| Luyện Khí - Tầng 9 | 30 | Đào Hoa Hồ Ảnh | Lò Cửu Vĩ, Hỏa Hồ, **Cửu Vĩ Hồng Trần** | — |
+| Trúc Cơ - Sơ Kỳ | 40 | Bạch Hổ Tuyết Sơn | Lò Bạch Hổ, Tuyết Hổ, **Bạch Hổ Phá Quân** | Ngân sương |
 | Trúc Cơ - Trung Kỳ | 55 | — | Lò Băng Phách, Băng Sơn | — |
-| Trúc Cơ - Hậu Kỳ | 70 | Huyền Vũ Trường Sinh | Lò Huyền Vũ, Thúy Điểu | — |
-| Kim Đan - Sơ Kỳ | 90 | Kim Ô Nhật Luân | Lò Kim Ô, Nhật Miện | Xích diễm |
-| Kim Đan - Trung Kỳ | 110 | — | Lò Kim Quyên, Kim Quế | — |
-| Kim Đan - Hậu Kỳ | 130 | — | Lò Khổng Tước, Thúy Vũ | — |
+| Trúc Cơ - Hậu Kỳ | 70 | Huyền Vũ Trường Sinh | Lò Huyền Vũ, Thúy Điểu, **Kỳ Lân Như Ý** | — |
+| Kim Đan - Sơ Kỳ | 90 | Kim Ô Nhật Luân | Lò Kim Ô, Nhật Miện, **Kim Ô Nhật Luân** | Xích diễm |
+| Kim Đan - Trung Kỳ | 110 | — | Lò Kim Quyên, Kim Quế, **Tỳ Hưu Tụ Bảo Đỉnh** | — |
+| Kim Đan - Hậu Kỳ | 130 | — | Lò Khổng Tước, Thúy Vũ, **Thiên Lang Nguyệt Nhận** | — |
 | Nguyên Anh - Sơ Kỳ | 150 | Tử Khí Đông Lai | Lò Tử Ngọc, Tử Điệp | Tử điện |
-| Nguyên Anh - Trung Kỳ | 180 | — | Lò Bạch Hạc, Hải Nguyệt | — |
-| Nguyên Anh - Hậu Kỳ | 210 | Bạch Trạch Ngân Nguyệt | Lò Hạo Nguyệt, Linh Trạch | — |
-| Hóa Thần - Sơ Kỳ | 240 | — | Lò Thần Lộc, Tiên Sơn | — |
+| Nguyên Anh - Trung Kỳ | 180 | — | Lò Bạch Hạc, Hải Nguyệt, **Đế Thính Trấn Hồn Chung** | — |
+| Nguyên Anh - Hậu Kỳ | 210 | Bạch Trạch Ngân Nguyệt | Lò Hạo Nguyệt, Linh Trạch, **Chu Tước Ly Hỏa** | — |
+| Hóa Thần - Sơ Kỳ | 240 | — | Lò Thần Lộc, Tiên Sơn, **Côn Bằng Định Hải** | — |
 | Hóa Thần - Trung Kỳ | 270 | Chu Tước Phần Thiên | Lò Huyết Nguyệt, Hồng Phiến | — |
-| Hóa Thần - Hậu Kỳ | 300 | — | Lò Cổ Chung, Nguyệt Khuyết | — |
-| Luyện Hư | 330 | Côn Bằng Du Thiên | Lò Côn Bằng, Vân Kình | — |
-| Hợp Thể | 365 | Tinh Hà Lưu Quang | Lò Tinh Hà, Tinh Vân | — |
+| Hóa Thần - Hậu Kỳ | 300 | — | Lò Cổ Chung, Nguyệt Khuyết, **Phượng Vũ Thần Cung** | — |
+| Luyện Hư | 330 | Côn Bằng Du Thiên | Lò Côn Bằng, Vân Kình, **Ứng Long Lôi Chùy** | — |
+| Hợp Thể | 365 | Tinh Hà Lưu Quang | Lò Tinh Hà, Tinh Vân, **Thanh Long Yển Nguyệt** | — |
 | Đại Thừa | 420 | — | Lò Kỳ Lân, Tử Liên | — |
-| Độ Kiếp - Nhất Trọng | 500 | Cửu Thiên Lôi Đình | Lò Tử Lôi, Dung Nham | — |
-| Độ Kiếp - Nhị Trọng | 600 | — | Lò Thiên Thạch, Thiên Nghi | — |
-| Độ Kiếp - Tam Trọng | 730 | Thanh Long Vân Hải | Lò Thanh Long, Ngọc Long | — |
+| Độ Kiếp - Nhất Trọng | 500 | Cửu Thiên Lôi Đình | Lò Tử Lôi, Dung Nham, **Hồng Hoang Thánh Hồ** | — |
+| Độ Kiếp - Nhị Trọng | 600 | — | Lò Thiên Thạch, Thiên Nghi, **Nhật Nguyệt Linh Tháp** | — |
+| Độ Kiếp - Tam Trọng | 730 | Thanh Long Vân Hải | Lò Thanh Long, Ngọc Long, **Long Phụng Song Kiếm** | — |
 | Tiên Vương | 850 | — | Lò Vạn Kiếm, Kiếm Trận | — |
-| Tiên Đế | 1000 | Kim Phượng Triều Dương | Lò Phượng Hoàng, Lò Thiên Cung, Vân Khuyết, Tinh Khải | — |
+| Tiên Đế | 1000 | Kim Phượng Triều Dương | Lò Phượng Hoàng, Lò Thiên Cung, Vân Khuyết, Tinh Khải, **Tứ Tượng Vạn Kiếm** | — |
 
 
 ## Họa Các
@@ -253,7 +264,7 @@ Mở **Quản trị → Đăng nhập gần nhất** bằng tài khoản quản 
 
 ## Giao diện đồng hồ
 
-Trong **Đạo tràng → Đổi mẫu**, chọn **Tiên cảnh** để xem 31 khung, **Lò đan** để xem 31 mẫu lò, hoặc **Tất cả** để xem cả 63 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
+Trong **Đạo tràng → Đổi mẫu**, chọn **Thần khí** để xem 20 mặt động, **Tiên cảnh** để xem 51 khung, **Lò đan** để xem 31 mẫu lò, hoặc **Tất cả** để xem cả 83 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
 
 
 - Mẫu đồng hồ được lưu theo tài khoản. Khi đăng nhập cùng tài khoản trên máy khác, bạn sẽ thấy mẫu đã chọn. Tải lại trang nếu tab trên máy khác đang mở.

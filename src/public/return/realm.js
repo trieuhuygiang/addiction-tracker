@@ -2,7 +2,8 @@
 // stores depth, water, foliage and mist. Smoke is computed at a low resolution, then
 // hidden by the full-resolution depth, so it passes behind a pagoda and over the lake.
 // Nothing here is required. Without WebGL 2 the original canvas scene is used.
-import { relief, toneFor, reliefKey } from './relief.js?v=10.1.0';
+import { relief, toneFor, reliefKey } from './relief.js?v=11.1.0';
+import { gather, paint, cells, reach } from './vista.js?v=11.1.0';
 const { min, max, sin, exp, floor } = Math;
 const smooth = (x) => {
   const u = min(1, max(0, x));
@@ -118,7 +119,8 @@ uniform sampler2D uImg,uOld,uFine,uMap,uBanks,uMore,uSprite;
 uniform vec2 uGrid;uniform float uTile[8];uniform float uMix,uMotion;
 uniform vec4 uBank[4];uniform vec3 uGlow;
 uniform vec3 uShade,uLit,uRay;uniform vec4 uAir;uniform vec2 uPar;uniform float uPivot,uFlash;
-uniform vec4 uBeast,uBeastB;uniform vec4 uRing;uniform float uRingA;uniform vec2 uHorizon;uniform vec3 uRingC;
+uniform vec4 uBeast,uBeastB;uniform vec4 uHalo;uniform vec3 uHaloC;uniform vec2 uHorizon;
+uniform sampler2D uPets;uniform vec4 uPetBox[4],uPetLook[4];uniform vec2 uPetFoot[4];uniform float uPetCols;uniform int uPetN;uniform vec2 uSunAt;
 vec3 art(vec2 uv){
  vec3 c=texture(uImg,uv).rgb;
  if(uGrid.x>0.){vec2 g=clamp(uv,0.,.9999)*uGrid;int id=int(g.y)*int(uGrid.x)+int(g.x);float a=uTile[id];if(a>0.)c=mix(c,texture(uFine,uv).rgb,a);}
@@ -134,18 +136,12 @@ vec3 stream(vec2 uv,vec2 v,float rate,float seed,float a,int kind,vec3 still){
  float wa=kind==0?falling(m.g):smoothstep(.15,.6,m.a),wb=kind==0?falling(n.g):smoothstep(.15,.6,n.a);
  vec3 A=mix(still,art(p),wa),B=mix(still,art(q),wb);
  return mix(still,mix(A,B,abs(2.*f-1.)),a);}
-float bars(vec2 p,out float halo){
- float r=length(p),a=atan(p.y,p.x),px=fwidth(r)*1.1,v=0.;halo=0.;
- float R[4]=float[4](1.,.945,.715,.5);float T[4]=float[4](.0034,.0012,.002,.0012);
- for(int i=0;i<4;i++){float d=abs(r-R[i]);v+=1.-smoothstep(T[i],T[i]+px,d);halo+=exp(-d*34.)*.4;}
- float t=a*36./3.14159265+uT*.12,k=abs(fract(t)-.5);
- v+=step(.945,r)*step(r,1.)*(1.-smoothstep(.045,.045+fwidth(t)*1.2,k))*.6;
- float s=(a-uT*.035)*4./3.14159265;int id=int(mod(floor(s),8.));float x=fract(s)-.5;
- for(int j=0;j<3;j++){float c=.765+.065*float(j),d=abs(r-c);
-  float w=(1.-smoothstep(.007,.012+px,d))*(1.-smoothstep(.3,.31,abs(x)));
-  if(((id>>j)&1)==0)w*=smoothstep(.035,.05,abs(x));v+=w*.5;halo+=exp(-d*30.)*.18*(1.-smoothstep(.28,.4,abs(x)));}
- float z=a*6./3.14159265+uT*.05;v+=(1.-smoothstep(.0,.05,abs(fract(z)-.5)))*step(.5,r)*step(r,.715)*.22;
- halo+=exp(-r*r*2.4)*.16;return v;}
+// Cool colours give way first, so the light stays golden over a blue sky or a night sky.
+vec3 radiance(vec3 c,float a){
+ vec3 deep=uHaloC*vec3(1.,.66,.26),gold=mix(deep,uHaloC,smoothstep(.12,.95,a));
+ c*=vec3(1.,1.-.2*a,1.-.6*a);
+ c=mix(c,gold,a*.34);
+ return c+gold*a*.7*max(1.-c*.82,0.);}
 void main(){
  vec2 frag=gl_FragCoord.xy/uDpr,suv=frag/uView;
  vec2 W=plate(frag),P=(W-uBox.xy)/uBox.zw*uSize,uv=P/uSize;
@@ -185,28 +181,75 @@ void main(){
   float cloud=smoothstep(.42,.75,texture(uNoise,P*vec2(.00055,.0008)-vec2(uT*.0062,uT*.001)).r);
   col*=1.-cloud*uGlow.z*smoothstep(.06,.16,z);
  }
+ if(uMotion>0.){
+  float gilt=smoothstep(.16,.42,col.r-col.b)*smoothstep(.5,.8,col.r)*smoothstep(-.06,.06,col.g-col.r*.6);
+  float band=.5+.5*sin((P.x*.62+P.y)*.0085-uT*.62);band*=band;band*=band;band*=band;band*=band;
+  col+=gilt*band*(.35+texture(uNoise,P*.013).g)*.3*vec3(1.,.86,.55);
+  float lampy=smoothstep(.3,.62,col.r-col.b)*smoothstep(.62,.92,col.r)*uAir.w;
+  col*=1.+lampy*(texture(uNoise,P*.0045+vec2(uT*.09,uT*.13)).r-.5)*.5;
+ }
  vec3 amb=glow(uv,6.5);
  col=mix(col,uShade,uAir.x*pow(1.-smoothstep(.0,.5,z),1.6)*(1.-smoothstep(.0,.045,.05-z)));
- // A great ring of eight trigrams, visible only in the open sky behind the palace.
- if(uRingA>0.){vec2 p=(P-uRing.xy)/uRing.z;p.y*=uRing.w;if(dot(p,p)<1.7){float h,b=bars(p,h);
-  float v=smoothstep(uHorizon.x,uHorizon.x*.5,z)*mix(.6,1.,smoothstep(uHorizon.x*.45,uHorizon.x*.15,z));col+=uRingC*(b*.62+h*.5)*uRingA*v;}}
+ // Righteous light. A white-gold heart, broad beams of uneven length and rising motes.
+ // It never draws an outline: every edge is a falloff, and roofs stand in front of it.
+ float lit1=0.;
+ if(uHalo.w>0.){vec2 p=(P-uHalo.xy)/uHalo.z;float l=length(p);if(l<2.6){
+  float th=atan(p.y,p.x)/6.2831853;
+  float n1=textureLod(uNoise,vec2(th*2.+uT*.0016,.31+uT*.0014),0.).r,n2=textureLod(uNoise,vec2(th*5.-uT*.0021,.72+uT*.0011),0.).g,n3=textureLod(uNoise,vec2(th*11.+uT*.0013,.13),0.).r;
+  float beam=smoothstep(.41,.68,n1*.58+n2*.46)*exp(-l*l/(.4+2.6*n2))*smoothstep(.0,.3,l);
+  float fine=smoothstep(.5,.86,n3)*exp(-l*1.7)*smoothstep(.05,.3,l);
+  float a=exp(-l*l*9.)*.72+exp(-l*l*2.)*.2+beam*.66+fine*.32;
+  float open=smoothstep(uHorizon.x,uHorizon.x*.5,z),wrap=.2*exp(-l*l*2.6);
+  a=min(a*uHalo.w*max(open,wrap),1.);
+  col=radiance(col,a);lit1=a;
+  col+=vec3(1.,.97,.86)*exp(-l*l*16.)*.5*uHalo.w*open*max(1.-col*.6,0.);
+  if(uMotion>0.){vec2 g=P*vec2(.026,.019)+vec2(.25*sin(uT*.3+P.y*.01),uT*.2);vec2 id=floor(g),f=fract(g);
+   float r1=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5),r2=fract(r1*91.7);
+   vec2 d=(f-vec2(.2+.6*r1,.2+.6*r2))/vec2(.026,.019);
+   col+=uHaloC*exp(-dot(d,d)/(.7+2.6*r2))*step(.45,r1)*(.5+.5*sin(uT*(1.2+r2*2.)+r1*40.))*exp(-l*1.1)*1.5*uHalo.w*max(open,.35);}
+ }}
  float guest=0.;
  if(uBeastB.x>0.){vec2 q=(P-uBeast.xy)/uBeast.zw;q.x*=uBeastB.y;
   q.y+=uBeastB.w*sin(q.x*4.2-uT*1.35)*(.35+.65*smoothstep(-.4,.5,q.x));q+=.5;
   if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 s=texture(uSprite,q);float v=smoothstep(uHorizon.y,uHorizon.y*.65,z)*uBeastB.x;
    vec3 c=s.rgb/max(s.a,.01);c=mix(c,mix(uShade,amb,.4),uAir.y);guest=s.a*v;col=mix(col,c,guest);}}
  vec4 bank=texture(uBanks,suv),more=texture(uMore,suv);
- float r=smoothstep(.1,.95,more.r),veiled=0.;
+ float r=smoothstep(.1,.95,more.r),veiled=0.,near1=0.;
  vec3 smoke=mix(uShade,uLit,r);
  float lamp=smoothstep(.12,.75,max(amb.r-amb.b,0.)*1.6);
+ vec3 warm=uLit/max(max(uLit.r,uLit.g),uLit.b);
  for(int i=0;i<4;i++){
+  for(int j=0;j<uPetN;j++){
+   vec4 L=uPetLook[j];if(int(L.y+.5)!=i)continue;vec4 B=uPetBox[j];
+   vec2 q=(P-B.xy)/B.z+.5;float open=1.-smoothstep(L.z-.03,L.z+.02,z);
+   if(q.x>.004&&q.x<.996&&q.y>.004&&q.y<.996&&open>0.){
+    vec2 cell=vec2(mod(float(j),uPetCols),floor(float(j)/uPetCols));
+    vec4 s=texture(uPets,(cell+q)/uPetCols);
+    if(s.a>.004){
+     vec2 to=normalize(uSunAt-B.xy);float edge=s.a-texture(uPets,(cell+clamp(q+to*.018,0.,1.))/uPetCols).a;
+     vec3 c=(s.rgb/s.a-.5)*1.1+.475;
+     // The same air lies over the creature and over the peaks beside it.
+     c=mix(c,c*warm,.5);c=mix(c,mix(uShade,amb*1.12,.55),B.w);
+     c+=uRay*max(edge,0.)*.75;
+     col=mix(col,c,s.a*L.x*open);near1=max(near1,s.a*L.x*open);}
+   }
+   // A drift of cloud under the paws, and a thinner one below the wings.
+   vec2 e=(P-vec2(B.x,uPetFoot[j].x))/(B.z*vec2(.42,.085));
+   if(abs(e.x)<1.5&&abs(e.y)<2.2&&uPetFoot[j].y>0.){
+    vec2 k=P*vec2(.0052,.0098)*(300./B.z)+vec2(-uT*.012+float(j)*.3,uT*.003);vec2 k2=texture(uNoise,k*.6).rg-.5;
+    float n=texture(uNoise,k+k2*.35).r,n2=texture(uNoise,k+k2*.35+vec2(-.02,-.035)).r;
+    float a=smoothstep(1.25,.1,length(e)+(n-.5)*1.5)*uPetFoot[j].y*L.x*open;
+    col=mix(col,mix(uShade,uLit,clamp(.62+(n2-n)*2.6,0.,1.)),a*.86);}
+  }
   float h=uBank[i].z,v=1.-smoothstep(h-.05,h+.035,z);
-  float a=clamp(bank[i]*v,0.,1.)*.93;if(i==0)a*=1.-.62*guest;
+  float a=clamp(bank[i]*v,0.,1.)*.93;if(i==0)a*=1.-.62*guest;a*=1.-.6*near1;
   vec3 s=mix(smoke,uShade,float(3-i)*.05);
   s=mix(s,s*.62+amb*1.05,uAir.z);s+=lamp*amb*uAir.w;
   col=mix(col,s,a);veiled+=a;}
+ // The light also shines through the drifting mist, but never over a guardian.
+ col=radiance(col,lit1*min(veiled,1.)*.6*(1.-near1));
  col=mix(col,mix(uLit*.92,amb*1.5+.12,.3),clamp(more.g,0.,.85));
- vec3 shaft=uRay*more.a*(.6+.35*min(veiled+more.g,1.));col+=shaft*max(1.-col*.92,0.)*1.15;
+ vec3 shaft=uRay*more.a*(1.-.78*near1)*(.6+.35*min(veiled+more.g,1.));col+=shaft*max(1.-col*.92,0.)*1.15;
  vec3 hi=max(glow(uv,3.6)-.6,0.);col+=hi*hi*uGlow.x*(1.-min(veiled,1.));
  col=mix(col,1.-.18*exp(-(col-.82)/.18),step(.82,col));
  col+=uFlash*vec3(.42,.5,.85)*(.18+veiled*.7+more.b);
@@ -283,7 +326,7 @@ export function createRealm(canvas) {
     if (mip) gl.generateMipmap(gl.TEXTURE_2D);
     return t;
   }
-  let noise, empty, target, banks, more, fine;
+  let noise, empty, target, banks, more, fine, pets, petSize;
   let lost = false,
     slowDevice = false;
   function build() {
@@ -307,7 +350,7 @@ export function createRealm(canvas) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.generateMipmap(gl.TEXTURE_2D);
     target = gl.createFramebuffer();
-    banks = more = fine = null;
+    banks = more = fine = pets = null;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     slowDevice = softHardware.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
   }
@@ -338,7 +381,7 @@ export function createRealm(canvas) {
   }
   async function loadMap(key) {
     if (maps.has(key)) return maps.get(key);
-    const img = await load('/return/relief/' + key + '.webp?v=10.1.0');
+    const img = await load('/return/relief/' + key + '.webp?v=11.1.0');
     if (maps.has(key)) return maps.get(key);
     // Four grey sheets are stacked in one file, so no colour compression can mix them.
     const w = img.naturalWidth,
@@ -351,8 +394,7 @@ export function createRealm(canvas) {
     const from = c.getImageData(0, 0, w, h * 4).data,
       to = new Uint8Array(w * h * 4),
       sheet = w * h * 4;
-    for (let i = 0; i < sheet; i += 4)
-      for (let j = 0; j < 4; j++) to[i + j] = from[i + j * sheet];
+    for (let i = 0; i < sheet; i += 4) for (let j = 0; j < 4; j++) to[i + j] = from[i + j * sheet];
     const t = surface(w, h, { data: to });
     maps.set(key, t);
     return t;
@@ -368,7 +410,7 @@ export function createRealm(canvas) {
     const s = sprites.get(name);
     if (s) return s.texture ? s : null;
     sprites.set(name, {});
-    load('/return/art/' + name + '.webp?v=10.1.0')
+    load('/return/art/' + name + '.webp?v=11.1.0')
       .then((img) => {
         if (lost) return;
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -480,6 +522,42 @@ export function createRealm(canvas) {
     list.slice(0, n).forEach((row, i) => v.set(row.slice(0, 4), i * 4));
     return v;
   };
+  // The guardians on duty join the painting. Their sheet is a plain canvas.
+  function company(S, dt) {
+    const conf = scene.conf,
+      [w, h] = scene.size;
+    if (S.cursor && api.now - S.cursor.at < 4)
+      S.vistaCursor = [
+        (((S.cursor.x - S.x) / S.k - (1672 - scene.span) / 2) / scene.span) * w,
+        ((S.cursor.y - S.y) / S.k / 941) * h,
+      ];
+    else S.vistaCursor = null;
+    const list = gather(S, conf, w, api.now, dt);
+    // World boxes let a visitor touch the same animals.
+    const k = scene.span / w;
+    S.vista = list.map((p) => ({
+      slot: p.slot,
+      species: p.species,
+      x: (1672 - scene.span) / 2 + p.x * k,
+      y: p.y * k * (941 / h / k),
+      r: p.d * k * 0.46,
+    }));
+    if (!list.length) return list;
+    const sheet = paint(S, list, (S.k * scene.span * (canvas.width / innerWidth)) / w);
+    if (sheet) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      if (!pets || petSize !== sheet.width) {
+        if (pets) gl.deleteTexture(pets);
+        pets = surface(sheet.width, sheet.width);
+        petSize = sheet.width;
+      }
+      gl.bindTexture(gl.TEXTURE_2D, pets);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    }
+    return list;
+  }
   // Visitors beyond the palace: a whale of the clouds, then a sky barge.
   function visitor(S) {
     const v = scene.conf.visitor;
@@ -488,7 +566,7 @@ export function createRealm(canvas) {
       n = floor((clock + v.offset) / lap),
       u = ((clock + v.offset) % lap) / 46;
     if (u > 1) return null;
-    const whale = n % 2 === 0 && S.species >= 0 && ![6].includes(S.species);
+    const whale = n % 2 === 0 && !v.boats && S.species >= 0 && S.species !== 6;
     const s = sprite(whale ? 'beast6-1' : 'barge');
     if (!s) return null;
     const w = v.width * (whale ? 1 : 0.42),
@@ -534,9 +612,15 @@ export function createRealm(canvas) {
     const q = min(part, 980 / max(innerWidth, innerHeight));
     targets(max(2, Math.ceil(innerWidth * q)), max(2, Math.ceil(innerHeight * q)));
     const amount = tone.amount * ([1.18, 0, 0.6, 1.6][S.prefs.haze ?? 0] ?? 1.18);
-    const rows = conf.banks.map((b, i) => [b[0], b[1], b[2], min(1, b[3] * amount * (i === 2 ? tone.lake : 1))]);
+    const rows = conf.banks.map((b, i) => [
+      b[0],
+      b[1],
+      b[2],
+      min(1, b[3] * amount * (i === 2 ? tone.lake : 1)),
+    ]);
     const bankData = flat(rows, 4);
 
+    const team = company(S, dt);
     let p = programs.smoke;
     gl.useProgram(p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
@@ -545,7 +629,13 @@ export function createRealm(canvas) {
     gl.uniform1f(U(p, 'uPx'), innerHeight / smokeH);
     gl.uniform2f(U(p, 'uView'), innerWidth, innerHeight);
     gl.uniform4fv(U(p, 'uBank'), bankData);
-    gl.uniform4fv(U(p, 'uFlow'), flat(conf.banks.map((b) => b.slice(4)), 4));
+    gl.uniform4fv(
+      U(p, 'uFlow'),
+      flat(
+        conf.banks.map((b) => b.slice(4)),
+        4,
+      ),
+    );
     const plumes = conf.plumes || [];
     gl.uniform1i(U(p, 'uPlumes'), S.prefs.haze === 1 ? 0 : plumes.length);
     gl.uniform4fv(U(p, 'uPlume'), flat(plumes, 8));
@@ -553,9 +643,18 @@ export function createRealm(canvas) {
     plumes.forEach((e, i) => (wide[i] = e[4]));
     gl.uniform1fv(U(p, 'uPlumeW'), wide);
     const sun = tone.sun || conf.sun;
-    gl.uniform4f(U(p, 'uSun'), ...(sun && !S.calm ? [sun[0], sun[1], sun[2] * tone.ray, sun[3]] : [0, 0, 0, 1]));
+    gl.uniform4f(
+      U(p, 'uSun'),
+      ...(sun && !S.calm ? [sun[0], sun[1], sun[2] * tone.ray, sun[3]] : [0, 0, 0, 1]),
+    );
     gl.uniform1f(U(p, 'uOpen'), sun?.[4] || 0.17);
-    gl.uniform4fv(U(p, 'uTrail'), flat(trail.map((o) => [o.x, o.y, o.z, o.r]), 8));
+    gl.uniform4fv(
+      U(p, 'uTrail'),
+      flat(
+        trail.map((o) => [o.x, o.y, o.z, o.r]),
+        8,
+      ),
+    );
     gl.uniform1f(U(p, 'uVeil'), veil);
     gl.uniform1f(U(p, 'uWind'), tone.wind);
     gl.uniform1f(U(p, 'uDrift'), S.calm ? clock : (drifted += dt * tone.wind));
@@ -594,14 +693,39 @@ export function createRealm(canvas) {
     gl.uniform2f(U(p, 'uPar'), lean.x * conf.depth, lean.y * conf.depth * 0.6);
     gl.uniform1f(U(p, 'uPivot'), conf.pivot);
     gl.uniform1f(U(p, 'uFlash'), flash(S));
+    bind(p, 8, 'uPets', team.length ? pets : null);
+    gl.uniform1i(U(p, 'uPetN'), team.length);
+    gl.uniform1f(U(p, 'uPetCols'), cells(team.length));
+    if (team.length) {
+      gl.uniform4fv(
+        U(p, 'uPetBox'),
+        flat(
+          team.map((a) => [a.x, a.y, a.d * reach, a.haze]),
+          4,
+        ),
+      );
+      gl.uniform4fv(
+        U(p, 'uPetLook'),
+        flat(
+          team.map((a) => [a.alpha, a.order, a.z, 0]),
+          4,
+        ),
+      );
+      const feet = new Float32Array(8);
+      team.forEach((a, i) => {
+        feet[i * 2] = a.y + a.d * a.ratio * (a.air ? 0.52 : 0.43) + a.move.leap * a.d * 0.1;
+        feet[i * 2 + 1] = a.air ? 0.42 : 0.95;
+      });
+      gl.uniform2fv(U(p, 'uPetFoot'), feet);
+    }
+    gl.uniform2f(U(p, 'uSunAt'), ...(sun ? [sun[0], sun[1]] : [scene.size[0] / 2, -200]));
     gl.uniform4f(U(p, 'uBeast'), ...(guest?.box || [0, 0, 1, 1]));
     gl.uniform4f(U(p, 'uBeastB'), ...(guest?.look || [0, 1, 0, 0]));
-    const ring = conf.ring;
-    const pulse = ring && S.prefs.haze !== 1 ? tone.ring * (0.72 + 0.28 * sin(clock * 0.21)) : 0;
-    gl.uniform4f(U(p, 'uRing'), ...(ring || [0, 0, 1, 1]).slice(0, 4));
-    gl.uniform1f(U(p, 'uRingA'), pulse);
-    gl.uniform2f(U(p, 'uHorizon'), ring?.[4] || 0.2, conf.visitor?.depth || 0.17);
-    gl.uniform3fv(U(p, 'uRingC'), tone.ringTone);
+    const halo = conf.halo;
+    const breath = halo ? tone.halo * (halo[4] ?? 1) * (0.9 + 0.1 * sin(clock * 0.41)) : 0;
+    gl.uniform4f(U(p, 'uHalo'), ...(halo ? halo.slice(0, 3) : [0, 0, 1]), breath);
+    gl.uniform3fv(U(p, 'uHaloC'), tone.aura);
+    gl.uniform2f(U(p, 'uHorizon'), halo?.[3] || 0.2, conf.visitor?.depth || 0.17);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // Matches the bolt drawn on the weather canvas, so the clouds light from within.

@@ -1,6 +1,6 @@
 // Timed mechanical details, expressed in the local coordinates of each illustration.
-import { clamp } from './places.js?v=10.1.0';
-import { mist, dot } from './spirit.js?v=10.1.0';
+import { clamp } from './places.js?v=11.1.0';
+import { mist, dot, texture } from './spirit.js?v=11.1.0';
 const { PI, cos, sin, min, max } = Math,
   TAU = PI * 2;
 const step = (u, a, b) => {
@@ -22,58 +22,88 @@ function material(c, a, b, cols) {
 function brass(c, y, h) {
   return material(c, y, y + h, ['#452512', '#ce9b4c', '#ffe0a2', '#99612f', '#281509']);
 }
-function striker(c, S) {
-  const u = S.fx === 'bell' ? S.u : 0;
-  const excursion =
-    step(u, 0, 0.105) * -36 +
-    step(u, 0.105, 0.185) * 90 -
-    step(u, 0.185, 0.31) * 69 +
-    step(u, 0.31, 0.42) * 15;
-  const x = 53 + excursion,
-    y = 493 + Math.sqrt(360 ** 2 - excursion ** 2) - 360;
-  for (const a of [24, 146]) {
+// The painted ram and lantern were lifted out of the gate, so both can swing.
+function cord(c, x, y, X, Y) {
+  for (const [w, col] of [
+    [7.4, '#3d0d10'],
+    [5, '#8c241f'],
+    [1.6, '#d2654a'],
+  ])
     stroke(
       c,
       [
-        [53 + a, 123],
-        [x + a, y],
+        [x, y],
+        [(x + X) / 2 + (X - x) * 0.04, (y + Y) / 2],
+        [X, Y],
       ],
-      '#351808',
-      6,
+      col,
+      w,
     );
-    stroke(
-      c,
-      [
-        [52 + a, 123],
-        [x + a - 2, y],
-      ],
-      '#c89c5a',
-      1.2,
-    );
-  }
   c.save();
-  c.translate(x, y);
-  c.fillStyle = material(c, -20, 20, ['#301206', '#bc7239', '#7b3a1c', '#281006']);
-  c.fillRect(0, -20, 185, 40);
-  for (let j = 0; j < 6; j++)
-    stroke(
-      c,
-      [
-        [0, -13 + j * 4],
-        [92, -14 + j * 4],
-        [185, -12 + j * 4],
-      ],
-      '#371c124b',
-      1,
-    );
-  for (const a of [0, 18, 140, 169]) {
-    c.fillStyle = brass(c, -22, 44);
-    c.fillRect(a, -22, 12, 44);
+  c.setLineDash([3, 5]);
+  stroke(
+    c,
+    [
+      [x + 1, y],
+      [X + 1, Y],
+    ],
+    '#4b1212',
+    4.4,
+  );
+  c.restore();
+}
+function striker(c, S, t) {
+  const u = S.fx === 'bell' ? S.u : 0,
+    ram = texture('striker');
+  const swing =
+    step(u, 0, 0.105) * 46 - step(u, 0.105, 0.185) * 78 + step(u, 0.185, 0.31) * 52 - step(u, 0.31, 0.5) * 20;
+  const x = swing + (S.calm ? 0 : 1.8 * sin(t * 0.86)),
+    y = Math.sqrt(214 ** 2 - x ** 2) - 214;
+  cord(c, 543.5, 188, 546 + x, 403 + y);
+  cord(c, 597, 217, 612 + x, 423 + y);
+  if (ram) {
+    c.save();
+    c.translate(573 + x, 445 + y);
+    c.rotate(x * 0.0009);
+    c.drawImage(ram, -77, -52);
+    c.restore();
   }
-  c.fillStyle = '#ab7344';
-  c.beginPath();
-  c.ellipse(185, 0, 8, 20, 0, 0, TAU);
-  c.fill();
+}
+function porch(c, S, t) {
+  const lamp = texture('gate-lantern');
+  if (!lamp) return;
+  c.save();
+  c.translate(1311, 158);
+  c.rotate(S.calm ? 0 : 0.012 * sin(t * 0.74) + 0.006 * sin(t * 1.63));
+  c.drawImage(lamp, -60, 4);
+  c.globalCompositeOperation = 'lighter';
+  mist(c, 0, 104, 96, '#ffbe62', 0.34 + 0.05 * sin(t * 2.3), 1.05);
+  c.restore();
+  // Gilded dragons on the doors wake now and then. Their eyes catch the light first.
+  if (S.calm) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (const [x, y, k] of [
+    [205, 251, 0],
+    [1466, 252, 1.4],
+  ]) {
+    const v = max(0, sin(t * 0.5 + k)) ** 3;
+    mist(c, x, y, 26, '#ffcf5a', 0.75 * v, 0.8);
+    mist(c, x, y, 7, '#fffbe0', 0.95 * v, 0.8);
+    for (let j = 0; j < 14; j++) {
+      const z = (t * (0.09 + 0.05 * ((j * 0.37) % 1)) + j * 0.381) % 1,
+        side = x < 800 ? 1 : -1;
+      c.globalAlpha = sin(z * PI) * 0.7;
+      dot(
+        c,
+        x - side * (90 - 60 * ((j * 0.618) % 1)) + side * 26 * sin(z * 6 + j),
+        440 - 330 * z,
+        0.9 + (j % 3) * 0.4,
+        '#ffd979',
+      );
+    }
+    c.globalAlpha = 1;
+  }
   c.restore();
 }
 export function workpiece(c, S) {
@@ -263,7 +293,10 @@ export function craft(c, S, t) {
   c.save();
   const id = S.scene,
     rain = S.climate === 1 || S.climate === 5;
-  if (id === 1) striker(c, S);
+  if (id === 1) {
+    striker(c, S, t);
+    porch(c, S, t);
+  }
   if (id === 4 && S.fx === 'fire') {
     const a = sin(S.u * PI) ** 2;
     c.globalCompositeOperation = 'screen';

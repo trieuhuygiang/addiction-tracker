@@ -1,9 +1,9 @@
-import { pillars } from './craft.js?v=10.1.0';
-import { precincts, excursions, projectSite } from './precincts.js?v=10.1.0';
-import { detailLayer } from './detail.js?v=10.1.0';
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=10.1.0';
-import { openStudio } from './studio.js?v=10.1.0';
-import { personalDefaults, badges } from './garden.js?v=10.1.0';
+import { pillars } from './craft.js?v=11.1.0';
+import { precincts, excursions, projectSite } from './precincts.js?v=11.1.0';
+import { detailLayer } from './detail.js?v=11.1.0';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=11.1.0';
+import { openStudio } from './studio.js?v=11.1.0';
+import { personalDefaults, badges } from './garden.js?v=11.1.0';
 import {
   tr,
   title,
@@ -31,12 +31,12 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=10.1.0';
-import { render } from './winds.js?v=10.1.0';
-import { spirit } from './spirit.js?v=10.1.0';
-import { createSound } from './sound.js?v=10.1.0';
-import { createRealm } from './realm.js?v=10.1.0';
-import { reliefKey } from './relief.js?v=10.1.0';
+} from './places.js?v=11.1.0';
+import { render } from './winds.js?v=11.1.0';
+import { spirit } from './spirit.js?v=11.1.0';
+import { createSound } from './sound.js?v=11.1.0';
+import { createRealm } from './realm.js?v=11.1.0';
+import { reliefKey } from './relief.js?v=11.1.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -384,7 +384,7 @@ function placeCamera(cx, cy, z) {
   if (started) detail();
 }
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=10.1.0' : '');
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=11.1.0' : '');
 }
 const applyDetail = detailLayer(paint, $('land'), (key, id, img) => realm.tile(key, id, img));
 function detail() {
@@ -565,7 +565,7 @@ function center(id) {
     : id === 16
       ? [835, 460]
       : id === 1
-        ? [677, 406]
+        ? [800, 430]
         : [first?.[1] || 836, first?.[2] || 470];
 }
 function wait(ms) {
@@ -587,6 +587,7 @@ async function go(id, opts = {}) {
   S.pack = null;
   S.petIndex = 0;
   S.actor = null;
+  S.vistaPet = null;
   const seq = ++token,
     old = snapshot(),
     same = id === S.scene && started,
@@ -924,6 +925,7 @@ function tick(ms) {
     veilToken = 0;
     realm.open(0.7);
   }
+  if (!S.realm) S.vista = [];
   S.realm = realm.frame(S, now, ms, canvas.width / innerWidth);
   const seen = String(clamp(1 - realm.covered() * 1.25, 0, 1));
   if (canvas.style.opacity !== seen) canvas.style.opacity = targets.style.opacity = seen;
@@ -1130,7 +1132,7 @@ function atlas() {
     title('atlas'),
     '<div class="routes"><img src="' +
       overview +
-      '?v=10.1.0" alt="">' +
+      '?v=11.1.0" alt="">' +
       pins +
       '</div>' +
       choices([
@@ -2051,6 +2053,17 @@ document.addEventListener('click', (e) => {
     ) {
       S.petIndex = a.slot;
       k = 'pet';
+    }
+  }
+  // A guardian outside the window answers a touch, unless a control lies there.
+  if (inside && !k && e.detail && S.vista?.length) {
+    const [x, y] = local(e),
+      a = S.vista.findLast((q) => Math.hypot(x - q.x, y - q.y) < q.r);
+    if (a) {
+      S.vistaPet = { slot: a.slot, at: now };
+      audio.cry(a.species);
+      say(allBeasts[a.species] + ' · ' + E[a.species + 19].verse);
+      return;
     }
   }
   if (inside && !k && e.detail && !S.scene) {

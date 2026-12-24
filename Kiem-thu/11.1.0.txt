@@ -1,0 +1,5 @@
+Lưu Tinh Tông v11.1.0 · Hào Quang Chính Khí
+
+npm test: 41/41 đạt, có bài kiểm tra mọi khung tranh đều có hào quang và không còn mã vẽ vòng bát quái.
+Đã xem bằng mắt toàn cảnh ngang, dọc và 21 góc nhìn, bản có WebGL và bản dự phòng.
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

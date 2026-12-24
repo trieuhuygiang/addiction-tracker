@@ -102,7 +102,7 @@ test('V10.1 · Mọi khu đều có bản đồ chiều sâu, tầng mây và lu
       for (let hour = 1; hour <= 4; hour++)
         for (let climate = 0; climate < 12; climate++) {
           const t = toneFor({ ...s, hour, climate }, key);
-          for (const k of ['amount', 'wind', 'ray', 'ring', 'air']) assert.ok(t[k] >= 0 && t[k] < 4, k);
+          for (const k of ['amount', 'wind', 'ray', 'halo', 'air']) assert.ok(t[k] >= 0 && t[k] < 4, k);
         }
   }
   assert.deepEqual([...used].sort(), Object.keys(relief).sort());
@@ -112,4 +112,44 @@ test('V10.1 · Lựa chọn Mây khói có đủ hai ngôn ngữ và mặc đị
   assert.equal(defaults.haze, 0);
   assert.equal(hazes.length, 4);
   for (const v of hazes) assert.equal(v.split('|').length, 2);
+});
+
+test('V11 · Thần thú đang triệu hồi đều có chỗ đứng, từ một đến bốn con, ở cả hai chiều màn hình', async () => {
+  const { relief } = await lib('relief');
+  for (const key of ['day', 'home', 'portrait-day', 'portrait-home', '1', '19']) {
+    const { perch } = relief[key],
+      width = key.startsWith('portrait') ? 863 : 1672;
+    assert.equal(perch.length, 4, key);
+    perch.forEach((spots, n) => {
+      assert.equal(spots.length, n + 1, key);
+      for (const [x, y, w, depth, bank, air] of spots) {
+        assert.ok(x - w * 0.62 > -60 && x + w * 0.62 < width + 60 && y > 0, key);
+        assert.ok(depth > 0 && depth < 0.5 && Number.isInteger(bank) && bank < 4 && air >= 0 && air < 0.4, key);
+      }
+    });
+  }
+});
+test('V11 · Sơn môn mới khớp mười hai tranh, không còn vòng bát quái', () => {
+  const at = (f) => path.join(root, 'return', f);
+  for (const tall of ['', 'tall-'])
+    for (const light of ['map', 'noon', 'night', 'dawn', 'storm', 'snow'])
+      assert.deepEqual(webpSize(at('art/' + tall + light + '.webp')), tall ? [941, 1672] : [1672, 941]);
+  for (const f of ['art/striker.webp', 'art/gate-lantern.webp', 'arch/1.webp']) assert.ok(fs.existsSync(at(f)), f);
+  for (const f of ['realm.js', 'relief.js', 'gate.js', 'stir.js'])
+    assert.doesNotMatch(fs.readFileSync(at(f), 'utf8'), /trigram|bagua|ringTone|uRing/i);
+});
+
+test('V11.1 · Hào quang chính khí có mặt ở mọi khung tranh, tâm sáng nằm trong tranh', async () => {
+  const { relief, toneFor } = await lib('relief');
+  for (const [key, conf] of Object.entries(relief)) {
+    const [w, h] = key.startsWith('portrait') ? [863, 1823] : key === 'tall-map' ? [941, 1672] : [1672, 941];
+    assert.ok(conf.halo?.length >= 4 && conf.halo.every(Number.isFinite), key);
+    const [x, y, r, horizon] = conf.halo;
+    assert.ok(x > 0 && x < w && y > 0 && y < h && r > 100 && horizon > 0, key);
+  }
+  for (let hour = 1; hour <= 4; hour++)
+    for (let climate = 0; climate < 12; climate++) {
+      const t = toneFor({ scene: 0, hour, climate }, 'map');
+      assert.ok(t.halo > 0.5 && t.aura.length === 3);
+    }
 });

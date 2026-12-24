@@ -1,14 +1,18 @@
-import { craft } from './craft.js?v=10.1.0';
-import { discharge, tempest, plume } from './ether.js?v=10.1.0';
-import { converge, flight } from './blades.js?v=10.1.0';
-import { kiln, forge } from './furnace.js?v=10.1.0';
-import { portents } from './portents.js?v=10.1.0';
-import { drawGarden } from './garden.js?v=10.1.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=10.1.0';
-import { stir } from './stir.js?v=10.1.0';
-import { behavior } from './life.js?v=10.1.0';
-import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=10.1.0';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=10.1.0';
+import { craft } from './craft.js?v=11.1.0';
+import { discharge, tempest, plume } from './ether.js?v=11.1.0';
+import { converge, flight } from './blades.js?v=11.1.0';
+import { kiln, forge } from './furnace.js?v=11.1.0';
+import { portents } from './portents.js?v=11.1.0';
+import { drawGarden } from './garden.js?v=11.1.0';
+import { scenery, atmosphere, branches } from './panorama.js?v=11.1.0';
+import { stir } from './stir.js?v=11.1.0';
+import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=11.1.0';
+import { aura } from './aura.js?v=11.1.0';
+import { through } from './vista.js?v=11.1.0';
+import { relief, reliefKey } from './relief.js?v=11.1.0';
+import { behavior } from './life.js?v=11.1.0';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=11.1.0';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=11.1.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -236,7 +240,11 @@ function world(c, S, t) {
       c.translate(marginTall, 0);
       c.scale(unit, unit);
     }
-    scenery(c, S, t);
+    behindGate(c, tall, () => {
+      scenery(c, S, t);
+      if (p.pilgrims !== false)
+        procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
+    });
     if (p.pilgrims !== false) {
       procession(
         c,
@@ -255,7 +263,15 @@ function world(c, S, t) {
         0.28,
         22,
       );
-      procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
+      procession(
+        c,
+        t + 6,
+        throughArch.map((q) => seatPoint(q, tall)),
+        3,
+        1.28,
+        0.8,
+        26,
+      );
       procession(
         c,
         t,
@@ -313,6 +329,7 @@ function world(c, S, t) {
       );
     }
     stir(c, S, t);
+    gatehouse(c, S, t);
     flame(c, tall ? 158 : 197, tall ? 931 : 507, t, '#fa8228', 0.24);
     flame(c, tall ? 156 : 197, tall ? 928 : 501, t, '#ffa735', 0.22);
     c.restore();
@@ -386,7 +403,7 @@ function world(c, S, t) {
   }
   if ([1, 2, 17, 0, 18].includes(id)) {
     const [x, y] = {
-      1: [1314, 354],
+      1: [1311, 262],
       0: S.mapTall ? tallXY(833, 747) : [1539, 348],
       2: [1353, 411],
       17: [122, 427],
@@ -452,7 +469,31 @@ function smallRoom(c, S, t) {
       S.prefs.light,
     );
 }
+// Guardians on duty pass outside the room when the relief layer is not available.
+function beyond(c, S, t) {
+  if (S.realm || S.isPreview || S.prefs.door || S.species < 0) return;
+  // Plate pixels to world units. The upright room is 863 pixels wide and starts at x = 613.
+  const k = S.narrow ? 446 / 863 : 1,
+    left = S.narrow ? 613 : 0;
+  const view = new Path2D(
+    S.narrow
+      ? 'M130 330L400 300 520 230 600 330 600 540 720 600 700 830 610 1070 130 1070Z'
+      : 'M300 268L452 250 440 110 330 60 480 14H1010L1200 84V520H300Z',
+  );
+  c.save();
+  c.translate(left, 0);
+  c.scale(k, k);
+  S.vista = through(c, S, relief[reliefKey(S)], S.narrow ? 863 : 1672, t, view).map((q) => ({
+    slot: q.slot,
+    species: q.species,
+    x: left + q.x * k,
+    y: q.y * k,
+    r: q.d * k * 0.46,
+  }));
+  c.restore();
+}
 function home(c, S, t) {
+  beyond(c, S, t);
   if (S.narrow) return smallRoom(c, S, t);
   const p = S.prefs,
     color = lights[p.lamp];
@@ -816,8 +857,14 @@ function climate(c, S, t) {
     c.beginPath();
     if (id === 16 && S.narrow) c.rect(650, 122, 325, 425);
     else if (id === 16) c.rect(225, 26, 994, 497);
-    else if (id === 1) c.rect(508, 229, 885, 553);
-    else if (id === 9) {
+    else if (id === 1) {
+      // The opening of the gate, without the bell that hangs in front of it.
+      [
+        548, 126, 1250, 126, 1300, 168, 1374, 172, 1374, 742, 308, 742, 308, 522, 420, 526, 560, 516, 540,
+        420, 530, 240, 512, 168,
+      ].forEach((x, i, list) => i % 2 || c.lineTo(x, list[i + 1]));
+      c.closePath();
+    } else if (id === 9) {
       c.rect(356, 150, 971, 516);
       c.rect(0, 161, 260, 351);
       c.rect(1430, 145, 239, 403);
@@ -889,7 +936,7 @@ function features(c, S, t) {
   if (fx === 'bell' && u >= 0.185) {
     {
       const z = (u - 0.185) * 3,
-        [x, y] = [369, 488];
+        [x, y] = [430, 470];
       mist(c, x, y, 107, '#ffd479', max(0, 0.38 - z * 0.34), 1);
       ripple(c, x, y, 34 + z * 113, max(0, 0.28 - z / 4));
     }
@@ -911,6 +958,7 @@ export function render(canvas, S, t) {
   c.translate(S.x, S.y);
   c.scale(S.k, S.k);
   const time = S.calm ? 1 : t;
+  aura(c, S, time);
   world(c, S, time);
   if (S.scene === 0) drawGarden(c, S, time);
   c.save();

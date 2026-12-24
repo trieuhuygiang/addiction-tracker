@@ -1,4 +1,23 @@
-# Lưu Tinh Tông v10.1.0
+# Lưu Tinh Tông v11.1.0
+
+## Hào Quang Chính Khí
+
+- **Hào quang vàng kim** tỏa từ sau chính điện, từ mặt trời, ngai vàng hoặc cột đài, tùy từng nơi. Tia sáng dài ngắn khác nhau, chuyển động chậm, bụi sáng bay lên. Mái điện và núi gần đứng trước ánh sáng, mây xa được chiếu xuyên qua. Có ở toàn cảnh ngang, dọc và mọi khu bên trong.
+- **Không còn vòng thái cực, bát quái** ở bất kỳ khung tranh nào. Nếu vẫn thấy vòng cũ, máy chủ hoặc trình duyệt đang dùng bản 10.1.0. Khởi động lại máy chủ rồi tải lại trang.
+
+**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v11.1.0.zip** đè lên thư mục có package.json rồi khởi động lại. Dùng được từ 10.0.0, 10.1.0 và 11.0.0.
+
+## Bản 11.0.0
+
+## Hộ Sơn Linh Môn
+
+- **Sơn môn mới.** Trên toàn cảnh, cổng có lầu ba tầng và hai lầu phụ, vẽ lại cho cả 12 tranh ngang, dọc và lớp cận cảnh. Có dây đèn lồng, cờ lụa, lửa đuốc, đệ tử canh gác, kết giới gợn sóng trong vòm cổng và bụi vàng cuộn quanh mái.
+- **Bên trong Sơn Môn** dùng bức cửa đồng chạm rồng. Chày và đèn lồng đung đưa thật, bấm **Gióng chuông** để chày đánh vào chuông. Rồng trên cửa thỉnh thoảng sáng mắt.
+- **Thần thú ngoài cửa sổ.** Từ Động Phủ và hiên nhà, bạn thấy đúng đội hình đang triệu hồi, từ một đến bốn con, đúng hình thái. Núi, mây, lan can và cành hoa che chúng theo tầng xa gần. Chạm vào từng con để nghe tiếng và xem phản ứng. Chọn **Ẩn thú** thì cửa sổ trống. Chúng cũng xuất hiện ở Sơn Môn, Đại Điện, Tu Luyện Phong, Thiên Cơ Các, Trường Minh Điện, Hộ Sơn Đại Trận, Vạn Tiên Đài, Cầu Ngọc và Vọng Sơn.
+- **Bỏ vòng bát quái.** Mái vàng ánh lên khi có nắng lướt qua, đèn cửa sổ lung linh.
+
+
+## Bản 10.1.0
 
 ## Vân Hải Triều Thánh
 
@@ -7,12 +26,11 @@ Bản 10.1.0 biến tranh Tông Môn thành cảnh có chiều sâu và chuyển
 - **Mây khói có tầng xa gần.** Biển mây trôi giữa các rặng núi, luồn sau đại điện và tháp sách, là là trên mặt hồ. Khói bốc từ ống khói lò luyện, lư hương và chén trà. Rê chuột hoặc ngón tay để rẽ mây.
 - **Tranh tự chuyển động.** Mặt hồ gợn sóng, thác chảy, cây và rèm đung đưa, mây trời trôi, nắng rọi qua mái điện, bóng mây lướt trên núi. Cảnh nghiêng nhẹ theo con trỏ.
 - **Qua cổng mây.** Mây khép lại khi rời một nơi và mở ra ở nơi kế tiếp. Lần đầu vào Tông Môn, mây tan dần để lộ sơn môn.
-- **Hùng vĩ hơn.** Vòng bát quái ánh sáng xoay chậm sau Kim Điện. Cứ hơn một phút, Côn Bằng hoặc tiên thuyền lướt qua biển mây phía xa.
+- **Hùng vĩ hơn.** Cứ hơn một phút, Côn Bằng hoặc tiên thuyền lướt qua biển mây phía xa.
 - **Vật sống nhỏ.** Chim lượn quanh tháp, cá chép nhảy, cánh đào và lá phong rơi, linh khí bay từ hồ về điện.
 - Chạm ô giờ ở góc phải, chọn **Mây khói** để đổi độ dày: Tự nhiên, Không có, Thoang thoảng, Cuồn cuộn. Lựa chọn lưu theo tài khoản.
 - Lớp này cần WebGL 2. Máy yếu tự giảm độ phân giải trước, sau đó mới tắt. Khi tắt, khi bật **Tiết kiệm hiệu ứng** hoặc khi trình duyệt không hỗ trợ, trang dùng cảnh của bản 10.0.0. **Giảm chuyển động** giữ mây đứng yên.
 
-**Cập nhật từ 10.0.0**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v10.1.0.zip** đè lên thư mục có package.json rồi khởi động lại. Không thêm thư viện, không đổi cấu trúc dữ liệu.
 
 ## Vạn Sơn Triều Thánh
 

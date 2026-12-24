@@ -1,0 +1,11 @@
+Lưu Tinh Tông v11.0.0 · Hộ Sơn Linh Môn
+
+npm test: 40/40 đạt.
+
+Trình duyệt Chromium, WebGL 2 dựng bằng phần mềm, đồng hồ trang chạy theo từng khung:
+- Động Phủ với đội hình 1, 2, 3, 4 con, ngày và đêm, ngang và dọc. Ẩn thú thì cửa sổ trống. Chạm Phượng Hoàng có lời đáp.
+- Bản dự phòng khi bật Tiết kiệm hiệu ứng vẫn hiện đủ đội hình.
+- Cổng mới ở ngày, đêm, hoàng hôn, ngang, dọc và cận cảnh.
+- Chuyển cảnh liên tục, bỏ qua du cảnh, xoay màn hình, giảm chuyển động, mất và khôi phục WebGL.
+
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

@@ -1,4 +1,4 @@
-import { pose, drawRig } from './rig.js?v=10.1.0';
+import { pose, drawRig } from './rig.js?v=11.1.0';
 export const hues = [
   '#77f9e7',
   '#cdecff',
@@ -37,7 +37,7 @@ function loadImage(id, attempt = 0) {
     entry.ready = img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
     if (!entry.ready) failed();
   };
-  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=10.1.0';
+  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=11.1.0';
   return entry;
 }
 export function texture(id) {
@@ -189,7 +189,9 @@ export function spirit(c, i, f, x, y, d, t, react = 0, dir = 1, focus = null, li
   c.save();
   c.translate(x, y);
   c.scale(dir, 1);
-  mist(c, 0, h * 0.42, w * (0.54 - 0.12 * p.life.leap), '#04192a', 0.42 + p.bob - 0.23 * p.life.leap, 0.125);
+  // Beyond a window the open valley lies below, so there is no ground to shade.
+  if (!action?.vista)
+    mist(c, 0, h * 0.42, w * (0.54 - 0.12 * p.life.leap), '#04192a', 0.42 + p.bob - 0.23 * p.life.leap, 0.125);
   c.translate(d * (0.006 * sin(p.clock * 1.28) - 0.021 * react), d * p.bob);
   c.rotate(p.lean);
   mist(c, 0, 0, d * 0.64, hues[i], 0.12 + 0.06 * p.breath + 0.21 * p.attention, 0.8);

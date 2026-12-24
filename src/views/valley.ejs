@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c2030">
 <title><%=tr(title)%> · <%=name%></title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/return/gold.css?v=10.1.0">
-<link rel="stylesheet" href="/return/studio.css?v=10.1.0">
+<link rel="stylesheet" href="/return/gold.css?v=11.1.0">
+<link rel="stylesheet" href="/return/studio.css?v=11.1.0">
 </head>
 <body>
 <% const t=(vi,eng)=>en?eng:vi; %>
@@ -55,5 +55,5 @@
 <template id="lang"><%-include('partials/language')%></template>
 <noscript><a href="/tong-mon?gallery=0"><%=t("Họa Các","Gallery")%></a></noscript>
 <script type="application/json" id="art-data"><%-JSON.stringify({...entry,name,admin:user.is_admin,motion,zone,today,kilns,rank:ranks[entry.tier]}).replace(/</g,'\\u003c')%></script>
-<script type="module" src="/return/valley.js?v=10.1.0"></script>
+<script type="module" src="/return/valley.js?v=11.1.0"></script>
 </body></html>

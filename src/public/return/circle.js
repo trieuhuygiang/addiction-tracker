@@ -1,4 +1,4 @@
-import { forms, tr } from './places.js?v=10.1.0';
+import { forms, tr } from './places.js?v=11.1.0';
 
 // One ordered formation. Position zero remains the legacy single guardian.
 export function roster(lead, form, others = []) {
@@ -46,7 +46,7 @@ export function drawRoster(root, names, party, slot, onEdit, readOnly = false) {
       const [i, f] = pair,
         img = new Image();
       img.alt = '';
-      img.src = '/return/art/beast' + i + '-' + f + '.webp?v=10.1.0';
+      img.src = '/return/art/beast' + i + '-' + f + '.webp?v=11.1.0';
       node.append(img);
       caption.textContent = names[i];
       node.title = names[i] + ' · ' + tr(forms[f]);

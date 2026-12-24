@@ -1,19 +1,21 @@
-import { caravan } from './caravan.js?v=13.0.1';
-import { craft } from './craft.js?v=13.0.1';
-import { discharge, tempest, plume } from './ether.js?v=13.0.1';
-import { converge, flight } from './blades.js?v=13.0.1';
-import { kiln, forge } from './furnace.js?v=13.0.1';
-import { portents } from './portents.js?v=13.0.1';
-import { drawGarden } from './garden.js?v=13.0.1';
-import { scenery, atmosphere, branches } from './panorama.js?v=13.0.1';
-import { stir } from './stir.js?v=13.0.1';
-import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=13.0.1';
-import { aura } from './aura.js?v=13.0.1';
-import { through } from './vista.js?v=13.0.1';
-import { relief, reliefKey } from './relief.js?v=13.0.1';
-import { behavior } from './life.js?v=13.0.1';
-import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=13.0.1';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=13.0.1';
+import { greatGate, peaks } from './peaks.js?v=14.0.0';
+import { celestial } from './celestial.js?v=14.0.0';
+import { caravan } from './caravan.js?v=14.0.0';
+import { craft } from './craft.js?v=14.0.0';
+import { discharge, tempest, plume } from './ether.js?v=14.0.0';
+import { converge, flight } from './blades.js?v=14.0.0';
+import { kiln, forge } from './furnace.js?v=14.0.0';
+import { portents } from './portents.js?v=14.0.0';
+import { drawGarden } from './garden.js?v=14.0.0';
+import { scenery, atmosphere, branches } from './panorama.js?v=14.0.0';
+import { stir } from './stir.js?v=14.0.0';
+import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=14.0.0';
+import { aura } from './aura.js?v=14.0.0';
+import { through } from './vista.js?v=14.0.0';
+import { relief, reliefKey } from './relief.js?v=14.0.0';
+import { behavior } from './life.js?v=14.0.0';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=14.0.0';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=14.0.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -243,7 +245,8 @@ function world(c, S, t) {
     }
     behindGate(c, tall, () => {
       scenery(c, S, t);
-      if (p.pilgrims !== false) procession(c, t, tall ? phoneBridge : bridge, 5, tall ? 1.25 : 0.85, 0.46, 55);
+      if (p.pilgrims !== false)
+        procession(c, t, tall ? phoneBridge : bridge, S.grand ? 8 : 5, tall ? 1.25 : 0.85, 0.46, 55);
     });
     if (p.pilgrims !== false) {
       procession(
@@ -263,15 +266,16 @@ function world(c, S, t) {
         0.28,
         22,
       );
-      procession(
-        c,
-        t + 6,
-        throughArch.map((q) => seatPoint(q, tall)),
-        3,
-        1.28,
-        0.8,
-        26,
-      );
+      if (!S.grand)
+        procession(
+          c,
+          t + 6,
+          throughArch.map((q) => seatPoint(q, tall)),
+          3,
+          1.28,
+          0.8,
+          26,
+        );
       procession(
         c,
         t,
@@ -308,28 +312,29 @@ function world(c, S, t) {
         0.61,
         46,
       );
-      procession(
-        c,
-        t,
-        tall
-          ? [
-              [384, 1436],
-              [460, 1442],
-              [528, 1432],
-            ]
-          : [
-              [720, 878],
-              [826, 886],
-              [948, 878],
-            ],
-        2,
-        1.06,
-        1.12,
-        29,
-      );
+      if (!S.grand)
+        procession(
+          c,
+          t,
+          tall
+            ? [
+                [384, 1436],
+                [460, 1442],
+                [528, 1432],
+              ]
+            : [
+                [720, 878],
+                [826, 886],
+                [948, 878],
+              ],
+          2,
+          1.06,
+          1.12,
+          29,
+        );
     }
     stir(c, S, t);
-    gatehouse(c, S, t);
+    if (!S.grand) gatehouse(c, S, t);
     flame(c, tall ? 158 : 197, tall ? 931 : 507, t, '#fa8228', 0.24);
     flame(c, tall ? 156 : 197, tall ? 928 : 501, t, '#ffa735', 0.22);
     c.restore();
@@ -385,7 +390,7 @@ function world(c, S, t) {
     19: [956, 489],
   }[id];
   if (valleyMist && !S.realm) cloud(c, valleyMist[0] + 95 * sin(t * 0.11), valleyMist[1], 492, 0.14);
-  if (![5, 8, 10, 12, 13, 15, 17, 18].includes(id) && !S.grand) {
+  if (![5, 8, 10, 12, 13, 15, 17, 18, 22].includes(id) && !S.grand) {
     let col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
     c.fillStyle = col;
     c.globalAlpha = hour === 4 ? (id === 16 || !id ? 0.07 : 0.39) : [0, 0.09, 0.02, 0.16][hour];
@@ -658,16 +663,16 @@ function anchor(S, move, ratio, time) {
       const seat = (
         tall
           ? [
-              [1050, -318, 250],
-              [622, -300, 230],
-              [1070, 190, 190],
-              [602, 200, 190],
+              [1085, -395, 230],
+              [585, -385, 215],
+              [836, 100, 190],
+              [1150, 700, 150],
             ]
           : [
-              [1330, -370, 430],
-              [340, -350, 400],
-              [1500, 60, 330],
-              [150, 80, 330],
+              [1345, -380, 420],
+              [330, -360, 390],
+              [1500, 960, 330],
+              [90, 980, 330],
             ]
       )[j % 4];
       const big = seat[2] * reach * clamp(move.zoom + 0.05 * float, 0.88, 1.1);
@@ -974,13 +979,18 @@ export function render(canvas, S, t) {
   const time = S.calm ? 1 : t;
   aura(c, S, time);
   world(c, S, time);
-  if (S.scene === 0) drawGarden(c, S, time);
+  if (S.scene === 0 && !S.grand) drawGarden(c, S, time);
   // The outer sky has its own traffic. Close to the lake the old, smaller life remains.
+  if (S.grand) {
+    peaks(c, S, time);
+    greatGate(c, S, time);
+  }
   if (S.grand) caravan(c, S, time, rider, 1 - clamp((S.zoom / S.floor - 1.5) / 0.9, 0, 1) * 0.75);
   c.save();
   if (S.scene === 15 && S.fx === 'storm') c.globalAlpha *= Math.min(1, S.u * 6, (1 - S.u) * 6);
   guardians(c, S, time);
   c.restore();
+  if (S.scene === 22) celestial(c, S, time);
   features(c, S, time);
   if (S.grand) {
     // Rain, snow and petals fall in front of the visitor, not only over the lake.

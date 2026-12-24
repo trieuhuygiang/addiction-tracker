@@ -1,4 +1,17 @@
-# Lưu Tinh Tông v13.0.1
+# Lưu Tinh Tông v14.0.0
+
+## Vạn Phong Triều Tông
+
+- **Đại Sơn Môn mới.** Thành lầu mái vàng trên tường cẩm thạch chạm nổi, cổng son năm gian phía trước, lầu trống và lầu chuông hai bên, đại lộ bậc đá với sư tử đá, lính gác, cờ lụa và đuốc. Ban đêm cổng lên đèn.
+- **Đủ 17 nơi ngay trên toàn cảnh**, cộng Cửu Trùng Thiên. Mỗi nơi có vị trí và bảng tên riêng, chạm để vào. Tu Luyện Phong, Linh Thú Sơn, Ngộ Đạo Nhai, Hộ Sơn Đại Trận, Độ Kiếp Đài và Vạn Tiên Đài là những ngọn phong riêng quanh hồ. **Sơn đồ** dùng đúng tranh này, đánh số theo danh sách bên dưới.
+- **Phóng gần không còn mép thẳng.** Đất quanh hồ nối liền ra vách núi. Khi phóng, trang tải thêm tranh nét gấp đôi cho công trình đang xem.
+- **Nội điện riêng cho Cửu Trùng Thiên**: đài sen ngọc giữa thiên trì, hỗn thiên nghi ôm vầng trăng, bên ngoài là ngân hà. Chạm **Khai liên** để đánh thức đài sen. Tông Chủ Đại Điện giữ nội điện ngai vàng với sa bàn tông môn.
+- **Sinh hoạt thật**: đệ tử luyện kiếm theo nhịp, lên xuống bậc thềm, xách đèn khi trời tối; trận pháp chạy sáng qua bảy trụ; sét thử đài đá; rùa đá mang núi thở ra sương; đêm về Vạn Tiên Đài thả đèn trời.
+- **Bỏ mục Chốn Về.** Chọn thần thú ở **Linh Thú Sơn → Triệu hồi**, giờ và thời tiết ở ô góc phải, bật tắt sinh hoạt trong **Tùy chọn**. Đồ trang trí đã đặt trước đây không còn hiện, dữ liệu vẫn được giữ.
+
+**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v14.0.0.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
+
+## Bản 13.0.1
 
 **Sửa lỗi 13.0.1**: mặt đồng hồ trên iPhone không còn các đường chấm nâu và vệt dọc chạy trên tranh. Cảnh Tông Môn được sửa cùng cách. Quầng sáng dưới đồng hồ không còn bị cắt ngang.
 
@@ -10,8 +23,6 @@
 - **Vật sống**: đàn hạc, các đội ngự kiếm bay theo hình mũi tên, tiên thuyền cưỡi mây. Thần thú đang triệu hồi bay quanh thiên cung.
 - **Lần đầu vào**, mây mở ra từ đỉnh thiên cung rồi cảnh lùi dần tới Sơn Môn. Chọn **Cửu Trùng Thiên** để vào nội điện. **1:1** hoặc phím **0** đưa bạn về toàn cảnh rộng.
 - Phần này cần WebGL 2. Máy yếu sẽ bớt sương, giảm độ phân giải, sau cùng mới trở về toàn cảnh cũ. **Tiết kiệm hiệu ứng** dùng toàn cảnh cũ. **Giảm chuyển động** giữ đại cảnh đứng yên.
-
-**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v13.0.1.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
 
 ## Bản 12.1.0
 
@@ -66,10 +77,10 @@ Bản 10.1.0 biến tranh Tông Môn thành cảnh có chiều sâu và chuyển
 
 Mở **Tông Môn** để nhìn từ Sơn Môn qua cầu đá đến Kim Điện. Bờ tây có tháp sách và bến luyện khí. Bờ đông có thác, thủy tạ và vườn đào. Trên điện thoại dọc, cảnh có bố cục riêng. Cả hai hướng có tranh bình minh, ban ngày, hoàng hôn, đêm, giông và tuyết. Khi phóng từ 1,38×, chỉ các mảnh cận cảnh trong tầm nhìn được tải. Bộ mảnh ghép có kích thước 3344 × 1882 theo chiều ngang hoặc 1882 × 3344 theo chiều dọc. Chế độ tiết kiệm bỏ qua lớp này.
 
-- Chọn **Tây Sơn** hoặc **Đông Viện** ở hai mép cảnh để đến gần. Dùng **1:1** để lùi về toàn cảnh. Vào lại từ Đạo tràng luôn bắt đầu ở góc mặc định.
-- Chọn **Sơn đồ** hoặc nhấn **M**. Chọn tên khu trên tranh để quan sát từ xa, hoặc tên công trình bên dưới để vào thẳng một trong 17 nơi. Nếu một địa điểm nằm ngoài mép màn hình dọc, hãy kéo ngang hoặc mở Sơn đồ.
+- Chạm bảng tên trên cảnh để vào thẳng nơi đó. Dùng **1:1** để lùi về toàn cảnh. Vào lại từ Đạo tràng luôn bắt đầu ở góc mặc định.
+- Chọn **Sơn đồ** hoặc nhấn **M**, rồi chạm số trên tranh hoặc tên trong danh sách để vào một trong 17 nơi.
 - Thử chạm mặt hồ, chọn con thuyền hoặc mở **Du cảnh → Du hồ**. Chuyến **Hồi Sơn** đi qua cổng, cầu, chính điện, hành lang đông, phòng trà và hiên nhà. Có thể tạm dừng và bỏ qua.
-- Chọn **Chốn Về** để chỉnh thần thú, hoạt động và cảnh theo tài khoản. Tắt một lớp nếu muốn nhìn rõ kiến trúc. Chạm vào mục hiển thị giờ và thời tiết để chọn buổi, mùa hoặc kiểu thời tiết.
+- Mở **Tùy chọn → Sinh hoạt trong tông môn** để bật tắt đệ tử, ngự kiếm, tiên hạc và thuyền. Chạm vào mục hiển thị giờ và thời tiết để chọn buổi, mùa hoặc kiểu thời tiết.
 - Mở **Lối đi** tại công trình để sang khu liền kề. Thử đi từ Sơn Môn qua Cầu Ngọc, lên Đại Điện, vào nội điện, bấm sa bàn rồi nhìn ngược qua thềm Vọng Sơn. Chọn một trong năm tuyến để xem tự động. Nhấn **V** để ẩn hoặc hiện điều khiển, **0** để về 1×, **H** để về phòng. Phím cách tạm dừng chuyến đi.
 - Ba góc nội điện, hiên nhà và góc nhìn ngược cùng góc đứng trên cầu bổ sung cho 17 khu. Tranh trong Họa Các sử dụng hệ số riêng. Tọa độ bài trí theo sơn đồ v9.4.0 được giữ nguyên. Bản vẽ và ảnh kiểm thử mới nằm trong gói Ho-So-Kien-Truc-v10.0.0.zip.
 
@@ -80,32 +91,19 @@ Bốn loài mới là **Ngọc Lộc, Tỳ Hưu, Đan Đỉnh Hạc và Thiên L
 1. Mở **Tông Môn → Linh Thú Sơn → Triệu hồi**. Chọn một vị trí rồi chọn thần thú và hình thái. Dùng **Thêm thần thú** để mở vị trí tiếp theo, tối đa bốn loài khác nhau. Chọn loài đã có trong đội để hoán đổi hai vị trí.
 2. Dùng **Rút về** để bỏ con đang chọn khi có ít nhất hai con. Nhấn **Triệu hồi** để lưu đội hình theo tài khoản. **Ẩn thú** ẩn cả đội. Chọn **Theo tông môn** để dùng lại đội hình chung.
 3. Trên sơn đồ và ở Linh Thú Sơn, thử chạm vào từng con để xem phản ứng riêng. Bật âm thanh tương tác để nghe tiếng kêu. Thần thú đầu đội xuất hiện trong màn Độ Kiếp. Linh thú ở Động Phủ vẫn chọn riêng.
-4. Có thể chỉnh đội hình từ **Chốn Về → Sinh khí**, rồi chọn **Lưu Chốn Về**. Mở lại Tông Môn trên thiết bị khác với cùng tài khoản để tải lựa chọn đã lưu.
+4. Mở lại Tông Môn trên thiết bị khác với cùng tài khoản để tải đội hình đã lưu.
 5. Quản trị viên có thể vào **Quản trị · Thần thú chung** rồi chọn **Đặt cho tông môn**. Lựa chọn này chỉ áp dụng cho thành viên đang dùng **Theo tông môn**. Những tài khoản từ phiên bản cũ tiếp tục dùng thần thú cũ cho đến khi tự thay đổi.
 
 Đã chỉnh độ đậm và vị trí sương, hơi nước và ánh sáng để giữ chi tiết gốc. Các lớp sương trên toàn cảnh không còn phủ đồng loạt lên tranh trong nhà. Khi thiết bị yếu, bật **Tùy chọn → Tiết kiệm hiệu ứng**.
 
 ## Dị tượng và tên mới
 
-Tên tiếng Việt là **Lưu Tinh Tông**. Tên tiếng Anh vẫn là **Sect of the Pure Heart**. Khi khởi động, máy chủ cập nhật một lần nếu tên tông môn chung trùng với tên mặc định cũ. Tên tùy chỉnh khác, thông báo, tài khoản, nhật ký và thiết lập Chốn Về được giữ nguyên.
+Tên tiếng Việt là **Lưu Tinh Tông**. Tên tiếng Anh vẫn là **Sect of the Pure Heart**. Khi khởi động, máy chủ cập nhật một lần nếu tên tông môn chung trùng với tên mặc định cũ. Tên tùy chỉnh khác, thông báo, tài khoản, nhật ký và thiết lập riêng được giữ nguyên.
 
 - Vào **Tông Môn → Độ Kiếp Đài → Gọi sấm** để thấy ba luồng sét đánh xuống mặt đài. Bật **Tùy chọn → Tương tác** để nghe tiếng sấm sau tia chớp.
 - Vào **Du cảnh → Vạn Kiếm Quy Tông** hoặc mở **Vạn Tiên Đài**. Có thể tạm dừng, phát tiếp hay bỏ qua. Các dị tượng còn lại gồm Tử Khí Đông Lai, Thiên Hà Đảo Lưu và Vạn Gia Đăng Hỏa.
 - Trong **Luyện Đan Các**, chọn **Quạt lửa**. Lửa bùng lên từ các khe đồng rồi hạ dần khi viên đan kết tụ. Trong **Luyện Khí Các**, thử rèn, tôi kiếm và vẽ một nét trên mặt hồ.
 - Có thể bật **Tắt chớp sáng** để dùng ánh sét biến đổi chậm, **Giảm chuyển động** để xem một khung tĩnh hoặc **Tiết kiệm hiệu ứng** để giảm mật độ các lớp chuyển động. Các cảnh này chạy bằng Canvas trên tranh gốc và không thay đổi thành tích tu luyện.
-
-## Chốn Về
-
-Vào **Tông Môn → Chốn Về** cạnh ô thời tiết, hoặc mở **Tùy chọn → Chốn Về**. Giao diện tiếng Anh dùng tên **My haven**. Tất cả thành viên đều dùng được ngay.
-
-1. **Cảnh sắc** có sáu mẫu Đào Nguyên, Trúc Lâm, Hồng Diệp, Tuyết Sơn, Vân Hải và Liên Đăng. Mỗi mẫu thay ánh sáng, mùa, thời tiết và đồ trang trí trong bản xem thử. Chọn riêng một kiểu thời tiết hoặc chu kỳ theo mùa nếu muốn.
-2. **Bài trí** cho phép đặt tối đa 24 món trên toàn cảnh. Chọn món, kéo bằng chuột hoặc ngón tay. Có thể chọn theo số rồi chạm vị trí trống trên tranh. Khi vật đang được bàn phím chọn, dùng các phím mũi tên để di chuyển, giữ Shift để tăng bước. Thanh kích thước, Lật, Lên trước, Nhân đôi và Xóa áp dụng cho vật đã chọn. Các công trình chính giữ nguyên vị trí và vẫn nhận thao tác qua vật trang trí.
-3. **Sinh khí** cho phép chọn đội hình thần thú hộ sơn riêng, hình thái của từng con, tiên hạc, khách bộ hành, đệ tử ngự kiếm, đò ngang, nhạc và tiếng thiên nhiên. Chọn Theo tông môn nếu muốn dùng thần thú chung. Nhạc và tiếng thiên nhiên áp dụng sau khi lưu.
-4. **Dấu ấn** cho phép đổi tên hiển thị riêng trong Tông Môn, huy hiệu, lời nhắn lúc trở về và mức hiển thị tên trên bản đồ. Để trống tên để theo tên chung. Bật Hiện lời chào nếu muốn đọc lời nhắn khi vào lại. Lựa chọn riêng không thay tên website hoặc thông báo chung.
-
-**Lưu Chốn Về** ghi các thay đổi vào tài khoản hiện tại. Đóng và xác nhận bỏ thay đổi để hủy. Dùng Hoàn tác / Làm lại trong lúc thiết kế. **Về mặc định** đặt lại các mục trong Chốn Về, gồm phần cảnh, âm thanh thiên nhiên, nhạc, lời chào và thần thú cá nhân. Bấm lưu để xác nhận. Đồ trong Động Phủ, nhật ký và đồng hồ vẫn giữ nguyên.
-
-Khi mở lại ở thiết bị khác, hãy dùng cùng tài khoản và đúng địa chỉ máy chủ. Nếu có thay đổi trên thiết bị khác trong lúc mở bảng, trang sẽ báo trước khi ghi đè. Chọn Lấy bản mới để dùng thiết lập trên máy chủ hoặc Thử lại để gửi lại các phần vừa thay đổi. Mỗi lần vào Tông Môn, góc máy vẫn trở về mặc định.
 
 ## Trở về sơn môn
 
@@ -128,7 +126,7 @@ Thử đưa chuột lại gần thần thú, chạm vào thân nó hoặc chạm
 1. Dừng tiến trình web. Sao lưu mã cũ, cấu hình, .env và dữ liệu. Với PGlite, giữ cả thư mục data hoặc DATA_DIR và tệp secret. Với PostgreSQL, giữ bản sao lưu cơ sở dữ liệu và thông tin kết nối.
 2. Giải nén **Cap-nhat-Tong-Mon-v10.0.0.zip** vào đúng thư mục v9.4.0 có package.json. Cho phép ghi đè các tệp của gói. Nếu đã sửa mã nguồn riêng, hãy đối chiếu và ghép các thay đổi trước khi chạy.
 3. Với bản chạy trực tiếp, chạy `npm run setup` để cài lại phụ thuộc và khởi động. Nếu giữ nguyên thư viện, khởi động theo cách đang dùng. Có thể dùng `npm start` nếu chạy trực tiếp, hoặc `pm2 restart <tên-tiến-trình>` nếu đã dùng PM2. Không chạy cả hai. Bản này giữ nguyên thư viện và lược đồ dữ liệu v9.4.0.
-4. Tải lại trang, kiểm tra Sơn đồ và Chốn Về. Nếu cần quay lại, dừng tiến trình, khôi phục mã nguồn v9.4.0 đã sao lưu và khởi động lại với đúng cấu hình cùng dữ liệu hiện tại. Đừng ghi đè dữ liệu mới bằng bản cũ.
+4. Tải lại trang, kiểm tra Sơn đồ. Nếu cần quay lại, dừng tiến trình, khôi phục mã nguồn v9.4.0 đã sao lưu và khởi động lại với đúng cấu hình cùng dữ liệu hiện tại. Đừng ghi đè dữ liệu mới bằng bản cũ.
 
 Với phiên bản khác, dùng gói đầy đủ và làm theo phần nâng cấp an toàn bên dưới.
 

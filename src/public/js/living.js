@@ -1,12 +1,12 @@
 // Living clock faces. One WebGL canvas serves the whole page: it moves to the gallery
 // preview while that is open and returns to the dashboard afterwards. Without WebGL, or when
 // the visitor asks for calm, the still picture underneath stays.
-import { rings, RIM } from './living-scenes.js?v=13.0.1';
-import { paintings } from './living-paintings.js?v=13.0.1';
+import { rings, RIM } from './living-scenes.js?v=14.0.0';
+import { paintings } from './living-paintings.js?v=14.0.0';
 import {
   VIEW, quadVertex, energyFragment, rimFragment, dialFragment, paintingFragment, airFragment,
   moteVertex, moteFragment,
-} from './living-shaders.js?v=13.0.1';
+} from './living-shaders.js?v=14.0.0';
 
 const { min, max, exp, round } = Math;
 const mix = (a, b, u) => a + (b - a) * u;
@@ -99,8 +99,8 @@ async function load(id) {
     return image;
   };
   const files = own(rings, id)
-    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=13.0.1']
-    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=13.0.1'];
+    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=14.0.0']
+    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=14.0.0'];
   const images = await Promise.all(files.map(get));
   if (!gl) throw new Error('context');
   const textures = images.map((image, k) => upload(image, k === 0));

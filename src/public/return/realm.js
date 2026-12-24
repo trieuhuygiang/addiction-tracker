@@ -2,9 +2,9 @@
 // stores depth, water, foliage and mist. Smoke is computed at a low resolution, then
 // hidden by the full-resolution depth, so it passes behind a pagoda and over the lake.
 // Nothing here is required. Without WebGL 2 the original canvas scene is used.
-import { relief, toneFor, reliefKey } from './relief.js?v=13.0.1';
-import { gather, paint, cells, reach } from './vista.js?v=13.0.1';
-import { createGrand } from './grand.js?v=13.0.1';
+import { relief, toneFor, reliefKey } from './relief.js?v=14.0.0';
+import { gather, paint, cells, reach } from './vista.js?v=14.0.0';
+import { createGrand, spread } from './grand.js?v=14.0.0';
 const { min, max, sin, exp, floor } = Math;
 const smooth = (x) => {
   const u = min(1, max(0, x));
@@ -130,10 +130,10 @@ uniform vec2 uGrid;uniform float uTile[8];uniform float uMix,uMotion;
 uniform vec4 uBank[4];uniform vec3 uGlow;
 uniform vec3 uShade,uLit,uRay;uniform vec4 uAir;uniform vec2 uPar;uniform float uPivot,uFlash;
 uniform vec4 uBeast,uBeastB;uniform vec4 uHalo;uniform vec3 uHaloC;uniform vec2 uHorizon;
-uniform sampler2D uPets;uniform sampler2D uMatte;uniform float uGrand;uniform vec4 uPetBox[4],uPetLook[4];uniform vec2 uPetFoot[4];uniform float uPetCols;uniform int uPetN;uniform vec2 uSunAt;
+uniform sampler2D uPets;uniform sampler2D uMatte;uniform float uGrand,uExt;uniform vec4 uPetBox[4],uPetLook[4];uniform vec2 uPetFoot[4];uniform float uPetCols;uniform int uPetN;uniform vec2 uSunAt;
 vec3 art(vec2 uv){
  vec3 c=textureLod(uImg,uv,LP).rgb;
- if(uGrid.x>0.){vec2 g=clamp(uv,0.,.9999)*uGrid;int id=int(g.y)*int(uGrid.x)+int(g.x);float a=uTile[id];if(a>0.)c=mix(c,textureLod(uFine,uv,0.).rgb,a);}
+ if(uGrid.x>0.){vec2 g=clamp(1.-abs(1.-abs(uv)),0.,.9999)*uGrid;int id=int(g.y)*int(uGrid.x)+int(g.x);float a=uTile[id];if(a>0.)c=mix(c,textureLod(uFine,uv,0.).rgb,a);}
  if(uMix>0.)c=mix(c,textureLod(uOld,uv,LP).rgb,uMix);
  return c;}
 vec3 glow(vec2 uv,float l){vec3 c=textureLod(uImg,uv,l).rgb;return uMix>0.?mix(c,textureLod(uOld,uv,l).rgb,uMix):c;}
@@ -268,7 +268,7 @@ void main(){
  col+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
  // In the grand vista the painted sky gives way to the planes behind it.
  float A=1.;
- if(uGrand>.5){vec2 e=textureLod(uMatte,uv,0.).rg;A=max(max(e.r,near1),min(veiled,1.)*.8)*mix(e.g,mix(smoothstep(0.,.05,uv.x)*smoothstep(0.,.05,1.-uv.x),e.g,smoothstep(.84,.94,uv.y)),uGrand-1.);}
+ if(uGrand>.5){vec2 e=textureLod(uMatte,vec2((uv.x+uExt)/(1.+2.*uExt),uv.y),0.).rg;A=max(max(e.r,near1),min(veiled,1.)*.8)*e.g;}
  o=vec4(col*A,A);
 }`;
 
@@ -327,14 +327,15 @@ export function createRealm(canvas) {
     if (!table.has(name)) table.set(name, gl.getUniformLocation(p, name));
     return table.get(name);
   };
-  function surface(w, h, { data = null, mip = false, repeat = false } = {}) {
+  function surface(w, h, { data = null, mip = false, repeat = false, mirror = false } = {}) {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     if (data instanceof HTMLImageElement || data instanceof ImageBitmap)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, data);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     const edge = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, edge);
+    // The land beyond the frame continues the painting without a seam.
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mirror ? gl.MIRRORED_REPEAT : edge);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, edge);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
@@ -397,7 +398,7 @@ export function createRealm(canvas) {
   }
   async function loadMap(key) {
     if (maps.has(key)) return maps.get(key);
-    const img = await load('/return/relief/' + key + '.webp?v=13.0.1');
+    const img = await load('/return/relief/' + key + '.webp?v=14.0.0');
     if (maps.has(key)) return maps.get(key);
     // Four grey sheets are stacked in one file, so no colour compression can mix them.
     const w = img.naturalWidth,
@@ -411,12 +412,12 @@ export function createRealm(canvas) {
       to = new Uint8Array(w * h * 4),
       sheet = w * h * 4;
     for (let i = 0; i < sheet; i += 4) for (let j = 0; j < 4; j++) to[i + j] = from[i + j * sheet];
-    const t = surface(w, h, { data: to });
+    const t = surface(w, h, { data: to, mirror: true });
     maps.set(key, t);
     return t;
   }
   function plateTexture(url, img) {
-    if (!plates.has(url)) plates.set(url, surface(0, 0, { data: img, mip: true }));
+    if (!plates.has(url)) plates.set(url, surface(0, 0, { data: img, mip: true, mirror: true }));
     const t = plates.get(url);
     plates.delete(url);
     plates.set(url, t);
@@ -426,7 +427,7 @@ export function createRealm(canvas) {
     const s = sprites.get(name);
     if (s) return s.texture ? s : null;
     sprites.set(name, {});
-    load('/return/art/' + name + '.webp?v=13.0.1')
+    load('/return/art/' + name + '.webp?v=14.0.0')
       .then((img) => {
         if (lost) return;
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -681,8 +682,9 @@ export function createRealm(canvas) {
       vista.back(S, clock, lean, flash(S));
       // The lake shader is the dearest one. It only runs where the lake is.
       const r = W / innerWidth,
-        x0 = max(0, floor((S.x + ((1672 - scene.span) / 2) * S.k) * r)),
-        x1 = min(W, Math.ceil((S.x + ((1672 + scene.span) / 2) * S.k) * r)),
+        half = scene.span / 2 + spread(S.mapTall),
+        x0 = max(0, floor((S.x + (836 - half) * S.k) * r)),
+        x1 = min(W, Math.ceil((S.x + (836 + half) * S.k) * r)),
         y0 = max(0, floor(H - (S.y + 941 * S.k) * r)),
         y1 = min(H, Math.ceil(H - S.y * r));
       gl.enable(gl.SCISSOR_TEST);
@@ -690,7 +692,8 @@ export function createRealm(canvas) {
     }
     p = programs.scene;
     gl.useProgram(p);
-    gl.uniform1f(U(p, 'uGrand'), big ? 1 + vista.near(S) : 0);
+    gl.uniform1f(U(p, 'uGrand'), big ? 1 : 0);
+    gl.uniform1f(U(p, 'uExt'), spread(S.mapTall) / scene.span);
     bind(p, 9, 'uMatte', big ? vista.matte(S.mapTall) : null);
     camera(p, S);
     gl.uniform1f(U(p, 'uDpr'), H / innerHeight);
@@ -850,7 +853,7 @@ export function createRealm(canvas) {
           gl.deleteTexture(fine);
           fine = null;
         }
-        fine ??= surface(...size);
+        fine ??= surface(...size, { mirror: true });
         Object.assign(tiles, { key, cols });
         tiles.on.fill(0);
         tiles.rising.fill(0);

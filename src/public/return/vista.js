@@ -1,7 +1,7 @@
 // The guardians on duty, seen from indoors and from the terraces. They are painted into
 // a small sheet, then placed between the mountains and the clouds of the relief scene.
-import { spirit, texture } from './spirit.js?v=13.0.1';
-import { behavior } from './life.js?v=13.0.1';
+import { spirit, texture } from './spirit.js?v=14.0.0';
+import { behavior } from './life.js?v=14.0.0';
 const { sin, cos, max, min, exp, ceil, hypot, PI } = Math;
 const room = 1.52; // a cell leaves space for wings, tails and the leap
 export const teamOf = (S) =>

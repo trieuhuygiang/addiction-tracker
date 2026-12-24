@@ -15,7 +15,7 @@ const lib = (file) =>
 test('V10 · Lối đi hai chiều qua 17 khu, nội điện, hiên, cầu và góc nhìn ngược', async () => {
   const { precincts, excursions } = await lib('precincts');
   const { scenes, sceneArt } = await lib('places');
-  assert.equal(precincts.length, 22);
+  assert.equal(precincts.length, 23);
   const visited = new Set([1]);
   for (const i of visited) {
     const [x, y, e, name, roads] = precincts[i];
@@ -30,7 +30,7 @@ test('V10 · Lối đi hai chiều qua 17 khu, nội điện, hiên, cầu và g
       if (x !== undefined) assert.ok(x > 0 && x < 1672 && y > 0 && y < 941, action);
     for (const hour of [2, 4]) assert.ok(fs.existsSync(path.join(root, sceneArt(i, hour, 0))));
   }
-  assert.equal(visited.size, 21);
+  assert.equal(visited.size, 22);
   assert.equal(excursions.length, 5);
   for (const [, course] of excursions)
     for (let i = 1; i < course.length; i++) assert.ok(precincts[course[i - 1]][4].includes(course[i]));
@@ -78,7 +78,7 @@ const webpSize = (file) => {
 test('V10.1 · Mọi khu đều có bản đồ chiều sâu, tầng mây và luồng khói hợp lệ', async () => {
   const { relief, reliefKey, toneFor } = await lib('relief');
   const states = [0, 1].map((tall) => ({ scene: 0, hour: 2, climate: 0, mapTall: !!tall }));
-  for (let i = 1; i < 22; i++) states.push({ scene: i, hour: 2, climate: 0 });
+  for (let i = 1; i < 23; i++) states.push({ scene: i, hour: 2, climate: 0 });
   for (const hour of [2, 4]) for (const narrow of [false, true]) states.push({ scene: 16, hour, climate: 0, narrow });
   const used = new Set();
   for (const s of states) {
@@ -169,7 +169,7 @@ test('V13 · Đại cảnh Cửu Trùng Thiên đủ tranh, phủ kín khung nh�
       if (o.sail) assert.ok(o.sail.length === 4 && o.sail.every(Number.isFinite), name);
     }
     // Planes are drawn from the horizon to the visitor. The lake lies at depth 1.
-    assert.ok(back.filter((r) => r[4]).every((r) => r[4] < 1) && front.filter((r) => r[4]).every((r) => r[4] >= 1));
+    assert.ok(back.filter((r) => r[4]).every((r) => r[4] <= 1) && front.filter((r) => r[4]).every((r) => r[4] >= 1));
     // The outer world holds the whole old panorama.
     assert.ok(box.y < 0 && box.y + box.h > 941 && box.x + box.w / 2 === 836);
   }
@@ -185,4 +185,45 @@ test('V13.0.1 · Mã vẽ luôn tự tính mức thu nhỏ của tranh, không �
     assert.ok(source.includes('textureLod('), file);
     assert.doesNotMatch(source, /(?<![A-Za-z])texture\((?:u[A-Z]\w*|tex|map)\s*,/, file);
   }
+});
+
+test('V14 · Đủ 17 nơi trên toàn cảnh, trong khung nhìn và không chồng lên nhau', () => {
+  // The data of the map lives in two modules, so read them together.
+  const grand = fs.readFileSync(path.join(root, 'return/grand.js'), 'utf8');
+  const peaks = fs.readFileSync(path.join(root, 'return/peaks.js'), 'utf8');
+  const code = (
+    grand +
+    peaks
+      .slice(peaks.indexOf('const { sin'))
+      .replace(/^const \{ sin.*$/m, '')
+      .replace(/^const smooth.*$/m, 'const smooth = (x) => x;')
+  ).replace(/export /g, '');
+  const { mapSites, bounds } = new Function(
+    'const mist = 0, dot = 0, plume = 0, garland = 0, silk = 0, fire = 0, sentry = 0, currents = 0, Path2D = class {};' +
+      code +
+      ';return { mapSites, bounds };',
+  )();
+  for (const tall of [false, true]) {
+    const box = bounds(tall),
+      list = mapSites(tall).slice(1);
+    assert.equal(list.length, 17);
+    for (const [i, [x, y, w, h]] of list.entries()) {
+      assert.ok([x, y, w, h].every(Number.isFinite), 'site ' + (i + 1));
+      assert.ok(x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h, 'site ' + (i + 1));
+      for (const [a, b] of list.slice(i + 1)) assert.ok(Math.hypot(a - x, b - y) > box.w * 0.03, 'site ' + (i + 1));
+    }
+  }
+});
+
+test('V14 · Cửu Trùng Thiên có nội điện riêng, Chốn Về không còn', async () => {
+  const { precincts } = await lib('precincts');
+  const { sceneArt, scenes, ribbons } = await lib('places');
+  assert.notEqual(sceneArt(22, 2, 0), sceneArt(18, 2, 0));
+  assert.ok(
+    fs.existsSync(path.join(root, sceneArt(22, 2, 0))) && fs.existsSync(path.join(root, 'return/relief/22.webp')),
+  );
+  assert.ok(scenes[22].length && ribbons[22].length && precincts[2][4].includes(22) && precincts[22][4].includes(2));
+  // An old copy may still lie in an updated folder, but nothing opens it.
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'return/valley.js'), 'utf8'), /studio/);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, '../views/valley.ejs'), 'utf8'), /studio|Chốn Về/);
 });

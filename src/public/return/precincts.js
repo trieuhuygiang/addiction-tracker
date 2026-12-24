@@ -59,7 +59,11 @@ export const paths = [
 precincts[1][4][0] = 20;
 precincts[2][4][0] = 20;
 precincts[18][4].push(21);
-precincts.push([507, 508, 7, 'Cầu Ngọc', [1, 2, 8, 11]], [500, 236, 92, 'Vọng Sơn', [18, 17, 1, 16]]);
+precincts.push(
+  [507, 508, 7, 'Cầu Ngọc', [1, 2, 8, 11]],
+  [500, 236, 92, 'Vọng Sơn', [18, 17, 1, 16]],
+  [500, 96, 240, 'Cửu Trùng Thiên', [2, 17]],
+);
 // Every viewpoint can be reached in either direction, even without taking a tour.
 for (const [a, b] of [
   [10, 13],
@@ -71,6 +75,9 @@ for (const [a, b] of [
   [1, 21],
   [17, 21],
   [16, 21],
+  [2, 22],
+  [17, 22],
+  [18, 22],
 ]) {
   for (const [i, j] of [
     [a, b],
@@ -79,7 +86,7 @@ for (const [a, b] of [
     if (!precincts[i][4].includes(j)) precincts[i][4].push(j);
 }
 export const excursions = [
-  ['Trục hành lễ|Ceremonial way', [1, 20, 2, 18, 21]],
+  ['Trục hành lễ|Ceremonial way', [1, 20, 2, 18, 22]],
   ['Đường dược liệu|Herb passage', [7, 11, 20, 8, 4]],
   ['Đường đọc sách|Scholars’ trail', [9, 5, 3, 6, 14]],
   ['Dòng nước|Follow the water', [10, 13, 11, 12, 1]],

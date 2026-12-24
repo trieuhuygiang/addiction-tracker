@@ -3,7 +3,8 @@
 // World units are those of the original 1672 x 941 panorama. A plane with depth f moves f
 // times as much as the lake when the camera moves, so a journey through it feels vast.
 const { sin, cos, min, max, exp, PI } = Math;
-export const bounds = (tall) => (tall ? { x: 478, y: -500, w: 716, h: 1550 } : { x: -700, y: -600, w: 3072, h: 1728 });
+export const bounds = (tall) =>
+  tall ? { x: 417.5, y: -690, w: 837, h: 1811 } : { x: -800, y: -600, w: 3272, h: 1840 };
 const A = 'uniform vec4 uR,uG,uB;'; // colour of the hour, learned from the six paintings
 const VERT = `#version 300 es
 uniform vec4 uBox;uniform vec3 uTurn;uniform vec2 uView;out vec2 u;out vec2 s;
@@ -18,14 +19,15 @@ vec4 noise(vec2 q,vec2 k){k*=uPx*512.;return textureLod(uNoise,q,log2(max(k.x,k.
 `;
 const LAYER = `${HEAD}${A}
 uniform sampler2D uTex;uniform vec4 uLook;uniform vec3 uHaze,uShade,uLit,uLamp;uniform vec2 uSize;
-uniform vec4 uFall[6];uniform int uFalls;uniform float uFlip,uSeed,uMotion,uNight,uSway,uCrisp;
+uniform vec4 uFall[6];uniform int uFalls;uniform float uFlip,uSeed,uMotion,uNight,uSway,uCrisp,uTexW;
 // uLook: kind (0 painting, 1 cloud), haze, opacity, churn
-vec4 pick(vec2 p){vec2 q=vec2(uFlip>0.?1.-p.x:p.x,p.y);vec2 e=step(vec2(0),q)*step(q,vec2(1));return textureLod(uTex,q,log2(uSize.x*uPx.x))*e.x*e.y;}
+vec4 pick(vec2 p){vec2 q=vec2(uFlip>0.?1.-p.x:p.x,p.y);vec2 e=step(vec2(0),q)*step(q,vec2(1));return textureLod(uTex,q,log2(uTexW*uPx.x))*e.x*e.y;}
 void main(){
  vec2 p=u;
  if(uLook.w>0.&&uMotion>0.){vec2 a=noise(p*vec2(.62,.40)+vec2(uSeed-uT*.0060,uT*.0042),vec2(.62,.40)).rg-.5,b=noise(p*vec2(1.7,1.2)+vec2(uSeed+uT*.0096,-uT*.0078),vec2(1.7,1.2)).gr-.5;p+=(a*.055+b*.020)*uLook.w;}
  vec4 c=pick(p);
  if(c.a<.004)discard;
+ if(uLook.x>1.5){o=vec4(c.rgb*uLook.z*uNight*(.90+.10*sin(uT*2.3+p.x*61.)*sin(uT*1.7+p.y*47.)),0.);return;}
  vec3 k=c.rgb/c.a;
  if(uLook.x<.5){
   // An enlarged picture gets back the edge that the enlargement took from it.
@@ -54,6 +56,8 @@ void main(){
  }else{
   float l=clamp((dot(k,vec3(.3,.5,.2))-.60)*2.35,0.,1.);l=l*l*(3.-2.*l);
   k=mix(uShade,uLit,l);k=mix(k,uHaze,uLook.y);
+  // A bank of cloud never ends at the edge of its picture.
+  vec2 e=smoothstep(0.,.07,u)*smoothstep(0.,.07,1.-u);c.a*=e.x*e.y;
  }
  o=vec4(k,1)*c.a*uLook.z;
 }`;
@@ -105,9 +109,35 @@ void main(){
 const VEIL = `${HEAD}uniform sampler2D uMore;uniform vec3 uShade,uLit;
 void main(){vec4 m=textureLod(uMore,vec2(s.x,1.-s.y),0.);float r=smoothstep(.1,.95,m.r);o=vec4(mix(uShade*.92+.05,uLit,r),1)*m.b;}`;
 
+// Where the paint lies in each full picture: left, top and width as shares of its width.
+const trim = {
+  son: [0.0042, 0.0042, 0.9925],
+  rua: [0.0143, 0.0149, 0.964],
+  dan: [0.0088, 0.0241, 0.9865],
+  phong: [0.0, 0.0526, 0.9245],
+  ngo: [0.0157, 0.0933, 0.9425],
+  tran: [0.0034, 0.009, 0.9873],
+  thap: [0.0063, 0.0376, 0.9825],
+  vach: [0.0176, 0.0297, 0.9672],
+  suon: [0.0136, 0.0051, 0.9593],
+  dao: [0.0, 0.0, 1.0],
+  tung: [0.0, 0.0, 0.9475],
+  da2: [0.0052, 0.019, 0.9747],
+  bien: [0.0226, 0.0165, 0.9547],
+  may1: [0.0762, 0.0, 0.9159],
+  may2: [0.0452, 0.0143, 0.8905],
+  may3: [0.0247, 0.0938, 0.9062],
+  may4: [0.0304, 0.0372, 0.9307],
+  nui1: [0.0215, 0.0323, 0.9677],
+  nui2: [0.0038, 0.0308, 0.6327],
+  nui3: [0.0936, 0.1315, 0.8984],
+  barge: [0, 0, 1],
+};
 // name, x, y, width, depth, then options. Order is from the horizon to the viewer.
 //   haze  air between the plane and the viewer     falls  waterfalls [x, y, half w, half h] in the picture
 //   bob   gentle rise of a floating island         sail   crossing of a cloud [from, to, seconds, start]
+//   veil  a cloud that gives way when the visitor comes near
+// Everything that can be entered stands at depth 1, so its name never drifts away from it.
 const falls = {
   vach: [
     [0.218, 0.352, 0.032, 0.155],
@@ -122,113 +152,143 @@ const falls = {
     [0.7, 0.69, 0.04, 0.08],
     [0.725, 0.905, 0.026, 0.09],
   ],
-  da: [
+  da2: [
     [0.48, 0.55, 0.06, 0.16],
     [0.36, 0.52, 0.02, 0.09],
-    [0.86, 0.86, 0.045, 0.14],
+  ],
+  rua: [
+    [0.3, 0.8, 0.052, 0.17],
+    [0.17, 0.8, 0.032, 0.14],
+    [0.49, 0.58, 0.022, 0.09],
   ],
   nui2: [[0.62, 0.6, 0.1, 0.26]],
   dao: [[0.7, 0.74, 0.085, 0.26]],
 };
 const wide = {
   back: [
-    ['nui1', -560, -300, 900, 0.34, { haze: 0.46 }],
-    ['nui1', 1330, -290, 900, 0.34, { haze: 0.46, flip: 1 }],
-    ['nui2', -30, -430, 520, 0.44, { haze: 0.34 }],
-    ['nui2', 1190, -420, 500, 0.44, { haze: 0.34, flip: 1 }],
-    ['nui3', 1090, -330, 700, 0.48, { haze: 0.32 }],
-    ['nui3', -110, -320, 700, 0.48, { haze: 0.32, flip: 1 }],
+    ['nui1', -620, -330, 900, 0.34, { haze: 0.46 }],
+    ['nui1', 1420, -320, 900, 0.34, { haze: 0.46, flip: 1 }],
+    ['nui2', 30, -420, 480, 0.44, { haze: 0.3 }],
+    ['nui3', 1090, -330, 700, 0.48, { haze: 0.3 }],
+    ['nui3', -110, -320, 700, 0.48, { haze: 0.3, flip: 1 }],
     ['may3', -640, -250, 1150, 0.42, { cloud: 1, op: 0.85, sail: [-420, 420, 190, 0.3] }],
     ['may3', 1080, -270, 1150, 0.42, { cloud: 1, op: 0.85, flip: 1, sail: [360, -360, 210, 0.55] }],
-    ['dao', 330, -470, 150, 0.5, { bob: 9, haze: 0.2 }],
-    ['dao', 1215, -535, 120, 0.46, { bob: 7, haze: 0.28, flip: 1 }],
+    ['dao', 330, -470, 150, 0.5, { bob: 9, haze: 0.16 }],
+    ['dao', 1215, -535, 120, 0.46, { bob: 7, haze: 0.22, flip: 1 }],
     ['light'],
-    ['thap', 836 - 640, -560, 1280, 0.62, { haze: 0.1, night: 1 }],
+    ['thap', 196, -560, 1280, 0.72, { haze: 0.07, night: 1 }],
     ['rays'],
-    ['may2', 250, -70, 620, 0.7, { cloud: 1, sail: [-60, 60, 60, 0.1] }],
-    ['may2', 800, -62, 640, 0.7, { cloud: 1, flip: 1, sail: [60, -60, 66, 0.4] }],
-    ['mist', 836, 20, 1700, 0.74, { h: 330, op: 0.95 }],
-    ['nui2', -740, 60, 560, 0.82, { haze: 0.2 }],
-    ['nui2', 1900, 90, 560, 0.82, { haze: 0.2, flip: 1 }],
-    ['suon', -760, -400, 1290, 0.86, { haze: 0.07, night: 1 }],
-    ['vach', 1310, -395, 1190, 0.86, { haze: 0.07, night: 1 }],
-    ['dao', -330, -560, 210, 0.8, { bob: 13, haze: 0.06, flip: 1 }],
-    ['dao', 1090, -300, 170, 0.78, { bob: 11, haze: 0.1 }],
-    ['mist', 60, 250, 1100, 0.9, { h: 420, op: 0.75 }],
-    ['mist', 1640, 270, 1100, 0.9, { h: 420, op: 0.75 }],
-    ['bien', -960, 330, 1500, 0.92, { cloud: 1, churn: 0.16, haze: 0.3 }],
-    ['bien', 1140, 330, 1500, 0.92, { cloud: 1, churn: 0.16, haze: 0.3, flip: 1 }],
-    ['may4', -900, 190, 860, 0.92, { cloud: 1, flip: 1, sail: [-24, 24, 70, 0.2] }],
-    ['may4', 1720, 230, 860, 0.92, { cloud: 1, sail: [24, -24, 76, 0.6] }],
-    ['barge', 0, 330, 250, 0.94, { sail: [-1000, 420, 92, 0.12], pass: 1, bob: 7, still: 1, night: 1 }],
-    ['may2', -60, 350, 420, 0.94, { cloud: 1, op: 0.95, sail: [-1000, 420, 92, 0.12], pass: 1, bob: 4 }],
-    ['nui2', -560, 420, 430, 0.95, { haze: 0.12, flip: 1 }],
-    ['nui2', 1800, 410, 430, 0.95, { haze: 0.12 }],
-    ['may1', -640, 520, 900, 0.96, { cloud: 1 }],
-    ['may1', 1420, 520, 900, 0.96, { cloud: 1, flip: 1 }],
+    ['may2', 120, -92, 660, 0.76, { cloud: 1, sail: [-50, 50, 60, 0.1] }],
+    ['may2', 850, -72, 660, 0.76, { cloud: 1, flip: 1, sail: [50, -50, 66, 0.4] }],
+    ['mist', 836, 20, 1700, 0.8, { h: 310, op: 0.95 }],
+    ['may1', 380, 40, 700, 0.84, { cloud: 1, sail: [-24, 24, 70, 0.3] }],
+    ['may1', 640, 62, 700, 0.84, { cloud: 1, flip: 1, sail: [24, -24, 76, 0.8] }],
+    ['suon', -800, -430, 1240, 0.9, { haze: 0.05, night: 1 }],
+    ['vach', 1330, -440, 1190, 1, { haze: 0.05, night: 1 }],
+    ['mist', -300, 430, 1000, 0.94, { h: 420, op: 0.75 }],
+    ['mist', 2000, 430, 1000, 1, { h: 420, op: 0.75 }],
+    ['bien', -1060, 330, 1420, 0.96, { cloud: 1, churn: 0.16, haze: 0.3 }],
+    ['bien', 1360, 330, 1420, 0.98, { cloud: 1, churn: 0.16, haze: 0.3, flip: 1 }],
+    ['may4', -900, 150, 860, 0.97, { cloud: 1, flip: 1, sail: [-24, 24, 70, 0.2] }],
+    ['may4', 1760, 190, 860, 1, { cloud: 1, sail: [24, -24, 76, 0.6] }],
+    ['barge', 0, 210, 210, 0.98, { sail: [-1000, 300, 92, 0.12], pass: 1, bob: 7, still: 1, night: 1 }],
+    ['may2', -60, 236, 380, 0.98, { cloud: 1, op: 0.95, sail: [-1000, 300, 92, 0.12], pass: 1, bob: 4 }],
+    ['rua', -790, 330, 640, 1, { night: 0.6 }],
+    ['may1', -820, 545, 760, 1, { cloud: 1, sail: [-14, 14, 52, 0.4] }],
+    ['may1', 1780, 640, 900, 1, { cloud: 1, flip: 1, sail: [14, -14, 57, 0.1] }],
   ],
   front: [
-    ['mist', -30, 470, 560, 1.03, { h: 1000, op: 0.9 }],
-    ['mist', 1700, 470, 560, 1.03, { h: 1000, op: 0.9 }],
-    ['them', 0, 933, 1672, 1, { night: 0.6 }],
-    ['may1', -300, 330, 560, 1.03, { cloud: 1, op: 0.95, sail: [-18, 18, 58, 0.35] }],
-    ['may1', 1400, 350, 560, 1.03, { cloud: 1, op: 0.95, flip: 1, sail: [18, -18, 62, 0.1] }],
-    ['may4', -420, 640, 760, 1.05, { cloud: 1 }],
-    ['may4', 1340, 650, 760, 1.05, { cloud: 1, flip: 1 }],
-    ['da', -720, 690, 900, 1.12, { sway: 1 }],
-    ['da', 1500, 700, 900, 1.12, { flip: 1, sway: 1 }],
-    ['mist', 330, 1010, 1100, 1.1, { h: 300, op: 0.9 }],
-    ['mist', 1345, 1010, 1100, 1.1, { h: 300, op: 0.9 }],
-    ['may1', -900, 860, 1100, 1.18, { cloud: 1, op: 0.96, sail: [-40, 60, 48, 0.2] }],
-    ['may1', 1480, 870, 1100, 1.18, { cloud: 1, op: 0.96, flip: 1, sail: [50, -50, 52, 0.7] }],
-    ['may2', 0, 260, 900, 1.3, { cloud: 1, op: 0.62, sail: [-1900, 1900, 96, 0.1], pass: 1 }],
-    ['may3', 0, -120, 1200, 1.25, { cloud: 1, op: 0.55, sail: [2100, -2100, 128, 0.62], pass: 1 }],
-    ['barge', 0, 560, 380, 1.15, { sail: [2320, 1480, 118, 0.58], pass: 1, bob: 9, still: 1, flip: 1, night: 1 }],
-    ['may2', -90, 588, 600, 1.15, { cloud: 1, op: 0.95, sail: [2320, 1480, 118, 0.58], pass: 1, bob: 5, flip: 1 }],
-    ['tung', -715, -612, 940, 1.35, { sway: 1 }],
+    ['mist', 1740, 580, 620, 1, { h: 260, op: 0.8, veil: 1 }],
+    ['ngo', -190, 95, 360, 1, { haze: 0.02 }],
+    ['mist', -60, 560, 560, 1, { h: 210, op: 0.9, veil: 1 }],
+    ['dan', 1560, 190, 700, 1, { night: 0.5 }],
+    ['da2', -400, 560, 480, 1, { sway: 1 }],
+    ['da2', 1600, 560, 430, 1, { flip: 1, sway: 1 }],
+    ['may4', -480, 720, 620, 1.02, { cloud: 1, sail: [-16, 16, 58, 0.35] }],
+    ['may4', 1540, 700, 620, 1.02, { cloud: 1, flip: 1, sail: [16, -16, 62, 0.1] }],
+    ['dao', -170, 640, 190, 1, { bob: 11, flip: 1 }],
+    ['mist', -160, 960, 900, 1.02, { h: 300, op: 0.9 }],
+    ['mist', 1850, 980, 900, 1.02, { h: 300, op: 0.9 }],
+    ['phong', -800, 560, 560, 1, { sway: 1, night: 0.9 }],
+    ['tran', 1690, 790, 640, 1, { sway: 0 }],
+    ['may1', -350, 860, 800, 1.04, { cloud: 1, sail: [-18, 18, 50, 0.7] }],
+    ['may1', 1230, 860, 800, 1.04, { cloud: 1, flip: 1, sail: [18, -18, 54, 0.2] }],
+    ['may1', -840, 1010, 900, 1.06, { cloud: 1, sail: [-20, 20, 46, 0.2] }],
+    ['may1', 1560, 1010, 1000, 1.06, { cloud: 1, flip: 1, sail: [20, -20, 49, 0.6] }],
+    ['may4', -160, 980, 600, 1.04, { cloud: 1 }],
+    ['may4', 1250, 980, 600, 1.04, { cloud: 1, flip: 1 }],
+    ['son', 286, 516, 1100, 1, { night: 0, sway: 0.35 }],
+    ['son-den', 286, 516, 1100, 1, { like: 'son', glow: 1 }],
+    ['mist', 150, 1190, 760, 1.05, { h: 220, op: 0.95 }],
+    ['mist', 1522, 1190, 760, 1.05, { h: 220, op: 0.95 }],
+    ['barge', 0, 690, 300, 1.06, { sail: [2480, 1560, 118, 0.58], pass: 1, bob: 9, still: 1, flip: 1, night: 1 }],
+    ['may2', -70, 712, 470, 1.06, { cloud: 1, op: 0.95, sail: [2480, 1560, 118, 0.58], pass: 1, bob: 5, flip: 1 }],
+    ['may2', 0, 260, 900, 1.3, { cloud: 1, op: 0.55, sail: [-1900, 2100, 104, 0.1], pass: 1 }],
+    ['may3', 0, -120, 1200, 1.25, { cloud: 1, op: 0.45, sail: [2300, -2100, 138, 0.62], pass: 1 }],
+    ['tung', -830, -612, 840, 1.35, { sway: 1, veil: 1 }],
   ],
 };
 const tallPlan = {
   back: [
-    ['nui1', 330, -300, 560, 0.34, { haze: 0.46 }],
-    ['nui1', 800, -290, 560, 0.34, { haze: 0.46, flip: 1 }],
-    ['nui2', 420, -240, 300, 0.46, { haze: 0.3 }],
-    ['nui2', 950, -240, 300, 0.46, { haze: 0.3, flip: 1 }],
-    ['may3', 330, -260, 700, 0.42, { cloud: 1, op: 0.85, sail: [-240, 240, 190, 0.3] }],
-    ['dao', 566, -372, 116, 0.5, { bob: 8, haze: 0.14 }],
+    ['nui1', 300, -520, 560, 0.34, { haze: 0.46 }],
+    ['nui1', 800, -510, 560, 0.34, { haze: 0.46, flip: 1 }],
+    ['nui2', 380, -420, 300, 0.46, { haze: 0.28 }],
+    ['nui2', 980, -420, 300, 0.46, { haze: 0.28, flip: 1 }],
+    ['may3', 330, -460, 700, 0.42, { cloud: 1, op: 0.85, sail: [-240, 240, 190, 0.3] }],
+    ['dao', 1105, -470, 105, 0.5, { bob: 8, haze: 0.12 }],
     ['light'],
-    ['thap', 836 - 410, -290, 820, 0.62, { haze: 0.07, night: 1 }],
+    ['thap', 396, -500, 880, 0.72, { haze: 0.05, night: 1 }],
     ['rays'],
-    ['may2', 440, 62, 420, 0.7, { cloud: 1, sail: [-40, 40, 60, 0.1] }],
-    ['may2', 820, 66, 430, 0.7, { cloud: 1, flip: 1, sail: [40, -40, 66, 0.4] }],
-    ['mist', 836, 128, 1000, 0.74, { h: 210, op: 0.92 }],
-    ['suon', 230, -110, 620, 0.86, { haze: 0.06, night: 1 }],
-    ['vach', 930, -90, 560, 0.86, { haze: 0.06, night: 1 }],
-    ['nui2', 430, 240, 230, 0.9, { haze: 0.12, flip: 1 }],
-    ['nui2', 1020, 250, 230, 0.9, { haze: 0.12 }],
-    ['may4', 330, 330, 440, 0.92, { cloud: 1, sail: [-14, 14, 50, 0.2] }],
-    ['may4', 910, 340, 440, 0.92, { cloud: 1, flip: 1, sail: [14, -14, 54, 0.5] }],
-    ['bien', 240, 470, 560, 0.94, { cloud: 1, churn: 0.14, haze: 0.3 }],
-    ['bien', 880, 470, 560, 0.94, { cloud: 1, churn: 0.14, haze: 0.3, flip: 1 }],
-    ['nui2', 440, 480, 190, 0.96, { haze: 0.05 }],
-    ['nui2', 1050, 470, 190, 0.96, { haze: 0.05, flip: 1 }],
+    ['may2', 400, -118, 430, 0.76, { cloud: 1, sail: [-30, 30, 60, 0.1] }],
+    ['may2', 836, -114, 440, 0.76, { cloud: 1, flip: 1, sail: [30, -30, 66, 0.4] }],
+    ['mist', 836, -50, 1000, 0.8, { h: 200, op: 0.9 }],
+    ['may1', 470, -62, 460, 0.84, { cloud: 1, sail: [-14, 14, 60, 0.3] }],
+    ['may1', 740, -52, 460, 0.84, { cloud: 1, flip: 1, sail: [14, -14, 66, 0.8] }],
+    ['suon', 270, -280, 500, 0.9, { haze: 0.04, night: 1 }],
+    ['vach', 890, -290, 480, 1, { haze: 0.04, night: 1 }],
+    ['mist', 836, 130, 1000, 0.94, { h: 220, op: 0.85 }],
+    ['may1', 360, 60, 400, 0.96, { cloud: 1, sail: [-12, 12, 50, 0.2] }],
+    ['may1', 900, 50, 420, 0.96, { cloud: 1, flip: 1, sail: [12, -12, 54, 0.5] }],
+    ['bien', 150, 380, 620, 0.97, { cloud: 1, churn: 0.14, haze: 0.3 }],
+    ['bien', 900, 380, 620, 0.97, { cloud: 1, churn: 0.14, haze: 0.3, flip: 1 }],
+    ['rua', 415, 20, 330, 1, { night: 0.6 }],
+    ['dan', 950, -10, 310, 1, { night: 0.5 }],
+    ['nui2', 1080, 290, 270, 1, { haze: 0.08, flip: 1 }],
+    ['may4', 1040, 400, 260, 1, { cloud: 1, flip: 1 }],
+    ['mist', 560, 190, 420, 1, { h: 110, op: 0.9 }],
+    ['mist', 1120, 190, 420, 1, { h: 110, op: 0.9 }],
   ],
   front: [
-    ['mist', 540, 420, 250, 1.03, { h: 700, op: 0.72 }],
-    ['mist', 1132, 420, 250, 1.03, { h: 700, op: 0.72 }],
-    ['them', 836 - 546, 934, 1087, 1, { night: 0.6 }],
-    ['da', 425, 700, 330, 1.05, { sway: 1 }],
-    ['da', 917, 700, 330, 1.05, { flip: 1, sway: 1 }],
-    ['may4', 330, 730, 340, 1.07, { cloud: 1, op: 0.95, sail: [-10, 10, 44, 0.1] }],
-    ['may4', 1002, 740, 340, 1.07, { cloud: 1, op: 0.95, flip: 1, sail: [10, -10, 47, 0.4] }],
-    ['mist', 540, 1000, 420, 1.1, { h: 220, op: 0.85 }],
-    ['mist', 1132, 1000, 420, 1.1, { h: 220, op: 0.85 }],
-    ['may1', 340, 862, 440, 1.16, { cloud: 1, op: 0.95 }],
-    ['may1', 890, 868, 440, 1.16, { cloud: 1, op: 0.95, flip: 1 }],
-    ['barge', 0, 170, 150, 1.02, { sail: [330, 1250, 84, 0.3], pass: 1, bob: 5, still: 1, night: 1 }],
-    ['may2', -40, 196, 240, 1.02, { cloud: 1, op: 0.95, sail: [330, 1250, 84, 0.3], pass: 1, bob: 3 }],
-    ['tung', 462, -508, 400, 1.3, { sway: 1 }],
+    ['ngo', 440, 205, 215, 1, { haze: 0.02 }],
+    ['da2', 1052, 392, 220, 1, { flip: 1, sway: 1 }],
+    ['mist', 1130, 300, 200, 1, { h: 130, op: 0.8 }],
+    ['mist', 500, 500, 280, 1, { h: 130, op: 0.85, veil: 1 }],
+    ['may4', 360, 500, 260, 1.02, { cloud: 1, sail: [-8, 8, 44, 0.1] }],
+    ['may4', 1060, 520, 260, 1.02, { cloud: 1, flip: 1, sail: [8, -8, 47, 0.4] }],
+    ['da2', 395, 560, 240, 1, { sway: 1 }],
+    ['da2', 1050, 560, 240, 1, { flip: 1, sway: 1 }],
+    ['may1', 340, 720, 420, 1.03, { cloud: 1, sail: [-10, 10, 46, 0.6] }],
+    ['may1', 930, 720, 420, 1.03, { cloud: 1, flip: 1, sail: [10, -10, 49, 0.2] }],
+    ['bien', 330, 900, 1010, 1, { cloud: 1, churn: 0.14, haze: 0.2 }],
+    ['son', 511, 604, 650, 1, { night: 0, sway: 0.35 }],
+    ['son-den', 511, 604, 650, 1, { like: 'son', glow: 1 }],
+    ['may4', 360, 900, 320, 1.03, { cloud: 1 }],
+    ['may4', 1000, 930, 320, 1.03, { cloud: 1, flip: 1 }],
+    ['phong', 418, 700, 250, 1, { sway: 1, night: 0.9 }],
+    ['tran', 978, 835, 276, 1, { sway: 0 }],
+    ['may1', 330, 1000, 400, 1.06, { cloud: 1 }],
+    ['may1', 930, 1010, 400, 1.06, { cloud: 1, flip: 1 }],
+    ['barge', 0, 128, 140, 1.02, { sail: [280, 1290, 84, 0.3], pass: 1, bob: 5, still: 1, night: 1 }],
+    ['may2', -40, 148, 225, 1.02, { cloud: 1, op: 0.95, sail: [280, 1290, 84, 0.3], pass: 1, bob: 3 }],
+    ['may2', 836, 330, 520, 1.3, { cloud: 1, op: 0.5, sail: [-900, 900, 80, 0.1], pass: 1 }],
+    ['tung', 410, -695, 420, 1.3, { sway: 1, veil: 1 }],
   ],
+};
+// The box of a site on the map: a point given as shares of its picture becomes a world point.
+export const seatOn = (tall, name) => {
+  const { back, front } = tall ? tallPlan : wide,
+    [, x, y, w, f] = [...front, ...back].find((r) => r[0] === name);
+  return { x, y, w, f, at: (u, v) => [x + u * w, y + v * w] };
 };
 export const plans = { wide, tall: tallPlan };
 const tones = {
@@ -315,6 +375,17 @@ const names = [...new Set([...wide.back, ...wide.front, ...tallPlan.back, ...tal
 
 // Clouds that only pass by are the first to go.
 const passing = (o) => (o.op ?? 1) < 0.7;
+// Where a plane stands on the screen. At the home view every plane is where it was painted.
+export function planeAt(S, f, lean = { x: 0, y: 0 }) {
+  const H = S.home,
+    far = f < 1 ? 0.35 + 0.65 * f : 1 + (f - 1) * 0.9,
+    k = H.k * (S.k / H.k) ** far,
+    cx = H.cx + (S.cx - H.cx) * f - lean.x * (1 - f) * 46,
+    cy = H.cy + (S.cy - H.cy) * f - lean.y * (1 - f) * 24;
+  return [k, innerWidth / 2 - cx * k, innerHeight / 2 - cy * k];
+}
+// The painting of the lake runs on past its old frame by this much on either side.
+export const spread = (tall) => (tall ? 60 : 260);
 export function createGrand(gl, { program, check, U, noise }) {
   let programs = null,
     matte = {},
@@ -329,7 +400,7 @@ export function createGrand(gl, { program, check, U, noise }) {
     blend = 0;
   const load = async (name) => {
     const img = new Image();
-    img.src = '/return/' + (name === 'barge' ? 'art/' : 'vista/') + name + '.webp?v=13.0.1';
+    img.src = '/return/' + (name === 'barge' ? 'art/' : 'vista/') + name + '.webp?v=14.0.0';
     await img.decode();
     return img;
   };
@@ -357,6 +428,37 @@ export function createGrand(gl, { program, check, U, noise }) {
       check(programs[k]);
     }
   }
+  // When a visitor comes close, the same picture is loaded again at twice the detail.
+  // A few of them are kept, and the one that was seen longest ago makes room for the next.
+  const fines = new Map();
+  let loading = 0;
+  const detailed = ['son', 'rua', 'dan', 'phong', 'ngo', 'tran', 'thap', 'vach', 'suon', 'dao', 'tung', 'da2'];
+  function closer(name, ratio) {
+    const kept = fines.get(name);
+    if (kept) {
+      if (ratio > 1.1) kept.seen = performance.now();
+      return kept.t ? kept : null;
+    }
+    if (ratio < 1.3 || loading || G.thrift || !detailed.includes(name)) return null;
+    loading++;
+    const slot = { seen: performance.now() };
+    fines.set(name, slot);
+    load('net/' + name)
+      .then((img) => {
+        if (fines.get(name) !== slot || !programs) return;
+        const most = min(innerWidth, innerHeight) < 600 ? 3 : 6;
+        const full = [...fines].filter(([, f]) => f.t).sort((a, b) => a[1].seen - b[1].seen);
+        while (full.length >= most) {
+          const [old, f] = full.shift();
+          gl.deleteTexture(f.t);
+          fines.delete(old);
+        }
+        Object.assign(slot, texture(img));
+      })
+      .catch(() => fines.delete(name))
+      .finally(() => loading--);
+    return null;
+  }
   const quad = (p, x, y, w, h, turn = 0) => {
     gl.uniform4f(U(p, 'uBox'), x, y, w, h);
     gl.uniform3f(U(p, 'uTurn'), cos(turn), sin(turn), 0);
@@ -368,14 +470,8 @@ export function createGrand(gl, { program, check, U, noise }) {
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.uniform1i(U(p, name), unit);
   };
-  // Where a plane stands on the screen. At the home view every plane is where it was painted.
   function plane(S, f) {
-    const H = S.home,
-      far = f < 1 ? 0.35 + 0.65 * f : 1 + (f - 1) * 0.9,
-      k = H.k * (S.k / H.k) ** far,
-      cx = H.cx + (S.cx - H.cx) * f - lean.x * (1 - f) * 46,
-      cy = H.cy + (S.cy - H.cy) * f - lean.y * (1 - f) * 24;
-    return [k, innerWidth / 2 - cx * k, innerHeight / 2 - cy * k];
+    return planeAt(S, f, lean);
   }
   const G = {
     thrift: 0, // 0 everything, 1 fewer vapours, 2 the plain planes for a tired device
@@ -384,6 +480,7 @@ export function createGrand(gl, { program, check, U, noise }) {
       programs = null;
       matte = {};
       art.clear();
+      fines.clear();
       skies.clear();
       sky = oldSky = null;
       state = 'idle';
@@ -467,11 +564,11 @@ export function createGrand(gl, { program, check, U, noise }) {
         if (name === 'light') return;
         if (G.thrift && (o.pass ? passing(o) : name === 'mist' && (G.thrift > 1 || index % 2))) return;
         if (name === 'rays') {
-          const [k, X, Y] = plane(S, 0.62),
+          const [k, X, Y] = plane(S, 0.72),
             p = start('air'),
             W = tall ? 900 : 1900,
             H = tall ? 620 : 900,
-            top = tall ? -280 : -520;
+            top = tall ? -440 : -520;
           gl.uniform1i(U(p, 'uKind'), 1);
           gl.uniform4f(U(p, 'uMistK'), 0, 1, 1, S.calm ? 0.35 : 0.52 * air.halo * (0.9 + 0.1 * sin(clock * 0.41)));
           gl.uniform2f(U(p, 'uSize'), W, H);
@@ -482,7 +579,9 @@ export function createGrand(gl, { program, check, U, noise }) {
         let dx = 0,
           dy = 0,
           op0 = o.op ?? 1,
-          op = op0 * ((o.pass && passing(o)) || ['them', 'tung'].includes(name) ? 1 : 1 - part);
+          op =
+            op0 *
+            (name === 'tung' ? 1 - near({ zoom: 0.74 + (S.zoom / S.floor - 1.02) * 0.9 }) : o.veil ? 1 - part : 1);
         if (op < 0.02) return;
         if (o.sail && !S.calm) {
           const [a, b, lap, at] = o.sail;
@@ -506,21 +605,26 @@ export function createGrand(gl, { program, check, U, noise }) {
         }
         const a = art.get(name);
         if (!a) return;
+        // Only the painted part of the picture is stored, so place it by its margins.
+        const [tl, tt, tw] = trim[o.like || name];
+        x += w * (o.flip ? 1 - tl - tw : tl);
+        y += w * tt;
+        w *= tw;
         const h = (w * a.h) / a.w,
           sx = X + (x + dx) * k,
           sy = Y + (y + dy) * k;
         if (sx > innerWidth || sx + w * k < 0 || sy > innerHeight || sy + h * k < 0) return;
         const p = start('layer');
-        bind(p, 1, 'uTex', a.t);
-        gl.uniform4f(U(p, 'uLook'), o.cloud ? 1 : 0, o.haze || 0, op, o.cloud ? (o.churn ?? 0.45) : 0);
+        const need = (w * k * gl.drawingBufferWidth) / innerWidth,
+          fine = closer(name, need / a.w);
+        bind(p, 1, 'uTex', (fine || a).t);
+        gl.uniform1f(U(p, 'uTexW'), (fine || a).w);
+        gl.uniform4f(U(p, 'uLook'), o.glow ? 2 : o.cloud ? 1 : 0, o.haze || 0, op, o.cloud ? (o.churn ?? 0.45) : 0);
         gl.uniform2f(U(p, 'uSize'), a.w, a.h);
-        gl.uniform1f(
-          U(p, 'uCrisp'),
-          max(0, min(0.75, ((w * k * gl.drawingBufferWidth) / innerWidth / a.w - 0.9) * 0.8)),
-        );
+        gl.uniform1f(U(p, 'uCrisp'), max(0, min(0.6, (need / (fine || a).w - 0.9) * 0.7)));
         gl.uniform1f(U(p, 'uFlip'), o.flip ? 1 : 0);
         gl.uniform1f(U(p, 'uSeed'), index * 0.173);
-        gl.uniform1f(U(p, 'uNight'), air.night * (o.night ?? 0.5));
+        gl.uniform1f(U(p, 'uNight'), o.glow ? max(0, air.night - 0.12) : air.night * (o.night ?? 0.5));
         gl.uniform1f(U(p, 'uSway'), o.cloud || o.still || G.thrift > 1 ? 0 : (o.sway ?? 0.7));
         const water = falls[name] || [];
         gl.uniform1i(U(p, 'uFalls'), G.thrift > 1 ? 0 : water.length);
@@ -537,7 +641,7 @@ export function createGrand(gl, { program, check, U, noise }) {
       lean = look;
       const p = programs.sky,
         [k, X, Y] = plane(S, 0.2),
-        [K, hx, hy] = plane(S, 0.62),
+        [K, hx, hy] = plane(S, 0.72),
         cx = -X / k,
         cy = -Y / k;
       gl.disable(gl.BLEND);
@@ -547,7 +651,7 @@ export function createGrand(gl, { program, check, U, noise }) {
       gl.uniform1f(U(p, 'uMix'), oldSky ? blend : 0);
       gl.uniform4f(U(p, 'uCam'), cx, cy, innerWidth / k, innerHeight / k);
       // The halo belongs to the palace plane, not to the sky plane.
-      const at = S.mapTall ? [836, -215, 330] : [836, -390, 540],
+      const at = S.mapTall ? [836, -385, 330] : [836, -390, 540],
         px = hx + at[0] * K,
         py = hy + at[1] * K;
       gl.uniform4f(U(p, 'uHalo'), cx + px / k, cy + py / k, (at[2] * K) / k, air.halo);
@@ -562,7 +666,7 @@ export function createGrand(gl, { program, check, U, noise }) {
       G.paint(S, (S.mapTall ? tallPlan : wide).back, clock);
     },
     front(S, clock, more, veil) {
-      G.paint(S, (S.mapTall ? tallPlan : wide).front, clock, near(S) * 0.94);
+      G.paint(S, (S.mapTall ? tallPlan : wide).front, clock, near(S));
       if (veil > 0) {
         const p = programs.veil;
         G.uniforms(p, S, clock);

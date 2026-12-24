@@ -10,9 +10,7 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
 // Colours of the light, then the survey of each place.
 // The first guardian keeps the best place. A larger company makes each a little smaller.
 const company = (...spots) =>
-  spots.map((_, n) =>
-    spots.slice(0, n + 1).map(([x, y, w, ...rest]) => [x, y, w * [1, 0.9, 0.82, 0.76][n], ...rest]),
-  );
+  spots.map((_, n) => spots.slice(0, n + 1).map(([x, y, w, ...rest]) => [x, y, w * [1, 0.9, 0.82, 0.76][n], ...rest]));
 export const relief = {
   map: {
     halo: [836, 52, 640, 0.2],
@@ -375,6 +373,24 @@ export const relief = {
     pivot: 0.55,
     depth: 12,
   },
+  22: {
+    halo: [962, 470, 420, 0.3, 0.55],
+    tone: 'starry',
+    mood: { amount: 0.9, ray: 0.8 },
+    banks: [
+      [300, 60, 0.3, 0.42, 0.9, 0.009, 1.1, 0],
+      [470, 40, 0.5, 0.5, 1.6, 0.012, 1.8, 0],
+      [620, 66, 0.62, 0.5, 0.9, 0.014, 1.1, 0.5],
+      [890, 90, 1.2, 0.5, 0.65, 0.016, 1.0, 0.7],
+    ],
+    plumes: [
+      [35, 392, 190, 0.7, 6],
+      [1482, 458, 170, 0.6, 5],
+    ],
+    sun: [1021, 6, 0.8, 560, 1.4],
+    pivot: 0.55,
+    depth: 11,
+  },
   18: {
     halo: [841, 205, 330, 0.36, 0.72],
     tone: 'room',
@@ -554,6 +570,14 @@ const tones = {
   storm: tone('#33475a', '#a3b8c4', '#a8b8ff', { ray: 0, amount: 1.3, wind: 2.3, cast: 0.22, lamp: 0.3 }),
   snow: tone('#a9bace', '#fafdff', '#ffffff', { ray: 0, amount: 1.05, cast: 0.05, lamp: 0.16 }),
   room: tone('#a58a6c', '#ffeccb', '#ffd08a', { amount: 0.9, cast: 0, air: 0, lamp: 0.15, bloom: 0.35 }),
+  starry: tone('#33406e', '#c6dcf2', '#dfe9ff', {
+    amount: 0.8,
+    cast: 0,
+    air: 0.02,
+    lamp: 0.1,
+    bloom: 0.45,
+    glint: 1.3,
+  }),
   jade: tone('#1c5f5a', '#bdf5e6', '#d8ffe9', { cast: 0, air: 0.04, bloom: 0.7, glint: 1.5 }),
 };
 const suns = {
@@ -582,8 +606,7 @@ export function toneFor(S, key) {
     if (cl === 5) base.wind *= 1.7;
     return base;
   }
-  const name =
-    cl === 3 ? 'snow' : cl === 1 || cl === 5 ? 'storm' : ['day', 'dawn', 'day', 'dusk', 'night'][hour];
+  const name = cl === 3 ? 'snow' : cl === 1 || cl === 5 ? 'storm' : ['day', 'dawn', 'day', 'dusk', 'night'][hour];
   const t = { ...tones[name], sun: suns[key][hour] };
   if (name === 'storm' && cl === 1) t.wind = 1.4;
   if (cl === 2) Object.assign(t, { amount: t.amount * 1.75, lake: 1.5, halo: t.halo * 0.75 });

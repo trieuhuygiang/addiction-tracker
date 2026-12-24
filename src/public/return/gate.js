@@ -1,7 +1,7 @@
 // The mountain gate at work: silk, lanterns, braziers, sentries and the ward in the arch.
 // Drawn in the coordinates of the wide painting. The upright painting shares the same gate.
-import { mist, dot } from './spirit.js?v=13.0.1';
-import { plume } from './ether.js?v=13.0.1';
+import { mist, dot } from './spirit.js?v=14.0.0';
+import { plume } from './ether.js?v=14.0.0';
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const rnd = (i) => abs(sin(i * 77.31 + 3.7) * 6151.7) % 1;
 const seat = (c, tall) => {
@@ -19,9 +19,7 @@ export function behindGate(c, tall, draw) {
   c.save();
   const outside = new Path2D();
   outside.rect(-900, -900, 3600, 3600);
-  const m = tall
-    ? new DOMMatrix([1.023, 0, 0, 1.045, 470 - 836 * 1.023, 1150 - 605 * 1.045])
-    : new DOMMatrix();
+  const m = tall ? new DOMMatrix([1.023, 0, 0, 1.045, 470 - 836 * 1.023, 1150 - 605 * 1.045]) : new DOMMatrix();
   outside.addPath(storeys, m);
   c.clip(outside, 'evenodd');
   draw();
@@ -58,7 +56,7 @@ function lantern(c, x, y, s, t, k, glow) {
   c.stroke();
   c.restore();
 }
-function garland(c, x, y, X, Y, sag, n, t, glow) {
+export function garland(c, x, y, X, Y, sag, n, t, glow) {
   const at = (u) => [
     x + (X - x) * u,
     y + (Y - y) * u + sag * 4 * u * (1 - u) + 1.4 * sin(t * 0.9 + u * 6 + x) * sin(u * PI),
@@ -71,7 +69,7 @@ function garland(c, x, y, X, Y, sag, n, t, glow) {
   for (let i = 1; i <= n; i++) lantern(c, ...at(i / (n + 1)), 1.3, t, i + x, glow);
 }
 // Hanging silk. Each row is shifted by a travelling fold, and folds are shaded by their slope.
-function silk(c, x, y, w, h, t, key, dark) {
+export function silk(c, x, y, w, h, t, key, dark) {
   const rows = 26,
     wind = 0.6 + 0.4 * sin(t * 0.37 + key);
   c.save();
@@ -119,7 +117,7 @@ function silk(c, x, y, w, h, t, key, dark) {
   c.fillRect(-3.4, 0.8, 6.8, 0.9);
   c.restore();
 }
-function fire(c, x, y, t, k, s) {
+export function fire(c, x, y, t, k, s) {
   c.save();
   c.translate(x, y);
   c.scale(s, s);
@@ -152,7 +150,7 @@ function fire(c, x, y, t, k, s) {
   }
   c.restore();
 }
-function sentry(c, x, y, s, side, t, k) {
+export function sentry(c, x, y, s, side, t, k) {
   const bow = max(0, sin(t * 0.42 + k * 0.35)) ** 18;
   c.save();
   c.translate(x, y);
@@ -267,7 +265,7 @@ function ward(c, S, t, night) {
   c.restore();
 }
 // Two streams of golden dust leave the ridge dragons, wind around the storeys and meet at the finial.
-function currents(c, t, power) {
+export function currents(c, t, power) {
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (const side of [1, -1]) {
@@ -347,5 +345,4 @@ export const throughArch = [
   [833, 806],
   [833, 762],
 ];
-export const seatPoint = ([x, y], tall) =>
-  tall ? [470 + (x - 836) * 1.023, 1150 + (y - 605) * 1.045] : [x, y];
+export const seatPoint = ([x, y], tall) => (tall ? [470 + (x - 836) * 1.023, 1150 + (y - 605) * 1.045] : [x, y]);

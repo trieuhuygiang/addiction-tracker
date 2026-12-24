@@ -214,22 +214,25 @@ export const scenes = [
     ['hall', 819, 784, 433, 190],
     ['look', 374, 355, 159, 95],
   ],
+  [
+    ['lotus', 962, 520, 660, 300],
+    ['sky', 972, 196, 280, 250],
+    ['visions', 1021, 40, 330, 80],
+    ['scroll', 240, 830, 440, 170],
+  ],
 ];
 Object.assign(names, {
   flow1: 'Ngọc lan|Jade orchid',
   flow2: 'Hỏa liên|Fire lotus',
   rain: 'Mưa trúc|Bamboo rain',
   ward0: 'Trụ ngọc|Jade pillar',
+  heaven: 'Cửu Trùng Thiên|Ninth Heaven',
+  lotus: 'Khai liên|Wake the lotus',
 });
 export const ribbons = scenes.map((list) => list.map(([key]) => key));
+ribbons[22] = ['lotus', 'sky', 'visions', 'rest'];
 ribbons[16] = ['tea', 'music', 'diary', 'decorate', 'look'];
-export const hours = [
-  'Giờ thực|Real time',
-  'Bình minh|Dawn',
-  'Giữa trưa|Day',
-  'Hoàng hôn|Dusk',
-  'Đêm trăng|Moonlight',
-];
+export const hours = ['Giờ thực|Real time', 'Bình minh|Dawn', 'Giữa trưa|Day', 'Hoàng hôn|Dusk', 'Đêm trăng|Moonlight'];
 export const weather = [
   'Trời quang|Clear',
   'Mưa trúc|Rain',
@@ -257,9 +260,7 @@ const fronts = [
 export function currentSky(hour, season, choice, timestamp) {
   const slot = Math.floor(timestamp / 180000);
   const cycle =
-    hour === 4
-      ? [0, 8, 2, [4, 1, 7, 3][season - 1], 11, 0, 9, 2, season === 2 ? 5 : 8, 11]
-      : fronts[season - 1];
+    hour === 4 ? [0, 8, 2, [4, 1, 7, 3][season - 1], 11, 0, 9, 2, season === 2 ? 5 : 8, 11] : fronts[season - 1];
   const climate = choice === AUTO ? cycle[slot % cycle.length] : choice;
   // A celestial exhibition is temporary. It never alters the saved hour.
   if ([8, 9, 11].includes(climate)) hour = 4;
@@ -275,14 +276,7 @@ export const omens = [
   'Vạn Gia Đăng Hỏa|Ten Thousand Lights',
 ];
 export const lights = ['#ffba4f', '#71ffe2', '#ffa5bd', '#8ad9ff', '#d5a4ff', '#ff724d'];
-export const lampTitles = [
-  'Mật ong|Honey',
-  'Ngọc|Jade',
-  'Đào|Peach',
-  'Biển|Sea',
-  'Tử đằng|Wisteria',
-  'Son|Vermilion',
-];
+export const lampTitles = ['Mật ong|Honey', 'Ngọc|Jade', 'Đào|Peach', 'Biển|Sea', 'Tử đằng|Wisteria', 'Son|Vermilion'];
 export const defaults = {
   guard: -1,
   retinue: [],
@@ -310,7 +304,7 @@ export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
 export const sceneArt = (id, hour, climate, tall = false) => {
   let key;
-  if ([1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21].includes(id))
+  if ([1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22].includes(id))
     return '/return/arch/' + id + '.webp';
   if (id === 0) {
     if (climate === 3) key = 'snow';

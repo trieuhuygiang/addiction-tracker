@@ -1,0 +1,5 @@
+Lưu Tinh Tông v14.0.0 · Vạn Phong Triều Tông
+
+npm test: 46/46 đạt, có bài kiểm tra đủ 17 nơi trong khung nhìn ở cả hai chiều màn hình và hai nội điện khác nhau.
+Đã xem trong trình duyệt ở 1440x810, 1000x760, 844x390 và điện thoại dọc 390x844: năm buổi và thời tiết, 22 vị trí phóng gần, Sơn đồ, vào và rời Cửu Trùng Thiên, Dị tượng, xoay màn hình, giảm chuyển động, không có WebGL, mất rồi khôi phục WebGL.
+Chưa đo: tốc độ khung hình trên GPU và điện thoại thật.

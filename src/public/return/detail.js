@@ -72,7 +72,7 @@ export function detailLayer(paint, land, onTile = () => {}) {
           'px;height:' +
           (tile.height + 0.08) +
           'px';
-        im.src = '/return/art/tiles/' + next + '-' + tile.id + '.webp?v=13.0.1';
+        im.src = '/return/art/tiles/' + next + '-' + tile.id + '.webp?v=14.0.0';
         im.decode()
           .then(() => {
             if (entries.get(tile.id) !== im || land.getAttribute('src') !== url) return;

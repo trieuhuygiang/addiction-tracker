@@ -1,0 +1,17 @@
+Lưu Tinh Tông v16.0.0
+
+Đổi: bộ vẽ 82 mặt đồng hồ viết lại. Tranh đứng yên, phần động là vật thể riêng.
+npm test: 51/51 đạt. Bài kiểm tra mới chạy cả 82 mặt trong 10 giây mô phỏng, có một lần chạm.
+Độ đứng yên, đo 7 thời điểm trong 1,2 giây ở 536 điểm, tỷ lệ điểm ảnh trên tranh đổi hơn 6/255:
+  mẫu                15.0.1   16.0.0
+  thuy-vu             52,3%    0,7%
+  tu-lien             56,5%    0,3%
+  ngoc-bich           58,4%    0,7%
+  bach-ho             63,1%    6,5%  (có lửa lò)
+  thanh-lien          61,3%    5,7%  (có lửa lò)
+  hai-chau            57,8%    0,8%
+  ho-ly               62,3%    0,2%
+  tinh-van            58,1%    0,8%
+Chi phí vẽ bằng CPU, 860 điểm, mili giây mỗi khung, 15.0.1 so với 16.0.0: thuy-vu 180/65, chu-tuoc 201/83, thanh-long-dao 241/130, chu-tuoc-phien 221/146, con-bang-kich 241/82, ky-lan-nhu-y 182/91.
+Đã xem: 82 mặt ở hai thời điểm; trang chính trên khung điện thoại 390x844; chạm; giảm chuyển động và không có WebGL thì hiện tranh tĩnh.
+Chưa đo: tốc độ khung hình trên iPhone thật.

@@ -45,7 +45,7 @@ for i in (1,2):
  with zipfile.ZipFile(patch) as z:z.extractall(cwd)
  with run():
   page=sess.open(url+'/tong-mon')
-  assert 'valley.js?v=15.0.1' in page.read().decode(), page.url
+  assert 'valley.js?v=16.0.0' in page.read().decode(), page.url
   after=state()
   for key in ('account','rev','prefs','shared'):assert after[key]==before[key],key
-  print('v15.0.1 overlay',i,'OK session + account + prefs + rev + shared')
+  print('v16.0.0 overlay',i,'OK session + account + prefs + rev + shared')

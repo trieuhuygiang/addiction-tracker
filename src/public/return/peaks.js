@@ -1,10 +1,10 @@
 // The life of the sect on its great map: the watch at the gate, the swords on the training
 // terrace, the array, the altar of thunder, the turtle that carries a mountain, the feast.
 // Everything is placed by shares of the pictures in grand.js, so both layouts use one text.
-import { seatOn, planeAt, climbed } from './grand.js?v=15.0.1';
-import { garland, silk, fire, sentry, currents } from './gate.js?v=15.0.1';
-import { mist, dot } from './spirit.js?v=15.0.1';
-import { plume } from './ether.js?v=15.0.1';
+import { seatOn, planeAt, climbed } from './grand.js?v=16.0.0';
+import { garland, silk, fire, sentry, currents } from './gate.js?v=16.0.0';
+import { mist, dot } from './spirit.js?v=16.0.0';
+import { plume } from './ether.js?v=16.0.0';
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const rnd = (i) => abs(sin(i * 53.71 + 9.13) * 8317.7) % 1;
 const smooth = (x) => ((x = min(1, max(0, x))), x * x * (3 - 2 * x));

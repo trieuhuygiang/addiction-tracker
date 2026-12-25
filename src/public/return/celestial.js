@@ -1,6 +1,6 @@
 // The hall of the ninth heaven: a lotus of jade light, an armillary that carries the moon,
 // lamps that float where they please. Coordinates of the painting, 1672 x 941.
-import { mist, dot } from './spirit.js?v=15.0.1';
+import { mist, dot } from './spirit.js?v=16.0.0';
 const { sin, cos, PI, abs, min, max } = Math;
 const rnd = (i) => abs(sin(i * 71.13 + 5.7) * 9133.1) % 1;
 const heart = [968, 452],

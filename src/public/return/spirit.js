@@ -1,6 +1,6 @@
-import { drawBody } from './than.js?v=15.0.1';
-import { behavior } from './life.js?v=15.0.1';
-import { gait, TAU } from './gait.js?v=15.0.1';
+import { drawBody } from './than.js?v=16.0.0';
+import { behavior } from './life.js?v=16.0.0';
+import { gait, TAU } from './gait.js?v=16.0.0';
 export const hues = [
   '#77f9e7',
   '#cdecff',
@@ -39,7 +39,7 @@ function loadImage(id, attempt = 0) {
     entry.ready = img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
     if (!entry.ready) failed();
   };
-  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=15.0.1';
+  img.src = id.startsWith('/') ? id : '/return/art/' + id + '.webp?v=16.0.0';
   return entry;
 }
 export function texture(id) {

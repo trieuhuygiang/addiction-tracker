@@ -1,7 +1,7 @@
-import { atlasUrl, sprite } from './garden.js?v=15.0.1';
-import { mist, dot, texture } from './spirit.js?v=15.0.1';
-import { lights } from './places.js?v=15.0.1';
-import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=15.0.1';
+import { atlasUrl, sprite } from './garden.js?v=16.0.0';
+import { mist, dot, texture } from './spirit.js?v=16.0.0';
+import { lights } from './places.js?v=16.0.0';
+import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=16.0.0';
 const { sin, cos, PI, max, abs } = Math,
   TAU = PI * 2;
 function petals(c, u, t, n, x, y, r, color) {

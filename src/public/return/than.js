@@ -1,6 +1,6 @@
 // The body of a guardian. Each painting was taken apart into head, wings, limbs, tail and trunk, with the
 // paint hidden behind them filled in. Here the pieces turn about their real joints; brushwork is never stretched.
-import { gait, foreleg, hindleg, wingbeat, ease, TAU } from './gait.js?v=15.0.1';
+import { gait, foreleg, hindleg, wingbeat, ease, TAU } from './gait.js?v=16.0.0';
 const { sin, cos, PI, min, max, abs, floor, hypot, atan2, ceil } = Math;
 
 // ---- pieces: small binary files beside the atlases ----
@@ -20,9 +20,9 @@ function fetchPieces(key, s) {
   s.tries++;
   const url = '/return/art/than/' + key;
   const picture = new Image();
-  picture.src = url + '.webp?v=15.0.1';
+  picture.src = url + '.webp?v=16.0.0';
   Promise.all([
-    fetch(url + '.bin?v=15.0.1').then((r) => {
+    fetch(url + '.bin?v=16.0.0').then((r) => {
       if (!r.ok) throw new Error(r.status);
       return r.arrayBuffer();
     }),

@@ -1,6 +1,6 @@
 // The temper of a guardian: when it runs, floats, blinks, listens, and where it travels.
 // Sampled from elapsed time, so pausing a tour or a background tab never replays missed footfalls.
-import { gait, ease } from './gait.js?v=15.0.1';
+import { gait, ease } from './gait.js?v=16.0.0';
 const { sin, cos, PI, floor, max, exp } = Math;
 const bell = (x, width) => exp(-(x * x) / (width * width));
 const noise = (n) => {

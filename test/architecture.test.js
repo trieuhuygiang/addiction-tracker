@@ -305,3 +305,43 @@ test('V15.0.1 · Bảng tên trên bản đồ luôn được ưu tiên hơn th�
   assert.match(source, /const named = !!e\.target\.closest\('\.spot span'\);/);
   assert.match(source, /S\.animals\?\.length && e\.detail && !named/);
 });
+
+test('V16 · Tranh đồng hồ đứng yên, mọi thứ chuyển động là vật thể riêng', async () => {
+  const load = (f) =>
+    import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'js', f)).toString('base64'));
+  const { plateFragment, glassFragment } = await load('living-shaders.js');
+  // Neither the painting nor the glass knows the time or any noise: they cannot ripple.
+  for (const shader of [plateFragment, glassFragment]) assert.doesNotMatch(shader, /uniform[^;]*\bT\b|fbm|vn\(/);
+  const { createWorld } = await load('living-world.js'),
+    { rings, RIM } = await load('living-scenes.js'),
+    { paintings } = await load('living-paintings.js'),
+    { pieces } = await load('living-pieces.js'),
+    { life } = await load('living-life.js');
+  assert.deepEqual(Object.keys(life).sort(), Object.keys(paintings).sort());
+  for (const film of ['lua', 'khoi', 'may', 'roi'])
+    assert.ok(fs.existsSync(path.join(root, 'art/living', film + '.webp')), film);
+  for (const id of [...Object.keys(rings), ...Object.keys(paintings)]) {
+    if (life[id]?.bare) assert.ok(fs.existsSync(path.join(root, 'art/living', id + '-nen.webp')), id);
+    const world = createWorld({
+      ring: rings[id],
+      face: paintings[id],
+      life: life[id],
+      pieces: pieces[id]?.list,
+      dial: paintings[id]?.dial || [0, 0, RIM],
+    });
+    for (let k = 0; k < 40; k++) {
+      if (k === 20) world.poke();
+      world.step(0.25);
+      world.emit();
+      for (const list of [world.back, world.front]) {
+        const limit = list.memory.byteLength / 40;
+        assert.ok(list.count < limit, id + ' đầy bộ đệm');
+        const f = new Float32Array(list.memory);
+        for (let n = 0; n < list.count; n++)
+          for (let o = 0; o < 8; o++) assert.ok(Number.isFinite(f[n * 10 + o]), id);
+      }
+      assert.ok(world.pose.every((v) => Number.isFinite(v) && Math.abs(v) < 1.6), id + ' vật treo văng quá xa');
+    }
+    assert.ok(world.back.count + world.front.count > 0, id);
+  }
+});

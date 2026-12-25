@@ -1,4 +1,4 @@
-import { landscape, ambience } from './nature.js?v=15.0.1';
+import { landscape, ambience } from './nature.js?v=16.0.0';
 const $ = (id) => document.getElementById(id);
 const { works, home, account, motion, light } = JSON.parse($('art-data').textContent);
 const en = document.documentElement.lang === 'en',

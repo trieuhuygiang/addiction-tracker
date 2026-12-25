@@ -1,4 +1,17 @@
-# Lưu Tinh Tông v15.0.1
+# Lưu Tinh Tông v16.0.0
+
+## Tĩnh Họa Hoạt Vật
+
+- **Mặt đồng hồ hết gợn sóng.** Bức tranh đứng yên và sắc nét. Các lớp làm méo hình, dải lụa sáng, vệt sáng chạy trên tranh và mặt nước giả trong lòng đồng hồ đã bỏ hẳn.
+- **Thứ gì động thì động như thật.** Lửa và khói là phim mô phỏng chất lỏng. Mây là khối có sáng tối. Thác rơi nhanh dần rồi bắn giọt ở chân. Giọt nước, tàn lửa, tuyết, lông vũ có trọng lượng và cùng chịu một luồng gió.
+- **Cánh hoa, lá trúc, lá phong lấy từ chính nét vẽ trong tranh**, xoay lật và chao khi rơi. Lá vẽ lơ lửng ở ba mẫu Anh Đào, Trúc Lâm, Hồng Phong được thay bằng lá rơi.
+- **Đèn lồng, chuông, tua rua đung đưa như con lắc.** Ánh lửa và ánh đèn hắt nhẹ lên phần tranh ở gần. Vàng ngọc thỉnh thoảng lóe một điểm sáng.
+- **20 Linh hoàn dựng lại**: vành lửa thật, vòng mây, mây giông có sét, dòng nước xoáy văng giọt, tinh thể băng, vành bụi sao, gió cuốn lá.
+- Chạm vào đồng hồ: lửa bùng, gió nổi, vật treo rung lên.
+
+**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v16.0.0.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
+
+## Bản 15.0.1
 
 **Sửa lỗi 15.0.1**: chạm vào bảng tên trên bản đồ luôn mở đúng nơi đó, kể cả khi có thần thú đang bay ngang phía sau.
 
@@ -8,8 +21,6 @@
 - **Thần thú cử động bằng khớp xương thật.** Cả 48 hình được tách thành đầu, cánh, từng chân, từng đuôi và thân. Hổ, kỳ lân, sói, hươu phi nước đại rồi lướt; phượng, hạc, kim ô đập cánh có chiều sâu; rồng uốn mình; huyền vũ bơi. Nét vẽ trên thân không còn bị kéo méo. Ngoài trời chúng bay thành hành trình, khuất vào mây rồi trở lại theo hướng khác.
 - **62 mặt đồng hồ tranh thôi gợn sóng.** Bức tranh giữ nguyên nét. Ánh đèn đi quanh khung làm vàng và ngọc bắt sáng, lửa bốc thành ngọn, sợi sáng chạy dọc dòng nước. Đèn lồng, chuông, tua rua, cánh bướm, cá chép là 89 mảnh cắt rời, đung đưa nguyên khối. Cả 82 mặt có thêm dải lụa sáng quấn vòng trước và sau khung.
 
-
-**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v15.0.1.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
 
 ## Bản 14.0.0
 

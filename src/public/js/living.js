@@ -1,30 +1,40 @@
 // Living clock faces. One WebGL canvas serves the whole page: it moves to the gallery
 // preview while that is open and returns to the dashboard afterwards. Without WebGL, or when
 // the visitor asks for calm, the still picture underneath stays.
-import { rings, RIM } from './living-scenes.js?v=15.0.1';
-import { paintings } from './living-paintings.js?v=15.0.1';
-import { pieces } from './living-pieces.js?v=15.0.1';
+import { rings, RIM } from './living-scenes.js?v=16.0.0';
+import { paintings } from './living-paintings.js?v=16.0.0';
+import { pieces } from './living-pieces.js?v=16.0.0';
+import { life } from './living-life.js?v=16.0.0';
+import { createWorld } from './living-world.js?v=16.0.0';
 import {
-  VIEW, quadVertex, energyFragment, rimFragment, dialFragment, paintingFragment, airFragment,
-  moteVertex, moteFragment, silkVertex, silkFragment,
-} from './living-shaders.js?v=15.0.1';
+  VIEW,
+  quadVertex,
+  glassFragment,
+  plateFragment,
+  iceFragment,
+  spriteVertex,
+  spriteFragment,
+} from './living-shaders.js?v=16.0.0';
 
-const { min, max, exp, round } = Math;
+const { min, max, round } = Math;
 const mix = (a, b, u) => a + (b - a) * u;
 const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255);
-const MOTES = 56;
-let gl, canvas, sources, programs;
+let gl, canvas, sources, programs, films, plain, crowd, store;
 const art = new Map();
 const own = (list, id) => Object.hasOwn(list, id);
 
 function build(vertex, fragment) {
   const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
     const s = gl.createShader(type);
     gl.shaderSource(s, source);
     gl.compileShader(s);
     gl.attachShader(p, s);
   }
+  ['a0', 'a1', 'c0', 'c1'].forEach((name, k) => gl.bindAttribLocation(p, k, name));
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
     const log = [gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s))];
@@ -56,26 +66,26 @@ function begin() {
   });
   programs = {};
   sources = {
-    energy: [quadVertex, energyFragment],
-    rim: [quadVertex, rimFragment],
-    dial: [quadVertex, dialFragment],
-    painting: [quadVertex, paintingFragment],
-    air: [quadVertex, airFragment],
-    mote: [moteVertex, moteFragment],
-    silk: [silkVertex, silkFragment],
+    glass: [quadVertex, glassFragment],
+    plate: [quadVertex, plateFragment],
+    ice: [quadVertex, iceFragment],
+    sprite: [spriteVertex, spriteFragment],
   };
-  gl.bindVertexArray(gl.createVertexArray());
+  plain = gl.createVertexArray();
+  crowd = gl.createVertexArray();
+  store = gl.createBuffer();
+  films = null;
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return true;
 }
-function upload(image, premultiply = true) {
+function upload(image, premultiply = true, mipmaps = premultiply) {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   for (const [key, value] of [
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
     [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-    [gl.TEXTURE_MIN_FILTER, premultiply ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR],
+    [gl.TEXTURE_MIN_FILTER, mipmaps ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR],
     [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
   ])
     gl.texParameteri(gl.TEXTURE_2D, key, value);
@@ -83,8 +93,23 @@ function upload(image, premultiply = true) {
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, premultiply ? gl.BROWSER_DEFAULT_WEBGL : gl.NONE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   t.side = image.naturalWidth;
-  if (premultiply) gl.generateMipmap(gl.TEXTURE_2D);
+  if (mipmaps) gl.generateMipmap(gl.TEXTURE_2D);
   return t;
+}
+const get = async (src) => {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+};
+// Fire, smoke and cloud: films baked from a fluid simulation, shared by every face.
+async function reels() {
+  if (films) return films;
+  const images = await Promise.all(
+    ['lua', 'khoi', 'may', 'roi'].map((name) => get('/art/living/' + name + '.webp?v=16.0.0')),
+  );
+  if (!gl) throw new Error('context');
+  return (films ??= images.map((image) => upload(image, false, true)));
 }
 // Pictures are decoded away from the main thread. The last three faces stay in memory.
 async function load(id) {
@@ -94,19 +119,17 @@ async function load(id) {
     art.set(id, known);
     return known;
   }
-  const get = async (src) => {
-    const image = new Image();
-    image.src = src;
-    await image.decode();
-    return image;
-  };
   const files = own(rings, id)
-    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=15.0.1']
-    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=15.0.1'];
-  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=15.0.1');
+    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=16.0.0']
+    : [
+        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=8.4.0',
+        '/art/living/' + id + '-net.webp?v=16.0.0',
+      ];
+  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=16.0.0');
   const images = await Promise.all(files.map(get));
   if (!gl) throw new Error('context');
   const textures = images.map((image, k) => upload(image, k !== 1));
+  textures.loose = own(pieces, id) ? textures.at(-1) : null;
   art.set(id, textures);
   if (art.size > 3) {
     const [old, gone] = art.entries().next().value;
@@ -116,18 +139,16 @@ async function load(id) {
   return textures;
 }
 
-const stage = { host: null, id: '', since: 0, surge: 0, ready: false, dial: [0, 0, RIM] };
+const stage = { host: null, id: '', world: null, ready: false, dial: [0, 0, RIM] };
 let frameRequest = 0,
   last = 0,
-  clock = 0,
   visible = true,
   quality = 1,
   slow = 0;
 
-function use(name, t, values) {
+function use(name, values) {
   const { p, at } = program(name);
   gl.useProgram(p);
-  gl.uniform1f(at.T, t);
   for (const key in values) {
     const v = values[key];
     if (!at[key]) continue;
@@ -137,6 +158,7 @@ function use(name, t, values) {
   return at;
 }
 function quad(at, box = [0, 0, VIEW, VIEW]) {
+  gl.bindVertexArray(plain);
   gl.uniform4fv(at.box, box);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -145,71 +167,86 @@ function bind(unit, texture, place) {
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.uniform1i(place, unit);
 }
-function motes(t, kind, count, values) {
-  if (kind < 0) return;
-  const at = use('mote', t, values);
-  gl.uniform1i(at.motes, kind);
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+function sprites(list) {
+  if (!list.count) return;
+  const at = use('sprite', { dial: stage.dial, px: canvas.width / 2 / VIEW });
+  ['fire', 'smoke', 'cloud', 'leaves'].forEach((name, k) => bind(k, films[k], at[name]));
+  bind(4, stage.art[1] || films[0], at.map);
+  gl.bindVertexArray(crowd);
+  gl.bindBuffer(gl.ARRAY_BUFFER, store);
+  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(list.memory, 0, list.count * 40), gl.STREAM_DRAW);
+  for (let k = 0; k < 4; k++) {
+    gl.enableVertexAttribArray(k);
+    gl.vertexAttribDivisor(k, 1);
+    if (k < 2) gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 40, k * 16);
+    else gl.vertexAttribPointer(k, 4, gl.UNSIGNED_BYTE, true, 40, 32 + (k - 2) * 4);
+  }
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.count);
 }
-// Three bands of silk: the far half before the frame is painted, the near half after it.
-function silk(t, half, values, power, tight) {
-  const at = use('silk', t, { ...values, half2: half, power, tight });
-  if (!at.dial) return;
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 128, 3);
-}
-function draw(t) {
+function draw() {
+  const { world, dial, id, art: textures } = stage,
+    ring = own(rings, id) ? rings[id] : null;
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
-  const surge = stage.surge,
-    dial = stage.dial;
-  if (own(rings, stage.id)) {
-    const ring = rings[stage.id],
-      tones = ring.tones.map(rgb),
-      [deep, mid, hot, deep2 = deep, mid2 = mid, hot2 = hot] = tones;
-    let at = use('dial', t, { dial, mid, hot, surge });
-    quad(at, [0, 0, RIM + 0.02, RIM + 0.02]);
-    at = use('energy', t, { R: RIM, surge, spin: ring.spin || 1, deep, mid, hot, deep2, mid2, hot2 });
-    gl.uniform1i(at.kind, ring.kind);
-    gl.uniform1i(at.blend, ring.blend || 0);
-    quad(at);
-    const band = { dial, mid, hot, surge };
-    silk(t, -1, band, 0.95, 0.2);
-    at = use('rim', t, { R: RIM, surge, mid, hot, level: levelOf(stage.art[0]) });
-    bind(0, stage.art[0], at.tex);
-    quad(at);
-    silk(t, 1, band, 0.95, 0.2);
-    motes(t, ring.motes, MOTES, { dial, mid, hot, burst: surge, orbit: ring.orbit || 0 });
-    return;
-  }
-  const face = paintings[stage.id],
-    [mid, hot] = face.tones.map(rgb);
-  const air = { dial, mid, hot, surge, mist: face.mist ?? 0, smoke: face.smoke ?? 0.4 };
-  quad(use('air', t, { ...air, front: 0 }));
-  const band = { dial, mid, hot, surge };
-  silk(t, -1, band, 1, 0.27);
-  let at = use('dial', t, { dial, mid, hot, surge });
-  quad(at, [dial[0], dial[1], dial[2] + 0.02, dial[2] + 0.02]);
-  const uv = [dial[0] / 2 + 0.5, 0.5 - dial[1] / 2, dial[2] / 2];
-  const loose = own(pieces, stage.id) ? pieces[stage.id] : null,
-    parts = loose?.list || [];
-  at = use('painting', t, {
-    dial: uv, mid, hot, surge, speed: face.speed ?? 0.42, scale: loose?.scale || 1, level: levelOf(stage.art[0], VIEW),
+  world.emit();
+  const tones = (ring || paintings[id]).tones.map(rgb),
+    mid = tones[ring ? 1 : 0];
+  sprites(world.back);
+  if (ring?.kind === 4) quad(use('ice', { R: RIM, deep: tones[0], mid: tones[1], hot: tones[2] }));
+  quad(use('glass', { dial, mid, glow: world.glow, light: world.heat }), [
+    dial[0],
+    dial[1],
+    dial[2] * 1.03,
+    dial[2] * 1.03,
+  ]);
+  const loose = textures.loose ? pieces[id] : null,
+    list = loose?.list || [];
+  const at = use('plate', {
+    dial,
+    span: ring ? VIEW : 1,
+    level: levelOf(textures[0], ring ? 1 : VIEW),
+    scale: loose?.scale || 1,
+    gleam: world.gleam,
+    hearth: ring ? 0 : world.hearth,
+    flash: world.flash,
   });
-  gl.uniform1i(at.count, parts.length);
-  if (parts.length) {
-    gl.uniform4fv(at.zone, parts.flatMap((p) => p.slice(0, 4)));
-    gl.uniform4fv(at.cell, parts.flatMap((p) => p.slice(4, 8)));
-    gl.uniform4fv(at.pin, parts.flatMap((p) => p.slice(8, 12)));
+  gl.uniform1i(at.count, list.length);
+  if (list.length) {
+    gl.uniform4fv(
+      at.zone,
+      list.flatMap((p) => p.slice(0, 4)),
+    );
+    gl.uniform4fv(
+      at.cell,
+      list.flatMap((p) => p.slice(4, 8)),
+    );
+    gl.uniform4fv(
+      at.pin,
+      list.flatMap((p) => p.slice(8, 12)),
+    );
+    gl.uniform3fv(at.pose, world.pose);
   }
-  bind(2, stage.art[2] || stage.art[0], at.bits);
-  bind(1, stage.art[1], at.map);
-  bind(0, stage.art[0], at.tex);
+  gl.uniform1i(at.lamps, world.lamps.count);
+  if (world.lamps.count) {
+    gl.uniform4fv(at.lamp, world.lamps.light);
+    gl.uniform3fv(at.tint, world.lamps.tint);
+  }
+  bind(2, textures.loose || textures[0], at.bits);
+  bind(1, textures[1] || films[0], at.map);
+  bind(0, textures[0], at.tex);
   quad(at);
-  silk(t, 1, band, 1, 0.27);
-  if (face.mist) quad(use('air', t, { ...air, front: 1 }));
-  motes(t, face.motes, 34, { dial, mid, hot, burst: surge, orbit: face.orbit || 0 });
+  sprites(world.front);
 }
+const populate = (id) =>
+  createWorld({
+    ring: own(rings, id) ? rings[id] : null,
+    face: own(rings, id) ? null : paintings[id],
+    life: own(life, id) ? life[id] : {},
+    pieces: own(pieces, id) ? pieces[id].list : [],
+    dial: measure(id),
+    seed: [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 9973,
+  });
 
 // How far the picture shrinks on its way to the canvas, as a mipmap level.
 const levelOf = (texture, spread = 1) => max(0, Math.log2((texture.side * spread) / canvas.width));
@@ -229,7 +266,6 @@ function tick(now) {
   if (gap < 14) return; // screens above 60 Hz gain nothing here
   last = now;
   const dt = min(0.06, gap / 1000);
-  clock += dt;
   // A device that cannot keep up gets fewer pixels, then fewer still.
   if (gap < 400) {
     slow = mix(slow, gap > 27 ? 1 : 0, 0.03);
@@ -238,9 +274,9 @@ function tick(now) {
       slow = 0.2;
     }
   }
-  stage.surge = stage.surge > 0.004 ? stage.surge * exp(-dt * 1.9) : 0;
   resize();
-  draw(clock - stage.since + 3);
+  stage.world.step(dt);
+  draw();
   stage.host.classList.add('alive');
 }
 function run() {
@@ -258,9 +294,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && frameRequest) frameRequest = cancelAnimationFrame(frameRequest) || 0;
   else run();
 });
-const touch = () => {
-  if (stage.surge < 0.25) stage.surge = 1;
-};
+const touch = () => stage.world?.poke();
 
 export const isLiving = (id) => own(rings, id) || own(paintings, id);
 export function leave() {
@@ -275,21 +309,23 @@ export function leave() {
   stage.host = null;
   stage.ready = false;
   stage.id = '';
+  stage.world = null;
 }
 // Bring a face to life inside the given clock. Repeated calls are free.
 export async function enter(host, id) {
   if (stage.host === host && stage.id === id) return;
   leave();
   if (!isLiving(id) || !begin()) return;
-  Object.assign(stage, { host, id, surge: 0 });
+  Object.assign(stage, { host, id });
   try {
-    const textures = await load(id);
+    const [textures] = await Promise.all([load(id), reels()]);
     if (stage.host !== host || stage.id !== id) return;
     stage.art = textures;
     stage.dial = measure(id);
-    stage.since = clock;
+    stage.world = populate(id);
+    stage.world.step(3); // things are already under way
     resize();
-    draw(3); // compiles what is needed before the picture is swapped
+    draw(); // compiles what is needed before the picture is swapped
   } catch (error) {
     if (stage.host === host && stage.id === id) leave();
     if (!/decode|context/i.test(error.message)) console.warn('living face', error.message);
@@ -303,11 +339,16 @@ export async function enter(host, id) {
   run();
 }
 // Paints one moment, used for the still pictures and for checking.
-export async function portrait(id, t, side, surge = 0) {
+export async function portrait(id, t, side, poke = 0) {
   begin();
-  Object.assign(stage, { id, surge, dial: measure(id) });
-  stage.art = await load(id);
+  if (stage.id !== id || !stage.world || stage.world.time > t) {
+    Object.assign(stage, { id, dial: measure(id) });
+    [stage.art] = await Promise.all([load(id), reels()]);
+    stage.world = populate(id);
+  }
+  if (poke) stage.world.poke();
+  if (t > stage.world.time) stage.world.step(t - stage.world.time);
   canvas.width = canvas.height = side;
-  draw(t);
+  draw();
   return canvas.toDataURL('image/png');
 }

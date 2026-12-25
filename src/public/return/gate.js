@@ -1,7 +1,7 @@
 // The mountain gate at work: silk, lanterns, braziers, sentries and the ward in the arch.
 // Drawn in the coordinates of the wide painting. The upright painting shares the same gate.
-import { mist, dot } from './spirit.js?v=15.0.1';
-import { plume } from './ether.js?v=15.0.1';
+import { mist, dot } from './spirit.js?v=16.0.0';
+import { plume } from './ether.js?v=16.0.0';
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const rnd = (i) => abs(sin(i * 77.31 + 3.7) * 6151.7) % 1;
 const seat = (c, tall) => {

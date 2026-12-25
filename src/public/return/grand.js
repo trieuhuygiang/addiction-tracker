@@ -415,7 +415,7 @@ export function createGrand(gl, { program, check, U, noise }) {
     blend = 0;
   const load = async (name) => {
     const img = new Image();
-    img.src = '/return/' + (name === 'barge' ? 'art/' : 'vista/') + name + '.webp?v=15.0.1';
+    img.src = '/return/' + (name === 'barge' ? 'art/' : 'vista/') + name + '.webp?v=16.0.0';
     await img.decode();
     return img;
   };

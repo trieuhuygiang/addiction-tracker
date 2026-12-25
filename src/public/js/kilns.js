@@ -1,5 +1,5 @@
 import { tr, en } from '/js/language.js';
-import { bindKilnSearch } from './kiln-search.js?v=14.0.0';
+import { bindKilnSearch } from './kiln-search.js?v=15.0.1';
 (() => {
   const clock = document.querySelector('.sanctum .timer');
   const dialog = document.getElementById('kiln-gallery');
@@ -41,7 +41,7 @@ import { bindKilnSearch } from './kiln-search.js?v=14.0.0';
     const awake = host && lively && host.dataset.style === 'kiln';
     if (!awake && !clock.dataset.stirred) return;
     try {
-      const module = await import('./living.js?v=14.0.0');
+      const module = await import('./living.js?v=15.0.1');
       if (turn !== wanted) return;
       clock.dataset.stirred = '1';
       if (awake) await module.enter(host, host.dataset.kiln);

@@ -1,17 +1,5 @@
-import { mist, dot } from './spirit.js?v=14.0.0';
-import {
-  rand,
-  sat,
-  ease,
-  pulse,
-  surface,
-  noise,
-  shine,
-  plume,
-  sparks,
-  wash,
-  wave,
-} from './ether.js?v=14.0.0';
+import { mist, dot } from './spirit.js?v=15.0.1';
+import { rand, sat, ease, pulse, surface, noise, shine, plume, sparks, wash, wave } from './ether.js?v=15.0.1';
 const { sin, cos, PI, abs, floor } = Math;
 // Advect a turbulent temperature field. The two taps meet at the loop seam.
 // Build only the frames that are used, capped at 48.
@@ -119,9 +107,7 @@ function pellet(c, u, t) {
   c.restore();
 }
 // Geometry measured on the actual lid, vents, rim and feet of painting 4.
-const legs = new Path2D(
-  'M411 698Q435 704 459 704L460 724L451 741H409Z M491 705L535 699L542 744H504L501 720Z',
-);
+const legs = new Path2D('M411 698Q435 704 459 704L460 724L451 741H409Z M491 705L535 699L542 744H504L501 720Z');
 const openings = new Path2D(
   'M375 475L409 461L401 473Z M405 474Q416 460 430 468L417 475Z M428 474Q437 462 456 470L451 475Z M450 458L463 454L478 457L474 460Z M466 472Q474 463 487 469L481 475Z M491 475L497 466Q513 462 519 474Z M527 475L521 466L545 475Z',
 );

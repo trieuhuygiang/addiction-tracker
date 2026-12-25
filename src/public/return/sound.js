@@ -1,4 +1,4 @@
-import { strikes } from './ether.js?v=14.0.0';
+import { strikes } from './ether.js?v=15.0.1';
 // Audio is synthesized locally after the first user gesture.
 export function createSound() {
   let ctx,
@@ -28,23 +28,12 @@ export function createSound() {
   function prefs(p) {
     pref = p;
     if (!ctx) return;
-    const cutoff = p.door
-      ? 420
-      : p.climate === 5
-        ? 3500
-        : p.climate === 1
-          ? 2450
-          : p.climate === 3
-            ? 530
-            : 950;
+    const cutoff = p.door ? 420 : p.climate === 5 ? 3500 : p.climate === 1 ? 2450 : p.climate === 3 ? 530 : 950;
     water.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.7);
     for (const [node, amount] of [
       [music, p.music ? 0.62 : 0],
       [fx, p.sound ? 0.65 : 0],
-      [
-        river,
-        p.nature ? (p.door ? 0.009 : p.climate === 1 || p.climate === 5 ? 0.105 : p.near ? 0.057 : 0.02) : 0,
-      ],
+      [river, p.nature ? (p.door ? 0.009 : p.climate === 1 || p.climate === 5 ? 0.105 : p.near ? 0.057 : 0.02) : 0],
     ])
       node.gain.setTargetAtTime(amount, ctx.currentTime, 0.05);
   }
@@ -77,9 +66,7 @@ export function createSound() {
     setInterval(() => {
       if (document.hidden) return;
       if (pref.music) {
-        const n = [0, 7, 12, 14, 16, 19, 16, 14, 7, 9, 12, 7, 4, 2, 0, 7, 9, 14, 16, 19, 21, 16, 14, 7][
-            index++ % 24
-          ],
+        const n = [0, 7, 12, 14, 16, 19, 16, 14, 7, 9, 12, 7, 4, 2, 0, 7, 9, 14, 16, 19, 21, 16, 14, 7][index++ % 24],
           f = 196 * 2 ** (n / 12);
         note(music, f, f * 0.999, 2.7, 0.085, 'triangle');
         note(music, f * 2, f * 2, 1, 0.028);
@@ -133,8 +120,7 @@ export function createSound() {
     if (!ctx || !pref.sound || ctx.state !== 'running') return;
     const at = (f) => previous < f && u >= f;
     if (calm) {
-      if (at(0) && ['fire', 'storm', 'vision1', 'sword', 'temper'].includes(kind))
-        gust(270, 100, 1.8, 0.24, 0.29);
+      if (at(0) && ['fire', 'storm', 'vision1', 'sword', 'temper'].includes(kind)) gust(270, 100, 1.8, 0.24, 0.29);
       return;
     }
     if (kind === 'storm') {
@@ -149,23 +135,18 @@ export function createSound() {
       }
     } else if (kind === 'fire') {
       for (let i = 0; i < 8; i++) if (at(i * 0.113)) gust(410, 128, 1.54, 0.3, 0.23, 'lowpass');
-      for (let i = 1; i < 23; i++)
-        if (at(i * 0.036)) gust(1900 + 1100 * Math.sin(i * 31), 315, 0.082, 0.07, 0.004);
+      for (let i = 1; i < 23; i++) if (at(i * 0.036)) gust(1900 + 1100 * Math.sin(i * 31), 315, 0.082, 0.07, 0.004);
       if (at(0.55))
-        for (const [idx, f] of [440, 880, 1322, 2217].entries())
-          note(fx, f * 1.017, f, 2.46, 0.068 / (idx + 1));
+        for (const [idx, f] of [440, 880, 1322, 2217].entries()) note(fx, f * 1.017, f, 2.46, 0.068 / (idx + 1));
     } else if (kind === 'vision1' || kind === 'sword') {
-      for (const z of kind === 'sword'
-        ? [0.048, 0.45, 0.77]
-        : [0.072, 0.175, 0.231, 0.32, 0.431, 0.51, 0.603, 0.675]) {
+      for (const z of kind === 'sword' ? [0.048, 0.45, 0.77] : [0.072, 0.175, 0.231, 0.32, 0.431, 0.51, 0.603, 0.675]) {
         if (!at(z)) continue;
         gust(2400, 240, 1.15, 0.142, 0.182);
         for (const h of [1, 1.98, 3.21]) note(fx, 1110 * h, 790 * h, 1.03, 0.022 / h, 'sine', 0.127);
       }
       if (kind === 'vision1' && at(0.765)) {
         gust(570, 98, 1.66, 0.32, 0.04, 'lowpass');
-        for (const [idx, f] of [147, 294, 589, 877, 1459].entries())
-          note(fx, f * 1.01, f, 2.31, 0.102 / (1 + idx));
+        for (const [idx, f] of [147, 294, 589, 877, 1459].entries()) note(fx, f * 1.01, f, 2.31, 0.102 / (1 + idx));
       }
     } else if (kind === 'temper' && at(0)) gust(4700, 691, 2.8, 0.17, 0.088);
   }
@@ -182,25 +163,17 @@ export function createSound() {
     pluck(i = 0) {
       const f = [146.83, 164.81, 196, 220, 246.94, 293.66, 329.63][i % 7];
       if (pref.sound)
-        for (let j = 1; j < 6; j++)
-          note(fx, f * j, f * j * 0.997, 2.4 / j, 0.18 / (j * j), 'triangle', 0.014 * j);
+        for (let j = 1; j < 6; j++) note(fx, f * j, f * j * 0.997, 2.4 / j, 0.18 / (j * j), 'triangle', 0.014 * j);
     },
     strike(i) {
       if (pref.sound)
         [1, 1.71, 2.43, 3.82].forEach((ratio, k) =>
-          note(
-            fx,
-            [277, 370, 494][i % 3] * ratio,
-            [276, 369, 492][i % 3] * ratio,
-            0.7 / (1 + k),
-            0.11 / (1 + k),
-          ),
+          note(fx, [277, 370, 494][i % 3] * ratio, [276, 369, 492][i % 3] * ratio, 0.7 / (1 + k), 0.11 / (1 + k)),
         );
     },
     water() {
       if (pref.sound)
-        for (let i = 0; i < 17; i++)
-          note(fx, 390 + ((i * 137) % 230), 570 + i * 31, 0.075, 0.03, 'sine', i * 0.045);
+        for (let i = 0; i < 17; i++) note(fx, 390 + ((i * 137) % 230), 570 + i * 31, 0.075, 0.03, 'sine', i * 0.045);
     },
     begin,
     prefs,

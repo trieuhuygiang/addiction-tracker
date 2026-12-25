@@ -227,3 +227,81 @@ test('V14 · Cửu Trùng Thiên có nội điện riêng, Chốn Về không c�
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'return/valley.js'), 'utf8'), /studio/);
   assert.doesNotMatch(fs.readFileSync(path.join(root, '../views/valley.ejs'), 'utf8'), /studio|Chốn Về/);
 });
+
+test('V15 · 48 thần thú có đủ bộ phận rời, khớp nối nằm trong tranh', () => {
+  const dir = path.join(root, 'return/art/than');
+  for (let i = 0; i < 16; i++)
+    for (let f = 0; f < 3; f++) {
+      const key = i + '-' + f;
+      assert.ok(fs.existsSync(path.join(dir, key + '.webp')), key);
+      const data = fs.readFileSync(path.join(dir, key + '.bin'));
+      const [head, n, m] = [0, 4, 8].map((o) => data.readUInt32LE(o));
+      assert.equal(data.length, 12 + head + n * 12 + m * 2, key);
+      const info = JSON.parse(data.toString('utf8', 12, 12 + head));
+      const names = info.p.map((p) => p.n);
+      assert.ok(names.includes('body') && (i === 6 || names.includes('head')) && names.length >= 3, key);
+      assert.equal(info.p.at(-1).v[1], n);
+      assert.equal(info.p.at(-1).i[1], m);
+      for (const p of info.p) {
+        assert.ok(p.b.length >= 2 && p.b.flat().every((v) => v > -0.05 && v < 1.05), key + ' ' + p.n);
+        for (let k = p.i[0]; k < p.i[1]; k++) {
+          const v = data.readUInt16LE(12 + head + n * 12 + k * 2);
+          assert.ok(v >= p.v[0] && v < p.v[1], key + ' ' + p.n);
+        }
+      }
+    }
+});
+
+test('V15 · Dáng chạy, nhịp cánh và hành trình liền mạch, không giật', async () => {
+  const gait = await lib('gait');
+  const life = fs
+    .readFileSync(path.join(root, 'return/life.js'), 'utf8')
+    .replace(/^import .*$/m, fs.readFileSync(path.join(root, 'return/gait.js'), 'utf8').replace(/export /g, ''))
+    .replace(/\nconst \{ sin, cos, PI, floor, max, exp \} = Math;/, '\nconst { exp } = Math;');
+  const { behavior, journey } = await import('data:text/javascript;base64,' + Buffer.from(life).toString('base64'));
+  for (let i = 0; i < 16; i++) {
+    let last = gait.gait(i, 1, 0),
+      mood = behavior(i, 1, 0);
+    for (let t = 1 / 60; t < 40; t += 1 / 60) {
+      const g = gait.gait(i, 1, t),
+        b = behavior(i, 1, t);
+      assert.ok(g.phase >= last.phase - 1e-6 && g.phase - last.phase < 0.06, i + ' phase ' + t);
+      assert.ok(Math.abs(g.glide - last.glide) < 0.1, i + ' glide ' + t);
+      assert.ok(Math.hypot(b.x - mood.x, b.y - mood.y) < 0.04, i + ' path ' + t);
+      last = g;
+      mood = b;
+    }
+  }
+  // It only turns round while the cloud hides it.
+  for (let slot = 0; slot < 4; slot++) {
+    let last = journey(slot, 0);
+    for (let t = 1 / 60; t < 120; t += 1 / 60) {
+      const w = journey(slot, t);
+      if (w.turned !== last.turned || Math.abs(w.along - last.along) > 0.1)
+        assert.ok(w.alpha < 0.02 && last.alpha < 0.02);
+      last = w;
+    }
+  }
+});
+
+test('V15 · Tranh đồng hồ không bị kéo méo, mảnh treo là hình cắt rời', async () => {
+  const shader = fs.readFileSync(path.join(root, 'js/living-shaders.js'), 'utf8');
+  assert.doesNotMatch(shader, /sway\*w\.r|reach\*\(1\.\+surge/);
+  const code = (f) => 'data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'js', f)).toString('base64');
+  const { pieces } = await import(code('living-pieces.js')),
+    { paintings } = await import(code('living-paintings.js'));
+  for (const [id, { scale, list }] of Object.entries(pieces)) {
+    assert.ok(paintings[id] && fs.existsSync(path.join(root, 'art/living', id + '-treo.webp')), id);
+    assert.ok(list.length > 0 && list.length <= 12, id);
+    for (const r of list) {
+      assert.equal(r.length, 12);
+      for (const o of [4, 6]) assert.ok(r[o] + r[2] * scale <= 1.001 && r[o + 1] + r[3] * scale <= 1.001, id);
+    }
+  }
+});
+
+test('V15.0.1 · Bảng tên trên bản đồ luôn được ưu tiên hơn thần thú bay ngang phía sau', () => {
+  const source = fs.readFileSync(path.join(root, 'return/valley.js'), 'utf8');
+  assert.match(source, /const named = !!e\.target\.closest\('\.spot span'\);/);
+  assert.match(source, /S\.animals\?\.length && e\.detail && !named/);
+});

@@ -1,0 +1,6 @@
+Lưu Tinh Tông v15.0.0 · Đăng Thiên
+
+npm test: 49/49 đạt. Bài mới: 48 thần thú đủ bộ phận rời và khớp nối; nhịp chạy, hành trình liền mạch, chỉ quay đầu khi đã khuất trong mây; tranh đồng hồ không bị kéo méo.
+Đã xem trong trình duyệt: cả 48 thần thú qua một vòng chạy hoặc bay; cả 82 mặt đồng hồ, có mặt sau 30 phút chạy; bản đồ dọc ở bình minh, trưa, đêm và 6 điểm phóng gần; chạm đủ 18 tên ở 390x844, 1440x810; vuốt, trôi theo đà và dải mốc ở 360x740, 375x667, 390x844, 430x932, 820x1180; Linh Thú Sơn, hộp Triệu hồi, tranh động ở Động Phủ; giảm chuyển động, không có WebGL, mất rồi khôi phục WebGL.
+So với 14.0.0 khi vẽ bằng CPU: mặt đồng hồ dạng tranh tốn thêm khoảng 25-65%, trang tự giảm độ phân giải khi máy không kịp. Số đo toàn cảnh điện thoại từng ghi ở đây là của cảnh dự phòng nên đã bỏ; xem 15.0.1.txt.
+Chưa đo: tốc độ khung hình trên iPhone thật.

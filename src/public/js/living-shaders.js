@@ -144,6 +144,9 @@ void main(){
 export const rimFragment = head + `
 in vec2 uv,at;out vec4 color;uniform sampler2D tex;uniform float R,surge,level;uniform vec3 mid,hot;
 void main(){vec2 u=vec2(uv.x,1.-uv.y);float r=length(at),a=atan(at.y,at.x);vec4 c=textureLod(tex,u,level);
+ vec2 k=vec2(.0032,0);float hx=dot(textureLod(tex,u+k.xy,level+.5).rgb-textureLod(tex,u-k.xy,level+.5).rgb,vec3(.3,.55,.15)),hy=dot(textureLod(tex,u+k.yx,level+.5).rgb-textureLod(tex,u-k.yx,level+.5).rgb,vec3(.3,.55,.15));
+ vec3 n=normalize(vec3(-hx*2.4,hy*2.4,1.)),L=normalize(vec3(cos(T*.55)*.85,.35+.65*sin(T*.55),.75));float spec=pow(max(0.,dot(n,normalize(L+vec3(0,0,1)))),30.);
+ c.rgb*=1.+(dot(n,L)-.62)*.5;c.rgb+=c.a*spec*vec3(1.,.92,.70)*smoothstep(.10,.6,dot(c.rgb,vec3(.3,.55,.15)))*.55;
  float sh=textureLod(tex,u+vec2(.006,-.012),3.6).a*.55;
  float lum=dot(c.rgb,vec3(.3,.55,.15));
  float s=pow(max(0.,cos(a-T*.5)),26.)+.6*pow(max(0.,cos(a-T*.5+2.4)),40.);c.rgb+=vec3(1.,.93,.78)*c.a*s*(lum*.8+.02);
@@ -163,56 +166,111 @@ void main(){vec2 q=at-dial.xy;float r=length(q),R=dial.z;float d=smoothstep(R+.0
  vec2 cell=floor(q*34.);float st=step(.972,h2(cell))*smoothstep(.35,.0,length(fract(q*34.)-.5))*(.4+.6*sin(T*1.3+h2(cell+3.)*40.));
  c+=hot*max(0.,st)*.36;color=vec4(c*d,d);}`;
 
-// ---------------------------------------------------------------- paintings that move
+// ---------------------------------------------------------------- paintings that live
+// The painting itself is never bent or smeared: every stroke stays where the painter put it.
+// What moves is light over the relief, fire, running water, and whole pieces that hang or float.
 // map, left half : r,g = direction of the brushwork, b = how much it flows
-// map, right half: r = gives way to the wind, g = shines by itself, b = heat (flicker)
+// map, right half: r = leaves and petals, g = shines by itself, b = heat
 export const paintingFragment = head + `
-in vec2 uv,at;out vec4 color;uniform sampler2D tex,map;uniform vec3 dial,mid,hot;
-uniform float surge,wind,speed,reach,level;uniform int count;uniform vec4 zone[12],pin[12];
+in vec2 uv,at;out vec4 color;uniform sampler2D tex,map,bits;uniform vec3 dial,mid,hot;
+uniform float surge,speed,level,scale;uniform int count;uniform vec4 zone[12],cell[12],pin[12];
 vec3 left(vec2 u){vec3 q=textureLod(map,vec2(clamp(u.x,.004,.996)*.5,u.y),0.).rgb;q.b*=1.5;return q;}
 vec3 right(vec2 u){return textureLod(map,vec2(.5+clamp(u.x,.004,.996)*.5,u.y),0.).rgb*vec3(2.5,2.,1.5);}
-vec4 look(vec2 u){vec2 b=step(vec2(0),u)*step(u,vec2(1));return textureLod(tex,u,level)*b.x*b.y;}
+vec4 look(vec2 u,float l){vec2 b=step(vec2(0),u)*step(u,vec2(1));return textureLod(tex,u,l)*b.x*b.y;}
+bool within(vec2 u,vec4 z){return u.x>z.x&&u.y>z.y&&u.x<z.x+z.z&&u.y<z.y+z.w;}
+float lum(vec3 c){return dot(c,vec3(.3,.55,.15));}
+float frame(vec2 u){vec2 q=smoothstep(0.,.05,u)*smoothstep(0.,.05,1.-u);return q.x*q.y;}
 void main(){
- vec2 u=vec2(at.x*.5+.5,.5-at.y*.5),u0=u;
- // Hanging and hinged pieces turn about the point that holds them.
- float hold=smoothstep(dial.z*1.05,dial.z*1.17,length(u0-dial.xy));
- for(int i=0;i<count;i++){vec4 z=zone[i],p=pin[i];vec2 h=abs(u0-z.xy)/z.zw;float m=smoothstep(1.,.72,max(h.x,h.y))*hold;if(m<=0.)continue;
-  float f=float(i),way=p.w;vec2 d=u-p.xy;
-  if(way<2.){float g=p.z*(sin(T*1.25+f*1.9)+.35*sin(T*2.3+f)+surge*1.7*sin(T*6.));g*=m*smoothstep(.0,.06,length(d));if(way>=1.)g*=clamp(length(d)*2.4,0.,1.);
-   u=p.xy+mat2(cos(g),-sin(g),sin(g),cos(g))*d;}
-  else if(way<3.){float g=1.+p.z*(sin(T*1.7+f*.8)+surge*sin(T*9.))*m;u.x=p.x+d.x*mix(1.,g,smoothstep(.0,.05,abs(d.x)));}
-  else if(way<4.){float g=1.-p.z*(.5+.5*sin(T*1.05+f*1.3))*m;u=p.xy+d*g;}
-  else{u+=vec2(sin(T*.6+f*2.1)*.6,sin(T*.9+f*1.7))*p.z*m;}}
- vec3 w=right(u);vec2 c0=u-dial.xy;float r=length(c0);
- float gust=.65+.35*sin(T*.43+u.x*3.)+surge;
- vec2 sway=vec2(sin(T*1.5+u.y*11.+u.x*5.)+.5*sin(T*2.6+u.y*23.),.55*sin(T*1.2+u.x*13.)+.3*sin(T*2.9+u.x*27.+u.y*9.));
- u+=sway*w.r*wind*gust*.0088;
- vec3 q=left(u);vec2 dir=(q.rg-.5)*2.;float m=q.b;
- vec4 c;
- if(m>.02){
-  float heat=w.b;vec2 v=dir*reach*(1.+surge*.6);float ph=T*speed+vn(u*7.)*.6;float a1=fract(ph),a2=fract(ph+.5);
-  vec2 jit=(vec2(vn(vec2(u.x*26.,u.y*20.+T*3.1)),vn(vec2(u.x*24.+5.,u.y*22.+T*2.7)))-.5)*.017*heat*m;
-  vec4 A=look(u-v*(a1-.5)*m+jit),B=look(u-v*(a2-.5)*m+jit);c=mix(B,A,1.-abs(2.*a1-1.));
-  float lum=dot(c.rgb,vec3(.3,.55,.15));
-  float fl=vn(vec2(T*3.2,u.x*5.))*.5+vn(vec2(T*7.,u.x*9.+3.))*.5;c.rgb*=1.+heat*m*(fl-.42)*.85;
-  // light rides along the current
-vec2 w1=(u-dir*(a1-.5)*.10)*vec2(23.),w2=(u-dir*(a2-.5)*.10)*vec2(23.)+3.7;float s=mix(vn(w2)*.65+.35*vn(w2*2.3),vn(w1)*.65+.35*vn(w1*2.3),1.-abs(2.*a1-1.));c.rgb+=c.rgb*smoothstep(.48,.82,s)*m*(.50-.22*heat);
- }else c=look(u);
- float lum=dot(c.rgb,vec3(.3,.55,.15)),a=atan(c0.y,c0.x);
- // Jewels, lanterns, lava and moons.
- float beat=.5+.5*sin(T*1.35+vn(u*5.)*9.);c.rgb*=1.+w.g*(beat*.55-.14+surge*.5);
- float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
- // A slow gleam over polished metal and glaze.
- float g=pow(max(0.,sin((u.x*.9+u.y*.6)*4.2-T*.62)),42.);c.rgb+=vec3(1.,.95,.82)*c.a*g*smoothstep(.22,.8,lum)*.40*(1.-m);
- vec2 cell=floor(u*13.),e=fract(u*13.)-vec2(.3+.4*h2(cell+1.),.3+.4*h2(cell+7.));float tw=pow(max(0.,sin(T*1.1+h2(cell)*63.)),18.);
- float st=exp(-abs(e.x)*40.-abs(e.y)*6.5)+exp(-abs(e.y)*40.-abs(e.x)*6.5)+exp(-dot(e,e)*380.);st*=smoothstep(.34,.1,max(abs(e.x),abs(e.y)));
- c.rgb+=mix(hot,vec3(1),.5)*c.a*tw*st*smoothstep(.30,.75,lum)*1.15;
+ // The medallion turns a few degrees in space, as one solid piece.
+ vec2 turn=vec2(.075*sin(T*.47),.060*sin(T*.61+1.3))*(1.+surge*.8);
+ float depth=1.+dot(at,turn);vec2 p=at*depth*vec2(1.+.5*turn.x*turn.x,1.+.5*turn.y*turn.y);
+ vec2 u=vec2(p.x*.5+.5,.5-p.y*.5);vec4 c=look(u,level);
+ // Behind a piece that hangs loose there is painting too.
+ for(int i=0;i<count;i++)if(within(u,zone[i]))c=textureLod(bits,cell[i].xy+(u-zone[i].xy)*scale,level);
+ vec2 src=u;float loose=0.;
+ for(int i=0;i<count;i++){vec4 z=zone[i],h=pin[i];float f=float(i);vec2 d=u-h.xy;
+  if(h.w<1.){float g=h.z*(1.15*sin(T*1.32+f*1.9)+.42*sin(T*2.17+f*.7)+surge*2.6*sin(T*7.));d=mat2(cos(g),sin(g),-sin(g),cos(g))*d;}
+  else if(h.w<3.){float beat=pow(.5+.5*sin(T*2.6+f*1.7),1.5);d.x/=mix(1.,.42,beat*min(1.,h.z*7.)*(.72+.28*sin(T*.5+f)));d.y-=.010*beat;}
+  else{float g=.05*sin(T*.5+f*2.);d-=vec2(sin(T*.6+f*2.1),1.25*sin(T*.83+f*1.7))*h.z*1.25;d=mat2(cos(g),sin(g),-sin(g),cos(g))*d;}
+  vec2 v=h.xy+d;
+  if(within(v,z)){vec2 q=cell[i].zw+(v-z.xy)*scale;vec4 s=textureLod(bits,q,level);
+   // a soft shadow falls on whatever is behind
+   c=s+c*(1.-s.a);if(s.a>.5){src=q;loose=1.;}}}
+ vec3 w=right(u),q=left(u);vec2 c0=u-dial.xy;float r=length(c0);
+ if(c.a<.004&&w.b<.03&&right(u+vec2(0,.05)).b<.03){float halo0=frame(u)*textureLod(tex,u,5.2).a*edge(at)*smoothstep(dial.z,dial.z*1.06,r);vec3 z=hot*halo0*(.13+.07*sin(T*.9)+surge*.35);color=vec4(z,max(z.r,max(z.g,z.b)));return;}
+ // Relief: the brightness of the paint is read as height, and a lamp walks slowly round the frame.
+ float e=.0028,l2=level+.6;float hx,hy;
+ if(loose>.5){vec2 k=vec2(e*scale,0);hx=lum(textureLod(bits,src+k.xy,l2).rgb)-lum(textureLod(bits,src-k.xy,l2).rgb);hy=lum(textureLod(bits,src+k.yx,l2).rgb)-lum(textureLod(bits,src-k.yx,l2).rgb);}
+ else{vec2 k=vec2(e,0);hx=lum(look(u+k.xy,l2).rgb)-lum(look(u-k.xy,l2).rgb);hy=lum(look(u+k.yx,l2).rgb)-lum(look(u-k.yx,l2).rgb);}
+ vec3 n=normalize(vec3(-hx*2.6+turn.x*2.,hy*2.6+turn.y*2.,1.));float la=T*.55;
+ vec3 L=normalize(vec3(cos(la)*.85,.35+.65*sin(la),.75)),H=normalize(L+vec3(0,0,1));
+ float bright=lum(c.rgb),hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),sat=(hi-lo)/max(hi,.05);
+ float gilt=smoothstep(.10,.34,c.r-c.b)*smoothstep(.0,.18,c.g-c.b)*smoothstep(.22,.55,hi),glaze=smoothstep(.35,.9,bright);
+ float dif=dot(n,L)-.62,spec=pow(max(0.,dot(n,H)),34.);
+ c.rgb*=1.+dif*.42;c.rgb+=c.a*spec*(vec3(1.,.90,.62)*gilt*.62+mix(hot,vec3(1),.6)*glaze*.16)*(1.+surge);
+ // One broad reflection crosses the gold and the jewels every few seconds.
+ float sweep=(u.x*.86+u.y*.5)-mod(T*.17,2.1)+.38;float ray=exp(-sweep*sweep*260.)+.45*exp(-pow(sweep-.085,2.)*900.);
+ c.rgb+=vec3(1.,.95,.82)*c.a*ray*(gilt*.36+glaze*.16+.04);
+ // Jewels, lanterns and moons breathe, each at its own pace.
+ float beat=.5+.5*sin(T*1.35+vn(u*5.)*9.);c.rgb*=1.+w.g*(beat*.60-.12+surge*.5);
+ // Water and silk: threads of light run along the strokes, the strokes stay.
+ float m=q.b,wet=m*(1.-smoothstep(.10,.45,w.b));
+ if(wet>.03){vec2 d=normalize(q.rg-.5+1e-4);float s=0.,s2=0.;
+  // Two sets of threads take turns, so however long the clock runs they never wind up into rings.
+  float ph=T*speed*.62+vn(u*5.)*.8;
+  for(int j=0;j<2;j++){float t=fract(ph+.5*float(j)),k=1.-abs(2.*t-1.);vec2 y=u-d*(t-.5)*.105+float(j)*3.7;float z=0.;
+   for(int i=-1;i<=1;i++)z+=vn((y+d*float(i)*.0125)*112.);s+=k*z*.3333;s2+=k*vn(y*41.+9.);}
+  s=smoothstep(.50,.78,s);s2=smoothstep(.50,.82,s2);
+  float bank=.35+.65*smoothstep(.3,.7,vn(u*6.+vec2(T*.11,-T*.16)));
+  c.rgb+=(c.rgb*1.15+mix(mid,hot,.7)*.10*c.a)*(s*.62+s2*.42)*bank*wet*(1.+surge);c.rgb*=1.-.10*wet;}
+ // Leaves and petals: patches of sun drift across them.
+ c.rgb*=1.+w.r*(smoothstep(.45,.75,vn(u*9.+vec2(-T*.35,T*.12)))*.34-.09);
+ // Stars on the brightest points.
+ vec2 g0=floor(u*13.),e0=fract(u*13.)-vec2(.3+.4*h2(g0+1.),.3+.4*h2(g0+7.));float tw=pow(max(0.,sin(T*1.1+h2(g0)*63.)),18.);
+ float st=exp(-abs(e0.x)*40.-abs(e0.y)*6.5)+exp(-abs(e0.y)*40.-abs(e0.x)*6.5)+exp(-dot(e0,e0)*380.);st*=smoothstep(.34,.1,max(abs(e0.x),abs(e0.y)));
+ c.rgb+=mix(hot,vec3(1),.5)*c.a*tw*st*smoothstep(.30,.75,bright)*1.25;
  // The dark disc of the painting gives way to the water of the dial.
- float in2=smoothstep(dial.z*.99,dial.z*.93,r)*(1.-smoothstep(.07,.17,max(c.r,max(c.g,c.b))));c*=1.-in2;
+ float in2=smoothstep(dial.z*.99,dial.z*.93,r)*(1.-smoothstep(.07,.17,hi));c*=1.-in2;
+ // A comet of light goes round the edge of the dial.
+ float a=atan(-c0.y,c0.x),back=mod(a-T*-.9+PI*8.,2.*PI),edge2=exp(-pow((r-dial.z*1.012)/.0062,2.));
+ float comet=edge2*(exp(-back*1.5)+1.4*exp(-back*22.));comet*=smoothstep(0.,.05,back);c.rgb+=mix(hot,vec3(1),.45)*comet*.95;
+ // Fire: real tongues climb from the places that burn, over the paint and past its outline.
+ float seat2=0.;vec3 ember=vec3(0);float took=0.;if(max(w.b,max(right(u+vec2(0,.040)).b,right(u+vec2(0,.080)).b))>.03)for(int k=0;k<5;k++){float d=float(k)*.020;vec2 y=u+vec2(.010*sin(T*3.+d*70.+u.x*26.)*float(k),d);float z=right(y).b*(1.-float(k)*.17);if(z<.03)continue;vec4 pt=look(y,3.4);z*=left(y).b*pt.a;seat2=max(seat2,z);ember+=pt.rgb*z;took+=pt.a*z;}
+ if(seat2>.05){float rise=T*1.05,bend=vn(vec2(u.x*8.,u.y*6.+rise*1.3))-.5;vec2 y=vec2(u.x*21.+bend*3.2,u.y*9.+rise*3.);
+  float f=vn(y)*.52+vn(y*2.05+3.)*.30+vn(y*4.2+7.)*.18;float v=clamp((f*1.75-1.02+seat2*.60)*1.9,0.,1.);v*=smoothstep(.05,.42,seat2);
+  // The flame takes its colour from the paint it rises from.
+  vec3 tint=ember/max(took,.02);tint/=max(.35,max(tint.r,max(tint.g,tint.b)));tint=mix(vec3(dot(tint,vec3(.33))),tint,1.35);tint=max(tint,vec3(0));
+  vec3 tone=tint*tint*(.25+1.1*v)+mix(tint,vec3(1.,.96,.80),.55)*smoothstep(.52,1.,v)*.75;
+  float k=smoothstep(.02,.45,v)*smoothstep(dial.z*.98,dial.z*1.05,r);c.rgb=c.rgb*(1.-k*.38)+tone*k*(.80+surge*.4);c.a=max(c.a,min(1.,k*1.1)*smoothstep(.0,.3,v));}
  // Light that spills past the outline.
- float halo=textureLod(tex,u0,5.2).a*(1.-c.a)*edge(at)*smoothstep(dial.z,dial.z*1.06,r);c.rgb+=hot*halo*(.13+.07*sin(T*.9)+surge*.35);
+ float halo=frame(u)*textureLod(tex,u,5.2).a*(1.-c.a)*edge(at)*smoothstep(dial.z,dial.z*1.06,r);c.rgb+=hot*halo*(.13+.07*sin(T*.9)+surge*.35);
  c.rgb=min(c.rgb,vec3(1));c.a=max(c.a,max(c.r,max(c.g,c.b)));color=c;
 }`;
+// Silk made of light. Each band is a strip that winds round the frame on its own tilted circle, so it truly passes
+// behind the frame on one side and in front of it on the other.
+export const silkVertex = head + `
+uniform vec3 dial;uniform float surge,tight;uniform int bands;out vec2 v;out float near,own;
+void main(){
+ int i=gl_InstanceID;float n=float(i),s=float(gl_VertexID>>1)/63.,side=float(gl_VertexID&1)*2.-1.;own=n;
+ float dir=i%2==0?1.:-1.,pace=(.34+.07*h1(n+3.))*dir,len=1.9+.7*h1(n+8.);
+ float a=n*2.0944+T*pace-s*len*dir;
+ float R=min(1.02,dial.z+tight+.050*n+.02*sin(T*.4+n*2.));float node=n*1.05+T*.045*dir,inc=.50+.09*sin(T*.23+n*1.7);
+ float wave=.028*sin(s*9.-T*1.7+n*2.)*s;
+ vec2 e=vec2(cos(a),sin(a))*(R+wave);vec3 q=vec3(e.x,e.y*cos(inc),e.y*sin(inc));
+ vec2 t2=vec2(-sin(a),cos(a)*cos(inc))*dir;vec2 nn=normalize(vec2(-t2.y,t2.x)+1e-4);
+ float twist=.35+.65*abs(cos(s*5.2-T*.9+n)),wid=(.006+.046*pow(sin(PI*pow(s,.62)),1.2)*twist)*(1.+surge*.5);
+ vec2 p=q.xy+nn*side*wid;float c=cos(node),k=sin(node);p=mat2(c,k,-k,c)*p;
+ near=q.z;v=vec2(s,side);gl_Position=vec4((p*(1.+q.z*.16)+dial.xy)/1.12,0,1);}`;
+export const silkFragment = head + `
+in vec2 v;in float near,own;out vec4 color;uniform vec3 mid,hot;uniform float half2,surge,power;
+void main(){float show=half2>0.?smoothstep(-.02,.05,near):smoothstep(.02,-.05,near);if(show<=0.)discard;
+ float s=v.x,y=v.y,fade=smoothstep(0.,.03,s)*pow(1.-s,1.35);
+ float fold=.5+.5*sin(y*3.2+s*9.-T*1.4+own),thread=pow(.5+.5*sin(y*13.+s*4.+own*2.),6.);
+ float body=(1.-y*y)*(.34+.44*fold)+.95*exp(-pow((abs(y)-.88)*9.,2.))+thread*.34*(1.-y*y);
+ float head2=exp(-s*26.)*(1.-y*y);vec3 c=mix(mid,hot,.35+.5*fold)*body+vec3(1.,.97,.88)*head2*1.5+hot*thread*.10;
+ float run=exp(-pow((fract(T*.23+own*.37)*1.3-.1-s)*13.,2.));c+=mix(hot,vec3(1),.5)*run*(1.-y*y)*.7;
+ float k=(body*.75+head2)*fade*show*power*(half2>0.?1.:.72);c*=fade*show*power*(half2>0.?1.:.62)*(1.+surge*.6);
+ float m=max(c.r,max(c.g,c.b));color=vec4(min(c,vec3(1)),min(1.,max(k*.62,m*.80)));}`;
 // Radiance and smoke behind a painting, a little mist in front of it.
 export const airFragment = head + `
 in vec2 at;out vec4 color;uniform vec3 dial,mid,hot;uniform float surge,mist,front,smoke;

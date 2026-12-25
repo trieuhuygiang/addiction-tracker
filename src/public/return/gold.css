@@ -1421,3 +1421,227 @@ h3 {
     font-size: 11.5px;
   }
 }
+
+/* The climb. On an upright screen the map of the sect is one tall mountain. */
+#climb,
+#upward {
+  display: none;
+}
+#paths[hidden] {
+  display: none;
+}
+.mainMap.grand.tallMap #climb {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 0;
+  transform: translateY(-58%);
+  display: grid;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#climb::after {
+  display: none;
+}
+#climb::before {
+  left: auto;
+  right: 14px;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  height: auto;
+  transform: none;
+  background: linear-gradient(#ffe9b000, #ffe9b0 12%, #ffe9b0 88%, #ffe9b000);
+  box-shadow: 0 0 6px #6b3d10;
+  opacity: 0.75;
+}
+#climb button {
+  position: relative;
+  flex: none;
+  width: 29px;
+  height: 46px;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#climb button::before {
+  content: '';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  transform: rotate(45deg);
+  background: #14333f;
+  border: 1px solid #ffe2a4;
+  box-shadow: 0 0 5px #0009;
+  transition: 0.25s;
+}
+#climb button[aria-current]::before {
+  background: radial-gradient(#fffdf0, #ffcf66);
+  scale: 1.65;
+  box-shadow: 0 0 12px #ffd36e;
+}
+#climb span {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  translate: 6px -50%;
+  padding: 5px 9px;
+  background: #0b2430e6;
+  border: 1px solid #f0cf8d80;
+  border-radius: 12px;
+  white-space: nowrap;
+  font: 600 12px/1 var(--type);
+  color: #fff3d2;
+  text-shadow:
+    0 1px 3px #20120a,
+    0 0 9px #20120a;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+}
+.climbing #climb button[aria-current] span {
+  opacity: 1;
+  translate: 0 -50%;
+}
+.mainMap.grand.tallMap:not(.enlarged) #guide {
+  display: none;
+}
+.mainMap.grand.tallMap:not(.climbed) #upward {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 70px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  font:
+    600 12.5px/1.2 'Be Vietnam Pro',
+    sans-serif;
+  color: #fff0c9;
+  background: #0b2430cc;
+  border: 1px solid #f0cf8d80;
+  border-radius: 20px;
+  pointer-events: none;
+  animation: beckon 2.4s ease-in-out infinite;
+}
+#upward i {
+  width: 8px;
+  height: 8px;
+  border: solid #ffdf97;
+  border-width: 2px 0 0 2px;
+  rotate: 45deg;
+  margin-top: 4px;
+}
+@keyframes beckon {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mainMap.grand.tallMap #upward {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  #bottom nav button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding: 6px 1px 5px;
+    min-height: 54px;
+  }
+  #bottom nav button::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(#fff2c8, #e3ad55);
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  #bottom nav [data-c='back']::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11 12 4l8 7M6 10v9h12v-9M10 19v-5h4v5'/%3E%3C/svg%3E");
+  }
+  #bottom nav [data-c='atlas']::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 19 9 8l4 6 3-4 5 9zM9 8V4l3 1.4L9 6.8'/%3E%3C/svg%3E");
+  }
+  #bottom nav [data-c='home']::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20v-7a8 8 0 0 1 16 0v7M8 20v-6a4 4 0 0 1 8 0v6M3 20h18'/%3E%3C/svg%3E");
+  }
+  #bottom nav [data-c='gallery']::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14M5 20h14M7 4v16M17 4v16M9.5 15l2-3 1.5 2 1.5-1.5'/%3E%3C/svg%3E");
+  }
+  #bottom nav [data-c='tour']::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 14c3 4 15 4 18 0M5 14c3-1 5-4 6-9 1 5 3 8 7 9M11 5v10'/%3E%3C/svg%3E");
+  }
+  #bottom nav [data-c='settings']::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1'/%3E%3C/svg%3E");
+  }
+  /* Names as gilded plaques, large enough to read at arm's length. */
+  .tallMap.grand .spot:not(.major) span,
+  .tallMap.grand .spot span {
+    font-size: 13.5px;
+    line-height: 1.25;
+    padding: 3px 9px 4px;
+    color: #fff4d6;
+    background: linear-gradient(#17404dee, #0a222df2);
+    border: 1px solid #e9c37c;
+    border-radius: 4px;
+    box-shadow:
+      0 3px 9px #00121899,
+      inset 0 0 0 2px #0a222d,
+      inset 0 0 0 3px #e9c37c40;
+  }
+  .tallMap.grand .spot:is([data-c='site1'], [data-c='site2'], .sky) span {
+    font-size: 18px;
+    padding: 6px 17px 7px;
+    color: #4a1d0c;
+    text-shadow: 0 1px 0 #fff3cf;
+    background: linear-gradient(#fff0c4, #f1c874 55%, #dca34c);
+    border-color: #fff5d8;
+    box-shadow:
+      0 5px 16px #1b0a0299,
+      0 0 22px #ffcf6a80,
+      inset 0 0 0 2px #fff0c480,
+      inset 0 0 0 3px #a2611f80;
+  }
+  .tallMap.grand .spot[data-side='b'] span {
+    transform: translate(-50%, -50%) scale(var(--size)) translateY(23px);
+  }
+  .tallMap.grand .spot:is([data-c='site1'], [data-c='site2'], .sky)[data-side='b'] span {
+    transform: translate(-50%, -50%) scale(var(--size)) translateY(30px);
+  }
+}
+
+.tallMap.grand #shade {
+  background: linear-gradient(#0a1a2699, transparent 11%, transparent 86%, #0a1a26b0);
+}
+@media (max-width: 380px) {
+  .tallMap.grand .spot:not(.major) span,
+  .tallMap.grand .spot span {
+    font-size: 12.5px;
+    padding: 2px 7px 3px;
+  }
+  .tallMap.grand .spot:is([data-c='site1'], [data-c='site2'], .sky) span {
+    font-size: 16px;
+    padding: 5px 13px 6px;
+  }
+}

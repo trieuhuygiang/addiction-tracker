@@ -1,7 +1,7 @@
-import { tallXY, unit, marginTall } from './places.js?v=14.0.0';
-import { discharge, plume } from './ether.js?v=14.0.0';
+import { tallXY, unit, marginTall } from './places.js?v=15.0.1';
+import { discharge, plume } from './ether.js?v=15.0.1';
 // World-space scenery. All six plates share the same stone bridge, cliffs and shoreline.
-import { mist, dot, texture } from './spirit.js?v=14.0.0';
+import { mist, dot, texture } from './spirit.js?v=15.0.1';
 
 const { sin, cos, PI, abs, floor, min, max } = Math;
 const random = (i) => abs(sin(i * 123.739 + 47.31) * 10092.17) % 1;

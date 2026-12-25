@@ -1,8 +1,8 @@
-import { pillars } from './craft.js?v=14.0.0';
-import { precincts, excursions, projectSite } from './precincts.js?v=14.0.0';
-import { detailLayer } from './detail.js?v=14.0.0';
-import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=14.0.0';
-import { personalDefaults } from './garden.js?v=14.0.0';
+import { pillars } from './craft.js?v=15.0.1';
+import { precincts, excursions, projectSite } from './precincts.js?v=15.0.1';
+import { detailLayer } from './detail.js?v=15.0.1';
+import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=15.0.1';
+import { personalDefaults } from './garden.js?v=15.0.1';
 import {
   tr,
   title,
@@ -30,14 +30,14 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=14.0.0';
-import { render } from './winds.js?v=14.0.0';
-import { spirit } from './spirit.js?v=14.0.0';
-import { createSound } from './sound.js?v=14.0.0';
-import { createRealm } from './realm.js?v=14.0.0';
-import { reliefKey } from './relief.js?v=14.0.0';
-import { bounds } from './grand.js?v=14.0.0';
-import { mapSites, heavenSite } from './peaks.js?v=14.0.0';
+} from './places.js?v=15.0.1';
+import { render } from './winds.js?v=15.0.1';
+import { spirit } from './spirit.js?v=15.0.1';
+import { createSound } from './sound.js?v=15.0.1';
+import { createRealm } from './realm.js?v=15.0.1';
+import { reliefKey } from './relief.js?v=15.0.1';
+import { bounds } from './grand.js?v=15.0.1';
+import { mapSites, heavenSite } from './peaks.js?v=15.0.1';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -130,6 +130,7 @@ function wake() {
   screen.classList.remove('sleep');
   clearTimeout(snooze);
   snooze = setTimeout(() => {
+    if (S.mapTall) return; // the names on the mountain stay readable
     if (!sheet.open && !flight && !S.fx && !document.activeElement.matches('button:focus-visible,a:focus-visible'))
       screen.classList.add('sleep');
     else if (!sheet.open) wake();
@@ -345,11 +346,13 @@ for (let e of ['pointerdown', 'keydown'])
     },
     { passive: true },
   );
-const homeHeight = () => (S.mapTall ? 215 : 320);
+const homeHeight = () => (S.mapTall ? 640 : 320);
 // On the great map every site has its own peak. Without it they share the old panorama.
 const sites = (s) => (s.grand ? mapSites(s.mapTall) : sitesFor(s));
 // Set when the outer world was in view and has to load again: a turned phone, a lost graphics context.
 let longing = false;
+// What is left of a flick after the finger has gone, in pixels a second.
+let coast = null;
 const atHome = () => longing || (S.grand && (S.zoom <= S.floor * 1.002 || flight?.z === S.floor));
 const goHome = () => {
   placeCamera(836, 470, S.floor || 1);
@@ -392,6 +395,7 @@ function placeCamera(cx, cy, z) {
   const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
   paint.style.transform = targets.style.transform = transform;
   targets.style.setProperty('--size', 1 / S.k);
+  markClimb();
   if (started) {
     detail();
     if (!S.scene && targets.dataset.map !== mapName()) build();
@@ -402,9 +406,29 @@ function placeCamera(cx, cy, z) {
     }
   }
 }
+// The stops of the climb on an upright screen, from the ninth heaven down to the gate.
+const stops = [-1080, -440, 250, 560, 1040];
+let stopShown = -1,
+  climbTimer = 0;
+function markClimb() {
+  const on = S.grand && S.mapTall;
+  let best = -1;
+  if (on) {
+    const half = innerHeight / 2 / S.k,
+      G = bounds(true),
+      seen = (y) => clamp(y, G.y + half, G.y + G.h - half);
+    best = stops.reduce((a, y, i) => (Math.abs(seen(y) - S.cy) < Math.abs(seen(stops[a]) - S.cy) ? i : a), 0);
+  }
+  screen.classList.add('climbing');
+  clearTimeout(climbTimer);
+  climbTimer = setTimeout(() => screen.classList.remove('climbing'), 1500);
+  if (best === stopShown) return;
+  stopShown = best;
+  for (const [i, b] of [...$('climb').children].entries()) b.toggleAttribute('aria-current', i === best);
+}
 const mapName = () => (S.scene ? '' : (S.grand ? 'grand' : 'lake') + (S.mapTall ? '-tall' : ''));
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=14.0.0' : '');
+  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=15.0.1' : '');
 }
 const applyDetail = detailLayer(paint, $('land'), (key, id, img) => realm.tile(key, id, img));
 function detail() {
@@ -492,12 +516,12 @@ function hotspot(key, label, box, major = false, ghost = false) {
 }
 // The named approaches: the same six on both maps, each with its own standing point.
 const approaches = [
-  { wide: [-250, 330, 0.95], tall: [560, 330, 1.35], ids: [5, 9, 6, 3] },
-  { wide: [300, 470, 1.7], tall: [660, 505, 1.9], ids: [8, 4] },
-  { wide: [836, 850, 1.05], tall: [836, 860, 1.25], ids: [1, 14] },
-  { wide: [836, 40, 0.95], tall: [836, 40, 1.05], ids: [2] },
-  { wide: [1390, 520, 1.6], tall: [1010, 545, 1.7], ids: [11, 12, 13] },
-  { wide: [1800, 170, 0.95], tall: [1080, 330, 1.35], ids: [16, 7, 10, 15, 17] },
+  { wide: [-250, 330, 0.95], tall: [690, -330, 0], ids: [5, 9, 6, 3] },
+  { wide: [300, 470, 1.7], tall: [690, 505, 1.5], ids: [8, 4] },
+  { wide: [836, 850, 1.05], tall: [836, 960, 0], ids: [1, 14] },
+  { wide: [836, 40, 0.95], tall: [836, 330, 0], ids: [2] },
+  { wide: [1390, 520, 1.6], tall: [1000, 520, 1.4], ids: [11, 12, 13] },
+  { wide: [1800, 170, 0.95], tall: [1000, -620, 0], ids: [16, 7, 10, 15, 17] },
 ];
 const approach = (i) => {
   const [name, x, y, z] = vistas[i];
@@ -609,9 +633,16 @@ function arrive(first) {
   goHome();
   if (!S.grand || S.calm) return;
   const { cx, cy } = S.home;
-  if (first) placeCamera(836, S.mapTall ? -170 : -300, Math.max(S.floor * 1.9, 0.95));
-  else placeCamera(836, S.mapTall ? 420 : 400, Math.max(S.floor * 1.5, 0.8));
-  flight = { at: now + (first ? 0.9 : 0), duration: first ? 5.4 : 2.3, from: snapshot(), x: cx, y: cy, z: S.floor };
+  if (first) placeCamera(836, S.mapTall ? -1080 : -300, Math.max(S.floor * (S.mapTall ? 1.12 : 1.9), 0.8));
+  else placeCamera(836, S.mapTall ? 300 : 400, Math.max(S.floor * (S.mapTall ? 1.2 : 1.5), 0.8));
+  flight = {
+    at: now + (first ? 0.9 : 0),
+    duration: first ? (S.mapTall ? 7 : 5.4) : 2.3,
+    from: snapshot(),
+    x: cx,
+    y: cy,
+    z: S.floor,
+  };
 }
 function wait(ms) {
   return new Promise((done) => setTimeout(done, ms));
@@ -924,7 +955,7 @@ function measureOverview(ms) {
   else sampleFrames++;
   const elapsed = ms - sampleStart;
   if (elapsed >= 800) {
-    if ((1000 * sampleFrames) / elapsed < 26) S.distantLite = true;
+    if ((1000 * sampleFrames) / elapsed < 17) S.distantLite = true;
     sampleFrames = sampleStart = 0;
   }
 }
@@ -942,6 +973,16 @@ function tick(ms) {
     $('story').querySelector('span').textContent = s >= 60 ? '01:00' : '00:' + pad(Math.max(0, s));
   }
   if (tour && !tour.waiting && !tour.paused && now >= tour.until) nextClip();
+  if (coast) {
+    if (flight || S.scene || sheet.open) coast = null;
+    else {
+      placeCamera(S.cx - (coast.x * delta) / S.k, S.cy - (coast.y * delta) / S.k, S.zoom);
+      const keep = Math.exp(-delta * 2.6);
+      coast.x *= keep;
+      coast.y *= keep;
+      if (Math.hypot(coast.x, coast.y) < 14) coast = null;
+    }
+  }
   if (flight) {
     const v = flight,
       raw = clamp((now - v.at) / v.duration, 0, 1),
@@ -1038,7 +1079,7 @@ world.addEventListener('pointerdown', (e) => {
     blockClick = true;
     return;
   }
-  flight = null;
+  flight = coast = null;
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   drag = { x: e.clientX, y: e.clientY, n: 0 };
   if (S.drawing) {
@@ -1087,6 +1128,13 @@ window.addEventListener('pointermove', (e) => {
   }
   blockClick = true;
   placeCamera(S.cx - (e.clientX - x) / S.k, S.cy - (e.clientY - y) / S.k, S.zoom);
+  // Remember the pace of the hand, so a flick carries on up the mountain.
+  const dt = Math.max(1, e.timeStamp - (drag.t || e.timeStamp - 16)) / 1000,
+    mix = Math.min(1, dt * 18);
+  drag.t = e.timeStamp;
+  drag.vx = (drag.vx || 0) + ((e.clientX - x) / dt - (drag.vx || 0)) * mix;
+  drag.vy = (drag.vy || 0) + ((e.clientY - y) / dt - (drag.vy || 0)) * mix;
+  if (S.mapTall) screen.classList.add('climbed');
 });
 function release(e) {
   if (!pointers.delete(e.pointerId)) return;
@@ -1095,7 +1143,11 @@ function release(e) {
     effect('sword', 2.8);
     blockClick = true;
   }
-  if (!pointers.size) drag = null;
+  if (!pointers.size) {
+    if (drag?.t && e.timeStamp - drag.t < 70 && !S.calm && !S.scene && Math.hypot(drag.vx, drag.vy) > 90)
+      coast = { x: clamp(drag.vx, -3400, 3400), y: clamp(drag.vy, -3400, 3400) };
+    drag = null;
+  }
 }
 window.addEventListener('pointerup', release);
 window.addEventListener('pointercancel', release);
@@ -1198,7 +1250,7 @@ function atlas() {
     .join('');
   page(
     title('atlas'),
-    '<div class="routes"><img src="/return/vista/so-do.webp?v=14.0.0" alt="">' +
+    '<div class="routes"><img src="/return/vista/so-do.webp?v=15.0.1" alt="">' +
       pins +
       '</div>' +
       choices([
@@ -1727,6 +1779,13 @@ async function command(k) {
     case 'atlas':
     case 'model':
       return atlas();
+    case 'stop0':
+    case 'stop1':
+    case 'stop2':
+    case 'stop3':
+    case 'stop4':
+      screen.classList.add('climbed');
+      return travel(836, stops[+k.slice(4)], S.floor, 1.5);
     case 'labels':
       close();
       screen.classList.toggle('labels');
@@ -2070,7 +2129,9 @@ document.addEventListener('click', (e) => {
     return;
   }
   let k = e.target.closest('[data-c]')?.dataset.c;
-  if (inside && S.animals?.length && e.detail) {
+  // Guardians roam the whole sky of the sect. The name of a place always wins over one passing behind it.
+  const named = !!e.target.closest('.spot span');
+  if (inside && S.animals?.length && e.detail && !named) {
     const [x, y] = local(e);
     const a = S.animals.findLast((p) => Math.hypot((x - p.x) / p.w, (y - p.y) / p.h) < 0.505);
     const marker = k?.startsWith('site') ? sites(S)[+k.slice(4)] : null;

@@ -3,8 +3,7 @@
 // World units are those of the original 1672 x 941 panorama. A plane with depth f moves f
 // times as much as the lake when the camera moves, so a journey through it feels vast.
 const { sin, cos, min, max, exp, PI } = Math;
-export const bounds = (tall) =>
-  tall ? { x: 417.5, y: -690, w: 837, h: 1811 } : { x: -800, y: -600, w: 3272, h: 1840 };
+export const bounds = (tall) => (tall ? { x: 546, y: -1430, w: 580, h: 2830 } : { x: -800, y: -600, w: 3272, h: 1840 });
 const A = 'uniform vec4 uR,uG,uB;'; // colour of the hour, learned from the six paintings
 const VERT = `#version 300 es
 uniform vec4 uBox;uniform vec3 uTurn;uniform vec2 uView;out vec2 u;out vec2 s;
@@ -65,7 +64,7 @@ const SKY = `${HEAD}${A}
 uniform sampler2D uTex,uOld;uniform vec2 uView;uniform vec4 uCam,uHalo,uSun;uniform vec3 uHaze,uGold,uHigh;uniform float uMix,uStars,uMotion,uFlash,uPower;
 // uCam: world position of the top left corner, world units across, and down.
 void main(){
- vec2 W=uCam.xy+s*uCam.zw;vec2 q=(W-vec2(836.,-700.))/vec2(uSun.z,uSun.w);q.x+=.5;
+ vec2 W=uCam.xy+s*uCam.zw;vec2 q=(W-vec2(836.,uSun.y))/vec2(uSun.z,uSun.w);q.x+=.5;
  vec2 d=vec2(0);if(uMotion>0.){vec2 a=textureLod(uNoise,q*vec2(.5,.42)+vec2(-uT*.0021,uT*.0012),0.).rg-.5;d=a*vec2(.030,.022)*(1.-uStars*.75);}
  vec2 r=vec2(q.x+d.x,q.y+d.y);r.x=abs(fract(r.x*.5+.5)*2.-1.);r.x=1.-r.x;r.x=clamp(q.x+d.x,.002,.998);
  float lod=log2(1536.*uCam.z*uPx.x/uSun.z);vec3 c=textureLod(uTex,clamp(r,.002,.998),lod).rgb;if(uMix>0.)c=mix(c,textureLod(uOld,clamp(r,.002,.998),lod).rgb,uMix);
@@ -73,7 +72,7 @@ void main(){
  c=mix(c,uHaze,smoothstep(.60,1.02,q.y));
  if(uStars>0.&&uMotion>0.){vec2 g=W*.030;vec2 id=floor(g),f=fract(g);float a=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5),b=fract(a*91.7);vec2 e=(f-vec2(.2+.6*a,.2+.6*b))/.030;
   float tw=pow(.5+.5*sin(uT*(.8+b*2.)+a*40.),4.);float st=exp(-dot(e,e)*.55)+.35*exp(-abs(e.x)*1.4-abs(e.y)*9.)+.35*exp(-abs(e.y)*1.4-abs(e.x)*9.);c+=vec3(.85,.92,1.)*st*tw*step(.70,a)*uStars*(1.-smoothstep(.45,.85,q.y));
-  float n=floor(uT/9.),z=fract(uT/9.)*9.;if(z<1.1){vec2 S0=vec2(836.+(fract(sin(n*7.1)*91.)-.5)*1900.,-560.+fract(sin(n*3.7)*37.)*260.),D=normalize(vec2(-1.,.42));vec2 e2=W-(S0+D*z*620.);float along=dot(e2,-D),off=abs(dot(e2,vec2(D.y,-D.x)));c+=vec3(1.,.95,.82)*exp(-off*.55)*smoothstep(0.,8.,along)*exp(-along*.011)*sin(z/1.1*3.1416)*uStars;}}
+  float n=floor(uT/9.),z=fract(uT/9.)*9.;if(z<1.1){vec2 S0=vec2(836.+(fract(sin(n*7.1)*91.)-.5)*1900.,uSun.y+140.+fract(sin(n*3.7)*37.)*260.),D=normalize(vec2(-1.,.42));vec2 e2=W-(S0+D*z*620.);float along=dot(e2,-D),off=abs(dot(e2,vec2(D.y,-D.x)));c+=vec3(1.,.95,.82)*exp(-off*.55)*smoothstep(0.,8.,along)*exp(-along*.011)*sin(z/1.1*3.1416)*uStars;}}
  // The light of the sect rises behind the highest roof.
  vec2 p=(W-uHalo.xy)/uHalo.z;float l=length(p),th=atan(p.y,p.x)/6.2831853;
  float n1=textureLod(uNoise,vec2(th*2.+uT*.0016,.31+uT*.0014),0.).r,n2=textureLod(uNoise,vec2(th*5.-uT*.0021,.72+uT*.0011),0.).g,n3=textureLod(uNoise,vec2(th*13.+uT*.0013,.13),0.).r;
@@ -228,68 +227,84 @@ const wide = {
     ['tung', -830, -612, 840, 1.35, { sway: 1, veil: 1 }],
   ],
 };
+// On an upright screen the sect is a climb: the great gate and the lake at the foot, the golden hall,
+// the spirit peaks on a sea of cloud, and the ninth heaven at the very top. One screen shows less than
+// half of it, so everything in it can be large. Places are written as they are seen when they stand
+// in the middle of the screen; `climb` moves each plane to where its parallax needs it.
+const footing = 640;
+const climb = ([name, x, y, w, f, o]) => {
+  if (f === undefined || f === 1) return [name, x, y, w, f, o];
+  const mid = name === 'mist' ? 0 : w * 0.24;
+  return [name, x, footing + (y + mid - footing) * f - mid, w, f, o];
+};
 const tallPlan = {
   back: [
-    ['nui1', 300, -520, 560, 0.34, { haze: 0.46 }],
-    ['nui1', 800, -510, 560, 0.34, { haze: 0.46, flip: 1 }],
-    ['nui2', 380, -420, 300, 0.46, { haze: 0.28 }],
-    ['nui2', 980, -420, 300, 0.46, { haze: 0.28, flip: 1 }],
-    ['may3', 330, -460, 700, 0.42, { cloud: 1, op: 0.85, sail: [-240, 240, 190, 0.3] }],
-    ['dao', 1105, -470, 105, 0.5, { bob: 8, haze: 0.12 }],
+    ['nui1', 440, -1390, 420, 0.7, { haze: 0.42 }],
+    ['nui1', 820, -1380, 420, 0.7, { haze: 0.42, flip: 1 }],
+    ['nui2', 500, -1300, 250, 0.74, { haze: 0.26 }],
+    ['nui2', 930, -1300, 250, 0.74, { haze: 0.26, flip: 1 }],
+    ['may3', 480, -1290, 560, 0.72, { cloud: 1, op: 0.85, sail: [-190, 190, 170, 0.3] }],
+    ['dao', 1000, -1345, 98, 0.78, { bob: 9, haze: 0.05 }],
+    ['dao', 556, -1290, 74, 0.76, { bob: 7, haze: 0.12, flip: 1 }],
     ['light'],
-    ['thap', 396, -500, 880, 0.72, { haze: 0.05, night: 1 }],
+    ['thap', 436, -1270, 800, 0.84, { haze: 0.02, night: 1 }],
     ['rays'],
-    ['may2', 400, -118, 430, 0.76, { cloud: 1, sail: [-30, 30, 60, 0.1] }],
-    ['may2', 836, -114, 440, 0.76, { cloud: 1, flip: 1, sail: [30, -30, 66, 0.4] }],
-    ['mist', 836, -50, 1000, 0.8, { h: 200, op: 0.9 }],
-    ['may1', 470, -62, 460, 0.84, { cloud: 1, sail: [-14, 14, 60, 0.3] }],
-    ['may1', 740, -52, 460, 0.84, { cloud: 1, flip: 1, sail: [14, -14, 66, 0.8] }],
-    ['suon', 270, -280, 500, 0.9, { haze: 0.04, night: 1 }],
-    ['vach', 890, -290, 480, 1, { haze: 0.04, night: 1 }],
-    ['mist', 836, 130, 1000, 0.94, { h: 220, op: 0.85 }],
-    ['may1', 360, 60, 400, 0.96, { cloud: 1, sail: [-12, 12, 50, 0.2] }],
-    ['may1', 900, 50, 420, 0.96, { cloud: 1, flip: 1, sail: [12, -12, 54, 0.5] }],
-    ['bien', 150, 380, 620, 0.97, { cloud: 1, churn: 0.14, haze: 0.3 }],
-    ['bien', 900, 380, 620, 0.97, { cloud: 1, churn: 0.14, haze: 0.3, flip: 1 }],
-    ['rua', 415, 20, 330, 1, { night: 0.6 }],
-    ['dan', 950, -10, 310, 1, { night: 0.5 }],
-    ['nui2', 1080, 290, 270, 1, { haze: 0.08, flip: 1 }],
-    ['may4', 1040, 400, 260, 1, { cloud: 1, flip: 1 }],
-    ['mist', 560, 190, 420, 1, { h: 110, op: 0.9 }],
-    ['mist', 1120, 190, 420, 1, { h: 110, op: 0.9 }],
+    ['may2', 470, -945, 380, 0.86, { cloud: 1, sail: [-24, 24, 60, 0.1] }],
+    ['may2', 822, -938, 390, 0.86, { cloud: 1, flip: 1, sail: [24, -24, 66, 0.4] }],
+    ['mist', 836, -890, 820, 0.88, { h: 130, op: 0.8 }],
+    ['suon', 326, -1010, 440, 0.92, { haze: 0.02, night: 1 }],
+    ['nui3', 560, -800, 560, 0.7, { haze: 0.34 }],
+    ['vach', 836, -900, 440, 1, { haze: 0.01, night: 1 }],
+    ['may1', 440, -720, 420, 0.96, { cloud: 1, sail: [-14, 14, 50, 0.2] }],
+    ['mist', 690, -690, 680, 0.94, { h: 130, op: 0.7 }],
+    ['nui2', 600, -640, 230, 0.8, { haze: 0.26, flip: 1 }],
+    ['nui1', 800, -560, 440, 0.7, { haze: 0.44 }],
+    ['may3', 560, -560, 640, 0.8, { cloud: 1, op: 0.9, flip: 1, sail: [120, -120, 150, 0.7] }],
+    ['rua', 524, -610, 390, 1, { night: 0.6 }],
+    ['dao', 730, -355, 84, 0.94, { bob: 8, haze: 0.06 }],
+    ['nui2', 930, -270, 260, 0.92, { haze: 0.16 }],
+    ['may1', 770, -470, 400, 0.94, { cloud: 1, flip: 1, sail: [16, -16, 54, 0.5] }],
+    ['dan', 806, -455, 340, 1, { night: 0.5 }],
+    ['may1', 470, -315, 420, 0.97, { cloud: 1, sail: [-14, 14, 57, 0.35] }],
+    ['mist', 930, -215, 520, 0.98, { h: 130, op: 0.8 }],
+    ['may4', 910, -160, 300, 0.98, { cloud: 1, flip: 1, sail: [10, -10, 47, 0.1] }],
+    ['bien', 330, -120, 560, 0.98, { cloud: 1, churn: 0.14, haze: 0.16 }],
+    ['bien', 800, -105, 560, 0.98, { cloud: 1, churn: 0.14, haze: 0.16, flip: 1 }],
+    ['ngo', 528, -262, 262, 1, { haze: 0.01 }],
+    ['mist', 640, 10, 420, 1, { h: 90, op: 0.7 }],
   ],
   front: [
-    ['ngo', 440, 205, 215, 1, { haze: 0.02 }],
-    ['da2', 1052, 392, 220, 1, { flip: 1, sway: 1 }],
-    ['mist', 1130, 300, 200, 1, { h: 130, op: 0.8 }],
-    ['mist', 500, 500, 280, 1, { h: 130, op: 0.85, veil: 1 }],
-    ['may4', 360, 500, 260, 1.02, { cloud: 1, sail: [-8, 8, 44, 0.1] }],
-    ['may4', 1060, 520, 260, 1.02, { cloud: 1, flip: 1, sail: [8, -8, 47, 0.4] }],
-    ['da2', 395, 560, 240, 1, { sway: 1 }],
-    ['da2', 1050, 560, 240, 1, { flip: 1, sway: 1 }],
-    ['may1', 340, 720, 420, 1.03, { cloud: 1, sail: [-10, 10, 46, 0.6] }],
-    ['may1', 930, 720, 420, 1.03, { cloud: 1, flip: 1, sail: [10, -10, 49, 0.2] }],
-    ['bien', 330, 900, 1010, 1, { cloud: 1, churn: 0.14, haze: 0.2 }],
-    ['son', 511, 604, 650, 1, { night: 0, sway: 0.35 }],
-    ['son-den', 511, 604, 650, 1, { like: 'son', glow: 1 }],
-    ['may4', 360, 900, 320, 1.03, { cloud: 1 }],
-    ['may4', 1000, 930, 320, 1.03, { cloud: 1, flip: 1 }],
-    ['phong', 418, 700, 250, 1, { sway: 1, night: 0.9 }],
-    ['tran', 978, 835, 276, 1, { sway: 0 }],
-    ['may1', 330, 1000, 400, 1.06, { cloud: 1 }],
-    ['may1', 930, 1010, 400, 1.06, { cloud: 1, flip: 1 }],
-    ['barge', 0, 128, 140, 1.02, { sail: [280, 1290, 84, 0.3], pass: 1, bob: 5, still: 1, night: 1 }],
-    ['may2', -40, 148, 225, 1.02, { cloud: 1, op: 0.95, sail: [280, 1290, 84, 0.3], pass: 1, bob: 3 }],
-    ['may2', 836, 330, 520, 1.3, { cloud: 1, op: 0.5, sail: [-900, 900, 80, 0.1], pass: 1 }],
-    ['tung', 410, -695, 420, 1.3, { sway: 1, veil: 1 }],
+    ['may4', 440, 590, 210, 1.02, { cloud: 1, sail: [-8, 8, 44, 0.1], veil: 1 }],
+    ['may4', 1024, 620, 210, 1.02, { cloud: 1, flip: 1, sail: [8, -8, 47, 0.4], veil: 1 }],
+    ['da2', 455, 650, 210, 1, { sway: 1 }],
+    ['da2', 1008, 640, 210, 1, { flip: 1, sway: 1 }],
+    ['may1', 420, 870, 380, 1.02, { cloud: 1, sail: [-10, 10, 46, 0.6] }],
+    ['may1', 890, 870, 380, 1.02, { cloud: 1, flip: 1, sail: [10, -10, 49, 0.2] }],
+    ['bien', 356, 1010, 960, 1, { cloud: 1, churn: 0.14, haze: 0.1 }],
+    ['son', 476, 690, 720, 1, { night: 0, sway: 0.35 }],
+    ['son-den', 476, 690, 720, 1, { like: 'son', glow: 1 }],
+    ['may4', 420, 1070, 300, 1.02, { cloud: 1 }],
+    ['may4', 980, 1080, 300, 1.02, { cloud: 1, flip: 1 }],
+    ['phong', 500, 1060, 320, 1, { sway: 1, night: 0.9 }],
+    ['tran', 836, 1112, 324, 1, { sway: 0 }],
+    ['may1', 440, 1285, 420, 1.03, { cloud: 1, sail: [-12, 12, 46, 0.2] }],
+    ['may1', 840, 1290, 420, 1.03, { cloud: 1, flip: 1, sail: [12, -12, 49, 0.6] }],
+    ['barge', 0, -215, 190, 1.02, { sail: [330, 1330, 78, 0.3], pass: 1, bob: 5, still: 1, night: 1 }],
+    ['may2', -50, -190, 300, 1.02, { cloud: 1, op: 0.95, sail: [330, 1330, 78, 0.3], pass: 1, bob: 3 }],
+    ['may2', 836, -760, 480, 1.25, { cloud: 1, op: 0.5, sail: [-900, 700, 80, 0.1], pass: 1 }],
+    ['tung', 500, -1420, 300, 1.12, { sway: 1 }],
   ],
 };
+tallPlan.back = tallPlan.back.map(climb);
+tallPlan.front = tallPlan.front.map(climb);
 // The box of a site on the map: a point given as shares of its picture becomes a world point.
 export const seatOn = (tall, name) => {
   const { back, front } = tall ? tallPlan : wide,
     [, x, y, w, f] = [...front, ...back].find((r) => r[0] === name);
   return { x, y, w, f, at: (u, v) => [x + u * w, y + v * w] };
 };
+// Where something on the palace plane stands, given the place where it is seen.
+export const climbed = (y, f = 0.84) => footing + (y - footing) * f;
 export const plans = { wide, tall: tallPlan };
 const tones = {
   trua: [
@@ -364,7 +379,7 @@ const airs = {
 };
 // How close the visitor has come to the lake. The clouds round it give way.
 const near = (S) => {
-  const u = max(0, min(1, (S.zoom - 0.74) / 0.34));
+  const u = max(0, min(1, (S.zoom - max(0.74, S.mapTall ? S.floor * 1.04 : 0)) / 0.34));
   return u * u * (3 - 2 * u);
 };
 // Clouds take the colour of the omen in the sky, but never lose the colour of the hour.
@@ -400,7 +415,7 @@ export function createGrand(gl, { program, check, U, noise }) {
     blend = 0;
   const load = async (name) => {
     const img = new Image();
-    img.src = '/return/' + (name === 'barge' ? 'art/' : 'vista/') + name + '.webp?v=14.0.0';
+    img.src = '/return/' + (name === 'barge' ? 'art/' : 'vista/') + name + '.webp?v=15.0.1';
     await img.decode();
     return img;
   };
@@ -564,11 +579,11 @@ export function createGrand(gl, { program, check, U, noise }) {
         if (name === 'light') return;
         if (G.thrift && (o.pass ? passing(o) : name === 'mist' && (G.thrift > 1 || index % 2))) return;
         if (name === 'rays') {
-          const [k, X, Y] = plane(S, 0.72),
+          const [k, X, Y] = plane(S, tall ? 0.84 : 0.72),
             p = start('air'),
-            W = tall ? 900 : 1900,
-            H = tall ? 620 : 900,
-            top = tall ? -440 : -520;
+            W = tall ? 1100 : 1900,
+            H = tall ? 800 : 900,
+            top = tall ? climbed(-1290) : -520;
           gl.uniform1i(U(p, 'uKind'), 1);
           gl.uniform4f(U(p, 'uMistK'), 0, 1, 1, S.calm ? 0.35 : 0.52 * air.halo * (0.9 + 0.1 * sin(clock * 0.41)));
           gl.uniform2f(U(p, 'uSize'), W, H);
@@ -581,7 +596,11 @@ export function createGrand(gl, { program, check, U, noise }) {
           op0 = o.op ?? 1,
           op =
             op0 *
-            (name === 'tung' ? 1 - near({ zoom: 0.74 + (S.zoom / S.floor - 1.02) * 0.9 }) : o.veil ? 1 - part : 1);
+            (name === 'tung' && !tall
+              ? 1 - near({ zoom: 0.74 + (S.zoom / S.floor - 1.02) * 0.9 })
+              : o.veil
+                ? 1 - part
+                : 1);
         if (op < 0.02) return;
         if (o.sail && !S.calm) {
           const [a, b, lap, at] = o.sail;
@@ -641,7 +660,7 @@ export function createGrand(gl, { program, check, U, noise }) {
       lean = look;
       const p = programs.sky,
         [k, X, Y] = plane(S, 0.2),
-        [K, hx, hy] = plane(S, 0.72),
+        [K, hx, hy] = plane(S, S.mapTall ? 0.84 : 0.72),
         cx = -X / k,
         cy = -Y / k;
       gl.disable(gl.BLEND);
@@ -651,12 +670,12 @@ export function createGrand(gl, { program, check, U, noise }) {
       gl.uniform1f(U(p, 'uMix'), oldSky ? blend : 0);
       gl.uniform4f(U(p, 'uCam'), cx, cy, innerWidth / k, innerHeight / k);
       // The halo belongs to the palace plane, not to the sky plane.
-      const at = S.mapTall ? [836, -385, 330] : [836, -390, 540],
+      const at = S.mapTall ? [836, climbed(-1215), 370] : [836, -390, 540],
         px = hx + at[0] * K,
         py = hy + at[1] * K;
       gl.uniform4f(U(p, 'uHalo'), cx + px / k, cy + py / k, (at[2] * K) / k, air.halo);
       gl.uniform1f(U(p, 'uPower'), 0.92 + 0.08 * sin(clock * 0.41));
-      gl.uniform4f(U(p, 'uSun'), 0, 0, S.mapTall ? 2300 : 3300, S.mapTall ? 1150 : 1420);
+      gl.uniform4f(U(p, 'uSun'), 0, S.mapTall ? -230 : -700, S.mapTall ? 2300 : 3300, S.mapTall ? 1150 : 1420);
       gl.uniform3fv(U(p, 'uHigh'), air.high);
       gl.uniform1f(U(p, 'uStars'), air.stars);
       gl.uniform1f(U(p, 'uFlash'), flash);

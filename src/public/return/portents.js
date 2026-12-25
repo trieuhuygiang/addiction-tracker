@@ -1,7 +1,7 @@
-import { atlasUrl, sprite } from './garden.js?v=14.0.0';
-import { mist, dot, texture } from './spirit.js?v=14.0.0';
-import { lights } from './places.js?v=14.0.0';
-import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=14.0.0';
+import { atlasUrl, sprite } from './garden.js?v=15.0.1';
+import { mist, dot, texture } from './spirit.js?v=15.0.1';
+import { lights } from './places.js?v=15.0.1';
+import { rand, ease, sat, pulse, plume, shine, wave, wash, surface } from './ether.js?v=15.0.1';
 const { sin, cos, PI, max, abs } = Math,
   TAU = PI * 2;
 function petals(c, u, t, n, x, y, r, color) {
@@ -48,16 +48,7 @@ function easternMist(c, S, t) {
   for (let j = 0; j < (S.prefs.light ? 5 : 13); j++) {
     const x = 1840 - 2080 * u + (rand(j) - 0.5) * 2090,
       y = 323 + rand(4 * j) * 541;
-    plume(
-      c,
-      x,
-      y,
-      612,
-      139 + 36 * sin(t + j),
-      j % 2 ? '#b692fe' : '#edd2ff',
-      0.66,
-      -0.14 + 0.14 * cos(j + u * 5),
-    );
+    plume(c, x, y, 612, 139 + 36 * sin(t + j), j % 2 ? '#b692fe' : '#edd2ff', 0.66, -0.14 + 0.14 * cos(j + u * 5));
   }
   shine(c, 1477 - u * 416, 185, 572, '#ffbf95', 0.31 * v, 0.26);
   petals(c, u, t, S.prefs.light ? 52 : 149, 874, 481, 1063, '#e2a6fe');
@@ -187,8 +178,7 @@ function lamps(c, S, t) {
   }
   c.restore();
   if (room) {
-    for (let j = 0; j < 25; j++)
-      mist(c, 514 + rand(j) * 702, 615 + rand(j + 1) * 21, 34, '#ffb343', 0.16 * v, 0.28);
+    for (let j = 0; j < 25; j++) mist(c, 514 + rand(j) * 702, 615 + rand(j + 1) * 21, 34, '#ffb343', 0.16 * v, 0.28);
     mist(c, S.narrow ? 1006 : 1312, 163, 245, '#ffb34d', v * 0.37, 1);
   }
 }
@@ -377,16 +367,7 @@ function ward(c, S, t) {
   }
   c.restore();
   for (let j = 0; j < 6; j++)
-    plume(
-      c,
-      270 + j * 223 + 48 * cos(t + j),
-      452 + 81 * sin(j),
-      365,
-      62,
-      '#bce7ff',
-      0.37 * v,
-      0.2 * cos(t * 0.69 + j),
-    );
+    plume(c, 270 + j * 223 + 48 * cos(t + j), 452 + 81 * sin(j), 365, 62, '#bce7ff', 0.37 * v, 0.2 * cos(t * 0.69 + j));
 }
 export function portents(c, S, t) {
   if (S.scene === 12) river(c, S, t);

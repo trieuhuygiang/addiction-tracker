@@ -1,10 +1,10 @@
 // The life of the sect on its great map: the watch at the gate, the swords on the training
 // terrace, the array, the altar of thunder, the turtle that carries a mountain, the feast.
 // Everything is placed by shares of the pictures in grand.js, so both layouts use one text.
-import { seatOn, planeAt } from './grand.js?v=14.0.0';
-import { garland, silk, fire, sentry, currents } from './gate.js?v=14.0.0';
-import { mist, dot } from './spirit.js?v=14.0.0';
-import { plume } from './ether.js?v=14.0.0';
+import { seatOn, planeAt, climbed } from './grand.js?v=15.0.1';
+import { garland, silk, fire, sentry, currents } from './gate.js?v=15.0.1';
+import { mist, dot } from './spirit.js?v=15.0.1';
+import { plume } from './ether.js?v=15.0.1';
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const rnd = (i) => abs(sin(i * 53.71 + 9.13) * 8317.7) % 1;
 const smooth = (x) => ((x = min(1, max(0, x))), x * x * (3 - 2 * x));
@@ -17,16 +17,16 @@ export function mapSites(tall) {
   };
   const inner = tall
     ? {
-        2: [836, 236, 150, 70, 'b'],
-        4: [690, 505, 60, 44, 'r'],
-        5: [641, 258, 62, 120, 'l'],
-        7: [1036, 486, 74, 44, 'r'],
-        8: [622, 520, 50, 40, 'l'],
-        10: [1040, 236, 66, 60, 'r'],
-        11: [962, 548, 80, 40, 'l'],
-        12: [1056, 590, 60, 46, 'b'],
-        13: [972, 392, 56, 50, 'l'],
-        16: [1040, 420, 80, 50, 'r'],
+        2: [836, 288, 170, 90, 'b'],
+        4: [686, 500, 64, 46, 't'],
+        5: [641, 238, 66, 130, 'b'],
+        7: [1022, 486, 78, 46, 'l'],
+        8: [612, 556, 54, 40, 'r'],
+        10: [1040, 236, 70, 64, 'b'],
+        11: [946, 560, 84, 42, 'l'],
+        12: [1050, 610, 64, 46, 'l'],
+        13: [972, 392, 58, 50, 'l'],
+        16: [1040, 404, 84, 50, 'b'],
       }
     : {
         2: [836, 176, 320, 180, 'b'],
@@ -50,7 +50,7 @@ export function mapSites(tall) {
     at('rua', 0.5, 0.2, 0.8, 0.34, 'b'),
     inner[7],
     inner[8],
-    at('ngo', 0.55, tall ? 0.52 : 0.42, 0.7, tall ? 0.3 : 0.8, 'b'),
+    at('ngo', 0.55, tall ? 0.34 : 0.42, 0.7, tall ? 0.6 : 0.8, 'b'),
     inner[10],
     inner[11],
     inner[12],
@@ -58,14 +58,14 @@ export function mapSites(tall) {
     at('tran', 0.5, 0.2, 0.8, 0.26, 'b'),
     at('dan', 0.5, 0.16, 0.7, 0.4, 'b'),
     inner[16],
-    at('vach', tall ? 0.5 : 0.6, 0.24, 0.6, 0.4, 'b'),
+    at('vach', tall ? 0.42 : 0.6, tall ? 0.34 : 0.24, tall ? 0.5 : 0.6, 0.4, 'b'),
   ];
 }
 // The ninth heaven stands farther away than the lake, so its mark follows its own plane.
 export function heavenSite(S) {
-  const f = 0.72,
+  const f = S.mapTall ? 0.84 : 0.72,
     [k, X, Y] = planeAt(S, f),
-    [x, y, w, h] = S.mapTall ? [836, -210, 460, 230] : [836, -215, 620, 330];
+    [x, y, w, h] = S.mapTall ? [836, climbed(-1010), 440, 250] : [836, -215, 620, 330];
   return [(X + x * k - S.x) / S.k, (Y + y * k - S.y) / S.k, (w * k) / S.k, (h * k) / S.k, 'b'];
 }
 

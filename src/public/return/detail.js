@@ -11,12 +11,7 @@ export function tilePlan({ x, y, k, mapTall }, width, height) {
     for (let col = 0; col < cols; col++) {
       const left = col * tw + edge,
         top = r * th;
-      if (
-        x + (left + tw) * k < -8 ||
-        y + (top + th) * k < -8 ||
-        x + left * k > width + 8 ||
-        y + top * k > height + 8
-      )
+      if (x + (left + tw) * k < -8 || y + (top + th) * k < -8 || x + left * k > width + 8 || y + top * k > height + 8)
         continue;
       plan.push({ id: r * cols + col, left, top, width: tw, height: th });
     }
@@ -37,13 +32,7 @@ export function detailLayer(paint, land, onTile = () => {}) {
   return function update(s) {
     const url = land.getAttribute('src') || '',
       m = url.match(/\/art\/((?:tall-)?(?:map|noon|night|dawn|storm|snow))\.webp/);
-    const active = !!(
-      m &&
-      !s.scene &&
-      m[1].startsWith('tall-') === s.mapTall &&
-      !s.prefs.light &&
-      s.zoom >= 1.38
-    );
+    const active = !!(m && !s.scene && m[1].startsWith('tall-') === s.mapTall && !s.prefs.light && s.zoom >= 1.38);
     const next = active ? m[1] : '';
     clearTimeout(timer);
     if (key !== next) {
@@ -72,7 +61,7 @@ export function detailLayer(paint, land, onTile = () => {}) {
           'px;height:' +
           (tile.height + 0.08) +
           'px';
-        im.src = '/return/art/tiles/' + next + '-' + tile.id + '.webp?v=14.0.0';
+        im.src = '/return/art/tiles/' + next + '-' + tile.id + '.webp?v=15.0.1';
         im.decode()
           .then(() => {
             if (entries.get(tile.id) !== im || land.getAttribute('src') !== url) return;

@@ -1,21 +1,21 @@
-import { greatGate, peaks } from './peaks.js?v=14.0.0';
-import { celestial } from './celestial.js?v=14.0.0';
-import { caravan } from './caravan.js?v=14.0.0';
-import { craft } from './craft.js?v=14.0.0';
-import { discharge, tempest, plume } from './ether.js?v=14.0.0';
-import { converge, flight } from './blades.js?v=14.0.0';
-import { kiln, forge } from './furnace.js?v=14.0.0';
-import { portents } from './portents.js?v=14.0.0';
-import { drawGarden } from './garden.js?v=14.0.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=14.0.0';
-import { stir } from './stir.js?v=14.0.0';
-import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=14.0.0';
-import { aura } from './aura.js?v=14.0.0';
-import { through } from './vista.js?v=14.0.0';
-import { relief, reliefKey } from './relief.js?v=14.0.0';
-import { behavior } from './life.js?v=14.0.0';
-import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=14.0.0';
-import { mist, dot, spirit, hues, texture } from './spirit.js?v=14.0.0';
+import { greatGate, peaks } from './peaks.js?v=15.0.1';
+import { celestial } from './celestial.js?v=15.0.1';
+import { caravan } from './caravan.js?v=15.0.1';
+import { craft } from './craft.js?v=15.0.1';
+import { discharge, tempest, plume } from './ether.js?v=15.0.1';
+import { converge, flight } from './blades.js?v=15.0.1';
+import { kiln, forge } from './furnace.js?v=15.0.1';
+import { portents } from './portents.js?v=15.0.1';
+import { drawGarden } from './garden.js?v=15.0.1';
+import { scenery, atmosphere, branches } from './panorama.js?v=15.0.1';
+import { stir } from './stir.js?v=15.0.1';
+import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=15.0.1';
+import { aura } from './aura.js?v=15.0.1';
+import { through } from './vista.js?v=15.0.1';
+import { relief, reliefKey } from './relief.js?v=15.0.1';
+import { behavior, journey } from './life.js?v=15.0.1';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=15.0.1';
+import { mist, dot, spirit, hues, texture } from './spirit.js?v=15.0.1';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
 const rnd = (k) => Math.abs(Math.sin(321.782 * k + 2.4) * 54831) % 1;
@@ -656,34 +656,38 @@ function anchor(S, move, ratio, time) {
   if (S.grand && !close) {
     // From afar the guardians rule the sky around the ninth heaven, at the scale of a palace.
     const u = clamp((S.zoom / S.floor - 1.12) / 0.75, 0, 1),
-      q = 1 - u * u * (3 - 2 * u);
+      q = S.mapTall ? 1 : 1 - u * u * (3 - 2 * u);
     if (q > 0) {
       const tall = S.mapTall,
         reach = [0.66, 0.86, 1][f];
       const seat = (
         tall
           ? [
-              [1085, -395, 230],
-              [585, -385, 215],
-              [836, 100, 190],
-              [1150, 700, 150],
+              [836, 560, 214, 340],
+              [836, -60, 250, 350],
+              [836, -500, 240, 350],
+              [836, -930, 230, 350],
             ]
           : [
-              [1345, -380, 420],
-              [330, -360, 390],
+              [1345, -290, 420],
+              [330, -270, 390],
               [1500, 960, 330],
               [90, 980, 330],
             ]
       )[j % 4];
-      const big = seat[2] * reach * clamp(move.zoom + 0.05 * float, 0.88, 1.1);
-      const X =
-          seat[0] + (seat[0] < 836 ? -1 : 1) * (tall ? 34 : 110) * (move.x + 1.3 * wave * (move.air ? 0.5 : 0.12)),
-        Y = seat[1] + (tall ? 34 : 60) * (move.y + 0.16 * float);
+      const way = journey(j, time, S.calm),
+        heading = seat[0] < 836 === !way.turned ? 1 : -1,
+        room = seat[3] || (tall ? 110 : 420);
+      const big = seat[2] * reach * (0.94 + 0.12 * way.rise);
+      const X = seat[0] + heading * room * way.along,
+        Y = seat[1] - (tall ? 40 : 60) * way.rise + (tall ? 20 : 34) * move.y;
+      move.veil = way.veil * q;
+      move.shown = 1 + (way.alpha - 1) * q;
       return {
         x: x + (X - x) * q,
         y: y + (Y - y) * q,
         d: d + (big - d) * q,
-        dir: seat[0] < 836 ? -1 : 1,
+        dir: q > 0.5 ? -heading : dir,
         feet: y + (Y - y) * q + (d + (big - d) * q) * ratio * 0.426,
       };
     }
@@ -694,6 +698,36 @@ function anchor(S, move, ratio, time) {
   return { x, y, d, dir, feet: y - move.y * lift + d * ratio * 0.426 };
 }
 
+// The air a running body cuts through: long streaks behind it, torn cloud in front.
+function rush(c, x, y, d, dir, t, move, slot, near) {
+  const n = near ? 5 : 12,
+    pace = near ? 1.05 : 0.62;
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  for (let k = 0; k < n; k++) {
+    const seed = rnd(k * 7 + slot * 31 + (near ? 90 : 3)),
+      u = (t * pace * (0.7 + 0.6 * seed) + rnd(k * 3 + 11)) % 1;
+    const X = x + dir * d * (-0.95 + 1.9 * u),
+      Y = y + d * (near ? 0.34 + 0.2 * seed : -0.46 + 0.98 * rnd(k * 5 + slot)),
+      a = sin(PI * u) * (0.35 + 0.65 * move.pass);
+    if (near || k % 3 === 0) {
+      mist(c, X, Y, d * (0.1 + 0.13 * seed), near ? '#eef4fb' : '#cfe0ee', a * (near ? 0.2 : 0.17), 0.3);
+    } else {
+      const l = d * (0.12 + 0.24 * seed),
+        g = c.createLinearGradient(X - l, 0, X + l, 0);
+      g.addColorStop(0, '#e6f3ff00');
+      g.addColorStop(0.5, '#f2f8ff');
+      g.addColorStop(1, '#e6f3ff00');
+      c.globalAlpha = a * 0.3;
+      c.fillStyle = g;
+      c.beginPath();
+      c.ellipse(X, Y, l, d * 0.0035, 0, 0, tau);
+      c.fill();
+      c.globalAlpha = 1;
+    }
+  }
+  c.restore();
+}
 function animal(c, S, t) {
   let { species: i, form: f, scene: id } = S;
   if (S.fx === 'voyage') {
@@ -772,7 +806,7 @@ function animal(c, S, t) {
   if (!hero) mist(c, x + 54, y + d * 0.57, d * 0.72, '#0d1b36', 0.26, 0.17);
   if (!air) {
     cloud(c, x + sin(t * 0.64) * d * 0.065, feet, d * 1.34, 0.44);
-    mist(c, x, feet, d * (0.38 - 0.12 * move.leap), '#102843', 0.35 - 0.24 * move.leap, 0.1);
+    mist(c, x, feet, d * (0.38 - 0.12 * move.leap), '#31506e', 0.2 - 0.14 * move.leap, 0.13);
   }
   if (move.ground && !S.prefs.light && move.landing > 0 && move.landing < 0.86) {
     // The landing stirs the cloud at the actual point of contact.
@@ -844,6 +878,7 @@ function animal(c, S, t) {
         );
       }
   }
+  if (id === 6 && !S.calm && !S.prefs.light) rush(c, x, y, d, dir, time, move, S.slot, false);
   if (move.air && !S.calm && !S.prefs.light) {
     const q = move.pass;
     for (let n = 0; n < 7; n++) {
@@ -861,7 +896,13 @@ function animal(c, S, t) {
   }
   const far = S.distantLite && id === 0 && S.count > 1 && S.zoom < 1.6 && !react;
   spirit(c, i, f, x, y, d, time, react, dir, look, S.prefs.light || far, move);
+  if (id === 6 && !S.calm && !S.prefs.light) rush(c, x, y, d, dir, time, move, S.slot, true);
   c.restore();
+  // Inside a bank of cloud there is nothing to touch.
+  if (move.shown < 0.35) {
+    S.animal = null;
+    return;
+  }
   S.animal = { x, y, d, dir, slot: S.slot, species: i, w: d * min(1, 1 / ratio), h: max(0.49, ratio) * d };
 }
 function climate(c, S, t) {

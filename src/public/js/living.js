@@ -1,12 +1,13 @@
 // Living clock faces. One WebGL canvas serves the whole page: it moves to the gallery
 // preview while that is open and returns to the dashboard afterwards. Without WebGL, or when
 // the visitor asks for calm, the still picture underneath stays.
-import { rings, RIM } from './living-scenes.js?v=14.0.0';
-import { paintings } from './living-paintings.js?v=14.0.0';
+import { rings, RIM } from './living-scenes.js?v=15.0.1';
+import { paintings } from './living-paintings.js?v=15.0.1';
+import { pieces } from './living-pieces.js?v=15.0.1';
 import {
   VIEW, quadVertex, energyFragment, rimFragment, dialFragment, paintingFragment, airFragment,
-  moteVertex, moteFragment,
-} from './living-shaders.js?v=14.0.0';
+  moteVertex, moteFragment, silkVertex, silkFragment,
+} from './living-shaders.js?v=15.0.1';
 
 const { min, max, exp, round } = Math;
 const mix = (a, b, u) => a + (b - a) * u;
@@ -61,6 +62,7 @@ function begin() {
     painting: [quadVertex, paintingFragment],
     air: [quadVertex, airFragment],
     mote: [moteVertex, moteFragment],
+    silk: [silkVertex, silkFragment],
   };
   gl.bindVertexArray(gl.createVertexArray());
   gl.enable(gl.BLEND);
@@ -99,11 +101,12 @@ async function load(id) {
     return image;
   };
   const files = own(rings, id)
-    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=14.0.0']
-    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=14.0.0'];
+    ? ['/art/living/' + rings[id].art + '-vanh.webp?v=15.0.1']
+    : ['/art/' + id + '-clock.webp?v=8.4.0', '/art/living/' + id + '-net.webp?v=15.0.1'];
+  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=15.0.1');
   const images = await Promise.all(files.map(get));
   if (!gl) throw new Error('context');
-  const textures = images.map((image, k) => upload(image, k === 0));
+  const textures = images.map((image, k) => upload(image, k !== 1));
   art.set(id, textures);
   if (art.size > 3) {
     const [old, gone] = art.entries().next().value;
@@ -148,6 +151,12 @@ function motes(t, kind, count, values) {
   gl.uniform1i(at.motes, kind);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
 }
+// Three bands of silk: the far half before the frame is painted, the near half after it.
+function silk(t, half, values, power, tight) {
+  const at = use('silk', t, { ...values, half2: half, power, tight });
+  if (!at.dial) return;
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 128, 3);
+}
 function draw(t) {
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0, 0, 0, 0);
@@ -164,9 +173,12 @@ function draw(t) {
     gl.uniform1i(at.kind, ring.kind);
     gl.uniform1i(at.blend, ring.blend || 0);
     quad(at);
+    const band = { dial, mid, hot, surge };
+    silk(t, -1, band, 0.95, 0.2);
     at = use('rim', t, { R: RIM, surge, mid, hot, level: levelOf(stage.art[0]) });
     bind(0, stage.art[0], at.tex);
     quad(at);
+    silk(t, 1, band, 0.95, 0.2);
     motes(t, ring.motes, MOTES, { dial, mid, hot, burst: surge, orbit: ring.orbit || 0 });
     return;
   }
@@ -174,22 +186,27 @@ function draw(t) {
     [mid, hot] = face.tones.map(rgb);
   const air = { dial, mid, hot, surge, mist: face.mist ?? 0, smoke: face.smoke ?? 0.4 };
   quad(use('air', t, { ...air, front: 0 }));
+  const band = { dial, mid, hot, surge };
+  silk(t, -1, band, 1, 0.27);
   let at = use('dial', t, { dial, mid, hot, surge });
   quad(at, [dial[0], dial[1], dial[2] + 0.02, dial[2] + 0.02]);
   const uv = [dial[0] / 2 + 0.5, 0.5 - dial[1] / 2, dial[2] / 2];
+  const loose = own(pieces, stage.id) ? pieces[stage.id] : null,
+    parts = loose?.list || [];
   at = use('painting', t, {
-    dial: uv, mid, hot, surge, wind: face.wind ?? 1, speed: face.speed ?? 0.42, reach: face.reach ?? 0.044,
-    level: levelOf(stage.art[0], VIEW),
+    dial: uv, mid, hot, surge, speed: face.speed ?? 0.42, scale: loose?.scale || 1, level: levelOf(stage.art[0], VIEW),
   });
-  const parts = face.parts || [];
   gl.uniform1i(at.count, parts.length);
-  if (parts.length && at.zone) {
+  if (parts.length) {
     gl.uniform4fv(at.zone, parts.flatMap((p) => p.slice(0, 4)));
-    gl.uniform4fv(at.pin, parts.flatMap((p) => p.slice(4, 8)));
+    gl.uniform4fv(at.cell, parts.flatMap((p) => p.slice(4, 8)));
+    gl.uniform4fv(at.pin, parts.flatMap((p) => p.slice(8, 12)));
   }
+  bind(2, stage.art[2] || stage.art[0], at.bits);
   bind(1, stage.art[1], at.map);
   bind(0, stage.art[0], at.tex);
   quad(at);
+  silk(t, 1, band, 1, 0.27);
   if (face.mist) quad(use('air', t, { ...air, front: 1 }));
   motes(t, face.motes, 34, { dial, mid, hot, burst: surge, orbit: face.orbit || 0 });
 }

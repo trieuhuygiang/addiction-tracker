@@ -1,6 +1,6 @@
 // Seeded with world coordinates. The shape of a leader stays fixed through
 // the return stroke, even after a dropped frame or when the camera moves.
-import { mist, dot } from './spirit.js?v=14.0.0';
+import { mist, dot } from './spirit.js?v=15.0.1';
 const { min, max, floor, abs, sin, cos, PI } = Math;
 export const rand = (i) => abs(sin(i * 234.872 + 7.45) * 5291.789) % 1;
 export const sat = (x) => min(1, max(0, x));
@@ -45,9 +45,7 @@ export function noise(x, y) {
   y -= j;
   x *= x * (3 - 2 * x);
   y *= y * (3 - 2 * y);
-  return (
-    (field[d + a] * (1 - x) + field[d + b] * x) * (1 - y) + (field[e + a] * (1 - x) + field[e + b] * x) * y
-  );
+  return (field[d + a] * (1 - x) + field[d + b] * x) * (1 - y) + (field[e + a] * (1 - x) + field[e + b] * x) * y;
 }
 const plumes = new Map();
 export function plume(c, x, y, r, h, color, v, angle = 0) {
@@ -186,15 +184,7 @@ export function discharge(c, x, y, X, Y, key, weight, reach, low = false) {
       for (let h = 0; h < 3; h++) {
         const [px, py] = path[7 + h * 9],
           thread = [[px, py]];
-        channel(
-          px,
-          py,
-          px + (endX - a) * 0.38,
-          py + dz * (rand(seed + h + 19) - 0.27),
-          seed + h + 20,
-          4,
-          thread,
-        );
+        channel(px, py, px + (endX - a) * 0.38, py + dz * (rand(seed + h + 19) - 0.27), seed + h + 20, 4, thread);
         branch(thread, (f - 0.22 - h * 0.28) * 3, 0.51, 0.63);
       }
   }

@@ -1,5 +1,5 @@
-import { mist, dot } from './spirit.js?v=14.0.0';
-import { rand, sat, ease, pulse, surface, shine, wave, sparks, wash } from './ether.js?v=14.0.0';
+import { mist, dot } from './spirit.js?v=15.0.1';
+import { rand, sat, ease, pulse, surface, shine, wave, sparks, wash } from './ether.js?v=15.0.1';
 const { sin, cos, PI, max, min } = Math;
 const cache = new Map();
 // Jian along local X. The two bevels meet on a raised central ridge.
@@ -42,12 +42,7 @@ function jian(gold, detail) {
   for (const side of [-1, 1]) {
     c.save();
     c.scale(1, side);
-    shape(
-      'M-22 0L-19 -15Q-8 -12 0 -33 Q6 -44 29 -46 Q11 -29 33 -18 Q13 -21 9 -15 L25 0Z',
-      metal,
-      '#6d3814',
-      1.6,
-    );
+    shape('M-22 0L-19 -15Q-8 -12 0 -33 Q6 -44 29 -46 Q11 -29 33 -18 Q13 -21 9 -15 L25 0Z', metal, '#6d3814', 1.6);
     shape('M-9 -9 Q4 -17 9 -33 Q11 -20 21 -21 L9 -20Z', dark, ice);
     shape('M-20 -11Q-17 -26 -7 -25Q-19 -33 -24 -25L-13 -42Q-16 -32 0 -33 Q-1 -25 -20 -11Z', metal);
     c.restore();
@@ -187,17 +182,7 @@ export function converge(c, S, t) {
   }
   swarm.sort((a, b) => a.z - b.z);
   for (const p of swarm)
-    fly(
-      c,
-      p.fn,
-      p.q,
-      p.size,
-      p.gold,
-      p.alpha,
-      p.angle,
-      0.033 + 0.00012 * p.size,
-      0.92 + 0.22 * cos(p.angle * 1.7),
-    );
+    fly(c, p.fn, p.q, p.size, p.gold, p.alpha, p.angle, 0.033 + 0.00012 * p.size, 0.92 + 0.22 * cos(p.angle * 1.7));
   const rise = pulse(u, 0.26, 0.61, 0.765, 0.82);
   if (rise > 0) {
     const size = rise * min(315, y - 61),
@@ -213,15 +198,7 @@ export function converge(c, S, t) {
   if (u >= 0.765) {
     wave(c, x, y, 15 + 810 * impact, 0.26, '#ffe9ae', (1 - impact) * 0.67, t);
     sparks(c, x, y, (u - 0.765) / 0.235, light ? 42 : 141, 1.62);
-    shine(
-      c,
-      x,
-      y,
-      560,
-      '#ffd464',
-      (1 - impact) * (S.prefs.quiet ? 0.18 : 0.55) * ease(0.755, 0.784, u),
-      0.415,
-    );
+    shine(c, x, y, 560, '#ffd464', (1 - impact) * (S.prefs.quiet ? 0.18 : 0.55) * ease(0.755, 0.784, u), 0.415);
   }
 }
 const standard = [1460, 495, 1285, 218, 886, 200, 570, 368, 305, 554, 562, 690, 1040, 654, 1460, 495];

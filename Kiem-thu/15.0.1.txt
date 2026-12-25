@@ -1,0 +1,7 @@
+Lưu Tinh Tông v15.0.1
+
+Sửa: chạm bảng tên trên bản đồ khi có thần thú bay ngang phía sau thì mở đúng nơi (15.0.0 lại hiểu là chạm thần thú).
+npm test: 50/50 đạt.
+Chạy thử bằng cảm ứng giả lập điện thoại: đăng ký, đăng nhập, đếm giờ, điểm danh, ghi nhật ký, đổi mặt đồng hồ và tải lại, đăng xuất; vào Tông Môn, dải mốc, Linh Thú Sơn, hộp Triệu hồi. Đặt thần thú ngay sau bảng tên: 17/17 nơi mở đúng ở 390x844, 5/5 ở 375x667.
+Đo lại toàn cảnh điện thoại, vẽ bằng CPU, 780x1688 điểm: bản 14.0.0 khoảng 467-556 ms/khung, bản 15 khoảng 452-545 ms/khung, tức ngang nhau. Số "60 so với 35 khung/giây" ghi trước đây là của cảnh dự phòng, không dùng.
+Chưa đo: tốc độ khung hình trên iPhone thật.

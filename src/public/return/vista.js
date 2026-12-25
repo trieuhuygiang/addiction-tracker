@@ -1,9 +1,9 @@
 // The guardians on duty, seen from indoors and from the terraces. They are painted into
 // a small sheet, then placed between the mountains and the clouds of the relief scene.
-import { spirit, texture } from './spirit.js?v=14.0.0';
-import { behavior } from './life.js?v=14.0.0';
+import { spirit, texture } from './spirit.js?v=15.0.1';
+import { behavior, journey } from './life.js?v=15.0.1';
 const { sin, cos, max, min, exp, ceil, hypot, PI } = Math;
-const room = 1.52; // a cell leaves space for wings, tails and the leap
+const room = 1.72; // a cell leaves space for wings, tails and the leap
 export const teamOf = (S) =>
   S.species >= 0 && S.fx !== 'voyage' ? [[S.species, S.form], ...(S.retinue || [])].slice(0, 4) : [];
 // One pose per guardian, in pixels of the painting. The same data serves drawing and touch.
@@ -20,8 +20,7 @@ export function gather(S, conf, size, t, dt = 0) {
     const [sx, sy, width, z, order, haze] = spots[j],
       part = (parts[j] ??= {}),
       key = S.scene + '/' + i + '/' + f;
-    if (part.key !== key)
-      Object.assign(part, { key, since: t, look: { horizontal: 0, vertical: 0, interest: 0 } });
+    if (part.key !== key) Object.assign(part, { key, since: t, look: { horizontal: 0, vertical: 0, interest: 0 } });
     const pet = S.vistaPet?.slot === j ? (t - S.vistaPet.at) / 2.4 : 1,
       greeting = !S.calm && pet >= 0 && pet < 1,
       time = S.calm ? 0 : t - part.since + j * 2.9 + 0.6,
@@ -30,14 +29,15 @@ export function gather(S, conf, size, t, dt = 0) {
       move = behavior(i, f, time, react, S.calm ? null : look);
     move.vista = true;
     const ratio = body.naturalHeight / max(body.naturalWidth, body.naturalHeight),
-      dir = sx < size / 2 ? -1 : 1,
+      way = journey(j, time, S.calm),
+      dir = sx < size / 2 !== way.turned ? -1 : 1,
       air = move.air,
       d = width * [0.78, 0.92, 1.04][f] * (0.96 + 0.06 * (move.zoom - 1)),
-      // Large bodies travel slowly. Flyers circle, walkers move from cloud to cloud.
-      x =
-        sx +
-        dir * width * (0.2 * move.x + (air ? 0.16 * sin(time * 0.17 + j * 2) : 0.07 * sin(time * 0.13 + j))),
-      y = sy + width * (0.22 * move.y + (air ? 0.05 * cos(time * 0.29 + j) : 0.018 * sin(time * 0.6 + j)));
+      // The painting faces left; a traveller always moves the way it is facing.
+      x = sx - dir * width * (0.62 * way.along + 0.05 * move.x),
+      y = sy + width * (0.16 * move.y - (air ? 0.12 : 0.07) * way.rise + 0.07);
+    move.veil = way.veil;
+    move.shown = way.alpha;
     if (dt && !S.calm) {
       // A curious glance toward the visitor's hand.
       const k = 1 - exp(-dt * 4),
@@ -67,7 +67,7 @@ export function gather(S, conf, size, t, dt = 0) {
       look,
       react,
       time,
-      alpha: born * (2 - born),
+      alpha: born * (2 - born) * max(way.alpha, min(1, way.veil * 1.4)),
     });
   }
   return list;

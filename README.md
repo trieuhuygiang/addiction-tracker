@@ -1,4 +1,17 @@
-# Lưu Tinh Tông v14.0.0
+# Lưu Tinh Tông v15.0.1
+
+**Sửa lỗi 15.0.1**: chạm vào bảng tên trên bản đồ luôn mở đúng nơi đó, kể cả khi có thần thú đang bay ngang phía sau.
+
+## Đăng Thiên
+
+- **Tông Môn trên điện thoại dựng lại thành một ngọn núi dọc.** Dưới chân là Đại Sơn Môn và Tiên Hồ, lên tới Tông Chủ Đại Điện, các linh phong trên biển mây, trên cùng là Cửu Trùng Thiên tỏa hào quang. Vuốt để đi, thả tay cảnh còn trôi theo đà. Dải mốc bên phải đưa bạn tới từng tầng. Bảng tên chữ lớn hơn, ba nơi chính là bảng vàng, thanh dưới có biểu tượng.
+- **Thần thú cử động bằng khớp xương thật.** Cả 48 hình được tách thành đầu, cánh, từng chân, từng đuôi và thân. Hổ, kỳ lân, sói, hươu phi nước đại rồi lướt; phượng, hạc, kim ô đập cánh có chiều sâu; rồng uốn mình; huyền vũ bơi. Nét vẽ trên thân không còn bị kéo méo. Ngoài trời chúng bay thành hành trình, khuất vào mây rồi trở lại theo hướng khác.
+- **62 mặt đồng hồ tranh thôi gợn sóng.** Bức tranh giữ nguyên nét. Ánh đèn đi quanh khung làm vàng và ngọc bắt sáng, lửa bốc thành ngọn, sợi sáng chạy dọc dòng nước. Đèn lồng, chuông, tua rua, cánh bướm, cá chép là 89 mảnh cắt rời, đung đưa nguyên khối. Cả 82 mặt có thêm dải lụa sáng quấn vòng trước và sau khung.
+
+
+**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v15.0.1.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
+
+## Bản 14.0.0
 
 ## Vạn Phong Triều Tông
 
@@ -9,7 +22,6 @@
 - **Sinh hoạt thật**: đệ tử luyện kiếm theo nhịp, lên xuống bậc thềm, xách đèn khi trời tối; trận pháp chạy sáng qua bảy trụ; sét thử đài đá; rùa đá mang núi thở ra sương; đêm về Vạn Tiên Đài thả đèn trời.
 - **Bỏ mục Chốn Về.** Chọn thần thú ở **Linh Thú Sơn → Triệu hồi**, giờ và thời tiết ở ô góc phải, bật tắt sinh hoạt trong **Tùy chọn**. Đồ trang trí đã đặt trước đây không còn hiện, dữ liệu vẫn được giữ.
 
-**Cập nhật**: dừng máy chủ, sao lưu, giải nén **Cap-nhat-Tong-Mon-v14.0.0.zip** đè lên thư mục có package.json rồi khởi động lại và tải lại trang. Dùng được từ 10.0.0 trở lên.
 
 ## Bản 13.0.1
 
@@ -30,7 +42,7 @@
 
 - **82 mặt đồng hồ đều chuyển động**, gồm 31 khung Tiên cảnh, 31 lò đan và 20 Linh hoàn.
 - **20 Linh hoàn** đã bỏ hình thần thú và khí giới. Mỗi mặt là một vành kim loại chạm mảnh, bao quanh là một vòng linh khí động: lửa, sóng nước, mây, sét, băng, tinh sa, nhật quang hoặc gió.
-- **62 mẫu có sẵn giữ nguyên tranh gốc**. Chuyển động nằm trên chính nét vẽ: thác đổ, sóng cuộn, lửa lò cháy, mây trôi, lông vũ và cành lá lay theo gió, chuông, đèn lồng và tua rua đung đưa, bướm vỗ cánh, ngọc phát sáng.
+- **62 mẫu có sẵn giữ nguyên tranh gốc**. Chuông, đèn lồng và tua rua đung đưa, bướm vỗ cánh, lửa lò cháy, ngọc phát sáng.
 - Chạm vào đồng hồ để linh khí bùng lên một nhịp.
 - Phần động cần WebGL 2. Khi trình duyệt không hỗ trợ, khi tắt hiệu ứng động hoặc khi máy bật giảm chuyển động, trang hiện bức tranh tĩnh. Đồng hồ ngừng vẽ khi cuộn khỏi màn hình và tự giảm độ phân giải trên máy yếu.
 

@@ -20,12 +20,20 @@ test('20 Thần đỉnh có đủ hai ngôn ngữ, mốc mở khóa và hai cỡ
   }
 });
 
-test('Thần đỉnh giữ đúng tâm đồng hồ và chuyển động khi chạm', async () => {
+test('51 lò có lửa dưới đáy, giữ đúng tâm đồng hồ và chuyển động khi chạm', async () => {
   const { paintings } = await load('living-paintings');
   const { life } = await load('living-life');
   const { createWorld } = await load('living-world');
   const css = read('css/style.css').toString();
-  for (const id of Object.keys(legendary)) {
+  assert.doesNotMatch(css, /kiln-orbit/);
+  assert.deepEqual(Object.keys(paintings).filter(id => paintings[id].baseMist).sort(), Object.keys(legendary).sort());
+  const signatures = new Set();
+  assert.equal(Object.keys(kilns).length, 51);
+  for (const id of Object.keys(kilns)) {
+    if (!(id in legendary)) {
+      const { lamp, glint, ...effects } = life[id];
+      signatures.add(JSON.stringify([paintings[id].motes, effects]));
+    }
     const face = paintings[id];
     const [x, y, diameter] = face.dial;
     const rule = css.split("[data-kiln='" + id + "'] {")[1].split('}')[0];
@@ -37,10 +45,17 @@ test('Thần đỉnh giữ đúng tâm đồng hồ và chuyển động khi ch�
     const world = createWorld({ face, life: life[id], dial: face.dial });
     world.step(1);
     world.emit();
+    const sprites = new Float32Array(world.back.memory);
+    let flames = 0;
+    for (let i = 0; i < world.back.count * 10; i += 10) {
+      if (sprites[i + 7] === 0 && sprites[i + 1] < -.5 && sprites[i + 6] > 0) flames++;
+    }
+    assert.ok(flames >= 5, id);
     const before = Buffer.from(new Uint8Array(world.front.memory));
     world.poke();
     world.step(0.3);
     world.emit();
     assert.ok(world.front.count > 0 && !before.equals(Buffer.from(world.front.memory)), id);
   }
+  assert.equal(signatures.size, 31);
 });

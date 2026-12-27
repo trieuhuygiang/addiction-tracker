@@ -666,6 +666,26 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
   let mid, hot;
   if (face) {
     [mid, hot] = face.tones.map(bytes);
+    if (face.brazier) {
+      // The painted feet occlude the fire. Only its reflected light reaches the metal.
+      const core = blend(hot, WHITE, .35);
+      for (let i = -4; i <= 4; i++) {
+        const height = (.29 - .025 * abs(i)) * span(.87, 1.12);
+        flame(back, i * .09, -.953, .155, height, i * .045, [mid, core], {
+          wide: i % 2 === 0, rate: 24 + abs(i), power: .95,
+        });
+      }
+      lamp(0, -.7, .52, mid, .58, true);
+      drawn.push(() => back.put(GLOW, 0, -.9, .68, .18, 0, 0, .48 + burn(3) * .24, mid, core));
+      embers(14, () => [span(-.38, .38), -.93], [mid, core], back);
+    }
+    if (face.baseMist) {
+      // Keep the drifting clouds and rising sparks behind the painted feet.
+      for (const side of [-1, 1]) {
+        mist(side * .48, -.82, .29, 5, .18, back, [mid, blend(mid, hot, .48)]);
+        embers(9, () => [side * span(.44, .84), span(-.9, -.76)], [mid, hot], back);
+      }
+    }
     const fire = (life.pal || face.tones).map(bytes);
     if (life.hearth) {
       const [x, y, w, h] = life.hearth,
@@ -772,6 +792,46 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
         front.put(GLOW, px, py, r * 4.2, r * 4.2, 0, 0, a + 0.2 * surge, still ? mid : warm, hot);
       });
     });
+    // A moving highlight follows each engraved edge, sword or falling star.
+    for (const [x0, y0, x1, y1, period, delay, width = .025] of life.streaks || []) {
+      const [ax, ay] = at(x0, y0), [bx, by] = at(x1, y1);
+      const angle = atan2(ax - bx, by - ay);
+      drawn.push(() => {
+        const u = (t / period + delay) % 1;
+        const light = sin(PI * u) ** 2;
+        const x = mix(ax, bx, u), y = mix(ay, by, u);
+        front.put(WIND, x, y, width, .16, angle, 0, light, mid, hot);
+        front.put(GLINT, x, y, .08, .08, angle, 0, light, mid, hot);
+      });
+    }
+    if (life.butterflies) {
+      for (let i = 0; i < life.butterflies; i++) {
+        const side = i % 2 ? 1 : -1;
+        drawn.push(() => {
+          const phase = t * (1.1 + .12 * i) + i * 2;
+          const x = side * (.8 + .16 * sin(phase)), y = .24 + .49 * cos(phase * .73);
+          const spread = .012 + .041 * abs(sin(t * 9 + i));
+          for (const wing of [-1, 1]) {
+            front.put(PETAL, x + wing * spread, y + .028, spread, .064, -wing * .74, 0, .95, mid, hot);
+            front.put(PETAL, x + wing * spread * .67, y - .031, spread * .73, .04, wing * .6, 0, .9, mid, hot);
+          }
+          front.put(SPARK, x, y, .032, .042, 0, 0, .85, mid, hot);
+        });
+      }
+    }
+    if (life.chime) {
+      drawn.push(() => {
+        const u = (t / 2.8) % 1;
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < 9; j++) {
+            const a = (j - 4) * .16;
+            const radius = .1 + u * .56;
+            front.put(WIND, side * (.58 + radius * cos(a)), -.13 + radius * sin(a),
+              .012, radius * .19, side * a, 0, (1 - u) ** 2, mid, hot);
+          }
+        }
+      });
+    }
     if (life.fly) fireflies(life.fly);
     glints((life.glint || []).map(([x, y]) => at(x, y)));
     const PINK = [

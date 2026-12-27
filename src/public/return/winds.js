@@ -1,4 +1,4 @@
-import { greatGate, peaks } from './peaks.js?v=16.0.0';
+import { summitLife } from './summit-life.js?v=17.1.0';
 import { celestial } from './celestial.js?v=16.0.0';
 import { caravan } from './caravan.js?v=16.0.0';
 import { craft } from './craft.js?v=16.0.0';
@@ -7,7 +7,7 @@ import { converge, flight } from './blades.js?v=16.0.0';
 import { kiln, forge } from './furnace.js?v=16.0.0';
 import { portents } from './portents.js?v=16.0.0';
 import { drawGarden } from './garden.js?v=16.0.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=16.0.0';
+import { scenery, atmosphere, branches } from './panorama.js?v=17.1.0';
 import { stir } from './stir.js?v=16.0.0';
 import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=16.0.0';
 import { aura } from './aura.js?v=16.0.0';
@@ -1018,13 +1018,14 @@ export function render(canvas, S, t) {
   c.translate(S.x, S.y);
   c.scale(S.k, S.k);
   const time = S.calm ? 1 : t;
-  aura(c, S, time);
-  world(c, S, time);
-  if (S.scene === 0 && !S.grand) drawGarden(c, S, time);
+  if (!S.grand) {
+    aura(c, S, time);
+    world(c, S, time);
+  }
+  if (S.scene === 0) drawGarden(c, S, time);
   // The outer sky has its own traffic. Close to the lake the old, smaller life remains.
   if (S.grand) {
-    peaks(c, S, time);
-    greatGate(c, S, time);
+    summitLife(c, S, time, { flame, cloud, procession, ripple });
   }
   if (S.grand) caravan(c, S, time, rider, 1 - clamp((S.zoom / S.floor - 1.5) / 0.9, 0, 1) * 0.75);
   c.save();

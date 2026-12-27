@@ -87,7 +87,7 @@ test('102 mặt đồng hồ đều có phần động: 20 linh hoàn và 82 tra
     assert.ok(parseFloat(rule.match(/--diameter: ([\d.]+)/)[1]) < 100 * RIM, id);
   }
   for (const [id, face] of Object.entries(paintings)) {
-    if (Object.hasOwn(require('../src/legendary.json'), id)) assert.equal(face.unmasked, true);
+    if (Object.hasOwn(require('../src/kilns.json'), id)) assert.equal(face.unmasked, true);
     else assert.equal(webp(id + '-net.webp'), 'WEBP');
     assert.equal(face.tones.length, 2);
     assert.ok((face.parts || []).length <= 12);
@@ -431,7 +431,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       assert.equal(result.kiln, kiln);
       assert.match(
         await send('/dashboard'),
-        new RegExp('class="kiln" src="/art/' + kiln + '-clock[.]webp[?]v=8[.]4[.]0"'),
+        new RegExp('class="kiln" src="/art/' + kiln + '-clock[.]webp[?]v=18[.]0[.]0"'),
       );
     }
     await t.test('51 khung Tiên cảnh dùng chung bộ đếm, không mang nhãn lò', async () => {
@@ -439,7 +439,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       for (const [id, label] of Object.entries(frames)) {
         await send(preferences, { face: 'kiln', kiln: id, account: 1 }, 200);
         const dashboard = await send('/dashboard');
-        assert.ok(dashboard.includes('src="/art/' + id + '-clock.webp?v=8.4.0"'));
+        assert.ok(dashboard.includes('src="/art/' + id + '-clock.webp?v=18.0.0"'));
         assert.ok(dashboard.includes('>' + label + '</button>'));
         assert.ok(!dashboard.includes('>Lò ' + label + '</button>'));
         assert.equal((dashboard.match(/data-kind="frame"/g) || []).length, 51);

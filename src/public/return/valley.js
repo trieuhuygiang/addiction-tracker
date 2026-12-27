@@ -1,6 +1,6 @@
 import { pillars } from './craft.js?v=16.0.0';
+import { directory, landmarks, exterior, destination } from './guide.js?v=17.0.0';
 import { precincts, excursions, projectSite } from './precincts.js?v=16.0.0';
-import { detailLayer } from './detail.js?v=16.0.0';
 import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=16.0.0';
 import { personalDefaults } from './garden.js?v=16.0.0';
 import {
@@ -9,13 +9,10 @@ import {
   en,
   narrow,
   portraitRoom,
-  sitesFor,
   isTall,
   spanTall,
   marginTall,
-  tallXY,
   vistas,
-  phoneView,
   scenes,
   ribbons,
   hours,
@@ -31,13 +28,13 @@ import {
   lampTitles,
   lights,
 } from './places.js?v=16.0.0';
-import { render } from './winds.js?v=16.0.0';
+import { render } from './winds.js?v=17.1.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
 import { createRealm } from './realm.js?v=16.0.0';
 import { reliefKey } from './relief.js?v=16.0.0';
 import { bounds } from './grand.js?v=16.0.0';
-import { mapSites, heavenSite } from './peaks.js?v=16.0.0';
+import { surveyMap, target, mapImage } from './summits.js?v=17.1.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -147,6 +144,8 @@ function page(h, html) {
   preview = null;
   $('heading').textContent = h;
   sheet.classList.toggle('atlasOpen', html.includes('class="routes"'));
+  sheet.classList.toggle('exploring', html.includes('class="directory"') || html.includes('class="courtyard"'));
+  $('landmark').hidden = true;
   panel.innerHTML = html;
   sheet.scrollTop = 0;
   if (!sheet.open) sheet.showModal();
@@ -184,6 +183,8 @@ function prefs() {
     S.front = { from: S.climate, at: now };
   S.hour = sky.hour;
   S.climate = sky.climate;
+  screen.dataset.light = [1, 5].includes(S.climate) ? 'rain' : S.climate === 3 ? 'snow' : String(S.hour);
+  screen.classList.toggle('calm', S.calm);
   S.retinue = (p.guard === -1 ? data.shared.retinue : p.retinue) || [];
   S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
   S.form = p.guard === -1 ? (data.shared.form ?? 1) : p.form;
@@ -196,10 +197,7 @@ function prefs() {
     near: [0, 6, 9, 13, 16, 19].includes(S.scene),
   });
   $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[S.climate]);
-  if (started) {
-    if (!flight && !tour && $('land').getAttribute('src') !== landscape(S.scene)) changeArt();
-    else detail();
-  }
+  if (started && !flight && !tour && $('land').getAttribute('src') !== landscape(S.scene)) changeArt();
 }
 async function changeArt() {
   const url = landscape(S.scene),
@@ -208,22 +206,12 @@ async function changeArt() {
   try {
     await img.decode();
     if (url !== landscape(S.scene) || url === $('land').getAttribute('src')) return;
-    if (S.prefs.light) realm.hide();
-    else await realm.prepare(reliefKey(S), S);
-    if (url !== landscape(S.scene)) return;
-    if (!S.prefs.light) realm.show(img, url, S);
-    if (!realm.active && !S.calm && !S.prefs.light && !S.scene && $('land').src.includes('tall-') === S.mapTall) {
-      const old = $('land').cloneNode(false);
-      old.removeAttribute('id');
-      old.alt = '';
-      old.className = 'previousSky';
-      paint.querySelector('.previousSky')?.remove();
-      paint.append(old);
-      const blend = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1900, easing: 'ease-in-out' });
-      blend.onfinish = () => old.remove();
-    }
+    if (S.scene && !S.prefs.light) {
+      await realm.prepare(reliefKey(S), S);
+      if (url !== landscape(S.scene)) return;
+      realm.show(img, url, S);
+    } else realm.hide();
     $('land').src = url;
-    detail();
   } catch {
     say(tr('Chưa tải được tranh|Cannot load artwork'));
   }
@@ -243,13 +231,12 @@ function consume(v) {
 }
 // The living layer follows the low power switch without reloading the scene.
 function relight() {
-  if (S.prefs.light) return realm.hide();
+  if (!S.scene || S.prefs.light) return realm.hide();
   const land = $('land'),
     url = landscape(S.scene);
   realm.prepare(reliefKey(S), S).then((ok) => {
     if (!ok || S.prefs.light || land.getAttribute('src') !== url || !land.complete) return;
     realm.show(land, url, S);
-    if (!S.scene) goHome();
   });
 }
 $('realm').addEventListener('webglcontextrestored', () => setTimeout(relight));
@@ -346,18 +333,17 @@ for (let e of ['pointerdown', 'keydown'])
     },
     { passive: true },
   );
-const homeHeight = () => (S.mapTall ? 640 : 320);
-// On the great map every site has its own peak. Without it they share the old panorama.
-const sites = (s) => (s.grand ? mapSites(s.mapTall) : sitesFor(s));
-// Set when the outer world was in view and has to load again: a turned phone, a lost graphics context.
-let longing = false;
+const homeHeight = () => (S.mapTall ? 940 : 320);
+const surveys = [false, true].map(tall => surveyMap(bounds(tall), tall));
+const charts = surveys.map(map => [null, ...Array.from({length:17}, (_, i) => target(map[i+1]))]);
+const sites = s => charts[Number(s.mapTall)];
+const summit = (s, id) => target(surveys[Number(s.mapTall)][id]);
 // What is left of a flick after the finger has gone, in pixels a second.
 let coast = null;
-const atHome = () => longing || (S.grand && (S.zoom <= S.floor * 1.002 || flight?.z === S.floor));
+const atHome = () => (S.grand && (S.zoom <= S.floor * 1.002 || flight?.z === S.floor));
 const goHome = () => {
   placeCamera(836, 470, S.floor || 1);
   if (S.grand) placeCamera(S.home.cx, S.home.cy, S.floor);
-  longing = !S.grand && !S.scene && !S.prefs.light;
 };
 const snapshot = () => ({
   id: S.scene,
@@ -373,9 +359,7 @@ function placeCamera(cx, cy, z) {
   const span = S.mapTall ? spanTall : S.narrow ? 446 : 1672,
     edge = (1672 - span) * 0.5;
   const base = Math.max(W / span, H / 941);
-  // The overview is a world of its own around the old panorama, so the camera may stand
-  // much farther back. Without the living layer only the panorama itself exists.
-  S.grand = S.scene === 0 && !S.prefs.light && realm.grand(S.mapTall);
+  S.grand = S.scene === 0;
   const G = S.grand ? bounds(S.mapTall) : { x: edge, y: 0, w: span, h: 941 };
   S.floor = S.grand ? Math.max(W / G.w, H / G.h) / base : 1;
   S.home = {
@@ -396,18 +380,16 @@ function placeCamera(cx, cy, z) {
   paint.style.transform = targets.style.transform = transform;
   targets.style.setProperty('--size', 1 / S.k);
   markClimb();
-  if (started) {
-    detail();
-    if (!S.scene && targets.dataset.map !== mapName()) build();
-    const sky = S.grand && targets.querySelector('.sky');
-    if (sky) {
-      const [x, y, w, h] = heavenSite(S);
-      Object.assign(sky.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  if (started && !S.scene && targets.dataset.map !== mapName()) build();
+  if (S.mapTall) {
+    for (const pin of targets.children) {
+      const y = S.y + parseFloat(pin.style.top) * S.k;
+      pin.classList.toggle('underHeader', y < 48);
     }
   }
 }
 // The stops of the climb on an upright screen, from the ninth heaven down to the gate.
-const stops = [-1080, -440, 250, 560, 1040];
+const stops = [-1175, -625, 125, 625, 1145];
 let stopShown = -1,
   climbTimer = 0;
 function markClimb() {
@@ -428,14 +410,14 @@ function markClimb() {
 }
 const mapName = () => (S.scene ? '' : (S.grand ? 'grand' : 'lake') + (S.mapTall ? '-tall' : ''));
 function landscape(id) {
-  return sceneArt(id, S.hour, S.climate, isTall()) + (id === 0 ? '?v=16.0.0' : '');
-}
-const applyDetail = detailLayer(paint, $('land'), (key, id, img) => realm.tile(key, id, img));
-function detail() {
-  applyDetail(S);
+  return id === 0 ? mapImage(isTall()) : sceneArt(id, S.hour, S.climate, isTall());
 }
 function shape() {
   S.mapTall = S.scene === 0 && isTall();
+  if (!S.scene) {
+    const box = bounds(S.mapTall);
+    for (const key of ['x', 'y', 'w', 'h']) paint.style.setProperty('--map-' + key, box[key] + 'px');
+  }
   screen.classList.toggle('tallMap', S.mapTall);
   paint.style.setProperty('--span', spanTall + 'px');
   paint.style.setProperty('--edge', marginTall + 'px');
@@ -511,23 +493,39 @@ function hotspot(key, label, box, major = false, ghost = false) {
   b.addEventListener('focus', () => {
     if (b.matches(':focus-visible')) placeCamera(x, y, S.zoom);
   });
+  const place = landmarks.find(([id]) => destination(id) === key);
+  if (!S.scene && place) {
+    const card = $('landmark');
+    const peek = () => {
+      if (!matchMedia('(hover:hover) and (min-width: 850px)').matches || S.prefs.light || sheet.open) return;
+      card.hidden = false;
+      card.querySelector('img').src = exterior(place[0], true);
+      card.querySelector('strong').textContent = label;
+      card.querySelector('small').textContent = tr(place[2]);
+      card.classList.toggle('right', b.getBoundingClientRect().left < innerWidth / 2);
+    };
+    b.addEventListener('mouseenter', peek);
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) peek(); });
+    for (const event of ['mouseleave','blur','pointerdown'])
+      b.addEventListener(event, () => (card.hidden = true));
+  }
   targets.appendChild(b);
   return b;
 }
 // The named approaches: the same six on both maps, each with its own standing point.
 const approaches = [
-  { wide: [-250, 330, 0.95], tall: [690, -330, 0], ids: [5, 9, 6, 3] },
-  { wide: [300, 470, 1.7], tall: [690, 505, 1.5], ids: [8, 4] },
-  { wide: [836, 850, 1.05], tall: [836, 960, 0], ids: [1, 14] },
-  { wide: [836, 40, 0.95], tall: [836, 330, 0], ids: [2] },
-  { wide: [1390, 520, 1.6], tall: [1000, 520, 1.4], ids: [11, 12, 13] },
-  { wide: [1800, 170, 0.95], tall: [1000, -620, 0], ids: [16, 7, 10, 15, 17] },
+  { ids: [5, 9, 6, 3] },
+  { ids: [8, 4] },
+  { ids: [1, 14] },
+  { ids: [2] },
+  { ids: [11, 12, 13] },
+  { ids: [16, 7, 10, 15, 17] },
 ];
 const approach = (i) => {
-  const [name, x, y, z] = vistas[i];
-  if (realm.grand(isTall()) && !S.prefs.light) return [name, ...approaches[i][isTall() ? 'tall' : 'wide']];
-  const [X, Y] = isTall() ? tallXY(...phoneView[i]) : [x, y];
-  return [name, X, Y, z];
+  const tall = isTall();
+  const locations = approaches[i].ids.map(id => surveys[Number(tall)][id]);
+  const mean = key => locations.reduce((sum, p) => sum + p[key], 0) / locations.length;
+  return [tr(vistas[i][0]), mean('x'), mean('y'), tall ? 1.1 : 1.22];
 };
 function siteName(id) {
   return id >= 18
@@ -560,6 +558,7 @@ function explore() {
       escape(siteName(here)) +
       '</h3><div class="choices">' +
       path +
+      button('discover', tr('Khám phá|Explore')) +
       button('near') +
       button('wide') +
       '</div><h3>' +
@@ -570,6 +569,7 @@ function explore() {
   );
 }
 function build() {
+  $('landmark').hidden = true;
   S.hover = null;
   S.look = null;
   S.cursor = null;
@@ -596,11 +596,9 @@ function build() {
     hotspot(
       'crossing',
       title('crossing'),
-      S.mapTall ? [...tallXY(445, 952), 90, 60] : [810, 491, 144, 53],
-      false,
-      true,
+      summit(S, 20),
     );
-    if (S.grand) hotspot('heaven', tr('Cửu Trùng Thiên|Ninth Heaven'), heavenSite(S), true).classList.add('sky');
+    if (S.grand) hotspot('heaven', tr('Cửu Trùng Thiên|Ninth Heaven'), summit(S, 22), true).classList.add('sky');
   } else {
     for (let [k, x, y, w, h] of S.narrow ? portraitRoom : scenes[n]) {
       if (k === 'door' && S.prefs.door) k = 'open';
@@ -613,8 +611,16 @@ function build() {
       hotspot('pet', title('pet'), S.narrow ? [762, 609, 88, 72] : [576, 610, 135, 110], false, true);
   }
   const links = { 2: ['reverse'], 18: ['threshold'], 10: ['unroof'], 17: ['reverse'] }[n] || [];
-  $('actions').innerHTML = [...ribbons[n], ...links].map((k) => button(k)).join('');
+  const discover = button('discover', tr('Khám phá|Explore'), 'aria-haspopup="dialog"');
+  const facade = landmarks.some(([id]) => id === n)
+    ? button('facade', tr('Ngoại cảnh|Exterior'), 'aria-haspopup="dialog"') : '';
+  $('actions').innerHTML = n
+    ? [...ribbons[n], ...links].map((k) => button(k)).join('') + facade
+    : discover + button('lake', tr('Du hồ|Lake tour')) + button('labels', labelAction());
+  $('actions').scrollLeft = 0;
 }
+const labelAction = () => screen.classList.contains('labels')
+  ? tr('Hiện tên|Show names') : tr('Ẩn tên|Hide names');
 function center(id) {
   if (id === 15 || id === 20 || id === 21) return [836, 470];
   if (id === 19) return [953, 482];
@@ -673,11 +679,11 @@ async function go(id, opts = {}) {
   }, 370);
   if (!opts.quick && started && !S.calm && !S.scene && id <= 17) flyTo(id);
   if (!opts.quick && started && !S.calm && S.grand && id === 22) {
-    const [x, y] = heavenSite(S);
+    const [x, y] = summit(S, 22);
     travel(x, y, Math.max(1.3, S.zoom * 1.5), 0.9);
   }
   if (!opts.quick && started && !S.calm && !S.scene && id === 20)
-    travel(...(S.mapTall ? tallXY(446, 950) : [819, 500]), 2.3, 0.69);
+    travel(...summit(S, 20).slice(0, 2), 1.55, 0.69);
   if (pendingScene && pendingScene.getAttribute('src') !== url) pendingScene.removeAttribute('src');
   const img = new Image();
   pendingScene = img;
@@ -692,7 +698,7 @@ async function go(id, opts = {}) {
   try {
     await Promise.all([
       img.decode(),
-      S.prefs.light ? 0 : realm.prepare(reliefKey(next), { ...next, climate: S.climate }),
+      !id || S.prefs.light ? 0 : realm.prepare(reliefKey(next), { ...next, climate: S.climate }),
       wait(
         clouds
           ? opts.quick
@@ -767,7 +773,7 @@ async function go(id, opts = {}) {
   if (!id && !opts.view && !tour) arrive(!historyViews.length && !lastScene);
   const first = !historyViews.length && !lastScene;
   lastScene = true;
-  if (S.prefs.light) realm.hide();
+  if (!id || S.prefs.light) realm.hide();
   else realm.show(img, url, S);
   veilToken = 0;
   if (realm.active && !S.calm && !same) realm.open(first ? 3.1 : opts.quick ? 0.95 : 1.7, 1);
@@ -1016,9 +1022,6 @@ function tick(ms) {
     realm.open(0.7);
   }
   if (!S.realm) S.vista = [];
-  if (S.grand && !realm.grand(S.mapTall)) goHome();
-  if (longing && (S.scene || flight || tour || S.zoom > 1.02)) longing = false;
-  if (longing && realm.active && realm.grand(S.mapTall)) goHome();
   S.realm = realm.frame(S, now, ms, canvas.width / innerWidth);
   const seen = String(clamp(1 - realm.covered() * 1.25, 0, 1));
   if (canvas.style.opacity !== seen) canvas.style.opacity = targets.style.opacity = seen;
@@ -1188,11 +1191,12 @@ document.addEventListener('keydown', (e) => {
     command('pause');
     return;
   }
-  if (e.target.closest('button,a') && ['Enter', ' '].includes(e.key)) return;
+  if (e.target.closest?.('button,a') && ['Enter', ' '].includes(e.key)) return;
   if (interrupt()) return;
   const k = e.key.toLowerCase();
   const cmd = {
     m: 'atlas',
+    '/': 'discover',
     g: 'gallery',
     h: 'home',
     '+': 'plus',
@@ -1218,7 +1222,7 @@ document.addEventListener('keydown', (e) => {
 function atlas() {
   // The chart is the same land that the visitor sees, always in the wide layout.
   const land = bounds(false),
-    chart = mapSites(false);
+    chart = charts[0];
   const pin = (k, name, x, y, number) =>
     button(
       k,
@@ -1234,7 +1238,8 @@ function atlas() {
     chart
       .slice(1)
       .map(([x, y], i) => pin('site' + (i + 1), E[i + 1].place, x, y, i > 1 && String(i + 1)))
-      .join('') + pin('heaven', title('heaven'), 836, -215);
+      .join('') + pin('heaven', title('heaven'), ...summit({mapTall:false}, 22).slice(0, 2)) +
+    pin('crossing', title('crossing'), ...summit({mapTall:false}, 20).slice(0, 2));
   const groups = vistas
     .map((_, i) => {
       const { ids } = approaches[i];
@@ -1250,10 +1255,11 @@ function atlas() {
     .join('');
   page(
     title('atlas'),
-    '<div class="routes"><img src="/return/vista/so-do.webp?v=16.0.0" alt="">' +
+    '<div class="routes"><img src="/return/summits/atlas.webp" alt="">' +
       pins +
       '</div>' +
       choices([
+        button('discover', tr('Tìm địa điểm|Find places'), 'class="gold"'),
         button('wide'),
         button('lake', tr('Du hồ|Lake passage')),
         button('east', tr('Đường thác|Falls path')),
@@ -1574,7 +1580,7 @@ function furnaces() {
       escape(label) +
       '" id="pot" src="/art/kilns/' +
       key +
-      '.webp">' +
+      '.webp?v=18.0.0">' +
       picker(
         'model',
         'Lò đan|Furnace',
@@ -1713,10 +1719,10 @@ async function command(k) {
       audio.water();
       return slide(tr('Du hồ|Lake passage'), [
         glance(1, 3.3),
-        [0, 3.9, '', 2.35, ...(isTall() ? tallXY(440, 1036) : [700, 566])],
+        [0, 3.9, '', 1.65, ...summit(S, 20).slice(0, 2)],
         glance(4, 4.4),
         glance(5, 3.8),
-        [0, 3.4, '', 1, ...center(0)],
+        [0, 3.4, '', S.floor, S.home.cx, S.home.cy],
       ]);
     }
     const i = Number(k.slice(5)),
@@ -1763,6 +1769,14 @@ async function command(k) {
   }
   const p = S.prefs;
   switch (k) {
+    case 'discover':
+    case 'facade': {
+      const guide = directory({
+        panel, page, tr, siteName, escape, button, scene: S.scene,
+        actions: id => ribbons[id].map(title),
+      });
+      return k === 'facade' ? guide.show(S.scene) : guide.list();
+    }
     case 'close':
       close();
       break;
@@ -1789,6 +1803,7 @@ async function command(k) {
     case 'labels':
       close();
       screen.classList.toggle('labels');
+      if (!S.scene) $('actions').querySelector('[data-c="labels"]').textContent = labelAction();
       break;
     case 'plus':
       scale(1.25);

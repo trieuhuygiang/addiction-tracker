@@ -2367,38 +2367,31 @@ progress::-webkit-progress-value {
   }
 }
 
-/* Centre the rings inside each hand-shaped furnace. */
-.timer[data-legendary][data-style='kiln']::before {
-  inset: 3%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 47%, var(--aura) 70%, transparent 100%);
-  opacity: .32;
+/* Reflected light beneath the feet, behind the animated mist. */
+.timer[data-furnace][data-style='kiln']::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 39% 6% at 50% 93%, var(--aura), transparent),
+    radial-gradient(ellipse 46% 20% at 50% 83%, color-mix(in srgb, var(--aura) 50%, transparent), transparent);
+  opacity: .4;
 }
-.timer[data-legendary][data-style='kiln']::after {
+/* Still flame for reduced motion and devices without WebGL. */
+.timer[data-furnace][data-style='kiln']:not(.alive)::after {
   content: '';
   position: absolute;
-  pointer-events: none;
   z-index: -1;
-  inset: 6%;
-  border: 1px solid #ffdf994d;
-  border-radius: 50%;
-  background: repeating-conic-gradient(#ffe3a6 0deg 1deg, transparent 1deg 5deg);
-  mask: radial-gradient(closest-side, transparent 89%, #000 90% 91%, transparent 92% 95%, #000 96%);
-  opacity: .68;
+  pointer-events: none;
+  inset: 76% 30% 3%;
+  background: radial-gradient(ellipse at 50% 95%, white, var(--aura) 46%, transparent 83%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M22 86Q12 80 5 44Q26 66 42 63Q26 42 49 18Q46 47 77 59Q68 34 103 0Q94 29 122 51Q137 40 139 16Q164 44 150 66Q172 64 193 34Q191 76 172 88Q100 107 22 86Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.timer[data-legendary][data-style='kiln'].alive::after {
-  animation: kiln-orbit 64s linear infinite;
-}
-@keyframes kiln-orbit {
-  to { transform: rotate(1turn); }
-}
-.timer[data-legendary][data-style='kiln'] .days small {
+.timer[data-furnace][data-style='kiln'] .days small {
   font-size: min(7cqw, 14px);
 }
-.kiln-option[data-legendary] .miniature {
+.kiln-option[data-kind='kiln'] .miniature {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--aura) 38%, transparent), transparent);
 }
-.kiln-option[data-legendary] .miniature::after {
+.kiln-option[data-kind='kiln'] .miniature::after {
   background: radial-gradient(circle at 40% 35%, white, var(--aura) 13%, #060e23 50%, var(--aura) 89%);
   box-shadow: 0 0 10px var(--aura);
 }
@@ -2428,121 +2421,31 @@ progress::-webkit-progress-value {
 [data-kiln='tu-ho'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 34.5%; --aura: #dc69ff; }
 [data-kiln='niet-ban'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 34.5%; --aura: #ff390b; }
 [data-kiln='thien-bang'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 34.5%; --aura: #20dcff; }
-[data-kiln='chu-tuoc'] {
-  --dial-x: 49.6%;
-  --dial-y: 48%;
-  --diameter: 55%;
-}
-[data-kiln='thanh-lien'] {
-  --dial-x: 49.6%;
-  --dial-y: 46.9%;
-  --diameter: 51%;
-}
-[data-kiln='tu-loi'] {
-  --dial-x: 49.8%;
-  --dial-y: 47.1%;
-  --diameter: 53%;
-}
-[data-kiln='huyen-vu'] {
-  --dial-x: 49.6%;
-  --dial-y: 47.2%;
-  --diameter: 51.5%;
-}
-[data-kiln='huyet-nguyet'] {
-  --dial-x: 49.8%;
-  --dial-y: 43.2%;
-  --diameter: 49.5%;
-}
-[data-kiln='tinh-ha'] {
-  --dial-x: 49.9%;
-  --dial-y: 48.1%;
-  --diameter: 47.5%;
-}
-[data-kiln='bach-ho'] {
-  --dial-x: 49.7%;
-  --dial-y: 46.8%;
-  --diameter: 53.5%;
-}
-[data-kiln='kim-o'] {
-  --dial-x: 49.9%;
-  --dial-y: 47.7%;
-  --diameter: 50%;
-}
-[data-kiln='van-kiem'] {
-  --dial-x: 49.7%;
-  --dial-y: 46.6%;
-  --diameter: 51%;
-}
-[data-kiln='bang-phach'] {
-  --dial-x: 49.8%;
-  --dial-y: 47.8%;
-  --diameter: 53%;
-}
+[data-kiln='chu-tuoc'] { --dial-x: 50.547%; --dial-y: 55.234%; --diameter: 33.125%; --aura: #ff4011; }
+[data-kiln='thanh-lien'] { --dial-x: 50.234%; --dial-y: 55.625%; --diameter: 32.813%; --aura: #0cdaa2; }
+[data-kiln='tu-loi'] { --dial-x: 50.234%; --dial-y: 55.469%; --diameter: 34.063%; --aura: #a346ff; }
+[data-kiln='huyen-vu'] { --dial-x: 49.844%; --dial-y: 57.5%; --diameter: 32.5%; --aura: #00bca8; }
+[data-kiln='huyet-nguyet'] { --dial-x: 50.469%; --dial-y: 58.281%; --diameter: 28.438%; --aura: #ec092b; }
+[data-kiln='tinh-ha'] { --dial-x: 49.609%; --dial-y: 59.141%; --diameter: 29.375%; --aura: #656aff; }
+[data-kiln='bach-ho'] { --dial-x: 49.922%; --dial-y: 56.719%; --diameter: 32.813%; --aura: #91bbff; }
+[data-kiln='kim-o'] { --dial-x: 49.844%; --dial-y: 58.203%; --diameter: 32.188%; --aura: #ff890b; }
+[data-kiln='van-kiem'] { --dial-x: 49.844%; --dial-y: 61.094%; --diameter: 30.313%; --aura: #387dff; }
+[data-kiln='bang-phach'] { --dial-x: 50.547%; --dial-y: 54.297%; --diameter: 33.125%; --aura: #38a6ff; }
 
 /* Lò luyện đan v7.1 */
 .timer.ancient[data-style='kiln'] {
   color: var(--kiln-light, #ffda91);
 }
-[data-kiln='thanh-long'] {
-  --dial-x: 49.7%;
-  --dial-y: 52.8%;
-  --diameter: 45.1%;
-  --kiln-light: #8bffe1;
-}
-[data-kiln='cuu-vi'] {
-  --dial-x: 50%;
-  --dial-y: 58.6%;
-  --diameter: 40.9%;
-  --kiln-light: #f6bbff;
-}
-[data-kiln='phuong-hoang'] {
-  --dial-x: 49.6%;
-  --dial-y: 58.8%;
-  --diameter: 40.5%;
-  --kiln-light: #ffe890;
-}
-[data-kiln='ky-lan'] {
-  --dial-x: 49.8%;
-  --dial-y: 53.2%;
-  --diameter: 43.1%;
-  --kiln-light: #bcffed;
-}
-[data-kiln='con-bang'] {
-  --dial-x: 49.8%;
-  --dial-y: 53.4%;
-  --diameter: 40.9%;
-  --kiln-light: #a6d7ff;
-}
-[data-kiln='dao-hoa'] {
-  --dial-x: 49.7%;
-  --dial-y: 49.1%;
-  --diameter: 44%;
-  --kiln-light: #ffc6de;
-}
-[data-kiln='thanh-truc'] {
-  --dial-x: 49.6%;
-  --dial-y: 51%;
-  --diameter: 45.8%;
-  --kiln-light: #b4fac3;
-}
-[data-kiln='kim-quyen'] {
-  --dial-x: 50%;
-  --dial-y: 48.8%;
-  --diameter: 44.5%;
-  --kiln-light: #ffe394;
-}
-[data-kiln='tuyet-mai'] {
-  --dial-x: 49.8%;
-  --dial-y: 48.6%;
-  --diameter: 43.8%;
-  --kiln-light: #ffe3e2;
-}
-[data-kiln='dia-hoa'] {
-  --dial-x: 49.8%;
-  --dial-y: 49.8%;
-  --diameter: 43.6%;
-  --kiln-light: #ffb780;
-}
+[data-kiln='thanh-long'] { --dial-x: 49.844%; --dial-y: 58.984%; --diameter: 31.563%; --aura: #0cd974; }
+[data-kiln='cuu-vi'] { --dial-x: 49.375%; --dial-y: 61.406%; --diameter: 31.563%; --aura: #ff4fa3; }
+[data-kiln='phuong-hoang'] { --dial-x: 49.922%; --dial-y: 53.203%; --diameter: 28.75%; --aura: #ff5627; }
+[data-kiln='ky-lan'] { --dial-x: 49.922%; --dial-y: 52.734%; --diameter: 28.125%; --aura: #0bc9a4; }
+[data-kiln='con-bang'] { --dial-x: 49.844%; --dial-y: 51.719%; --diameter: 27.5%; --aura: #1c90ff; }
+[data-kiln='dao-hoa'] { --dial-x: 49.844%; --dial-y: 52.266%; --diameter: 27.813%; --aura: #ff649a; }
+[data-kiln='thanh-truc'] { --dial-x: 49.922%; --dial-y: 53.75%; --diameter: 36.25%; --aura: #58c744; }
+[data-kiln='kim-quyen'] { --dial-x: 49.922%; --dial-y: 53.906%; --diameter: 35.938%; --aura: #ff980a; }
+[data-kiln='tuyet-mai'] { --dial-x: 49.922%; --dial-y: 53.984%; --diameter: 36.25%; --aura: #f07795; }
+[data-kiln='dia-hoa'] { --dial-x: 49.922%; --dial-y: 53.906%; --diameter: 36.563%; --aura: #ff3505; }
 [data-kiln='hai-chau'] {
   --dial-x: 49.8%;
   --dial-y: 49.9%;
@@ -2567,30 +2470,10 @@ progress::-webkit-progress-value {
   --diameter: 43.6%;
   --kiln-light: #b5eaff;
 }
-[data-kiln='bach-hac'] {
-  --dial-x: 49.6%;
-  --dial-y: 51.8%;
-  --diameter: 42%;
-  --kiln-light: #f8ecc5;
-}
-[data-kiln='khong-tuoc'] {
-  --dial-x: 49.8%;
-  --dial-y: 52.8%;
-  --diameter: 42%;
-  --kiln-light: #9dffe1;
-}
-[data-kiln='than-loc'] {
-  --dial-x: 49.6%;
-  --dial-y: 53%;
-  --diameter: 40.9%;
-  --kiln-light: #ffcf93;
-}
-[data-kiln='tu-ngoc'] {
-  --dial-x: 49.7%;
-  --dial-y: 50.2%;
-  --diameter: 38.4%;
-  --kiln-light: #e7beff;
-}
+[data-kiln='bach-hac'] { --dial-x: 49.922%; --dial-y: 56.406%; --diameter: 36.25%; --aura: #ffac3b; }
+[data-kiln='khong-tuoc'] { --dial-x: 49.766%; --dial-y: 57.734%; --diameter: 35.625%; --aura: #04bbca; }
+[data-kiln='than-loc'] { --dial-x: 49.844%; --dial-y: 54.453%; --diameter: 36.875%; --aura: #ff7217; }
+[data-kiln='tu-ngoc'] { --dial-x: 49.688%; --dial-y: 54.844%; --diameter: 37.5%; --aura: #ad43ff; }
 [data-kiln='co-chung'] {
   --dial-x: 49.8%;
   --dial-y: 53%;

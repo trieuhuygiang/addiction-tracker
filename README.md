@@ -98,7 +98,11 @@ Bản 10.1.0 biến tranh Tông Môn thành cảnh có chiều sâu và chuyển
 
 ## Toàn cảnh Tông Môn
 
-Mở **Tông Môn** để nhìn từ Sơn Môn qua cầu đá đến Kim Điện. Bờ tây có tháp sách và bến luyện khí. Bờ đông có thác, thủy tạ và vườn đào. Trên điện thoại dọc, cảnh có bố cục riêng. Cả hai hướng có tranh bình minh, ban ngày, hoàng hôn, đêm, giông và tuyết. Khi phóng từ 1,38×, chỉ các mảnh cận cảnh trong tầm nhìn được tải. Bộ mảnh ghép có kích thước 3344 × 1882 theo chiều ngang hoặc 1882 × 3344 theo chiều dọc. Chế độ tiết kiệm bỏ qua lớp này.
+Chọn **Khám phá** trên bản đồ hoặc nhấn **/** để duyệt 20 ngoại cảnh gồm toàn cảnh, 17 địa điểm, Cầu Ngọc và Cửu Trùng Thiên. Có thể tìm theo tên hoặc hoạt động, chẳng hạn “ren kiem”, “đọc sách” hay “nhật ký”. Khi chỉ còn một kết quả, nhấn Enter để đến ngay.
+
+Chọn ảnh để đi thẳng đến nơi đó. Nút ở góc phải ảnh mở tranh lớn. Dùng hai phím mũi tên để chuyển tranh trong nhóm đang lọc, rồi chọn **Đến đây** hoặc **Danh sách**. Trong công trình, chọn **Ngoại cảnh** để ngắm kiến trúc từ bên ngoài. Phím **M** vẫn mở Sơn đồ với các đường đi cũ.
+
+Bản đồ chính và Sơn đồ dùng chung 19 điểm đến. Các công trình mới trải từ Sơn Môn qua Cầu Ngọc đến Cửu Trùng Thiên. Bản ngang 3926 × 2208 và bản dọc 1170 × 5709 có bố cục riêng. Chọn **1:1** để trở về góc nhìn ban đầu. Trên điện thoại dọc, vuốt hoặc chọn một trong năm mốc bên phải để lên núi. Mở **Tùy chọn** để điều chỉnh chuyển động, chớp sáng, đệ tử, tiên hạc và thuyền.
 
 - Chạm bảng tên trên cảnh để vào thẳng nơi đó. Dùng **1:1** để lùi về toàn cảnh. Vào lại từ Đạo tràng luôn bắt đầu ở góc mặc định.
 - Chọn **Sơn đồ** hoặc nhấn **M**, rồi chạm số trên tranh hoặc tên trong danh sách để vào một trong 17 nơi.
@@ -298,7 +302,7 @@ Mở **Quản trị → Đăng nhập gần nhất** bằng tài khoản quản 
 
 ## Giao diện đồng hồ
 
-Trong **Đạo tràng → Đổi mẫu**, chọn **Linh hoàn** để xem 20 vòng linh khí, **Tiên cảnh** để xem 51 khung, **Lò đan** để xem 51 mẫu lò, **Thần đỉnh** để xem riêng 20 lò mới, hoặc **Tất cả** để xem cả 103 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
+Trong **Đạo tràng → Đổi mẫu**, chọn **Tiên cảnh** để xem 51 khung (gồm 20 Linh hoàn), **Lò đan** để xem 51 mẫu lò (gồm 20 Thần đỉnh), hoặc **Tất cả** để xem cả 103 mẫu, bao gồm mặt tròn. Bạn có thể tìm tên có dấu hoặc không dấu, xem trước với thời gian hiện tại rồi nhấn **Áp dụng**. Nhấn Esc hoặc đóng cửa sổ để hủy xem thử.
 
 
 - Mẫu đồng hồ được lưu theo tài khoản. Khi đăng nhập cùng tài khoản trên máy khác, bạn sẽ thấy mẫu đã chọn. Tải lại trang nếu tab trên máy khác đang mở.

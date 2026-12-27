@@ -715,7 +715,7 @@ function shower(c, S, t, cl) {
 export function atmosphere(c, S, t, cl, cloud) {
   const { scene, hour, prefs: p } = S;
   if (!scene) skyLayer(c, S, t, cl);
-  if (!scene && !S.realm) {
+  if (!scene && !S.realm && !S.grand) {
     // Drift through valleys and behind the gate; leave the middle of the stairs readable.
     const banks = [
       [373, 166, 476],

@@ -40,9 +40,9 @@ test('Năm tranh trang chủ dùng ảnh WebP riêng đủ rộng cho Full HD', 
   }
   assert.equal(images.size, 5);
 });
-test('31 lò và 51 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
+test('51 lò và 51 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riêng', () => {
   const kilns = require('../src/kilns.json');
-  assert.equal(Object.keys(kilns).length, 31);
+  assert.equal(Object.keys(kilns).length, 51);
   const artwork = require('../src/frames.json');
   const english = require('../src/i18n').getLanguage('en').frames;
   for (const [id, name] of Object.entries(artwork)) {
@@ -59,10 +59,10 @@ test('31 lò và 51 khung Tiên cảnh có hình lớn và ảnh thu nhỏ riên
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
       frames.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
     }
-    assert.equal(frames.size, 82);
+    assert.equal(frames.size, 102);
   }
 });
-test('V12.1 · 82 mặt đồng hồ đều có phần động: 20 linh hoàn và 62 tranh gốc', async () => {
+test('102 mặt đồng hồ đều có phần động: 20 linh hoàn và 82 tranh gốc', async () => {
   const load = (name) => {
     const code = fs.readFileSync(path.join(__dirname, '../src/public/js', name), 'utf8');
     return import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
@@ -87,7 +87,8 @@ test('V12.1 · 82 mặt đồng hồ đều có phần động: 20 linh hoàn v�
     assert.ok(parseFloat(rule.match(/--diameter: ([\d.]+)/)[1]) < 100 * RIM, id);
   }
   for (const [id, face] of Object.entries(paintings)) {
-    assert.equal(webp(id + '-net.webp'), 'WEBP');
+    if (Object.hasOwn(require('../src/legendary.json'), id)) assert.equal(face.unmasked, true);
+    else assert.equal(webp(id + '-net.webp'), 'WEBP');
     assert.equal(face.tones.length, 2);
     assert.ok((face.parts || []).length <= 12);
     for (const part of face.parts || []) assert.equal(part.length, 8, id);
@@ -424,7 +425,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     const original = JSON.parse(await send(preferences));
     assert.deepEqual(original, { account: 1, face: 'kiln', kiln: 'chu-tuoc' });
     const kilns = require('../src/kilns.json');
-    assert.equal(Object.keys(kilns).length, 31);
+    assert.equal(Object.keys(kilns).length, 51);
     for (const kiln of Object.keys(kilns)) {
       const result = JSON.parse(await send(preferences, { face: 'kiln', kiln }, 200));
       assert.equal(result.kiln, kiln);
@@ -972,7 +973,7 @@ test('Đại cảnh ngang và dọc, 17 thắng cảnh, dị tượng, 16 thần
   assert.equal(hashes.size, 71);
 });
 
-test('29 mốc bao phủ chính xác 17 nền, 83 mẫu đồng hồ và 7 màu', () => {
+test('29 mốc bao phủ chính xác 17 nền, 103 mẫu đồng hồ và 7 màu', () => {
   const { gates, rewards } = require('../src/utils/unlocks');
   const sets = {
     site: require('../src/landscapes'),
@@ -981,7 +982,7 @@ test('29 mốc bao phủ chính xác 17 nền, 83 mẫu đồng hồ và 7 màu'
   };
   assert.equal(rewards.length, 29);
   assert.equal(rewards[0].site.length, 2);
-  assert.equal(rewards[0].clock.length, 5);
+  assert.equal(rewards[0].clock.length, 7);
   for (const key of Object.keys(sets)) {
     assert.deepEqual(rewards.flatMap((r) => r[key]).sort(), Object.keys(sets[key]).sort());
     for (const id of Object.keys(sets[key])) assert.ok(Number.isInteger(gates[key][id]));

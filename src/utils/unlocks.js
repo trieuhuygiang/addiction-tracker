@@ -3,6 +3,7 @@ const { ranks, seconds, rankIndex } = require('./progress');
 
 // One row for every existing realm, keyed by the completed 24-hour milestone.
 // Each row adds to the collection from previous realms.
+const legendary = require('../legendary.json');
 const milestones = [
   // Days, site themes, clock faces, dial colours
   [
@@ -42,7 +43,8 @@ const milestones = [
 ];
 const rewards = milestones.map(([days, site, clock, color = []], i) => {
   if (days !== ranks[i].days) throw Error('Mốc mở khóa không khớp với cảnh giới.');
-  return { days, site, clock, color };
+  const extra = Object.keys(legendary).filter((id) => legendary[id] === days);
+  return { days, site, clock: [...clock, ...extra], color };
 });
 function requirements(group) {
   return Object.fromEntries(rewards.flatMap((row, i) => row[group].map((id) => [id, i])));

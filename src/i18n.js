@@ -1,6 +1,7 @@
 const progress = require('./utils/progress');
 const brands = require('./config/brand');
 const kilns = require('./kilns.json');
+const legendary = new Set(Object.keys(require('./legendary.json')));
 const frames = require('./frames.json');
 const { common, map, server } = require('./en.json');
 const english = { ...common, ...map, ...server };
@@ -22,6 +23,7 @@ function pack(language) {
   const dayText = (n) => n + (en ? (Number(n) === 1 ? ' day' : ' days') : ' ngày');
   return {
     language,
+    legendary,
     brand: brands[language],
     en,
     locale: en ? 'en-US' : 'vi-VN',

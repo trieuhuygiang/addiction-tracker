@@ -1882,9 +1882,11 @@ async function command(k) {
     case 'kilns':
       return furnaces();
     case 'following':
-    case 'previous':
-      kiln = (kiln + (k === 'following' ? 1 : 30)) % 31;
+    case 'previous': {
+      const total = Object.keys(D.kilns).length;
+      kiln = (kiln + (k === 'following' ? 1 : -1) + total) % total;
       return furnaces();
+    }
     case 'spin':
       if (!S.calm)
         $('pot').animate(

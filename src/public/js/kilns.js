@@ -1,5 +1,5 @@
 import { tr, en } from '/js/language.js';
-import { bindKilnSearch } from './kiln-search.js?v=16.0.0';
+import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
 (() => {
   const clock = document.querySelector('.sanctum .timer');
   const dialog = document.getElementById('kiln-gallery');
@@ -41,7 +41,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.0.0';
     const awake = host && lively && host.dataset.style === 'kiln';
     if (!awake && !clock.dataset.stirred) return;
     try {
-      const module = await import('./living.js?v=16.0.0');
+      const module = await import('./living.js?v=16.1.0');
       if (turn !== wanted) return;
       clock.dataset.stirred = '1';
       if (awake) await module.enter(host, host.dataset.kiln);
@@ -56,6 +56,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.0.0';
     element.dataset.style = face;
     if (kiln !== element.dataset.kiln) {
       element.dataset.kiln = kiln;
+      element.toggleAttribute('data-legendary', 'legendary' in (options.get(kiln)?.dataset || {}));
       element.toggleAttribute('data-ring', 'ring' in (options.get(kiln)?.dataset || {}));
       element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp?v=8.4.0';
     }

@@ -1,0 +1,46 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const legendary = require('../src/legendary.json');
+const kilns = require('../src/kilns.json');
+const ranks = require('../src/ranks.json');
+const { common, map, server } = require('../src/en.json');
+const english = { ...common, ...map, ...server };
+const read = (file) => fs.readFileSync(path.join(__dirname, '../src/public', file));
+const load = (name) => import('data:text/javascript;base64,' + read('js/' + name + '.js').toString('base64'));
+
+test('20 Thần đỉnh có đủ hai ngôn ngữ, mốc mở khóa và hai cỡ hình', () => {
+  assert.equal(Object.keys(legendary).length, 20);
+  for (const [id, day] of Object.entries(legendary)) {
+    assert.ok(kilns[id] && english[kilns[id]], id);
+    assert.ok(ranks.some((r) => r.days === day), id);
+    for (const file of [id + '-clock.webp', 'kilns/' + id + '.webp'])
+      assert.equal(read('art/' + file).toString('ascii', 8, 12), 'WEBP', id);
+  }
+});
+
+test('Thần đỉnh giữ đúng tâm đồng hồ và chuyển động khi chạm', async () => {
+  const { paintings } = await load('living-paintings');
+  const { life } = await load('living-life');
+  const { createWorld } = await load('living-world');
+  const css = read('css/style.css').toString();
+  for (const id of Object.keys(legendary)) {
+    const face = paintings[id];
+    const [x, y, diameter] = face.dial;
+    const rule = css.split("[data-kiln='" + id + "'] {")[1].split('}')[0];
+    for (const [prop, value] of [['dial-x', 50 + x * 50], ['dial-y', 50 - y * 50], ['diameter', diameter * 100]]) {
+      const percent = parseFloat(rule.split('--' + prop + ':')[1]);
+      assert.ok(Math.abs(percent - value) < 0.01, id);
+    }
+    assert.ok(life[id].glint.length, id);
+    const world = createWorld({ face, life: life[id], dial: face.dial });
+    world.step(1);
+    world.emit();
+    const before = Buffer.from(new Uint8Array(world.front.memory));
+    world.poke();
+    world.step(0.3);
+    world.emit();
+    assert.ok(world.front.count > 0 && !before.equals(Buffer.from(world.front.memory)), id);
+  }
+});

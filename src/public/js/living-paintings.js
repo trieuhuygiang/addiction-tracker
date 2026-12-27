@@ -1,6 +1,26 @@
-// Sixty-two paintings that move. Generated from the pictures: where the brushwork runs is stored in
+// Clock paintings that move. Generated from the pictures: where the brushwork runs is stored in
 // art/living/<id>-net.webp, the pieces that hang, flap or float are in living-pieces.js.
 export const paintings = {
+  'xich-long': { tones: ['#ff4822', '#fff4ae'], motes: 0, dial: [0, -0.09, 0.36], unmasked: true },
+  'bich-lien': { tones: ['#21ffc4', '#f4fcff'], motes: 1, dial: [0, -0.1, 0.355], orbit: 0.12, unmasked: true },
+  'han-lang': { tones: ['#76ccff', '#f4fcff'], motes: 2, dial: [0, -0.1, 0.36], unmasked: true },
+  'thien-kiep': { tones: ['#ac62ff', '#f4fcff'], motes: 7, dial: [0, -0.1, 0.36], unmasked: true },
+  'thai-duong': { tones: ['#ffad19', '#fff4ae'], motes: 5, dial: [0, -0.08, 0.32], unmasked: true },
+  'giao-long': { tones: ['#17e8e0', '#f4fcff'], motes: 4, dial: [0, -0.08, 0.32], unmasked: true },
+  'dao-tien': { tones: ['#ff82be', '#f4fcff'], motes: 1, dial: [0, -0.09, 0.32], orbit: -0.14, unmasked: true },
+  'ma-nguyet': { tones: ['#ff224a', '#f4fcff'], motes: 8, dial: [0, -0.09, 0.32], unmasked: true },
+  'kiem-tam': { tones: ['#8ebeff', '#f4fcff'], motes: 7, dial: [0, -0.19, 0.31], unmasked: true },
+  'truc-linh': { tones: ['#80e955', '#f4fcff'], motes: 3, dial: [0, -0.19, 0.31], unmasked: true },
+  'hac-viem': { tones: ['#ff5316', '#fff4ae'], motes: 0, dial: [0, -0.07, 0.31], unmasked: true },
+  'tinh-tu': { tones: ['#407dff', '#f4fcff'], motes: 7, dial: [0, -0.07, 0.31], orbit: 0.19, unmasked: true },
+  'van-hac': { tones: ['#bedcff', '#f4fcff'], motes: 6, dial: [0, -0.13, 0.37], orbit: 0.08, unmasked: true },
+  'kim-ho': { tones: ['#ffad33', '#f4fcff'], motes: 5, dial: [0, -0.13, 0.37], unmasked: true },
+  'u-nguyet': { tones: ['#7274ff', '#f4fcff'], motes: 7, dial: [0, -0.13, 0.37], unmasked: true },
+  'than-quy': { tones: ['#30dc91', '#f4fcff'], motes: 4, dial: [0, -0.13, 0.37], unmasked: true },
+  'de-thien': { tones: ['#ffb92b', '#fff4ae'], motes: 5, dial: [0, -0.08, 0.34], unmasked: true },
+  'tu-ho': { tones: ['#dc69ff', '#f4fcff'], motes: 8, dial: [0, -0.09, 0.345], unmasked: true },
+  'niet-ban': { tones: ['#ff390b', '#f4fcff'], motes: 6, dial: [0, -0.05, 0.345], orbit: 0.12, unmasked: true },
+  'thien-bang': { tones: ['#20dcff', '#f4fcff'], motes: 6, dial: [0, -0.05, 0.345], orbit: -0.11, unmasked: true },
   'van-khuyet': { tones: ['#e8a04a', '#fff0c8'], motes: 5, dial: [-0.008, 0.0042, 0.5704], mist: 0.5 },
   'linh-trach': { tones: ['#7fd8b4', '#fbfff2'], motes: 5, dial: [0.0032, 0.0496, 0.5518] },
   'thuy-vu': { tones: ['#2fc08a', '#ffe9a8'], motes: 6, dial: [-0.0637, 0.0176, 0.5541], orbit: 0.05 },

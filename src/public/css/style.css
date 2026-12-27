@@ -2368,9 +2368,66 @@ progress::-webkit-progress-value {
 }
 
 /* Centre the rings inside each hand-shaped furnace. */
+.timer[data-legendary][data-style='kiln']::before {
+  inset: 3%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 47%, var(--aura) 70%, transparent 100%);
+  opacity: .32;
+}
+.timer[data-legendary][data-style='kiln']::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 6%;
+  border: 1px solid #ffdf994d;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffe3a6 0deg 1deg, transparent 1deg 5deg);
+  mask: radial-gradient(closest-side, transparent 89%, #000 90% 91%, transparent 92% 95%, #000 96%);
+  opacity: .68;
+}
+.timer[data-legendary][data-style='kiln'].alive::after {
+  animation: kiln-orbit 64s linear infinite;
+}
+@keyframes kiln-orbit {
+  to { transform: rotate(1turn); }
+}
+.timer[data-legendary][data-style='kiln'] .days small {
+  font-size: min(7cqw, 14px);
+}
+.kiln-option[data-legendary] .miniature {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--aura) 38%, transparent), transparent);
+}
+.kiln-option[data-legendary] .miniature::after {
+  background: radial-gradient(circle at 40% 35%, white, var(--aura) 13%, #060e23 50%, var(--aura) 89%);
+  box-shadow: 0 0 10px var(--aura);
+}
+#kiln-gallery .design-groups {
+  flex-wrap: wrap;
+}
 .timer[data-style='kiln'] .face {
   background: radial-gradient(circle at center, #0e263b, #071023 57%, transparent 70%);
 }
+[data-kiln='xich-long'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 36%; --aura: #ff4822; }
+[data-kiln='bich-lien'] { --dial-x: 50%; --dial-y: 55%; --diameter: 35.5%; --aura: #21ffc4; }
+[data-kiln='han-lang'] { --dial-x: 50%; --dial-y: 55%; --diameter: 36%; --aura: #76ccff; }
+[data-kiln='thien-kiep'] { --dial-x: 50%; --dial-y: 55%; --diameter: 36%; --aura: #ac62ff; }
+[data-kiln='thai-duong'] { --dial-x: 50%; --dial-y: 54%; --diameter: 32%; --aura: #ffad19; }
+[data-kiln='giao-long'] { --dial-x: 50%; --dial-y: 54%; --diameter: 32%; --aura: #17e8e0; }
+[data-kiln='dao-tien'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 32%; --aura: #ff82be; }
+[data-kiln='ma-nguyet'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 32%; --aura: #ff224a; }
+[data-kiln='kiem-tam'] { --dial-x: 50%; --dial-y: 59.5%; --diameter: 31%; --aura: #8ebeff; }
+[data-kiln='truc-linh'] { --dial-x: 50%; --dial-y: 59.5%; --diameter: 31%; --aura: #80e955; }
+[data-kiln='hac-viem'] { --dial-x: 50%; --dial-y: 53.5%; --diameter: 31%; --aura: #ff5316; }
+[data-kiln='tinh-tu'] { --dial-x: 50%; --dial-y: 53.5%; --diameter: 31%; --aura: #407dff; }
+[data-kiln='van-hac'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #bedcff; }
+[data-kiln='kim-ho'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #ffad33; }
+[data-kiln='u-nguyet'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #7274ff; }
+[data-kiln='than-quy'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #30dc91; }
+[data-kiln='de-thien'] { --dial-x: 50%; --dial-y: 54%; --diameter: 34%; --aura: #ffb92b; }
+[data-kiln='tu-ho'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 34.5%; --aura: #dc69ff; }
+[data-kiln='niet-ban'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 34.5%; --aura: #ff390b; }
+[data-kiln='thien-bang'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 34.5%; --aura: #20dcff; }
 [data-kiln='chu-tuoc'] {
   --dial-x: 49.6%;
   --dial-y: 48%;

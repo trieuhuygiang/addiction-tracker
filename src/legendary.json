@@ -1,0 +1,22 @@
+{
+  "xich-long": 0,
+  "dao-tien": 0,
+  "bich-lien": 2,
+  "giao-long": 4,
+  "han-lang": 7,
+  "truc-linh": 10,
+  "thai-duong": 14,
+  "van-hac": 18,
+  "kim-ho": 23,
+  "thien-kiep": 30,
+  "kiem-tam": 40,
+  "hac-viem": 55,
+  "u-nguyet": 70,
+  "ma-nguyet": 90,
+  "tinh-tu": 110,
+  "than-quy": 130,
+  "tu-ho": 150,
+  "thien-bang": 180,
+  "niet-ban": 210,
+  "de-thien": 365
+}

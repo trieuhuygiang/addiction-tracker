@@ -31,9 +31,11 @@ import {
   lampTitles,
   lights,
 } from './places.js?v=25.0.0';
-import { render, forecast } from './winds.js?v=26.0.0';
+import { render, forecast } from './winds.js?v=27.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
+import { createWater } from './water.js?v=27.0.0';
+import { sail } from './ferry.js?v=27.0.0';
 import { createRealm } from './realm.js?v=25.0.0';
 import { reliefKey } from './relief.js?v=25.0.0';
 import { bounds, surveyMap, target } from './summits.js?v=26.0.0';
@@ -48,6 +50,7 @@ const screen = $('valley'),
   sheet = $('sheet'),
   panel = $('body');
 const realm = createRealm($('realm'));
+const water = createWater($('water'));
 const audio = createSound(),
   clock = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: D.zone });
 const sectMonth = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: D.zone });
@@ -1068,6 +1071,7 @@ function tick(ms) {
   S.realm = realm.frame(S, now, ms, canvas.width / innerWidth);
   const seen = String(clamp(1 - realm.covered() * 1.25, 0, 1));
   if (canvas.style.opacity !== seen) canvas.style.opacity = targets.style.opacity = seen;
+  S.flowing = water.frame(S, now, $('relit') || $('land'), sail(S, now));
   render(canvas, S, now);
   if (preview && sheet.open) preview(S.calm ? 0 : now);
 }
@@ -2269,7 +2273,7 @@ document.addEventListener('click', (e) => {
     const [x, y] = local(e),
       a = S.vessel;
     if (a && Math.abs(x - a.x) < a.w * 0.55 && Math.abs(y - a.y) < a.h * 0.9) k = 'lake';
-    else S.pond = { x, y, at: now };
+    else if (water.wet(x, y, S.mapTall)) S.pond = { x, y, at: now };
   }
   if (k === 'music' && inside && e.detail && S.prefs.sound) {
     const [x] = local(e),

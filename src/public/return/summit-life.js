@@ -1,6 +1,7 @@
 import { mountainSky } from './panorama.js?v=26.0.0';
 import { bounds, surveyMap } from './summits.js?v=26.0.0';
 import { mist, dot, texture } from './spirit.js?v=16.0.0';
+import { ferry, sail } from './ferry.js?v=27.0.0';
 import { plume } from './ether.js?v=16.0.0';
 
 const { sin, cos, PI, abs } = Math;
@@ -28,8 +29,6 @@ const marks = [{
     [1437,170,26],[1427,325,34],[1302,470,46],[1170,570,40],[1540,475,36],[565,871,26],[1117,871,26],[695,836,14],[980,836,14],[840,680,46],[543,640,18]],
   crystal: [1135,382,34],
   walks: [[[[843,936],[843,852],[843,800],[839,705]],7,2.9,1.15,64],[[[835,606],[835,528]],4,.92,.62,34],[[[790,446],[812,345]],3,.56,.38,40],[[[882,446],[862,345]],3,.56,.38,46]],
-  barge: [1375,552,70,9,46],
-  shine: [1390,545,150,14],
 },{
   ring: { 22:[453,160,96], 14:[153,1432,112] },
   sphere: [712,513,31],
@@ -43,8 +42,6 @@ const marks = [{
     [718,330,28],[712,570,36],[755,980,50],[440,1085,60],[735,1225,40],[200,1708,26],[686,1708,26],[302,1668,16],[580,1668,16],[440,1530,50],[153,1390,22]],
   crystal: [787,775,38],
   walks: [[[[440,1885],[440,1700],[440,1640],[440,1545]],7,1.5,.52,64],[[[440,1408],[440,1290]],4,.46,.31,34],[[[440,1190],[440,1112]],2,.27,.2,30],[[[390,955],[412,822]],3,.29,.19,40],[[[492,955],[468,822]],3,.29,.19,46]],
-  barge: [600,1150,52,7,66],
-  shine: [610,1150,80,20],
 }];
 // Effects are expressed in fractions of the building's width, in map space.
 function orbit(c, time, radius, height, color, count) {
@@ -172,7 +169,7 @@ export function lakeWeather(c,S,t,box) {
       } else if ((cl===4 || cl===7) && i%4===0) {
         c.globalAlpha = sin(u*PI);
         dot(c,x+u*unit*11,y,unit*(2+rnd(i)*2),cl===4 ? '#ffcde0' : '#fa7731',.49);
-      } else {
+      } else if (!S.flowing) {
         const flicker = sin(u*PI)**3;
         const beam = Math.exp(-7*a*a);
         c.globalAlpha = flicker*(.12+beam*.72);
@@ -203,7 +200,7 @@ function currents(c,S,t,ripple) {
   const w = box.w, h = box.h, [pw,ph] = plates[tall];
   c.globalCompositeOperation = 'screen';
   c.lineCap = 'round';
-  for (const fall of falls[tall]) {
+  for (const fall of S.flowing ? [] : falls[tall]) {
     const ax = fall[0]/pw, ay = fall[1]/ph, x = fall[2]/pw*w, y = fall[3]/ph*h, size = fall[4]/pw*w;
     for (let i=0; i<(few?9:32); i++) {
       const u = (t*(.49+.21*rnd(i+22))+rnd(i))%1;
@@ -218,10 +215,12 @@ function currents(c,S,t,ripple) {
       c.lineTo(ax*w+(x-ax*w)*z+spread,ay*h+(y-ay*h)*z);
       c.stroke();
     }
-    c.globalAlpha = 1;
-    mist(c,x,y,size*2.6,'#dffbff',.46+.1*sin(t*4),.35);
   }
-  for (const flow of channels[tall]) {
+  // Spray hangs at the foot of every fall, whichever way the water is drawn.
+  c.globalAlpha = 1;
+  for (const [,,x,y,size] of falls[tall])
+    mist(c,x/pw*w,y/ph*h,size/pw*w*2.1,S.hour===4 ? '#9fc0e0' : '#e6f6fa',.34+.07*sin(t*1.7+x),.42);
+  for (const flow of S.flowing ? [] : channels[tall]) {
     const cx=flow[0]/pw, cy=flow[1]/ph, rx=flow[2]/pw, ry=flow[3]/ph;
     for (let i=0;i<(few?8:37);i++) {
       const u = (rnd(i+21)+t*(.058+.078*rnd(i)))%1;
@@ -234,37 +233,13 @@ function currents(c,S,t,ripple) {
 }
 
 function river(c, S, t, ripple) {
-  const m = marks[+S.mapTall], [at,u] = pin(+S.mapTall, bounds(S.mapTall));
-  const [gx,gy,grx,gry] = m.shine;
-  for (let i = 0; i < (S.prefs.light ? 11 : 54); i++) {
-    const angle = i * 2.4, r = Math.sqrt(rnd(i));
-    const [X,Y] = at(gx + grx*r*cos(angle) + 3*sin(t+i), gy + gry*r*sin(angle));
-    c.globalAlpha = (.5 + .5 * cos(t * 2 + i * 81)) ** 3 * .7;
-    dot(c, X, Y, 2.6*u, '#fff6c9', .14);
-  }
-  c.globalAlpha = 1;
-  S.vessel = null;
-  if (S.prefs.ferry !== false) {
-    const ship = texture('barge');
-    if (ship) {
-      const [bx,by,reach,dip,size] = m.barge, a = t * .09;
-      const [X,Y] = at(bx + reach*sin(a), by + dip*cos(2*a)*.5);
-      const width = size*u*(1 + .07*cos(2*a)), h = width * ship.naturalHeight / ship.naturalWidth;
-      c.save();
-      c.translate(X,Y);
-      c.scale(cos(a) < 0 ? -1 : 1, 1);
-      ripple(c, 0, h*.29, width*.56, .4);
-      c.drawImage(ship, -width/2, -h*.68, width, h);
-      c.restore();
-      S.vessel = {x:X,y:Y-h*.18,w:width,h};
-    }
-  }
+  ferry(c,S,t,sail(S,t));
   if (S.pond && !S.calm) {
     const age = t - S.pond.at;
     if (age > 2) S.pond = null;
     else for (let i=0;i<3;i++) {
       const u = (age - i*.2) / 1.6;
-      if (u>0 && u<1) ripple(c,S.pond.x,S.pond.y,(S.mapTall ? 40 : 85)*u,(1-u)**2);
+      if (u>0 && u<1) ripple(c,S.pond.x,S.pond.y,(S.mapTall ? 17 : 52)*u,(1-u)**2);
     }
   }
 }

@@ -1,6 +1,6 @@
 import { roomWeather, roomLights } from './chambers.js?v=26.0.0';
 import { interiors } from './interiors.js?v=25.0.0';
-import { summitLife, lakeWeather } from './summit-life.js?v=26.0.0';
+import { summitLife, lakeWeather } from './summit-life.js?v=27.0.0';
 import { celestial } from './celestial.js?v=16.0.0';
 import { caravan } from './caravan.js?v=16.0.0';
 import { craft } from './craft.js?v=20.0.0';

@@ -27,10 +27,11 @@ import {
   weather,
   hazes,
   currentSky,
+  spells,
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=25.0.0';
+} from './places.js?v=29.0.0';
 import { render, forecast } from './winds.js?v=27.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
@@ -186,7 +187,7 @@ function prefs() {
   const p = (S.prefs = { ...defaults, ...personalDefaults, ...data.prefs });
   S.calm = !D.motion || reduced.matches || p.reduce;
   if (!p.season) p.season = [4, 4, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4][Number(sectMonth.format(new Date())) - 1];
-  const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now());
+  const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now(), p.spell);
   if (started && S.scene === 0 && S.climate !== sky.climate && !S.calm && !p.light)
     S.front = { from: S.climate, at: now };
   S.hour = sky.hour;
@@ -348,7 +349,7 @@ setInterval(() => {
   // An open panel may defer account sync. The weather follows the clock independently.
   if (started && !document.hidden && !tour && !flight) {
     const p = S.prefs;
-    const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now());
+    const sky = currentSky(p.hour || formatTime(), p.season, p.climate, Date.now(), p.spell);
     if (sky.hour !== S.hour || sky.climate !== S.climate) prefs();
   }
   refresh();
@@ -1318,6 +1319,14 @@ function atlas() {
       choices([button('labels', tr('Hiện / ẩn tên|Toggle names')), button('quiet')]),
   );
 }
+const span = (minutes) =>
+  minutes < 60 ? minutes + ' phút|' + minutes + (minutes > 1 ? ' minutes' : ' minute')
+    : minutes / 60 + ' giờ|' + minutes / 60 + (minutes > 60 ? ' hours' : ' hour');
+const nextSpell = (spell) => {
+  const length = spells[spell] * 60000;
+  return new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-US' : 'vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: D.zone })
+    .format((Math.floor(Date.now() / length) + 1) * length);
+};
 function sky() {
   const p = { ...defaults, ...data.prefs };
   page(
@@ -1325,8 +1334,9 @@ function sky() {
     '<figure class="skySample"><canvas id="skyCanvas" width="720" height="405" aria-hidden="true"></canvas>' +
       '<figcaption id="skyTitle" aria-live="polite"></figcaption></figure><div class="skyFields">' +
       picker('hour', 'Thời gian|Time', hours, p.hour) +
-      picker('climate', 'Thời tiết|Weather', weather, p.climate) +
       picker('season', 'Mùa|Season', seasons, p.season) +
+      picker('climate', 'Thời tiết|Weather', weather, p.climate) +
+      picker('spell', 'Đổi thời tiết sau|Weather changes every', spells.map(span), p.spell) +
       picker('haze', 'Mây khói|Drifting mist', hazes, p.haze) + '</div>' +
       '<small id="skyNote"></small>' +
       choices([button('saveSky', title('save'), 'class="gold"')]),
@@ -1342,7 +1352,7 @@ function sky() {
     const id = ++request;
     preview = null;
     const cl = +$('climate').value;
-    const sky = currentSky(+$('hour').value || formatTime(), +$('season').value || S.prefs.season, cl, Date.now());
+    const sky = currentSky(+$('hour').value || formatTime(), +$('season').value || S.prefs.season, cl, Date.now(), +$('spell').value);
     const state = { ...sky, prefs: { ...S.prefs, light:true },
       scene:S.scene, narrow:S.narrow, mapTall:false, grand:!S.scene, calm:S.calm };
     const caption = $('skyTitle');
@@ -1351,8 +1361,11 @@ function sky() {
     const src = state.scene ? sceneArt(state.scene,sky.hour,sky.climate,false,state.narrow)
       : skyArt(false,sky.hour,sky.climate);
     img.src = src + '?v=24.0.0';
+    $('spell').disabled = cl !== 12;
     $('skyNote').textContent = cl === 12
-      ? tr('Thời tiết đổi mỗi 3 phút theo mùa và giờ trong ngày.|Weather changes every 3 minutes with the season and hour.')
+      ? tr('Lần đổi kế tiếp lúc |Next change at ') + nextSpell(+$('spell').value) +
+        (+$('hour').value ? '.'
+          : tr('. Trời sáng hoặc tối cũng làm thời tiết đổi theo.|. Nightfall and daybreak also change the weather.'))
       : [8, 9, 11].includes(cl)
       ? tr('Cảnh này dùng bầu trời đêm.|This scene uses the night sky.')
       : [6, 10].includes(cl)
@@ -1375,7 +1388,7 @@ function sky() {
       if (id === request) caption.textContent = tr('Chưa tải được cảnh|Preview unavailable');
     }
   };
-  $('hour').onchange = $('season').onchange = $('climate').onchange = describe;
+  for (const key of ['hour', 'season', 'climate', 'spell']) $(key).onchange = describe;
   describe();
 }
 const life = {
@@ -1961,7 +1974,7 @@ async function command(k) {
     case 'sky':
       return sky();
     case 'saveSky': {
-      const changes = readSelec('climate', 'hour', 'season', 'haze');
+      const changes = readSelec('climate', 'spell', 'hour', 'season', 'haze');
       close();
       return save(changes);
     }

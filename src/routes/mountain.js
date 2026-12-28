@@ -48,6 +48,7 @@ const personal = {
   door: bool,
   hour: number(0, 4),
   climate: number(0, 12),
+  spell: number(0, 8),
   season: number(0, 4),
   haze: number(0, 3),
   light: bool,

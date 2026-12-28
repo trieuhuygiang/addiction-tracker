@@ -808,6 +808,11 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     }
     await patch(root, payload({ climate: 13 }), 400);
     await patch(root, payload({ haze: 4 }), 400);
+    await patch(root, payload({ spell: 9 }), 400);
+    for (let spell = 0; spell < 9; spell++) {
+      v = await patch(root, payload({ spell }));
+      assert.equal(v.prefs.spell, spell);
+    }
     for (let guard = 0; guard < 16; guard++)
       for (let form = 0; form < 3; form++) {
         v = await patch(root, payload({ guard, form }));
@@ -996,17 +1001,32 @@ test('29 mốc bao phủ chính xác 17 nền, 103 mẫu đồng hồ và 7 màu
 test('V9.0.3 · Chu kỳ thời tiết, giờ ngắm cảnh và sáu tranh sơn môn', async () => {
   const source = fs.readFileSync(path.join(__dirname, '../src/public/return/places.js'), 'utf8');
   const code = "const document={documentElement:{lang:'vi'}};\n" + source;
-  const { weather, defaults, AUTO, sceneArt, currentSky } = await import(
+  const { weather, defaults, AUTO, sceneArt, currentSky, spells } = await import(
     'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
   );
   assert.equal(defaults.climate, AUTO);
   assert.equal(weather.length, 13);
+  assert.equal(spells[defaults.spell], 3);
+  for (const [spell, minutes] of spells.entries()) {
+    const at = (i) => currentSky(2, 1, AUTO, i * minutes * 60000, spell);
+    assert.deepEqual(at(4), at(4.99));
+    assert.notEqual(at(4).climate, at(5).climate);
+  }
   const seen = new Set(),
     art = new Set();
+  // In every season, at every length, a visitor who always comes at the same minute meets all twelve.
+  for (let season = 1; season <= 4; season++)
+    for (let spell = 0; spell < spells.length; spell++) {
+      const met = new Set();
+      for (let day = 0; day < 13; day++)
+        for (const [hour, clock] of [[2, 12], [4, 22]])
+          met.add(currentSky(hour, season, AUTO, (day * 24 + clock) * 3600000, spell).climate);
+      assert.equal(met.size, 12, `season ${season}, spell ${spell}`);
+    }
   for (let season = 1; season <= 4; season++) {
     for (let hour = 1; hour <= 4; hour++) {
       let last;
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 27; i++) {
         const sky = currentSky(hour, season, AUTO, i * 180000);
         assert.deepEqual(sky, currentSky(hour, season, AUTO, (i + 1) * 180000 - 1));
         assert.notEqual(sky.climate, last);

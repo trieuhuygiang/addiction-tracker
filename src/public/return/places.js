@@ -251,16 +251,26 @@ export const weather = [
 export const hazes = ['Tự nhiên|Natural', 'Không có|None', 'Thoang thoảng|Faint', 'Cuồn cuộn|Rolling'];
 // Keep 0–5 stable for existing accounts. The cycle is derived, never written back.
 export const AUTO = 12;
+// How long each spell of weather lasts, in minutes. The account stores the position in this list.
+export const spells = [1, 3, 5, 10, 15, 30, 60, 180, 360];
+// Every season visits every kind of weather and lingers on its own. Night skies hold the meteors,
+// aurora and lanterns; days hold the sunbeams and rainbow. Thirteen steps never fall into rhythm
+// with the hours of a day, so at any length and any hour the whole list comes round.
 const fronts = [
-  [2, 4, 0, 1, 10, 6, 4, 2, 1, 6],
-  [0, 6, 2, 5, 1, 10, 6, 0, 1, 10],
-  [6, 7, 0, 2, 7, 1, 10, 6, 2, 7],
-  [3, 2, 0, 6, 3, 0, 2, 3, 2, 6],
+  [2, 4, 0, 1, 10, 6, 4, 3, 2, 5, 7, 1, 6],
+  [0, 6, 2, 5, 10, 0, 4, 6, 1, 10, 7, 3, 5],
+  [6, 7, 0, 2, 7, 1, 10, 6, 4, 2, 7, 5, 3],
+  [3, 2, 0, 6, 3, 1, 10, 0, 3, 5, 2, 4, 7],
 ];
-export function currentSky(hour, season, choice, timestamp) {
-  const slot = Math.floor(timestamp / 180000);
-  const cycle =
-    hour === 4 ? [0, 8, 2, [4, 1, 7, 3][season - 1], 11, 0, 9, 2, season === 2 ? 5 : 8, 11] : fronts[season - 1];
+const nights = [
+  [0, 8, 2, 4, 11, 1, 9, 0, 4, 5, 8, 7, 3],
+  [0, 8, 5, 1, 11, 8, 2, 9, 0, 5, 4, 7, 3],
+  [0, 8, 2, 7, 11, 0, 9, 1, 7, 5, 8, 4, 3],
+  [0, 3, 8, 2, 9, 3, 11, 0, 1, 5, 9, 4, 7],
+];
+export function currentSky(hour, season, choice, timestamp, spell = 1) {
+  const slot = Math.floor(timestamp / (spells[spell] * 60000));
+  const cycle = (hour === 4 ? nights : fronts)[season - 1];
   const climate = choice === AUTO ? cycle[slot % cycle.length] : choice;
   // A celestial exhibition is temporary. It never alters the saved hour.
   if ([8, 9, 11].includes(climate)) hour = 4;
@@ -284,6 +294,7 @@ export const defaults = {
   companion: -1,
   hour: 0,
   climate: AUTO,
+  spell: 1,
   season: 0,
   haze: 0,
   scroll: 0,

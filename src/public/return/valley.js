@@ -1,4 +1,4 @@
-import { overview, mapOffset } from './framing.js?v=22.0.0';
+import { overview, mapOffset } from './framing.js?v=23.0.0';
 import { warmRoom } from './interiors.js?v=21.0.0';
 import { pillars } from './craft.js?v=20.0.0';
 import { directory, landmarks, exterior, destination } from './guide.js?v=19.0.0';
@@ -30,7 +30,7 @@ import {
   lampTitles,
   lights,
 } from './places.js?v=21.0.0';
-import { render } from './winds.js?v=21.0.0';
+import { render } from './winds.js?v=23.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
 import { createRealm } from './realm.js?v=20.0.0';
@@ -380,12 +380,19 @@ function placeCamera(cx, cy, z) {
   screen.classList.toggle('grand', S.grand);
   screen.classList.toggle('grandView', S.grand && S.zoom <= S.floor * 1.04);
   S.k = base * S.zoom;
-  S.x = G.w * S.k <= W ? (W - G.w * S.k) / 2 - G.x * S.k : clamp(W / 2 - cx * S.k, W - (G.x + G.w) * S.k, -G.x * S.k);
-  S.y = S.grand ? mapOffset(G, H, S.k, cy, S.home) : G.h * S.k <= H ? (H - G.h * S.k) / 2 - G.y * S.k : clamp(H / 2 - cy * S.k, H - (G.y + G.h) * S.k, -G.y * S.k);
-  S.cx = (W / 2 - S.x) / S.k;
+  S.kx = S.grand ? S.k * S.home.kx / S.home.k : S.k;
+  if (S.grand) {
+    S.x = mapOffset(G.x, G.w, W, S.kx, cx, S.home.kx, S.home.cx);
+    S.y = mapOffset(G.y, G.h, H, S.k, cy, S.home.k, S.home.cy);
+  } else {
+    S.x = clamp(W / 2 - cx * S.k, W - (G.x + G.w) * S.k, -G.x * S.k);
+    S.y = clamp(H / 2 - cy * S.k, H - G.h * S.k, 0);
+  }
+  S.cx = (W / 2 - S.x) / S.kx;
   S.cy = (H / 2 - S.y) / S.k;
-  const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
+  const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.kx + ',' + S.k + ')';
   paint.style.transform = targets.style.transform = transform;
+  targets.style.setProperty('--size-x', 1 / S.kx);
   targets.style.setProperty('--size', 1 / S.k);
   markClimb();
   if (started && !S.scene && targets.dataset.map !== mapName()) build();
@@ -424,7 +431,6 @@ function shape() {
   S.mapTall = S.scene === 0 && isTall();
   if (!S.scene) {
     const box = bounds(S.mapTall);
-    world.style.setProperty('--landscape', 'url(' + landscape(0) + ')');
     for (const key of ['x', 'y', 'w', 'h']) paint.style.setProperty('--map-' + key, box[key] + 'px');
   }
   screen.classList.toggle('tallMap', S.mapTall);
@@ -483,7 +489,7 @@ function scale(amount, x = innerWidth / 2, y = innerHeight / 2, dx = 0, dy = 0) 
     return;
   }
   placeCamera(
-    S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio) - dx) / S.k,
+    S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio) - dx) / S.kx,
     S.cy + ((y - innerHeight / 2) * (1 - 1 / ratio) - dy) / S.k,
     S.zoom * ratio,
   );
@@ -990,7 +996,7 @@ function tick(ms) {
   if (coast) {
     if (flight || S.scene || sheet.open) coast = null;
     else {
-      placeCamera(S.cx - (coast.x * delta) / S.k, S.cy - (coast.y * delta) / S.k, S.zoom);
+      placeCamera(S.cx - (coast.x * delta) / S.kx, S.cy - (coast.y * delta) / S.k, S.zoom);
       const keep = Math.exp(-delta * 2.6);
       coast.x *= keep;
       coast.y *= keep;
@@ -1037,14 +1043,14 @@ function tick(ms) {
   if (preview && sheet.open) preview(S.calm ? 0 : now);
 }
 function local(e) {
-  return [(e.clientX - S.x) / S.k, (e.clientY - S.y) / S.k];
+  return [(e.clientX - S.x) / S.kx, (e.clientY - S.y) / S.k];
 }
 function notice(e) {
   if (!S.calm && !tour && !sheet.open) S.cursor = { x: e.clientX, y: e.clientY, at: now };
 }
 function updateGaze(dt) {
   if (S.animals?.length) {
-    const px = ((S.cursor?.x ?? 0) - S.x) / S.k,
+    const px = ((S.cursor?.x ?? 0) - S.x) / S.kx,
       py = ((S.cursor?.y ?? 0) - S.y) / S.k;
     const distance = (a) => Math.hypot(px - a.x, py - a.y) / a.d;
     S.animal = S.animals.reduce((best, next) => (distance(best) < distance(next) ? best : next));
@@ -1061,7 +1067,7 @@ function updateGaze(dt) {
     weight = 0;
   if (S.cursor && !blockClick) {
     const pointer = S.cursor;
-    dx = ((pointer.x - S.x) / S.k - a.x) / a.d;
+    dx = ((pointer.x - S.x) / S.kx - a.x) / a.d;
     dy = ((pointer.y - S.y) / S.k - a.y) / a.d;
     if (S.scene === 16 || a.dir === -1) dx = -dx;
     weight = clamp((1.18 - Math.hypot(dx, dy)) * 1.75, 0, 1) * clamp(4.2 - now + pointer.at, 0, 1);
@@ -1138,7 +1144,7 @@ window.addEventListener('pointermove', (e) => {
     world.setPointerCapture(e.pointerId);
   }
   blockClick = true;
-  placeCamera(S.cx - (e.clientX - x) / S.k, S.cy - (e.clientY - y) / S.k, S.zoom);
+  placeCamera(S.cx - (e.clientX - x) / S.kx, S.cy - (e.clientY - y) / S.k, S.zoom);
   // Remember the pace of the hand, so a flick carries on up the mountain.
   const dt = Math.max(1, e.timeStamp - (drag.t || e.timeStamp - 16)) / 1000,
     mix = Math.min(1, dt * 18);
@@ -1221,7 +1227,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     flight = null;
     placeCamera(
-      S.cx + (((k === 'arrowright') - (k === 'arrowleft')) * 110) / S.k,
+      S.cx + (((k === 'arrowright') - (k === 'arrowleft')) * 110) / S.kx,
       S.cy + (((k === 'arrowdown') - (k === 'arrowup')) * 110) / S.k,
       S.zoom,
     );

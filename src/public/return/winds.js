@@ -1017,7 +1017,7 @@ export function render(canvas, S, t) {
   if (S.isPreview) c.scale(canvas.width / 1672, canvas.height / 941);
   else c.scale(canvas.width / innerWidth, canvas.height / innerHeight);
   c.translate(S.x, S.y);
-  c.scale(S.k, S.k);
+  c.scale(S.kx ?? S.k, S.k);
   const time = S.calm ? 1 : t;
   if (!S.grand) {
     aura(c, S, time);

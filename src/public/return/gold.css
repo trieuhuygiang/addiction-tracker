@@ -506,7 +506,7 @@ nav:after {
   height: 9px;
   background: #fff7c6;
   border: 1px solid #fff;
-  transform: translate(-50%, -50%) scale(var(--size)) rotate(45deg);
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) rotate(45deg);
   box-shadow:
     0 0 0 3px #50311580,
     0 0 0 4px #ffda84,
@@ -521,13 +521,13 @@ nav:after {
   border: 1px solid var(--hair);
   box-shadow: 0 2px 8px #00192585;
   white-space: nowrap;
-  transform: translate(-50%, -50%) scale(var(--size)) translateY(-35px);
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(-35px);
   border-radius: 2px;
   opacity: 0;
   pointer-events: none;
 }
 .spot.below span {
-  transform: translate(-50%, -50%) scale(var(--size)) translateY(35px);
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(35px);
 }
 .spot:is(.major, :hover, :focus-visible) span,
 .labels .spot span {
@@ -1023,7 +1023,7 @@ h3 {
     0 0 12px 5px #ffb63f89;
 }
 .mainMap .spot span {
-  transform: translate(-50%, -50%) scale(var(--size)) translateY(29px);
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(29px);
   padding: 5px 14px;
   background: linear-gradient(#153746ed, #061c27f7);
   color: #ffe3a4;
@@ -1334,13 +1334,13 @@ h3 {
   padding: 4px 11px;
 }
 .mainMap .spot[data-side='t'] span {
-  transform: translate(-50%, -50%) scale(var(--size)) translateY(-27px);
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(-27px);
 }
 .mainMap .spot[data-side='l'] span {
-  transform: translate(-50%, -50%) scale(var(--size)) translateX(calc(-50% - 13px));
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateX(calc(-50% - 13px));
 }
 .mainMap .spot[data-side='r'] span {
-  transform: translate(-50%, -50%) scale(var(--size)) translateX(calc(50% + 13px));
+  transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateX(calc(50% + 13px));
 }
 .mainMap .spot:not(.major) span {
   font-size: 13.5px;
@@ -1384,16 +1384,16 @@ h3 {
     box-shadow: 0 2px 6px #00181577;
   }
   .mainMap .spot[data-side='b'] span {
-    transform: translate(-50%, -50%) scale(var(--size)) translateY(19px);
+    transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(19px);
   }
   .mainMap .spot[data-side='t'] span {
-    transform: translate(-50%, -50%) scale(var(--size)) translateY(-19px);
+    transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(-19px);
   }
   .mainMap .spot[data-side='l'] span {
-    transform: translate(-50%, -50%) scale(var(--size)) translateX(calc(-50% - 9px));
+    transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateX(calc(-50% - 9px));
   }
   .mainMap .spot[data-side='r'] span {
-    transform: translate(-50%, -50%) scale(var(--size)) translateX(calc(50% + 9px));
+    transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateX(calc(50% + 9px));
   }
 }
 
@@ -1624,10 +1624,10 @@ h3 {
       inset 0 0 0 3px #a2611f80;
   }
   .tallMap.grand .spot[data-side='b'] span {
-    transform: translate(-50%, -50%) scale(var(--size)) translateY(23px);
+    transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(23px);
   }
   .tallMap.grand .spot:is([data-c='site1'], [data-c='site2'], .sky)[data-side='b'] span {
-    transform: translate(-50%, -50%) scale(var(--size)) translateY(30px);
+    transform: translate(-50%, -50%) scale(var(--size-x, var(--size)),var(--size)) translateY(30px);
   }
 }
 

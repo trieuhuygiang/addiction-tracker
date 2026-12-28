@@ -14,7 +14,7 @@
 }
 #valley.tallMap #objects .underHeader span { pointer-events:none; }
 #valley.mainMap #objects [data-c='site1'] span {
-  transform: translate(-50%,-50%) scale(var(--size)) translateY(-30px);
+  transform: translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(-30px);
 }
 .mainMap[data-light="1"] #land { filter: sepia(.15) saturate(1.16) brightness(1.03); }
 .mainMap[data-light="3"] #land { filter: sepia(.36) saturate(1.42) brightness(.86); }
@@ -197,15 +197,6 @@
   #landmark { display:none; }
 }
 
-/* Continue the landscape into the margins when the screen and map ratios differ. */
-.mainMap #world::before {
-  content: '';
-  position: absolute;
-  inset: -6%;
-  background: #10252b var(--landscape) center / cover;
-  filter: blur(20px) brightness(.56);
-}
-#valley.mainMap #land { box-shadow: 0 0 50px #0414199c; }
 #valley.mainMap #objects .spot span {
   font-size: clamp(11px, 1vw, 16px);
   padding: 4px 10px;
@@ -228,7 +219,7 @@
   padding: 2px 4px;
 }
 #valley.tallMap #objects .spot[data-c='site1'] span {
-  transform: translate(-50%,-50%) scale(var(--size)) translateY(17px);
+  transform: translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(17px);
 }
 
 /* Keep focus navigation from scrolling the transformed map inside its viewport. */
@@ -294,7 +285,7 @@
     border-radius:6px;
   }
   #valley.mainMap #objects .spot[data-side='b'] span {
-    transform:translate(-50%,-50%) scale(var(--size)) translateY(19px);
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(19px);
   }
   #valley.mainMap.grandView #climb { display:none; }
   #valley #guide {
@@ -327,7 +318,7 @@
   #valley #bottom #actions button { font-size:clamp(10px,1.55vw,13px); padding:5px .95vw; }
   #valley.mainMap #objects .spot span { font-size:clamp(9px,2.75vh,12px); padding:2px 4px; }
   #valley.mainMap #objects .spot[data-side='b'] span {
-    transform:translate(-50%,-50%) scale(var(--size)) translateY(14px);
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(14px);
   }
   #valley #guide { display:grid; }
   #valley.mainMap.grandView #guide { display:none; }
@@ -337,13 +328,40 @@
 @media (max-width:700px) and (orientation:portrait) {
   #valley.mainMap.tallMap:not(.grandView) #guide { display:grid; }
   #valley.mainMap.tallMap #objects .spot:is([data-c=site2],[data-c=site9],[data-c=site11]) span {
-    transform:translate(-50%,-50%) scale(var(--size)) translateY(31px);
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(31px);
   }
   #valley #sky { max-width:43vw; }
   #valley #time { padding-inline:6px; }
 }
 @media (max-height:660px) and (orientation:portrait) {
   #valley.mainMap.tallMap #objects .spot:is([data-c=site2],[data-c=site9],[data-c=site11]) span {
-    transform:translate(-50%,-50%) scale(var(--size)) translateY(35px);
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(35px);
+  }
+}
+
+#valley.mainMap #objects .spot::after {
+  transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) rotate(45deg);
+}
+@media (max-width:700px), (max-height:850px) {
+  #valley.mainMap.grandView #objects .spot:is([data-c=site1],[data-c=site12],[data-c=site14]) span {
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(-27px);
+  }
+}
+
+@media (max-height:660px) and (orientation:portrait) {
+  #valley.mainMap #bottom nav button { min-height:37px; }
+  #valley.mainMap #bottom nav button::before { display:none; }
+  #valley.mainMap #bottom { gap:3px; }
+}
+
+@media (orientation:landscape) and (max-height:540px) {
+  #valley.mainMap.grandView #objects .spot:is([data-c=site12],[data-c=site14]) span {
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(-19px);
+  }
+}
+
+@media (min-width:701px) and (min-height:541px) and (max-height:850px) {
+  #valley.mainMap.grandView #objects .spot[data-c=site1] span {
+    transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(-49px);
   }
 }

@@ -1,21 +1,23 @@
-// Overview keeps the last row of names clear of the toolbar. The painted
-// foreground below the gate may continue behind the translucent buttons.
+// Fill the viewport at minimum zoom. Allow a little cropping in the sky,
+// water and side foliage, keeping the outermost landmarks in the frame.
 export function overview(box, width, height, top, bottom, tall) {
-  const room = Math.max(1, height - top - bottom);
-  const usable = bottom ? Math.max(1, room - (tall ? 36 : 32)) / (tall ? .845 : .83) : room;
-  const k = Math.min(width / box.w, height / box.h, usable / box.h);
-  const h = box.h * k;
-  const y = top + Math.max(0, (room - h) / 2);
-  return { k, cx: box.x + box.w / 2, cy: box.y + (height / 2 - y) / k, y };
+  const sx = width / box.w, sy = height / box.h;
+  const cover = Math.max(sx, sy);
+  const k = Math.min(cover, sy * (tall ? 1.035 : 1.14));
+  const kx = Math.min(cover, sx * (tall ? 1.08 : 1.055));
+  const extra = box.h * k - height;
+  const margin = Math.max(0, (tall ? .101 : .155) * box.h * k - top - (tall ? 51 : 38));
+  const crop = Math.min(margin, extra, (extra + bottom + (height <= 850 ? 72 : 0)) / 2);
+  return { k, kx, cx: box.x + box.w / 2, cy: box.y + (height / 2 + crop) / k };
 }
 
-export function mapOffset(box, height, k, cy, home) {
-  // While the map is shorter than the screen it cannot pan vertically.
-  // Interpolate the margin down to zero as the image fills the viewport.
-  const gap = height - box.h * k;
-  const fullGap = height - box.h * home.k;
-  const y = gap >= 0
-    ? (fullGap > .001 ? home.y * gap / fullGap : 0)
-    : Math.max(gap, Math.min(0, height / 2 - (cy - box.y) * k));
-  return y - box.y * k;
+// At the zoom limit, always return to the same composition, even after
+// a pinch near a corner. Release the pan smoothly as the user zooms in.
+export function mapOffset(origin, span, viewport, scale, centre, homeScale, homeCentre) {
+  const offset = viewport / 2 - (centre - origin) * scale;
+  const start = viewport / 2 - (homeCentre - origin) * homeScale;
+  const blend = Math.min(1, Math.max(0, (scale / homeScale - 1) * 8));
+  const limit = start * (1 - blend);
+  const lower = limit + (viewport - span * scale) * blend;
+  return Math.max(lower, Math.min(limit, offset)) - origin * scale;
 }

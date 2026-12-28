@@ -414,13 +414,30 @@ function world(c, S, t) {
     dot(c, x, y, 2.4, lights[p.lamp], 1.36);
   }
 }
+function closedDoor(c, portrait) {
+  if (portrait) {
+    c.fillStyle = '#502716df';
+    c.fillRect(648, 109, 351, 445);
+    for (let i = 0; i < 15; i++) line(c, [651 + i * 24, 109, 651 + i * 24, 554], '#e8ac633c', 6);
+  } else {
+    const g = c.createLinearGradient(229, 0, 1220, 0);
+    for (let j = 0; j <= 16; j++) g.addColorStop(j / 16, j % 2 ? '#a76030e8' : '#412918ee');
+    c.fillStyle = g;
+    c.fillRect(250, 0, 968, 535);
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = '#c99250';
+      c.fillRect(254, 38 + i * 94, 956, 2);
+    }
+    c.strokeStyle = '#5d3419';
+    c.lineWidth = 15;
+    c.strokeRect(248, 0, 968, 536);
+  }
+}
 function smallRoom(c, S, t) {
   const p = S.prefs,
     color = lights[p.lamp];
   if (p.door) {
-    c.fillStyle = '#502716df';
-    c.fillRect(648, 109, 351, 445);
-    for (let i = 0; i < 15; i++) line(c, [651 + i * 24, 109, 651 + i * 24, 554], '#e8ac633c', 6);
+    closedDoor(c,true);
   } else {
     water(c, 633, 259, 25, 286, t);
     water(c, 873, 375, 11, 74, t);
@@ -498,17 +515,7 @@ function home(c, S, t) {
   const p = S.prefs,
     color = lights[p.lamp];
   if (p.door) {
-    const g = c.createLinearGradient(229, 0, 1220, 0);
-    for (let j = 0; j <= 16; j++) g.addColorStop(j / 16, j % 2 ? '#a76030e8' : '#412918ee');
-    c.fillStyle = g;
-    c.fillRect(250, 0, 968, 535);
-    for (let i = 0; i < 6; i++) {
-      c.fillStyle = '#c99250';
-      c.fillRect(254, 38 + i * 94, 956, 2);
-    }
-    c.strokeStyle = '#5d3419';
-    c.lineWidth = 15;
-    c.strokeRect(248, 0, 968, 536);
+    closedDoor(c,false);
   }
   if (p.scroll) {
     const img = texture('/sect/paintings/' + (p.scroll >= 31 ? 'spirit-' + p.scroll : p.scroll) + '.webp');
@@ -1011,10 +1018,17 @@ export function render(canvas, S, t) {
 export function forecast(canvas, art, S, t) {
   const c = canvas.getContext('2d');
   c.save();
-  c.scale(canvas.width / 1672, canvas.height / 941);
-  c.drawImage(art, 0, 0, 1672, 941);
+  if (S.narrow) {
+    c.scale(canvas.width/446, canvas.height/650);
+    c.drawImage(art,0,0,446,941);
+    c.translate(-613,0);
+  } else {
+    c.scale(canvas.width/1672, canvas.height/941);
+    c.drawImage(art,0,0,1672,941);
+  }
   if (S.scene) {
     roomWeather(c,S,t);
+    if (S.scene === 16 && S.prefs.door) closedDoor(c,S.narrow);
     roomLights(c,S,t);
     c.restore();
     return;

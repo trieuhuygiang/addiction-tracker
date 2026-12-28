@@ -17,7 +17,7 @@ const openings = {
   7: ['M198 72a21 22 0 1 0 42 0a21 22 0 1 0 -42 0ZM117 38L141 8H291L312 34L258 43L223 28L181 46Z', 198,55,42,41],
   8: ['M221 56L388 14V64L340 82L325 82V109L222 94Z', 239,44,140,79],
   9: ['M85 41L312 28V163L153 159V124H85ZM0 24L64 32V118H0ZM337 38H394V133H337Z', 92,40,213,132],
-  10: ['M23 24L81 0H318L380 29V126L156 128L143 96Q170 45 119 22Q57 14 52 69L73 110H23Z', 146,0,210,154],
+  10: ['M23 24L81 0H318L380 29V126L156 128L143 96Q170 45 119 22Q57 14 52 69L73 110H23Z', 146,31,210,137],
   11: ['M15 25L74 60V141L15 165ZM116 109a54 54 0 1 0 108 0a54 54 0 1 0 -108 0ZM141 138H200V161H141Z', 118,63,105,112],
   12: ['M140 70L182 26L177 0H394V222H225L184 173L183 144L140 119Z', 170,1,223,191],
   13: ['M312 67Q325 28 375 27L388 54L367 114L325 105L312 93Z', 319,41,64,75],
@@ -29,16 +29,30 @@ const openings = {
   22: ['M15 74H26V111H15ZM53 70H71V105H53ZM78 72H93V106H78ZM102 71H123V107H102ZM142 70H166V84H142ZM282 68H309V117H282ZM319 66H342V112H319ZM206 1H282Q252 32 206 1Z', 284,69,59,53],
   portrait: ['M1 28H67L73 42V86L84 89L73 130H1Z', 3,30,66,105],
 };
+// The upper skyline occludes stars and arcs, but rain still falls in
+// front of the buildings on outdoor stairs and bridges.
+const ridges = {
+  2: 'M0 0H394V62L359 42L321 58L270 31L254 18L213 13L197 0L176 12L137 17L95 42L54 52L27 37L0 58Z',
+  3: 'M119 0H394V104L314 99L268 76L229 100L126 100L164 71L213 63L154 31Z',
+  14:'M0 0H394V75L301 78L253 34L225 7L199 32L143 74L0 69Z',
+  15:'M0 0H394V70L320 52L256 22L177 66L80 43L0 34Z',
+  20:'M0 0H394V43L333 54L291 45L247 27L206 7L161 28L99 48L49 23L0 52Z',
+};
 const frames = new Map();
 export function roomFrame(S) {
   const key = S.scene === 16 && S.narrow ? 'portrait' : S.scene;
   if (frames.has(key)) return frames.get(key);
   const [outline, x, y, w, h] = openings[key] || [null, 0,0,394,222];
-  const path = outline ? new Path2D() : null;
   const sx = key === 'portrait' ? 446/104 : 1672/394, sy = 941/222;
   const left = key === 'portrait' ? 613 : 0;
-  if (path) path.addPath(new Path2D(outline), new DOMMatrix([sx,0,0,sy,left,0]));
-  const frame = { path, x:left+x*sx, y:y*sy, w:w*sx, h:h*sy, left, sx, sy };
+  const scalePath = d => {
+    if (!d || typeof Path2D === 'undefined') return null;
+    const path = new Path2D();
+    path.addPath(new Path2D(d), new DOMMatrix([sx,0,0,sy,left,0]));
+    return path;
+  };
+  const frame = { path:scalePath(outline), ridge:scalePath(ridges[key]),
+    x:left+x*sx, y:y*sy, w:w*sx, h:h*sy, left, sx, sy };
   frames.set(key, frame);
   return frame;
 }
@@ -122,7 +136,7 @@ export function illuminate(img, S) {
       if (night && S.scene) {
         // Silver snow and sky retain texture. Direct firelight follows the
         // painted highlights, even in the darkest parts of a hall.
-        const light = (lowLight ? .52 : .34) + facing*facing*(snow ? .49 : .37);
+        const light = (lowLight && !outside ? .51 : .34) + facing*facing*(snow ? .44 : .37);
         const emissive = lamp * (outside && height < .35 && b > 85 ? .22 : 1);
         const moon = outside ? wash[x]*horizon*facing : 0;
         const aurora = S.climate === 9 && outside ? horizon*facing : 0;

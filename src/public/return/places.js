@@ -303,8 +303,14 @@ export const tr = (s) => s?.split('|')[en ? 1 : 0] ?? s;
 export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
 export const sceneArt = (id, hour, climate, tall = false, portrait = id === 16 && narrow()) => {
-  if (id >= 1 && id <= 22 && climate === 3)
-    return '/return/winter/' + (id === 16 && portrait ? 'portrait' : id) + '.webp';
+  // The observatory and lantern hall have moonlit skies in their original art.
+  const lunar = id === 10 || id === 12;
+  if (id >= 1 && id <= 22 && climate === 3) {
+    const folder = lunar && hour !== 4 ? 'snowday' : 'winter';
+    return '/return/' + folder + '/' + (id === 16 && portrait ? 'portrait' : id) + '.webp';
+  }
+  if ((lunar && hour !== 4) || (id === 4 && hour !== 3))
+    return '/return/daylight/' + id + '.webp';
   let key;
   if (id >= 1 && id <= 22 && id !== 16)
     return '/return/arch/' + id + '.webp';

@@ -228,7 +228,7 @@ export function interiors(c,S,t,{flame,ripple}) {
       cascade(c,t,1122,427,-26,121,49,n);
       break;
     case 10: // Thiên Cơ Các
-      for (let j=0;j<3;j++) {
+      if (S.hour === 4 && ![1,3,5,8].includes(S.climate)) for (let j=0;j<3;j++) {
         const u=(t*.26+j*.33)%1;
         c.globalAlpha = sin(PI*u)**5;
         const x=1490-j*176-344*u, y=60+170*u;

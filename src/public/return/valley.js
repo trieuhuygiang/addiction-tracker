@@ -1328,17 +1328,23 @@ function sky() {
       choices([button('saveSky', title('save'), 'class="gold"')]),
   );
   const sample = $('skyCanvas');
+  if (S.narrow) {
+    sample.width = 446;
+    sample.height = 650;
+    sample.parentElement.style.maxWidth = 'min(100%, 26dvh)';
+  }
   let request = 0;
   const describe = async () => {
     const id = ++request;
+    preview = null;
     const cl = +$('climate').value;
     const sky = currentSky(+$('hour').value || formatTime(), +$('season').value || S.prefs.season, cl, Date.now());
     const state = { ...sky, prefs: { ...S.prefs, light:true },
-      scene:S.scene, narrow:false, mapTall:false, grand:!S.scene, calm:S.calm };
+      scene:S.scene, narrow:S.narrow, mapTall:false, grand:!S.scene, calm:S.calm };
     const caption = $('skyTitle');
     caption.textContent = tr('Đang mở cảnh…|Loading…');
     const img = new Image();
-    const src = state.scene ? sceneArt(state.scene,sky.hour,sky.climate,false,false)
+    const src = state.scene ? sceneArt(state.scene,sky.hour,sky.climate,false,state.narrow)
       : skyArt(false,sky.hour,sky.climate);
     img.src = src + '?v=24.0.0';
     $('skyNote').textContent = cl === 12

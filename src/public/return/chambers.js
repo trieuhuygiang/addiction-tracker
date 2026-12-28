@@ -35,6 +35,51 @@ const water = {
   13: [259,125,121,39], 19: [109,111,196,33], 20: [4,148,89,31], 21: [249,118,90,26],
 };
 
+// Light enters through the opening and grazes a second surface (a desk,
+// a floor or the water). Only the light travels beyond the frame.
+const spill = {
+  1:[218,60,186,199,96], 4:[316,57,243,194,75], 5:[192,30,186,170,66],
+  7:[202,15,129,158,93], 8:[311,49,214,142,69], 9:[228,43,188,202,113],
+  10:[287,42,222,179,85], 11:[37,69,152,202,90], 12:[228,38,140,182,71],
+  13:[355,58,277,146,54], 16:[91,35,139,170,112], 18:[198,15,195,121,83],
+  19:[132,21,191,194,124], 22:[232,11,229,155,93], portrait:[32,44,57,151,41],
+};
+function windowLight(c,S,t) {
+  const ray = spill[S.narrow ? 'portrait' : S.scene];
+  if (!ray || (S.scene === 16 && S.prefs.door)) return;
+  const [x,y,tx,ty,r] = ray;
+  const cl = S.climate, night = S.hour === 4;
+  const cold = [1,2,3,5].includes(cl);
+  const color = cl === 9 ? '#54ffcb' : cl === 11 ? '#ff984a' : night ? '#8dbaff'
+    : cold ? '#c3e4ff' : S.hour === 3 ? '#ff8d45' : '#ffe6ac';
+  const strength = cl === 6 ? .47 : cl === 9 || cl === 11 ? .31 :
+    cl === 5 || cl === 1 ? .05 : night ? .12 : S.hour === 3 ? .28 : .17;
+  mist(c,tx,ty,r,color,strength,.21);
+  if (cl === 5 && !S.calm && !S.prefs.quiet) {
+    const flash = Math.exp(-(((t+6.15)%7.4-.31)**2)*23);
+    if (flash > .015) mist(c,x,y,2*r,'#b5ccff',flash*.51,1.15);
+  }
+  if (cold || (night && cl !== 9)) return;
+  const beam = c.createLinearGradient(x,y,tx,ty);
+  beam.addColorStop(0,color+'60');
+  beam.addColorStop(.82,color+'19');
+  beam.addColorStop(1,color+'00');
+  c.save();
+  c.fillStyle = beam;
+  for (let i=-3;i<=3;i++) {
+    const start = x+i*r*.057;
+    const end = tx+r*(i*.28+.04*Math.sin(t*.41+i));
+    c.globalAlpha = strength*(1+.45*Math.sin(i*3+t*.62));
+    c.beginPath();
+    c.moveTo(start-1,y);
+    c.lineTo(start+1,y);
+    c.lineTo(end+r*.19,ty);
+    c.lineTo(end-r*.2,ty);
+    c.fill();
+  }
+  c.restore();
+}
+
 export function roomLights(c,S,t) {
   const frame = roomFrame(S);
   const sources = lamps[S.narrow ? 'portrait' : S.scene];
@@ -45,6 +90,7 @@ export function roomLights(c,S,t) {
   c.translate(frame.left,0);
   c.scale(frame.sx,frame.sy);
   c.globalCompositeOperation = 'screen';
+  windowLight(c,S,t);
   for (const [x,y,r,floor,tint] of sources) {
     if (S.scene === 16 && S.prefs.door && x === 226) continue;
     const candle = S.scene === 16 && x !== 226 ? lights[S.prefs.lamp] : null;
@@ -90,10 +136,18 @@ export function roomWeather(c,S,t) {
   if (frame.path) c.clip(frame.path);
   // Hang the map's sky inside the opening. A rainbow or a meteor remains
   // visible even when only a small section of the sky can be seen.
+  c.save();
+  if (frame.ridge && ![1,2,3,4,5,6,7,11].includes(cl)) c.clip(frame.ridge);
   mountainSky(c,S,t,frame);
+  c.restore();
   if (S.scene === 4 && S.hour === 4 && ![1,3,5].includes(cl)) {
     mist(c,1353,241,112,'#adcbff',.45,.98);
-    mist(c,1353,244,36,'#eafcff',.68,1);
+    const moon = c.createRadialGradient(1347,233,3,1353,241,27);
+    moon.addColorStop(0,'#fffff8');
+    moon.addColorStop(.92,'#cee9ff');
+    moon.addColorStop(1,'#b6ddff00');
+    c.fillStyle = moon;
+    c.fillRect(1326,214,54,54);
   }
   if ([1,3,4,5,7].includes(cl)) {
     // Full frame for open terraces. Narrow openings get a denser, more

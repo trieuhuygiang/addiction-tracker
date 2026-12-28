@@ -5,7 +5,8 @@ import { rings, RIM } from './living-scenes.js?v=16.0.0';
 import { paintings } from './living-paintings.js?v=21.0.0';
 import { pieces } from './living-pieces.js?v=21.0.0';
 import { life } from './living-life.js?v=19.0.0';
-import { createWorld } from './living-world.js?v=21.0.0';
+import { light } from './living-light.js?v=22.0.0';
+import { createWorld } from './living-world.js?v=22.0.0';
 import {
   VIEW,
   quadVertex,
@@ -14,7 +15,7 @@ import {
   iceFragment,
   spriteVertex,
   spriteFragment,
-} from './living-shaders.js?v=16.0.0';
+} from './living-shaders.js?v=22.0.0';
 
 const { min, max, round } = Math;
 const mix = (a, b, u) => a + (b - a) * u;
@@ -74,12 +75,12 @@ function begin() {
   plain = gl.createVertexArray();
   crowd = gl.createVertexArray();
   store = gl.createBuffer();
-  films = null;
+  films = hearth = null;
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return true;
 }
-function upload(image, premultiply = true, mipmaps = premultiply) {
+function upload(image, premultiply = true, mipmaps = premultiply, single = false) {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   for (const [key, value] of [
@@ -91,7 +92,8 @@ function upload(image, premultiply = true, mipmaps = premultiply) {
     gl.texParameteri(gl.TEXTURE_2D, key, value);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, premultiply ? gl.BROWSER_DEFAULT_WEBGL : gl.NONE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  if (single) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, image);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   t.side = image.naturalWidth;
   if (mipmaps) gl.generateMipmap(gl.TEXTURE_2D);
   return t;
@@ -111,6 +113,14 @@ async function reels() {
   if (!gl) throw new Error('context');
   return (films ??= images.map((image) => upload(image, false, true)));
 }
+// The wide fire under a kiln is large, so only a kiln asks for it. One channel is enough.
+let hearth;
+async function stoke() {
+  if (hearth) return hearth;
+  const image = await get('/art/living/bep.webp?v=22.0.0');
+  if (!gl) throw new Error('context');
+  return (hearth ??= upload(image, false, true, true));
+}
 // Pictures are decoded away from the main thread. The last three faces stay in memory.
 async function load(id) {
   const known = art.get(id);
@@ -122,14 +132,16 @@ async function load(id) {
   const files = own(rings, id)
     ? ['/art/living/' + rings[id].art + '-vanh.webp?v=16.0.0']
     : [
-        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=19.0.0',
+        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=22.0.0',
         // Free flames and particle effects need no painted clipping mask.
-        ...(paintings[id].unmasked ? [] : ['/art/living/' + id + '-net.webp?v=16.0.0']),
+        // They carry a map of what shines by itself instead.
+        '/art/living/' + id + (paintings[id].unmasked ? '-sang.webp?v=22.0.0' : '-net.webp?v=16.0.0'),
       ];
-  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=21.0.0');
-  const images = await Promise.all(files.map(get));
+  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=22.0.0');
+  const [images] = await Promise.all([Promise.all(files.map(get)), paintings[id]?.brazier ? stoke() : null]);
   if (!gl) throw new Error('context');
-  const textures = images.map((image, k) => upload(image, k !== 1 || paintings[id]?.unmasked === true));
+  // A map is read as it is; the loose pieces of a ring-less face always come last.
+  const textures = images.map((image, k) => upload(image, k !== 1 || own(rings, id)));
   textures.loose = own(pieces, id) ? textures.at(-1) : null;
   art.set(id, textures);
   if (art.size > 3) {
@@ -173,6 +185,7 @@ function sprites(list) {
   const at = use('sprite', { dial: stage.dial, px: canvas.width / 2 / VIEW });
   ['fire', 'smoke', 'cloud', 'leaves'].forEach((name, k) => bind(k, films[k], at[name]));
   bind(4, stage.art[1] || films[0], at.map);
+  bind(5, hearth || films[0], at.hearth);
   gl.bindVertexArray(crowd);
   gl.bindBuffer(gl.ARRAY_BUFFER, store);
   gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(list.memory, 0, list.count * 40), gl.STREAM_DRAW);
@@ -211,6 +224,11 @@ function draw() {
     gleam: world.gleam,
     hearth: ring ? 0 : world.hearth,
     flash: world.flash,
+    alive: paintings[id]?.unmasked ? 1 : 0,
+    beat: world.beat,
+    ember: world.heat,
+    clock: world.time,
+    fire: world.glow,
   });
   gl.uniform1i(at.count, list.length);
   if (list.length) {
@@ -246,6 +264,7 @@ const populate = (id) =>
     life: own(life, id) ? life[id] : {},
     pieces: own(pieces, id) ? pieces[id].list : [],
     dial: measure(id),
+    light: own(light, id) ? light[id] : null,
     seed: [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 9973,
   });
 
@@ -254,8 +273,8 @@ const levelOf = (texture, spread = 1) => max(0, Math.log2((texture.side * spread
 const measure = (id) => (own(rings, id) ? [0, 0, RIM] : paintings[id].dial);
 function resize() {
   const css = stage.host.clientWidth * VIEW,
-    ratio = min(window.devicePixelRatio || 1, 2.5),
-    limit = own(rings, stage.id) ? 860 : 1072;
+    ratio = min(window.devicePixelRatio || 1, 3),
+    limit = own(rings, stage.id) ? 860 : 1280;
   const side = max(200, min(limit, round((css * ratio * quality) / 16) * 16));
   if (canvas.width !== side) canvas.width = canvas.height = side;
 }
@@ -270,8 +289,8 @@ function tick(now) {
   // A device that cannot keep up gets fewer pixels, then fewer still.
   if (gap < 400) {
     slow = mix(slow, gap > 27 ? 1 : 0, 0.03);
-    if (slow > 0.72 && quality > 0.5) {
-      quality *= 0.8;
+    if (slow > 0.72 && quality > 0.6) {
+      quality *= 0.86;
       slow = 0.2;
     }
   }

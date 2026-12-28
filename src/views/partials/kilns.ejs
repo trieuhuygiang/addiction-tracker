@@ -23,7 +23,7 @@
         <% for (const [id,k] of Object.entries(gates.clock)) { const name = id==='circle'?tr('Mặt tròn'):designs[id]; %>
           <button type="button" class="kiln-option" data-realm="<%=k%>" <%=k>user.tier?"disabled":""%> data-kind="<%=id==='circle'?'circle':Object.hasOwn(frames,id)?'frame':'kiln'%>" data-kiln="<%=id%>" <%=legendary.has(id)?"data-legendary":""%> <%=living.has(id)?"data-ring":""%> aria-pressed="false">
             <span class="miniature" aria-hidden="true">
-              <% if(id!=='circle'){ %><img loading="lazy" src="/art/kilns/<%=id%>.webp?v=19.0.0" alt="" width="160" height="160"><% } %>
+              <% if(id!=='circle'){ %><img loading="lazy" src="/art/kilns/<%=id%>.webp?v=22.0.0" alt="" width="160" height="160"><% } %>
             </span>
             <span class="design-name"><%=name%></span>
             <span class="gate-day"><%=dayText(ranks[k].days)%></span>
@@ -34,4 +34,4 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="/js/kilns.js?v=21.0.0"></script>
+<script type="module" src="/js/kilns.js?v=22.0.0"></script>

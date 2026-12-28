@@ -776,7 +776,7 @@ function lanterns(c, S, t) {
 }
 const maple = new Path2D('M0 6L-8 4 -5 1 -11 -5 -3 -3 -1 -12 2 -3 9 -6 6 1 9 3 1 6 0 10Z');
 const petal = new Path2D('M0 6 Q-9 -1 -3 -6 Q-1 -7 0 -4 Q2 -8 4 -5 Q7 1 0 6Z');
-function shower(c, S, t, cl) {
+export function shower(c, S, t, cl) {
   const rain = cl === 1 || cl === 5,
     snow = cl === 3,
     leaves = cl === 7;
@@ -826,10 +826,6 @@ function shower(c, S, t, cl) {
 }
 export function atmosphere(c, S, t, cl, cloud) {
   const { scene, hour, prefs: p } = S;
-  if (scene===4 && hour===4 && ![1,3,5].includes(cl)) {
-    mist(c,1353,241,112,'#adcbff',.45,.98);
-    mist(c,1353,244,36,'#eafcff',.68,1);
-  }
   if (!scene && !S.grand) skyLayer(c, S, t, cl);
   if (!scene && !S.realm && !S.grand) {
     // Drift through valleys and behind the gate; leave the middle of the stairs readable.
@@ -863,22 +859,6 @@ export function atmosphere(c, S, t, cl, cloud) {
     lanterns(c, S, t);
     c.restore();
   }
-  if (scene && cl === 2) {
-    for (let i=0; i<9; i++)
-      plume(c, wrap(t*18+random(i)*2050,2050)-180, 287+174*sin(i*4)+15*sin(i+t*.25),
-        455,92,hour===4 ? '#93b4de' : '#e4f5ff',.7,.04*sin(i));
-  }
-  if (scene && cl===5 && !S.calm && !p.quiet) lightning(c,t);
-  if (scene && cl===8) meteors(c,t);
-  if (scene && cl===9) aurora(c,t);
-  if (scene && cl===10) arc(c,680,490,427,24,.55);
-  if (scene && cl===11) {
-    c.save();
-    if (S.narrow) { c.translate(615,0); c.scale(.27,.68); }
-    lanterns(c,S,t);
-    c.restore();
-  }
-  if (cl === 6 && scene && ![1, 4, 9, 16].includes(scene)) sun(c, S, t, 0.34);
   if (hour === 4 && ![1, 3, 5].includes(cl)) {
     for (let j = 0; j < (p.light ? 14 : 48); j++) {
       const [a, b, d] = seeds[29 + j];

@@ -1,8 +1,8 @@
-import { sunStrength } from './daylight.js?v=24.0.0';
+import { sunStrength } from './daylight.js?v=25.0.0';
 // The light of the sect for devices without the relief layer. It is painted once per place,
 // cut out by the same depth map, then only breathes. Roofs and near peaks stay in front.
-import { relief, reliefKey } from './relief.js?v=20.0.0';
-import { marginTall, spanTall } from './places.js?v=16.0.0';
+import { relief, reliefKey } from './relief.js?v=25.0.0';
+import { marginTall, spanTall } from './places.js?v=25.0.0';
 const { sin, abs, min, max, PI } = Math;
 const rnd = (i) => abs(sin(i * 57.31 + 9.1) * 8123.7) % 1;
 const ready = new Map();

@@ -302,7 +302,9 @@ export const en = document.documentElement.lang === 'en';
 export const tr = (s) => s?.split('|')[en ? 1 : 0] ?? s;
 export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
-export const sceneArt = (id, hour, climate, tall = false) => {
+export const sceneArt = (id, hour, climate, tall = false, portrait = id === 16 && narrow()) => {
+  if (id >= 1 && id <= 22 && climate === 3)
+    return '/return/winter/' + (id === 16 && portrait ? 'portrait' : id) + '.webp';
   let key;
   if (id >= 1 && id <= 22 && id !== 16)
     return '/return/arch/' + id + '.webp';
@@ -312,7 +314,7 @@ export const sceneArt = (id, hour, climate, tall = false) => {
     else if (climate === 10) key = 'noon';
     else key = ['map', 'dawn', 'noon', 'map', 'night'][hour];
   } else if (id === 16) {
-    key = (narrow() ? 'portrait-' : '') + (hour === 4 ? 'home' : 'day');
+    key = (portrait ? 'portrait-' : '') + (hour === 4 ? 'home' : 'day');
   }
   return key
     ? '/return/art/' + (id === 0 && tall ? 'tall-' : '') + key + '.webp'

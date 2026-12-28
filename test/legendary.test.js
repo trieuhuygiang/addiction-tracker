@@ -48,9 +48,11 @@ test('51 lò có lửa dưới đáy, giữ đúng tâm đồng hồ và chuyể
     const sprites = new Float32Array(world.back.memory);
     let flames = 0;
     for (let i = 0; i < world.back.count * 10; i += 10) {
-      if (sprites[i + 7] === 0 && sprites[i + 1] < -.5 && sprites[i + 6] > 0) flames++;
+      if (sprites[i + 7] === 16 && sprites[i + 1] < -.4 && sprites[i + 3] > .3 && sprites[i + 6] > 0) flames++;
     }
-    assert.ok(flames >= 5, id);
+    // Two wide beds of flame, each one film as broad as the kiln's feet.
+    assert.equal(flames, 2, id);
+    assert.ok(read('art/living/' + id + '-sang.webp').length > 200, id);
     const idle = createWorld({ face, life: life[id], dial: face.dial });
     idle.step(1);
     idle.emit();

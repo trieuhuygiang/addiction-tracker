@@ -1,6 +1,6 @@
-import { skyArt, illuminate, lightingKey } from './daylight.js?v=24.0.0';
+import { skyArt, illuminate, lightingKey } from './daylight.js?v=25.0.0';
 import { overview, mapOffset } from './framing.js?v=23.0.0';
-import { warmRoom } from './interiors.js?v=21.0.0';
+import { warmRoom } from './interiors.js?v=25.0.0';
 import { pillars } from './craft.js?v=20.0.0';
 import { directory, landmarks, exterior, destination } from './guide.js?v=19.0.0';
 import { precincts, excursions, projectSite } from './precincts.js?v=16.0.0';
@@ -30,12 +30,12 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=21.0.0';
-import { render, forecast } from './winds.js?v=24.0.0';
+} from './places.js?v=25.0.0';
+import { render, forecast } from './winds.js?v=25.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
-import { createRealm } from './realm.js?v=24.0.0';
-import { reliefKey } from './relief.js?v=20.0.0';
+import { createRealm } from './realm.js?v=25.0.0';
+import { reliefKey } from './relief.js?v=25.0.0';
 import { bounds, surveyMap, target } from './summits.js?v=19.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
@@ -1333,11 +1333,14 @@ function sky() {
     const id = ++request;
     const cl = +$('climate').value;
     const sky = currentSky(+$('hour').value || formatTime(), +$('season').value || S.prefs.season, cl, Date.now());
-    const state = { ...sky, prefs: { light:true, quiet:S.prefs.quiet }, scene:0, mapTall:false, grand:true, calm:S.calm };
+    const state = { ...sky, prefs: { ...S.prefs, light:true },
+      scene:S.scene, narrow:false, mapTall:false, grand:!S.scene, calm:S.calm };
     const caption = $('skyTitle');
     caption.textContent = tr('Đang mở cảnh…|Loading…');
     const img = new Image();
-    img.src = skyArt(false,sky.hour,sky.climate) + '?v=24.0.0';
+    const src = state.scene ? sceneArt(state.scene,sky.hour,sky.climate,false,false)
+      : skyArt(false,sky.hour,sky.climate);
+    img.src = src + '?v=24.0.0';
     $('skyNote').textContent = cl === 12
       ? tr('Thời tiết đổi mỗi 3 phút theo mùa và giờ trong ngày.|Weather changes every 3 minutes with the season and hour.')
       : [8, 9, 11].includes(cl)

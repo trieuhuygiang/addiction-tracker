@@ -169,7 +169,7 @@ export function interiors(c,S,t,{flame,ripple}) {
   switch (id) {
     case 1: // Sơn Môn
       silk(c,t,1199,23,248);
-      glidingLeaves(c,t,434,140,810,647,'#ffc6c8',n);
+      if (S.climate !== 3) glidingLeaves(c,t,434,140,810,647,'#ffc6c8',n);
       for (const x of [218,1454]) sparkle(c,x,626,11,gold,.43+.31*sin(t*1.3)+.22*pulse);
       break;
     case 2: // Tông Chủ Đại Điện
@@ -224,7 +224,7 @@ export function interiors(c,S,t,{flame,ripple}) {
       break;
     case 9: // Ngộ Đạo Nhai
       incense(c,t,378,622,113,'#f9f8e4',n);
-      glidingLeaves(c,t,1472,189,-885,577,'#bfd27b',n);
+      if (S.climate !== 3) glidingLeaves(c,t,1472,189,-885,577,'#bfd27b',n);
       cascade(c,t,1122,427,-26,121,49,n);
       break;
     case 10: // Thiên Cơ Các
@@ -242,7 +242,7 @@ export function interiors(c,S,t,{flame,ripple}) {
       reflections(c,t,278,602,784,102,'#ffdb98',n);
       break;
     case 11: // Vân Du Lang
-      glidingLeaves(c,t,192,82,936,772,'#ffa89e',n);
+      if (S.climate !== 3) glidingLeaves(c,t,192,82,936,772,'#ffa89e',n);
       current(c,t,[237,606],[414,371],[590,444],gold,n);
       break;
     case 12: // Trường Minh Điện
@@ -286,12 +286,12 @@ export function interiors(c,S,t,{flame,ripple}) {
     case 16: { // Động Phủ
       const x=S.narrow?835:803;
       incense(c,t,x,S.narrow?663:690,91,'#fffcf4',n);
-      if (!S.prefs.door) glidingLeaves(c,t,S.narrow?681:269,96,S.narrow?300:602,414,'#ee7946',n);
+      if (!S.prefs.door && S.climate !== 3) glidingLeaves(c,t,S.narrow?681:269,96,S.narrow?300:602,414,'#ee7946',n);
       break;
     }
     case 17: // Vạn Tiên Đài
-      glidingLeaves(c,t,30,175,817,649,'#ffd0db',n);
-      glidingLeaves(c,t+8,1640,71,-710,688,'#ffacbb',n);
+      if (S.climate !== 3) glidingLeaves(c,t,30,175,817,649,'#ffd0db',n);
+      if (S.climate !== 3) glidingLeaves(c,t+8,1640,71,-710,688,'#ffacbb',n);
       if(!S.fx) for (const x of [170,1502]) current(c,t,[x,569],[836,0],[836,494],gold,n);
       break;
     case 18: // Nội Điện
@@ -299,7 +299,7 @@ export function interiors(c,S,t,{flame,ripple}) {
       current(c,t,[622,710],[867,514],[1071,618],gold,n);
       break;
     case 19: // Hiên nhà
-      glidingLeaves(c,t,215,207,681,414,'#ff8149',n);
+      if (S.climate !== 3) glidingLeaves(c,t,215,207,681,414,'#ff8149',n);
       incense(c,t,1280,744,104,'#ffefd5',n);
       reflections(c,t,383,506,731,76,'#ffedb8',n);
       break;
@@ -311,7 +311,7 @@ export function interiors(c,S,t,{flame,ripple}) {
     case 21: // Vọng Sơn
       cascade(c,t,225,304,18,161,53,n);
       reflections(c,t,391,471,381,115,'#ffedbd',n);
-      glidingLeaves(c,t,1333,119,-588,477,'#ffd17e',n);
+      if (S.climate !== 3) glidingLeaves(c,t,1333,119,-588,477,'#ffd17e',n);
       break;
     case 22: // Cửu Trùng Thiên
       for(let i=0;i<5;i++) {

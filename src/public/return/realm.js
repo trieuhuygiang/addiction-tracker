@@ -1,9 +1,9 @@
-import { sunStrength } from './daylight.js?v=24.0.0';
+import { sunStrength } from './daylight.js?v=25.0.0';
 // Vân Hải. The painting itself becomes a relief scene: every plate has a map that
 // stores depth, water, foliage and mist. Smoke is computed at a low resolution, then
 // hidden by the full-resolution depth, so it passes behind a pagoda and over the lake.
 // Nothing here is required. Without WebGL 2 the original canvas scene is used.
-import { relief, toneFor, reliefKey } from './relief.js?v=24.0.0';
+import { relief, toneFor, reliefKey } from './relief.js?v=25.0.0';
 import { gather, paint, cells, reach } from './vista.js?v=16.0.0';
 import { createGrand, spread } from './grand.js?v=16.0.0';
 const { min, max, sin, exp, floor } = Math;
@@ -763,7 +763,12 @@ export function createRealm(canvas) {
   }
   // Matches the bolt drawn on the weather canvas, so the clouds light from within.
   function flash(S) {
-    if ([5,7,13,18].includes(S.scene) || S.climate !== 5 || S.calm || S.prefs.quiet) return 0;
+    if (S.climate !== 5 || S.calm || S.prefs.quiet) return 0;
+    if (S.scene) {
+      if (S.scene === 16 && S.prefs.door) return 0;
+      const strength = [4,5,7,8,13,18,22].includes(S.scene) ? .13 : .33;
+      return strength * Math.exp(-(((api.now+6.15)%7.4-.31)**2)*23);
+    }
     const z = (api.now + 6) % 12;
     return z > 0.52 ? 0 : 0.42 * sin((z / 0.52) * Math.PI) ** 2;
   }

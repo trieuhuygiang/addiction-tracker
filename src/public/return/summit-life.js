@@ -1,4 +1,4 @@
-import { mountainSky } from './panorama.js?v=24.0.0';
+import { mountainSky } from './panorama.js?v=25.0.0';
 import { bounds, surveyMap } from './summits.js?v=19.0.0';
 import { mist, dot, texture } from './spirit.js?v=16.0.0';
 

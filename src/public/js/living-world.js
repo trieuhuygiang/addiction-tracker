@@ -17,7 +17,10 @@ const FLAME = 0,
   GLINT = 12,
   SPARK = 13,
   BOLT = 14,
-  WIND = 15;
+  WIND = 15,
+  HEARTH = 16,
+  RADIANCE = 17,
+  HAZE = 18;
 const clip = 0.5; // added to a kind: only where fire is painted
 const mix = (a, b, u) => a + (b - a) * u;
 const ease = (a, b, x) => {
@@ -61,7 +64,7 @@ function sheet(size) {
 }
 
 /** Builds one face. `ring` or `face` comes from the lists, `life` holds the places marked on the painting. */
-export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1 }) {
+export function createWorld({ ring, face, life = {}, pieces = [], light: shine = null, dial, seed = 1 }) {
   let s = seed * 7919 + 17;
   const rnd = () => {
       s = (s * 16807) % 2147483647;
@@ -707,27 +710,41 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
 
   // ================================================================ paintings
   let mid, hot;
+  const pulse = () => (0.5 + 0.5 * sin(t * 0.9 + seed)) ** 1.4;
   if (face) {
     [mid, hot] = face.tones.map(bytes);
     if (face.brazier) {
       if (face.response) respond(face.response);
-      // The painted feet occlude the fire. Only its reflected light reaches the metal.
-      const core = blend(hot, WHITE, .35);
-      for (let i = -4; i <= 4; i++) {
-        const height = (.29 - .025 * abs(i)) * span(.87, 1.12);
-        flame(back, i * .09, -.953, .155, height, i * .045, [mid, core], {
-          wide: i % 2 === 0, rate: 24 + abs(i), power: .95,
+      const core = blend(hot, WHITE, .2);
+      // Low haze drifts about the feet.
+      const pale = [blend(mid, [70, 90, 125], .55), blend(hot, mid, .30)];
+      for (const [side, far] of [[-1, 0], [1, 40]])
+        drawn.push(() => back.put(HAZE, side * .66 + .03 * wind.x, -.80, .46, .26, 0, side * t * .8 + far, .42, pale[0], pale[1]));
+      // Radiance stands behind everything: broad, quiet, a little brighter with each breath of the fire.
+      drawn.push(() => back.put(RADIANCE, dx, dy, 1.1, 1.1, 0, t, .82 + .10 * sin(t * .7) + .3 * surge, mid, hot));
+      drawn.push(() => back.put(GLOW, 0, -.80, .96, .44, 0, 0, .36 + burn(3) * .22, mid, core));
+      // The painted feet stand before the fire. Two beds of flame, never at the same moment of the film.
+      for (const [w, h, start, rate, flip, power, tones] of [
+        [.80, .43, span(0, 48), 21, -1, .40, [blend(mid, [0, 0, 0], .12), mid]],
+        [.66, .40, span(0, 48), 25, 1, 1, [mid, core]],
+      ])
+        drawn.push(() => {
+          const H = h * (.95 + .10 * burn(rate)) * (1 + .22 * surge);
+          back.put(HEARTH, .012 * wind.x, -.965 + H, w * flip, H, -.05 * wind.x, (t * rate + start) % 47.999, power, tones[0], tones[1]);
         });
-      }
-      lamp(0, -.7, .52, mid, .58, true);
-      drawn.push(() => back.put(GLOW, 0, -.9, .68, .18, 0, 0, .48 + burn(3) * .24, mid, core));
-      embers(14, () => [span(-.38, .38), -.93], [mid, core], back);
-    }
-    if (face.baseMist) {
-      // Keep the drifting clouds and rising sparks behind the painted feet.
-      for (const side of [-1, 1]) {
-        mist(side * .48, -.82, .29, 5, .18, back, [mid, blend(mid, hot, .48)]);
-        embers(9, () => [side * span(.44, .84), span(-.9, -.76)], [mid, hot], back);
+      lamp(0, -.72, .50, mid, .50, true);
+      embers(22, () => [span(-.42, .42), span(-.93, -.80)], [mid, core], back);
+      embers(7, () => [(rnd() < .5 ? -1 : 1) * span(.30, .78), -.95], [mid, core], front);
+      drawn.push(() => front.put(HAZE, .04 * wind.x, -1.0, 1.08, .10, 0, 90 + t * .7, .30, pale[0], pale[1]));
+      // The jewel on the lid: a halo that swells slowly, and a star at its brightest moment.
+      if (shine?.gem) {
+        const [x, y, r] = shine.gem;
+        lamp(x, y, r * 2.6, blend(mid, WHITE, .3), .16, false, 2);
+        drawn.push(() => {
+          const u = pulse();
+          front.put(GLOW, x, y, r * 2.9, r * 2.9, 0, 0, .10 + .20 * u + .2 * surge, mid, hot);
+          front.put(GLINT, x, y + r * .25, r * (1.0 + .9 * u), r * (1.0 + .9 * u), 0, 0, .10 + .55 * u ** 3, mid, hot);
+        });
       }
     }
     const fire = (life.pal || face.tones).map(bytes);
@@ -764,6 +781,15 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
       const tones = (life.firepal || life.pal || face.tones).map(bytes);
       for (const [x, y, w, h] of life.fire) {
         const [px, py] = at(x, y);
+        if (face.brazier) {
+          const start = span(0, 48), k = rnd() * 9;
+          drawn.push(() => {
+            const H = h * 1.12 * (.93 + .14 * burn(k)) * (1 + .25 * surge);
+            front.put(HEARTH + clip, px, py + H * .78, w * 1.45 * (k > 4 ? 1 : -1), H, -.10 * wind.x, (t * 25 + start) % 47.999, .72, tones[0], blend(tones[0], tones[1], .62));
+          });
+          lamp(px, py + h * 0.6, w * 1.7, tones[0], 0.3, true);
+          continue;
+        }
         flame(front, px, py, w * 1.3, h * 1.15, 0, tones, { power: 0.92 });
         flame(front, px + span(-0.3, 0.3) * w, py, w * 0.95, h * 0.85, 0, tones, { power: 0.85 });
         lamp(px, py + h * 0.6, w * 1.7, tones[0], 0.3, true);
@@ -788,7 +814,8 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
           // A star's fire leaves its surface and is drawn upwards.
           const vx = cos(a),
             vy = sin(a) + 0.35;
-          flame(front, cx + cos(a) * q, cy + sin(a) * q, 0.12 * big + 0.03, 0.19 * big, -atan2(vx, vy), fire, {
+          // On a kiln they burn behind the painted moon or sun, which stays clear.
+          flame(face.brazier ? back : front, cx + cos(a) * q, cy + sin(a) * q, 0.12 * big + 0.03, 0.19 * big, -atan2(vx, vy), fire, {
             power: 0.68,
           });
         }
@@ -819,7 +846,15 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
         force > 1 ? 1.1 : 1.25,
       );
     }
-    for (const [x, y, size, n] of life.mist || [])
+    // Before a kiln the clouds are torn haze, so its carving is never hidden.
+    if (face.brazier)
+      for (const [x, y, size] of life.mist || []) {
+        const [px, py] = at(x, y), own = span(0, 60), way = px < 0 ? -1 : 1;
+        for (const [list, power] of [[back, .36], [front, .08]])
+          drawn.push(() => list.put(HAZE, px + way * .12 + .03 * wind.x, py + .03, size * 2.3, size * 1.5, 0,
+            own + way * t * .8, power, blend(mid, [150, 170, 200], .5), blend(hot, [225, 234, 248], .6)));
+      }
+    else for (const [x, y, size, n] of life.mist || [])
       mist(...at(x, y), size * 1.35, n + 1, 0.6, front, [blend(mid, [220, 227, 240], 0.85), blend(hot, WHITE, 0.85)]);
     for (const [x, y, h] of life.smoke || [])
       smoke(...at(x, y), h, 0.4, back, [
@@ -827,7 +862,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
         [170, 140, 130],
       ]);
     for (const [x0, y0, x1, y1] of life.bolt || []) bolts(...at(x0, y0), ...at(x1, y1), [mid, hot], 1.2);
-    (life.lamp || []).forEach(([x, y, r, still], k) => {
+    (life.lamp || []).filter(([, , , still]) => !(face.brazier && still)).forEach(([x, y, r, still], k) => {
       const [px, py] = at(x, y),
         warm = still ? mid : [255, 150, 50];
       lamp(px, py, r * 2.4, still ? blend(mid, WHITE, 0.4) : warm, still ? 0.2 : 0.38, !still, k * 3 + 2);
@@ -877,7 +912,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
       });
     }
     if (life.fly) fireflies(life.fly);
-    glints((life.glint || []).map(([x, y]) => at(x, y)));
+    glints((shine?.glint || life.glint || []).map(([x, y]) => at(x, y)));
     const PINK = [
       [226, 62, 122],
       [255, 226, 238],
@@ -1295,7 +1330,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
     lamps: { count: min(8, lamps.length), light, tint },
     pose,
     hearth: life.hearth ? 1 : 0,
-    glow: life.hearth ? (life.pal || face.tones).map(bytes)[0].map((v) => v / 255) : [0, 0, 0],
+    glow: life.hearth || face?.brazier ? (life.pal || face.tones).map(bytes)[0].map((v) => v / 255) : [0, 0, 0],
     get time() {
       return t;
     },
@@ -1304,7 +1339,11 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
     },
     /** Brightness of the fire below the dial. */
     get heat() {
-      return life.hearth ? 0.6 + 0.8 * burn(1) + surge : 0;
+      return life.hearth || face?.brazier ? 0.6 + 0.8 * burn(1) + surge : 0;
+    },
+    /** How strongly jewels and molten veins shine: a slow breath, never a blink. */
+    get beat() {
+      return min(1.4, pulse() + 0.7 * surge);
     },
     /** Where the one reflection on the gold stands; it is out of sight most of the time. */
     get gleam() {

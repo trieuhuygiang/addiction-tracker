@@ -1,5 +1,6 @@
-import { interiors } from './interiors.js?v=21.0.0';
-import { summitLife, lakeWeather } from './summit-life.js?v=24.0.0';
+import { roomWeather, roomLights } from './chambers.js?v=25.0.0';
+import { interiors } from './interiors.js?v=25.0.0';
+import { summitLife, lakeWeather } from './summit-life.js?v=25.0.0';
 import { celestial } from './celestial.js?v=16.0.0';
 import { caravan } from './caravan.js?v=16.0.0';
 import { craft } from './craft.js?v=20.0.0';
@@ -8,14 +9,14 @@ import { converge, flight } from './blades.js?v=16.0.0';
 import { kiln, forge } from './furnace.js?v=21.0.0';
 import { portents } from './portents.js?v=16.0.0';
 import { drawGarden } from './garden.js?v=16.0.0';
-import { scenery, atmosphere, branches, mountainSky } from './panorama.js?v=24.0.0';
+import { scenery, atmosphere, branches, mountainSky } from './panorama.js?v=25.0.0';
 import { stir } from './stir.js?v=16.0.0';
 import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=16.0.0';
-import { aura } from './aura.js?v=24.0.0';
+import { aura } from './aura.js?v=25.0.0';
 import { through } from './vista.js?v=16.0.0';
-import { relief, reliefKey } from './relief.js?v=20.0.0';
+import { relief, reliefKey } from './relief.js?v=25.0.0';
 import { behavior, journey } from './life.js?v=16.0.0';
-import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=21.0.0';
+import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=25.0.0';
 import { mist, dot, spirit, hues, texture } from './spirit.js?v=16.0.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
@@ -391,18 +392,13 @@ function world(c, S, t) {
     19: [956, 489],
   }[id];
   if (valleyMist && !S.realm) cloud(c, valleyMist[0] + 95 * sin(t * 0.11), valleyMist[1], 492, 0.14);
-  if (![5, 8, 10, 12, 13, 15, 17, 18, 22].includes(id) && !S.grand) {
-    let col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
-    c.fillStyle = col;
-    c.globalAlpha = hour === 4 ? (id === 16 || !id ? 0.07 : 0.39) : [0, 0.09, 0.02, 0.16][hour];
-    if (id === 0) {
-      // Preserve contrast in the panorama. Limit the dawn/dusk wash to the horizon.
-      const sky = c.createLinearGradient(0, 0, 0, 640);
-      sky.addColorStop(0, col);
-      sky.addColorStop(1, col + '00');
-      c.fillStyle = sky;
-      c.globalAlpha *= hour === 1 ? 1.6 : 0.63;
-    }
+  if (!id && !S.grand) {
+    const col = ['', '#f0b16c', '#7adaff', '#f88245', '#082354'][hour];
+    const sky = c.createLinearGradient(0, 0, 0, 640);
+    sky.addColorStop(0, col);
+    sky.addColorStop(1, col + '00');
+    c.fillStyle = sky;
+    c.globalAlpha = [0, .144, .0126, .1008, .0441][hour];
     c.fillRect(0, 0, 1672, 941);
     c.globalAlpha = 1;
   }
@@ -907,44 +903,8 @@ function animal(c, S, t) {
   S.animal = { x, y, d, dir, slot: S.slot, species: i, w: d * min(1, 1 / ratio), h: max(0.49, ratio) * d };
 }
 function climate(c, S, t) {
-  const { prefs: p, scene: id } = S;
-  const cl = S.climate;
-  if ([5, 7, 13, 18].includes(id)) return;
+  const {prefs:p, climate:cl} = S;
   c.save();
-  if ([16, 1, 9, 4, 11, 19, 12, 8, 13].includes(id)) {
-    if (id === 16 && p.door) {
-      c.restore();
-      return;
-    }
-    c.beginPath();
-    if (id === 16 && S.narrow) c.rect(650, 122, 325, 425);
-    else if (id === 16) c.rect(225, 26, 994, 497);
-    else if (id === 1) {
-      // The opening of the gate, without the bell that hangs in front of it.
-      [
-        548, 126, 1250, 126, 1300, 168, 1374, 172, 1374, 742, 308, 742, 308, 522, 420, 526, 560, 516, 540, 420, 530,
-        240, 512, 168,
-      ].forEach((x, i, list) => i % 2 || c.lineTo(x, list[i + 1]));
-      c.closePath();
-    } else if (id === 9) {
-      c.rect(356, 150, 971, 516);
-      c.rect(0, 161, 260, 351);
-      c.rect(1430, 145, 239, 403);
-    } else if (id === 8) c.rect(916, 147, 449, 267);
-    else if (id === 11) c.ellipse(719, 462, 226, 222, 0, 0, Math.PI * 2);
-    else if (id === 12) {
-      c.moveTo(776, 0);
-      c.lineTo(1672, 0);
-      c.lineTo(1672, 941);
-      c.lineTo(953, 941);
-      c.lineTo(779, 510);
-      c.closePath();
-    } else if (id === 19) c.rect(109, 0, 1272, 596);
-    else if (id === 4) c.ellipse(1271, 351, 323, 320, 0, 0, tau);
-    else c.rect(543, 0, 1129, 724);
-    c.clip();
-  }
-
   if (S.front && !S.calm && !p.light && t - S.front.at < 2) {
     const progress = clamp((t - S.front.at) / 2, 0, 1);
     c.globalAlpha = 1 - progress;
@@ -1019,6 +979,7 @@ export function render(canvas, S, t) {
   if (!S.grand) {
     aura(c, S, time);
     world(c, S, time);
+    if (S.scene) roomWeather(c, S, time);
     interiors(c, S, time, { flame, ripple });
   }
   if (S.scene === 0) drawGarden(c, S, time);
@@ -1041,7 +1002,8 @@ export function render(canvas, S, t) {
     c.setTransform(b * r, 0, 0, b * r, (innerWidth / 2 - 836 * b) * r, (innerHeight / 2 - 470 * b) * r);
     climate(c, S, time);
     c.restore();
-  } else climate(c, S, time);
+  } else if (S.scene) roomLights(c,S,time);
+  else climate(c, S, time);
   if (!S.scene && !S.grand) branches(c, S, time);
   if (S.hover && !S.hidden) mist(c, S.hover[0], S.hover[1], 84, '#ffd16b', 0.26, 0.8);
 }
@@ -1051,6 +1013,12 @@ export function forecast(canvas, art, S, t) {
   c.save();
   c.scale(canvas.width / 1672, canvas.height / 941);
   c.drawImage(art, 0, 0, 1672, 941);
+  if (S.scene) {
+    roomWeather(c,S,t);
+    roomLights(c,S,t);
+    c.restore();
+    return;
+  }
   const box = { x:0, y:0, w:1672, h:941 };
   mountainSky(c,S,t,box);
   lakeWeather(c,S,t,box);

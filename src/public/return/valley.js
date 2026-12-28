@@ -1,8 +1,8 @@
 import { skyArt, illuminate, lightingKey } from './daylight.js?v=25.0.0';
-import { overview, mapOffset } from './framing.js?v=23.0.0';
+import { overview, mapOffset } from './framing.js?v=26.0.0';
 import { warmRoom } from './interiors.js?v=25.0.0';
 import { pillars } from './craft.js?v=20.0.0';
-import { directory, landmarks, exterior, destination } from './guide.js?v=19.0.0';
+import { directory, landmarks, exterior, destination } from './guide.js?v=26.0.0';
 import { precincts, excursions, projectSite } from './precincts.js?v=16.0.0';
 import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=16.0.0';
 import { personalDefaults } from './garden.js?v=16.0.0';
@@ -31,12 +31,12 @@ import {
   lampTitles,
   lights,
 } from './places.js?v=25.0.0';
-import { render, forecast } from './winds.js?v=25.0.0';
+import { render, forecast } from './winds.js?v=26.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
 import { createRealm } from './realm.js?v=25.0.0';
 import { reliefKey } from './relief.js?v=25.0.0';
-import { bounds, surveyMap, target } from './summits.js?v=19.0.0';
+import { bounds, surveyMap, target } from './summits.js?v=26.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -431,7 +431,7 @@ function placeCamera(cx, cy, z) {
   }
 }
 // The stops of the climb on an upright screen, from the ninth heaven down to the gate.
-const stops = [-25, 225, 470, 715, 965];
+const stops = [-42, 150, 390, 600, 930];
 let stopShown = -1,
   climbTimer = 0;
 function markClimb() {
@@ -454,7 +454,7 @@ const mapName = () => (S.scene ? '' : (S.grand ? 'grand' : 'lake') + (S.mapTall 
 function landscape(id) {
   const src = id ? sceneArt(id, S.hour, S.climate, isTall()) : skyArt(isTall(), S.hour, S.climate);
   const key = lightingKey(id, S.hour, S.climate);
-  return src + '?v=24.0.0' + (key ? '#' + key : '');
+  return src + '?v=26.0.0' + (key ? '#' + key : '');
 }
 function shape() {
   S.mapTall = S.scene === 0 && isTall();
@@ -557,7 +557,7 @@ function hotspot(key, label, box, major = false, ghost = false) {
     const peek = () => {
       if (!matchMedia('(hover:hover) and (min-width: 850px)').matches || S.prefs.light || sheet.open) return;
       card.hidden = false;
-      card.querySelector('img').src = exterior(place[0], true) + '?v=19.0.0';
+      card.querySelector('img').src = exterior(place[0], true) + '?v=26.0.0';
       card.querySelector('strong').textContent = label;
       card.querySelector('small').textContent = tr(place[2]);
       card.classList.toggle('right', b.getBoundingClientRect().left < innerWidth / 2);
@@ -1298,7 +1298,7 @@ function atlas() {
     .join('');
   page(
     title('atlas'),
-    '<div class="routes"><img src="/return/summits/atlas.webp?v=19.0.0" alt="">' +
+    '<div class="routes"><img src="/return/summits/atlas.webp?v=26.0.0" alt="">' +
       pins +
       '</div>' +
       choices([

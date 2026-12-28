@@ -39,7 +39,7 @@ export function directory({ panel, page, tr, siteName, escape, button, scene, ac
     const cards = entries.map(({id, name, description}) => `
       <article class="court" data-id="${id}">
         <button data-c="${destination(id)}" ${scene === id ? 'aria-current="location"' : ''}>
-          <img alt="" loading="lazy" src="${exterior(id,true)}?v=19.0.0">
+          <img alt="" loading="lazy" src="${exterior(id,true)}?v=26.0.0">
           <span>${name}</span><small>${description}</small>
         </button>
         <button class="enlarge" data-preview="${id}" aria-label="${zoom} · ${name}" title="${zoom}">
@@ -93,7 +93,7 @@ export function directory({ panel, page, tr, siteName, escape, button, scene, ac
     if (i < 0) return list();
     const item = results[i];
     page(siteName(id), `<div class="courtyard">
-      <img alt="${item.name}" src="${exterior(id)}?v=19.0.0">
+      <img alt="${item.name}" src="${exterior(id)}?v=26.0.0">
       <div class="courtCaption"><small>${tr(districts[item.group])} · ${i+1} / ${results.length}</small>
         <strong>${item.description}</strong></div>
       <div class="courtActions">

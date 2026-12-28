@@ -477,6 +477,9 @@ export function scenery(c, S, t) {
 const horizon = new Path2D(
   'M0 0H1672V91 L1590 110 1498 108 1408 117 1287 110 1269 92 1246 112 1175 106 1095 81 1086 72 1045 70 1020 80 995 24 970 77 929 67 924 38 879 36 845 1 807 34 758 41 749 72 713 73 692 32 664 81 630 69 600 91 577 71 544 100 433 108 413 82 398 102 263 93 201 104 158 43 113 91 0 98Z',
 );
+// The far ranges of the mountain painting: stars and meteors stay behind them.
+const ridge = new Path2D('M0 0H896L842 22 790 44 744 58 706 74 640 82 604 66 560 84 470 92 392 74 330 88 262 70 210 84 0 130ZM966 0L1008 34 1060 40 1096 30 1140 44 1158 34 1230 62 1290 74 1352 62 1428 34 1476 56 1530 60 1584 38 1672 66V0Z');
+const tallRidge = new Path2D('M0 0H820L760 44 690 66 630 104 560 78 470 48 372 78 250 92 120 68 0 110ZM1090 0L1140 60 1240 52 1330 82 1440 62 1536 22 1672 74V0Z');
 function arc(c, x, y, r, w, alpha) {
   const g = c.createRadialGradient(x, y, r - w, x, y, r + w);
   for (const [i, col] of [
@@ -604,6 +607,8 @@ export function mountainSky(c, S, t, box) {
   c.translate(box.x, box.y);
   c.scale(box.w/1672, box.h/H);
   if (S.hour === 4 && ![1,3,5].includes(cl)) {
+    c.save();
+    c.clip(tall ? tallRidge : ridge);
     for (let i=0;i<104;i++) {
       const [x,y,speed] = seeds[i];
       const a = .5+.5*sin(t*(1.3+speed)+i);
@@ -611,6 +616,7 @@ export function mountainSky(c, S, t, box) {
       dot(c,px,py,.5+a*1.1,'#daefff');
       if (a>.8 && i%5===0) mist(c,px,py,10,'#77bfff',a*.6,1);
     }
+    c.restore();
   }
   if (cl===9) {
     c.save();
@@ -622,6 +628,7 @@ export function mountainSky(c, S, t, box) {
   }
   if (cl===8) {
     c.save();
+    c.clip(tall ? tallRidge : ridge);
     c.scale(1,tall ? 2.2 : 1.35);
     meteors(c,t);
     c.restore();

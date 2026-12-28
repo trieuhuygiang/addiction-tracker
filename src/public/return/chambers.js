@@ -1,5 +1,5 @@
 import { roomFrame } from './daylight.js?v=25.0.0';
-import { mountainSky, shower } from './panorama.js?v=25.0.0';
+import { mountainSky, shower } from './panorama.js?v=26.0.0';
 import { mist } from './spirit.js?v=16.0.0';
 import { lights } from './places.js?v=25.0.0';
 

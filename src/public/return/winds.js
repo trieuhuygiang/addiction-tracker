@@ -1,6 +1,6 @@
-import { roomWeather, roomLights } from './chambers.js?v=25.0.0';
+import { roomWeather, roomLights } from './chambers.js?v=26.0.0';
 import { interiors } from './interiors.js?v=25.0.0';
-import { summitLife, lakeWeather } from './summit-life.js?v=25.0.0';
+import { summitLife, lakeWeather } from './summit-life.js?v=26.0.0';
 import { celestial } from './celestial.js?v=16.0.0';
 import { caravan } from './caravan.js?v=16.0.0';
 import { craft } from './craft.js?v=20.0.0';
@@ -9,7 +9,7 @@ import { converge, flight } from './blades.js?v=16.0.0';
 import { kiln, forge } from './furnace.js?v=21.0.0';
 import { portents } from './portents.js?v=16.0.0';
 import { drawGarden } from './garden.js?v=16.0.0';
-import { scenery, atmosphere, branches, mountainSky } from './panorama.js?v=25.0.0';
+import { scenery, atmosphere, branches, mountainSky } from './panorama.js?v=26.0.0';
 import { stir } from './stir.js?v=16.0.0';
 import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=16.0.0';
 import { aura } from './aura.js?v=25.0.0';
@@ -667,16 +667,18 @@ function anchor(S, move, ratio, time) {
       const seat = (
         tall
           ? [
-              [836, 560, 214, 340],
-              [836, -60, 250, 350],
-              [836, -500, 240, 350],
-              [836, -930, 230, 350],
+              // Over the lake, the high falls, the pine terrace and the avenue.
+              [836, 622, 200, 300],
+              [836, 45, 150, 300],
+              [836, 298, 172, 300],
+              [836, 945, 210, 300],
             ]
           : [
-              [1345, -290, 420],
-              [330, -270, 390],
-              [1500, 960, 330],
-              [90, 980, 330],
+              // The open sky on both sides of the summit, then the meadows before the wall.
+              [1490, -395, 360, 230],
+              [110, -425, 330, 190],
+              [1690, 960, 330],
+              [40, 975, 330],
             ]
       )[j % 4];
       const way = journey(j, time, S.calm),

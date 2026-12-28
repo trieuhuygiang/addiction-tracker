@@ -2401,97 +2401,62 @@ progress::-webkit-progress-value {
 .timer[data-style='kiln'] .face {
   background: radial-gradient(circle at center, #0e263b, #071023 57%, transparent 70%);
 }
-[data-kiln='xich-long'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 36%; --aura: #ff4822; }
-[data-kiln='bich-lien'] { --dial-x: 50%; --dial-y: 55%; --diameter: 35.5%; --aura: #21ffc4; }
-[data-kiln='han-lang'] { --dial-x: 50%; --dial-y: 55%; --diameter: 36%; --aura: #76ccff; }
-[data-kiln='thien-kiep'] { --dial-x: 50%; --dial-y: 55%; --diameter: 36%; --aura: #ac62ff; }
-[data-kiln='thai-duong'] { --dial-x: 50%; --dial-y: 54%; --diameter: 32%; --aura: #ffad19; }
-[data-kiln='giao-long'] { --dial-x: 50%; --dial-y: 54%; --diameter: 32%; --aura: #17e8e0; }
-[data-kiln='dao-tien'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 32%; --aura: #ff82be; }
-[data-kiln='ma-nguyet'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 32%; --aura: #ff224a; }
-[data-kiln='kiem-tam'] { --dial-x: 50%; --dial-y: 59.5%; --diameter: 31%; --aura: #8ebeff; }
-[data-kiln='truc-linh'] { --dial-x: 50%; --dial-y: 59.5%; --diameter: 31%; --aura: #80e955; }
-[data-kiln='hac-viem'] { --dial-x: 50%; --dial-y: 53.5%; --diameter: 31%; --aura: #ff5316; }
-[data-kiln='tinh-tu'] { --dial-x: 50%; --dial-y: 53.5%; --diameter: 31%; --aura: #407dff; }
-[data-kiln='van-hac'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #bedcff; }
-[data-kiln='kim-ho'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #ffad33; }
-[data-kiln='u-nguyet'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #7274ff; }
-[data-kiln='than-quy'] { --dial-x: 50%; --dial-y: 56.5%; --diameter: 37%; --aura: #30dc91; }
-[data-kiln='de-thien'] { --dial-x: 50%; --dial-y: 54%; --diameter: 34%; --aura: #ffb92b; }
-[data-kiln='tu-ho'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 34.5%; --aura: #dc69ff; }
-[data-kiln='niet-ban'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 34.5%; --aura: #ff390b; }
-[data-kiln='thien-bang'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 34.5%; --aura: #20dcff; }
-[data-kiln='chu-tuoc'] { --dial-x: 50.547%; --dial-y: 55.234%; --diameter: 33.125%; --aura: #ff4011; }
-[data-kiln='thanh-lien'] { --dial-x: 50.234%; --dial-y: 55.625%; --diameter: 32.813%; --aura: #0cdaa2; }
-[data-kiln='tu-loi'] { --dial-x: 50.234%; --dial-y: 55.469%; --diameter: 34.063%; --aura: #a346ff; }
-[data-kiln='huyen-vu'] { --dial-x: 49.844%; --dial-y: 57.5%; --diameter: 32.5%; --aura: #00bca8; }
-[data-kiln='huyet-nguyet'] { --dial-x: 50.469%; --dial-y: 58.281%; --diameter: 28.438%; --aura: #ec092b; }
-[data-kiln='tinh-ha'] { --dial-x: 49.609%; --dial-y: 59.141%; --diameter: 29.375%; --aura: #656aff; }
-[data-kiln='bach-ho'] { --dial-x: 49.922%; --dial-y: 56.719%; --diameter: 32.813%; --aura: #91bbff; }
-[data-kiln='kim-o'] { --dial-x: 49.844%; --dial-y: 58.203%; --diameter: 32.188%; --aura: #ff890b; }
-[data-kiln='van-kiem'] { --dial-x: 49.844%; --dial-y: 61.094%; --diameter: 30.313%; --aura: #387dff; }
-[data-kiln='bang-phach'] { --dial-x: 50.547%; --dial-y: 54.297%; --diameter: 33.125%; --aura: #38a6ff; }
+[data-kiln='xich-long'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 46%; --aura: #ff4822; }
+[data-kiln='bich-lien'] { --dial-x: 50%; --dial-y: 55%; --diameter: 46%; --aura: #21ffc4; }
+[data-kiln='han-lang'] { --dial-x: 50%; --dial-y: 55%; --diameter: 46%; --aura: #76ccff; }
+[data-kiln='thien-kiep'] { --dial-x: 50%; --dial-y: 55%; --diameter: 46%; --aura: #ac62ff; }
+[data-kiln='thai-duong'] { --dial-x: 50%; --dial-y: 54%; --diameter: 46%; --aura: #ffad19; }
+[data-kiln='giao-long'] { --dial-x: 50%; --dial-y: 54%; --diameter: 46%; --aura: #17e8e0; }
+[data-kiln='dao-tien'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 46%; --aura: #ff82be; }
+[data-kiln='ma-nguyet'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 46%; --aura: #ff224a; }
+[data-kiln='kiem-tam'] { --dial-x: 50%; --dial-y: 55.6%; --diameter: 46%; --aura: #8ebeff; }
+[data-kiln='truc-linh'] { --dial-x: 50%; --dial-y: 55.6%; --diameter: 46%; --aura: #80e955; }
+[data-kiln='hac-viem'] { --dial-x: 50%; --dial-y: 53.5%; --diameter: 46%; --aura: #ff5316; }
+[data-kiln='tinh-tu'] { --dial-x: 50%; --dial-y: 53.5%; --diameter: 46%; --aura: #407dff; }
+[data-kiln='van-hac'] { --dial-x: 50%; --dial-y: 55.6%; --diameter: 46%; --aura: #bedcff; }
+[data-kiln='kim-ho'] { --dial-x: 50%; --dial-y: 55.6%; --diameter: 46%; --aura: #ffad33; }
+[data-kiln='u-nguyet'] { --dial-x: 50%; --dial-y: 55.6%; --diameter: 46%; --aura: #7274ff; }
+[data-kiln='than-quy'] { --dial-x: 50%; --dial-y: 55.6%; --diameter: 46%; --aura: #30dc91; }
+[data-kiln='de-thien'] { --dial-x: 50%; --dial-y: 54%; --diameter: 46%; --aura: #ffb92b; }
+[data-kiln='tu-ho'] { --dial-x: 50%; --dial-y: 54.5%; --diameter: 46%; --aura: #dc69ff; }
+[data-kiln='niet-ban'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 46%; --aura: #ff390b; }
+[data-kiln='thien-bang'] { --dial-x: 50%; --dial-y: 52.5%; --diameter: 46%; --aura: #20dcff; }
+[data-kiln='chu-tuoc'] { --dial-x: 50.54688%; --dial-y: 50.885%; --diameter: 55.43%; --aura: #ff4011; }
+[data-kiln='thanh-lien'] { --dial-x: 50.23438%; --dial-y: 52.95%; --diameter: 51.3%; --aura: #0cdaa2; }
+[data-kiln='tu-loi'] { --dial-x: 50.23438%; --dial-y: 52.23%; --diameter: 52.74%; --aura: #a346ff; }
+[data-kiln='huyen-vu'] { --dial-x: 49.84375%; --dial-y: 52.56%; --diameter: 52.08%; --aura: #00bca8; }
+[data-kiln='huyet-nguyet'] { --dial-x: 50.46875%; --dial-y: 52.655%; --diameter: 51.89%; --aura: #ec092b; }
+[data-kiln='tinh-ha'] { --dial-x: 49.60938%; --dial-y: 54.625%; --diameter: 47.95%; --aura: #656aff; }
+[data-kiln='bach-ho'] { --dial-x: 49.92188%; --dial-y: 51.84%; --diameter: 53.52%; --aura: #91bbff; }
+[data-kiln='kim-o'] { --dial-x: 49.84375%; --dial-y: 53.515%; --diameter: 50.17%; --aura: #ff890b; }
+[data-kiln='van-kiem'] { --dial-x: 49.84375%; --dial-y: 52.95%; --diameter: 51.3%; --aura: #387dff; }
+[data-kiln='bang-phach'] { --dial-x: 50.54688%; --dial-y: 52.02%; --diameter: 53.16%; --aura: #38a6ff; }
 
 /* Lò luyện đan v7.1 */
 .timer.ancient[data-style='kiln'] {
   color: var(--kiln-light, #ffda91);
 }
-[data-kiln='thanh-long'] { --dial-x: 49.844%; --dial-y: 58.984%; --diameter: 31.563%; --aura: #0cd974; }
-[data-kiln='cuu-vi'] { --dial-x: 49.375%; --dial-y: 61.406%; --diameter: 31.563%; --aura: #ff4fa3; }
-[data-kiln='phuong-hoang'] { --dial-x: 49.922%; --dial-y: 53.203%; --diameter: 28.75%; --aura: #ff5627; }
-[data-kiln='ky-lan'] { --dial-x: 49.922%; --dial-y: 52.734%; --diameter: 28.125%; --aura: #0bc9a4; }
-[data-kiln='con-bang'] { --dial-x: 49.844%; --dial-y: 51.719%; --diameter: 27.5%; --aura: #1c90ff; }
-[data-kiln='dao-hoa'] { --dial-x: 49.844%; --dial-y: 52.266%; --diameter: 27.813%; --aura: #ff649a; }
-[data-kiln='thanh-truc'] { --dial-x: 49.922%; --dial-y: 53.75%; --diameter: 36.25%; --aura: #58c744; }
-[data-kiln='kim-quyen'] { --dial-x: 49.922%; --dial-y: 53.906%; --diameter: 35.938%; --aura: #ff980a; }
-[data-kiln='tuyet-mai'] { --dial-x: 49.922%; --dial-y: 53.984%; --diameter: 36.25%; --aura: #f07795; }
-[data-kiln='dia-hoa'] { --dial-x: 49.922%; --dial-y: 53.906%; --diameter: 36.563%; --aura: #ff3505; }
-[data-kiln='hai-chau'] {
-  --dial-x: 49.8%;
-  --dial-y: 49.9%;
-  --diameter: 43.1%;
-  --kiln-light: #a5faf8;
-}
-[data-kiln='phong-van'] {
-  --dial-x: 49.8%;
-  --dial-y: 49.2%;
-  --diameter: 42.9%;
-  --kiln-light: #d3edff;
-}
-[data-kiln='thien-thach'] {
-  --dial-x: 50.1%;
-  --dial-y: 49.1%;
-  --diameter: 42.9%;
-  --kiln-light: #9cc7ff;
-}
-[data-kiln='ngoc-diep'] {
-  --dial-x: 49.7%;
-  --dial-y: 51.2%;
-  --diameter: 43.6%;
-  --kiln-light: #b5eaff;
-}
-[data-kiln='bach-hac'] { --dial-x: 49.922%; --dial-y: 56.406%; --diameter: 36.25%; --aura: #ffac3b; }
-[data-kiln='khong-tuoc'] { --dial-x: 49.766%; --dial-y: 57.734%; --diameter: 35.625%; --aura: #04bbca; }
-[data-kiln='than-loc'] { --dial-x: 49.844%; --dial-y: 54.453%; --diameter: 36.875%; --aura: #ff7217; }
-[data-kiln='tu-ngoc'] { --dial-x: 49.688%; --dial-y: 54.844%; --diameter: 37.5%; --aura: #ad43ff; }
-[data-kiln='co-chung'] {
-  --dial-x: 49.8%;
-  --dial-y: 53%;
-  --diameter: 43.6%;
-  --kiln-light: #ffdfac;
-}
-[data-kiln='hao-nguyet'] {
-  --dial-x: 49.8%;
-  --dial-y: 49.7%;
-  --diameter: 36.4%;
-  --kiln-light: #d3eaff;
-}
-[data-kiln='thien-cung'] {
-  --dial-x: 49.9%;
-  --dial-y: 53.3%;
-  --diameter: 40%;
-  --kiln-light: #ffdf9b;
-}
+[data-kiln='thanh-long'] { --dial-x: 49.84375%; --dial-y: 55.905%; --diameter: 45.39%; --aura: #0cd974; }
+[data-kiln='cuu-vi'] { --dial-x: 49.375%; --dial-y: 56.6%; --diameter: 44%; --aura: #ff4fa3; }
+[data-kiln='phuong-hoang'] { --dial-x: 49.92188%; --dial-y: 53.20313%; --diameter: 44%; --aura: #ff5627; }
+[data-kiln='ky-lan'] { --dial-x: 49.92188%; --dial-y: 52.73438%; --diameter: 44%; --aura: #0bc9a4; }
+[data-kiln='con-bang'] { --dial-x: 49.84375%; --dial-y: 51.71875%; --diameter: 44%; --aura: #1c90ff; }
+[data-kiln='dao-hoa'] { --dial-x: 49.84375%; --dial-y: 52.26563%; --diameter: 44.6%; --aura: #ff649a; }
+[data-kiln='thanh-truc'] { --dial-x: 49.92188%; --dial-y: 53.75%; --diameter: 46.31%; --aura: #58c744; }
+[data-kiln='kim-quyen'] { --dial-x: 49.92188%; --dial-y: 53.90625%; --diameter: 44.96%; --aura: #ff980a; }
+[data-kiln='tuyet-mai'] { --dial-x: 49.92188%; --dial-y: 53.98438%; --diameter: 44.45%; --aura: #f07795; }
+[data-kiln='dia-hoa'] { --dial-x: 49.92188%; --dial-y: 53.90625%; --diameter: 44.31%; --aura: #ff3505; }
+[data-kiln='hai-chau'] { --dial-x: 50.41667%; --dial-y: 54.16667%; --diameter: 44%; --aura: #00c5f6; }
+[data-kiln='phong-van'] { --dial-x: 49.58333%; --dial-y: 54.16667%; --diameter: 44%; --aura: #5fcde9; }
+[data-kiln='thien-thach'] { --dial-x: 50.41667%; --dial-y: 54.58333%; --diameter: 44%; --aura: #ff6021; }
+[data-kiln='ngoc-diep'] { --dial-x: 50%; --dial-y: 54.58333%; --diameter: 44.31%; --aura: #20e4df; }
+[data-kiln='bach-hac'] { --dial-x: 49.92188%; --dial-y: 56.40625%; --diameter: 44%; --aura: #ffac3b; }
+[data-kiln='khong-tuoc'] { --dial-x: 49.76563%; --dial-y: 56.6%; --diameter: 44%; --aura: #04bbca; }
+[data-kiln='than-loc'] { --dial-x: 49.84375%; --dial-y: 54.45313%; --diameter: 44%; --aura: #ff7217; }
+[data-kiln='tu-ngoc'] { --dial-x: 49.6875%; --dial-y: 54.84375%; --diameter: 44%; --aura: #ad43ff; }
+[data-kiln='co-chung'] { --dial-x: 50%; --dial-y: 56.6%; --diameter: 44%; --aura: #f59214; }
+[data-kiln='hao-nguyet'] { --dial-x: 50%; --dial-y: 56.6%; --diameter: 44%; --aura: #669aff; }
+[data-kiln='thien-cung'] { --dial-x: 50%; --dial-y: 56.6%; --diameter: 44%; --aura: #ffa329; }
 /* Site language and compact header */
 .language-switch button {
   background: transparent;

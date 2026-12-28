@@ -196,3 +196,37 @@
   #body .courtyard img { max-height:63dvh; }
   #landmark { display:none; }
 }
+
+/* Continue the landscape into the margins when the screen and map ratios differ. */
+.mainMap #world::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  background: #10252b var(--landscape) center / cover;
+  filter: blur(20px) brightness(.56);
+}
+#valley.mainMap #land { box-shadow: 0 0 50px #0414199c; }
+#valley.mainMap #objects .spot span {
+  font-size: clamp(11px, 1vw, 16px);
+  padding: 4px 10px;
+  border: 1px solid #dfc487a6;
+  background: linear-gradient(175deg,#153942ef,#071c24f5);
+  color: #ffedc2;
+  box-shadow: 0 3px 8px #020e1880;
+}
+#valley.mainMap #objects .spot.major span {
+  background: linear-gradient(#ffebbd,#d5ab64);
+  color: #301e10;
+}
+#valley.mainMap #objects .spot:is(:hover,:focus-visible) span {
+  color: white;
+  background: #146358;
+  border-color: #ffeaa1;
+}
+#valley.tallMap #objects .spot span {
+  font-size: clamp(9px, 2.65vw, 13px);
+  padding: 2px 4px;
+}
+#valley.tallMap #objects .spot[data-c='site1'] span {
+  transform: translate(-50%,-50%) scale(var(--size)) translateY(17px);
+}

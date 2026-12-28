@@ -10,8 +10,7 @@ const guide = import('data:text/javascript;base64,' + code.toString('base64'));
 test('Hai bản đồ dùng đúng 19 điểm đến, có đủ ảnh và vùng bấm riêng', async () => {
   const load = name => import('data:text/javascript;base64,' +
     fs.readFileSync(path.join(root, 'return', name + '.js')).toString('base64'));
-  const { bounds } = await load('grand');
-  const { mapImage, surveyMap, target } = await load('summits');
+  const { bounds, mapImage, surveyMap, target } = await load('summits');
   const ids = (await guide).landmarks.map(([id]) => id).filter(Boolean).sort((a,b) => a-b);
   const check = url => {
     const bytes = fs.readFileSync(path.join(root, url));

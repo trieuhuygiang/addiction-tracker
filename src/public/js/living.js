@@ -2,10 +2,10 @@
 // preview while that is open and returns to the dashboard afterwards. Without WebGL, or when
 // the visitor asks for calm, the still picture underneath stays.
 import { rings, RIM } from './living-scenes.js?v=16.0.0';
-import { paintings } from './living-paintings.js?v=18.0.0';
-import { pieces } from './living-pieces.js?v=18.0.0';
-import { life } from './living-life.js?v=18.0.0';
-import { createWorld } from './living-world.js?v=18.0.0';
+import { paintings } from './living-paintings.js?v=19.0.0';
+import { pieces } from './living-pieces.js?v=19.0.0';
+import { life } from './living-life.js?v=19.0.0';
+import { createWorld } from './living-world.js?v=19.0.0';
 import {
   VIEW,
   quadVertex,
@@ -122,7 +122,7 @@ async function load(id) {
   const files = own(rings, id)
     ? ['/art/living/' + rings[id].art + '-vanh.webp?v=16.0.0']
     : [
-        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=18.0.0',
+        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=19.0.0',
         // Free flames and particle effects need no painted clipping mask.
         ...(paintings[id].unmasked ? [] : ['/art/living/' + id + '-net.webp?v=16.0.0']),
       ];
@@ -295,7 +295,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && frameRequest) frameRequest = cancelAnimationFrame(frameRequest) || 0;
   else run();
 });
-const touch = () => stage.world?.poke();
+export const touch = () => stage.world?.poke();
 
 export const isLiving = (id) => own(rings, id) || own(paintings, id);
 export function leave() {

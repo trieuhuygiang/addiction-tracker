@@ -51,11 +51,17 @@ test('51 lò có lửa dưới đáy, giữ đúng tâm đồng hồ và chuyể
       if (sprites[i + 7] === 0 && sprites[i + 1] < -.5 && sprites[i + 6] > 0) flames++;
     }
     assert.ok(flames >= 5, id);
-    const before = Buffer.from(new Uint8Array(world.front.memory));
+    const idle = createWorld({ face, life: life[id], dial: face.dial });
+    idle.step(1);
+    idle.emit();
+    idle.step(0.3);
+    idle.emit();
     world.poke();
     world.step(0.3);
     world.emit();
-    assert.ok(world.front.count > 0 && !before.equals(Buffer.from(world.front.memory)), id);
+    assert.ok(world.front.count > 0, id);
+    assert.ok(!Buffer.from(idle.back.memory).equals(Buffer.from(world.back.memory)), id);
+    assert.ok(face.dial[2] >= .44, id);
   }
   assert.equal(signatures.size, 31);
 });

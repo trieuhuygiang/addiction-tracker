@@ -1,5 +1,4 @@
-import { surveyMap } from './summits.js?v=17.1.0';
-import { bounds } from './grand.js?v=16.0.0';
+import { bounds, surveyMap } from './summits.js?v=19.0.0';
 import { mist, dot, texture } from './spirit.js?v=16.0.0';
 
 const { sin, cos, PI, abs } = Math;
@@ -77,11 +76,63 @@ function ascent(c, sites, t, night) {
   }
   c.restore();
 }
+// Ribbons accelerate down the cliff and break into spray at the waterline.
+// Each strip is surveyed against the matching landscape (fractions of the canvas).
+const falls = [
+  [[.061,.315,.082,.537,.009],[.123,.489,.153,.556,.023],[.939,.195,.922,.41,.017],[.926,.21,.908,.37,.012],[.675,.43,.67,.49,.006],[.528,.163,.54,.22,.005],[.296,.25,.29,.297,.005]],
+  [[.057,.305,.076,.38,.014],[.097,.456,.109,.513,.018],[.951,.31,.921,.37,.022],[.841,.43,.831,.469,.009],[.553,.112,.568,.146,.009]],
+];
+const channels = [
+  [[.33,.65,.078,.043],[.66,.776,.105,.05],[.39,.85,.046,.026],[.762,.82,.07,.046],[.18,.84,.04,.03]],
+  [[.33,.64,.05,.024],[.67,.64,.05,.022],[.34,.765,.07,.027],[.66,.765,.07,.027],[.5,.9,.19,.024]],
+];
+function currents(c,S,t,ripple) {
+  if (S.calm) return;
+  const tall = +S.mapTall, box = bounds(S.mapTall);
+  const few = S.prefs.light || S.distantLite;
+  c.save();
+  c.translate(box.x, box.y);
+  const w = box.w, h = box.h;
+  c.globalCompositeOperation = 'screen';
+  c.lineCap = 'round';
+  for (const [ax,ay,bx,by,r] of falls[tall]) {
+    const x = bx*w, y = by*h, size = r*w;
+    for (let i=0; i<(few?9:32); i++) {
+      const u = (t*(.49+.21*rnd(i+22))+rnd(i))%1;
+      const z = u*(.28+.72*u);
+      const spread = (rnd(i+72)-.5)*size*(1.1+z);
+      const tail = Math.max(0,z-.025-.103*u);
+      c.strokeStyle = '#dbfbff';
+      c.lineWidth = size*(.025+.088*rnd(i+17));
+      c.globalAlpha = (.15+.26*rnd(i+14))*sin(PI*u);
+      c.beginPath();
+      c.moveTo(ax*w+(x-ax*w)*tail+spread,ay*h+(y-ay*h)*tail);
+      c.lineTo(ax*w+(x-ax*w)*z+spread,ay*h+(y-ay*h)*z);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    mist(c,x,y,size*2.6,'#dffbff',.46+.1*sin(t*4),.35);
+    if(by>.5) for (let i=0;i<3;i++) {
+      const u = (t*.64+i/3)%1;
+      ripple(c,x,y,size*(.4+u*2.4),.51*(1-u));
+    }
+  }
+  for (const [cx,cy,rx,ry] of channels[tall]) {
+    for (let i=0;i<(few?8:37);i++) {
+      const u = (rnd(i+21)+t*(.058+.078*rnd(i)))%1;
+      const x = w*(cx+rx*(2*u-1)), y = h*(cy+ry*(2*rnd(i+11)-1)) + w*.0014*sin(t*2+i);
+      c.globalAlpha = sin(u*PI)*(.5+.5*cos(i+t*2.4))**2*.65;
+      dot(c,x,y,w*(.0019+.0075*rnd(i+1)),'#daffff',.086);
+    }
+  }
+  c.restore();
+}
+
 function river(c, S, t, ripple) {
   const tall = S.mapTall;
   const { x, y, w } = charts[+tall][20];
-  const cx = x + (tall ? 0 : .95) * w;
-  const cy = y + (tall ? -.73 : .49) * w;
+  const cx = x + (tall ? .52 : 1.05) * w;
+  const cy = y + (tall ? .38 : .64) * w;
   c.save();
   c.translate(cx, cy);
   c.scale(w, w);
@@ -96,8 +147,8 @@ function river(c, S, t, ripple) {
     const ship = texture('barge');
     if (ship) {
       const a = t * .14;
-      const X = cx + w * (tall ? .24 : .44) * sin(a), Y = cy + w * .02 * cos(2*a);
-      const width = w * (tall ? .32 : .25), h = width * ship.naturalHeight / ship.naturalWidth;
+      const X = cx + w * (tall ? .22 : .46) * sin(a), Y = cy + w * .02 * cos(2*a);
+      const width = w * (tall ? .29 : .24), h = width * ship.naturalHeight / ship.naturalWidth;
       c.save();
       c.translate(X,Y);
       c.scale(cos(a) < 0 ? -1 : 1, 1);
@@ -121,6 +172,7 @@ export function summitLife(c, S, t, { flame, cloud, procession, ripple }) {
   const sites = charts[+S.mapTall];
   const night = S.hour === 4;
   const few = S.prefs.light || S.distantLite;
+  currents(c,S,t,ripple);
   river(c,S,t,ripple);
   if (!few && !S.calm) ascent(c,sites,t,night);
   const haze = [1,0,.48,1.65][S.prefs.haze] ?? 1;

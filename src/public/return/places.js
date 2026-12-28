@@ -163,7 +163,7 @@ export const scenes = [
   ],
   [['hammer', 407, 447, 317, 213], ['temper', 847, 590, 345, 108], ['sword', 1398, 495, 305, 203], ['draw']],
   [['tea', 376, 630, 158, 100], ['rest', 844, 794, 156, 164], ['rain']],
-  [['calendar', 333, 370, 422, 416], ['stats', 1263, 546, 175, 129], ['sky']],
+  [['calendar', 428, 298, 431, 394], ['stats', 1430, 595, 226, 259], ['sky']],
   [['paint', 1452, 416, 280, 510], ['next', 720, 440], ['gallery']],
   [
     ['river', 905, 714, 308, 196],
@@ -304,7 +304,7 @@ export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
 export const sceneArt = (id, hour, climate, tall = false) => {
   let key;
-  if ([1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22].includes(id))
+  if ([1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22].includes(id))
     return '/return/arch/' + id + '.webp';
   if (id === 0) {
     if (climate === 3) key = 'snow';

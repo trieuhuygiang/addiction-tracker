@@ -1,5 +1,6 @@
-import { pillars } from './craft.js?v=16.0.0';
-import { directory, landmarks, exterior, destination } from './guide.js?v=17.0.0';
+import { warmRoom } from './interiors.js?v=20.0.0';
+import { pillars } from './craft.js?v=20.0.0';
+import { directory, landmarks, exterior, destination } from './guide.js?v=19.0.0';
 import { precincts, excursions, projectSite } from './precincts.js?v=16.0.0';
 import { editorMarkup, roster, drawRoster, replaceMember } from './circle.js?v=16.0.0';
 import { personalDefaults } from './garden.js?v=16.0.0';
@@ -27,14 +28,13 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=16.0.0';
-import { render } from './winds.js?v=17.1.0';
+} from './places.js?v=20.0.0';
+import { render } from './winds.js?v=20.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
-import { createRealm } from './realm.js?v=16.0.0';
-import { reliefKey } from './relief.js?v=16.0.0';
-import { bounds } from './grand.js?v=16.0.0';
-import { surveyMap, target, mapImage } from './summits.js?v=17.1.0';
+import { createRealm } from './realm.js?v=20.0.0';
+import { reliefKey } from './relief.js?v=20.0.0';
+import { bounds, surveyMap, target, mapImage } from './summits.js?v=19.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -333,7 +333,7 @@ for (let e of ['pointerdown', 'keydown'])
     },
     { passive: true },
   );
-const homeHeight = () => (S.mapTall ? 940 : 320);
+const homeHeight = () => (S.mapTall ? 470 : 320);
 const surveys = [false, true].map(tall => surveyMap(bounds(tall), tall));
 const charts = surveys.map(map => [null, ...Array.from({length:17}, (_, i) => target(map[i+1]))]);
 const sites = s => charts[Number(s.mapTall)];
@@ -361,7 +361,7 @@ function placeCamera(cx, cy, z) {
   const base = Math.max(W / span, H / 941);
   S.grand = S.scene === 0;
   const G = S.grand ? bounds(S.mapTall) : { x: edge, y: 0, w: span, h: 941 };
-  S.floor = S.grand ? Math.max(W / G.w, H / G.h) / base : 1;
+  S.floor = S.grand ? Math.min(W / G.w, H / G.h) / base : 1;
   S.home = {
     k: base * S.floor,
     cx: G.x + G.w / 2,
@@ -372,8 +372,8 @@ function placeCamera(cx, cy, z) {
   screen.classList.toggle('grand', S.grand);
   screen.classList.toggle('grandView', S.grand && S.zoom < Math.min(0.86, S.floor * 1.35));
   S.k = base * S.zoom;
-  S.x = clamp(W / 2 - cx * S.k, W - (G.x + G.w) * S.k, -G.x * S.k);
-  S.y = clamp(H / 2 - cy * S.k, H - (G.y + G.h) * S.k, -G.y * S.k);
+  S.x = G.w * S.k <= W ? (W - G.w * S.k) / 2 - G.x * S.k : clamp(W / 2 - cx * S.k, W - (G.x + G.w) * S.k, -G.x * S.k);
+  S.y = G.h * S.k <= H ? (H - G.h * S.k) / 2 - G.y * S.k : clamp(H / 2 - cy * S.k, H - (G.y + G.h) * S.k, -G.y * S.k);
   S.cx = (W / 2 - S.x) / S.k;
   S.cy = (H / 2 - S.y) / S.k;
   const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
@@ -389,7 +389,7 @@ function placeCamera(cx, cy, z) {
   }
 }
 // The stops of the climb on an upright screen, from the ninth heaven down to the gate.
-const stops = [-1175, -625, 125, 625, 1145];
+const stops = [-25, 225, 470, 715, 965];
 let stopShown = -1,
   climbTimer = 0;
 function markClimb() {
@@ -410,12 +410,13 @@ function markClimb() {
 }
 const mapName = () => (S.scene ? '' : (S.grand ? 'grand' : 'lake') + (S.mapTall ? '-tall' : ''));
 function landscape(id) {
-  return id === 0 ? mapImage(isTall()) : sceneArt(id, S.hour, S.climate, isTall());
+  return id === 0 ? mapImage(isTall()) + "?v=19.0.0" : sceneArt(id, S.hour, S.climate, isTall()) + '?v=20.0.0';
 }
 function shape() {
   S.mapTall = S.scene === 0 && isTall();
   if (!S.scene) {
     const box = bounds(S.mapTall);
+    world.style.setProperty('--landscape', 'url(' + landscape(0) + ')');
     for (const key of ['x', 'y', 'w', 'h']) paint.style.setProperty('--map-' + key, box[key] + 'px');
   }
   screen.classList.toggle('tallMap', S.mapTall);
@@ -499,7 +500,7 @@ function hotspot(key, label, box, major = false, ghost = false) {
     const peek = () => {
       if (!matchMedia('(hover:hover) and (min-width: 850px)').matches || S.prefs.light || sheet.open) return;
       card.hidden = false;
-      card.querySelector('img').src = exterior(place[0], true);
+      card.querySelector('img').src = exterior(place[0], true) + '?v=19.0.0';
       card.querySelector('strong').textContent = label;
       card.querySelector('small').textContent = tr(place[2]);
       card.classList.toggle('right', b.getBoundingClientRect().left < innerWidth / 2);
@@ -634,22 +635,6 @@ function center(id) {
         ? [800, 430]
         : [first?.[1] || 836, first?.[2] || 470];
 }
-// The first sight of the sect: from the gate of the ninth heaven, down through the clouds.
-function arrive(first) {
-  goHome();
-  if (!S.grand || S.calm) return;
-  const { cx, cy } = S.home;
-  if (first) placeCamera(836, S.mapTall ? -1080 : -300, Math.max(S.floor * (S.mapTall ? 1.12 : 1.9), 0.8));
-  else placeCamera(836, S.mapTall ? 300 : 400, Math.max(S.floor * (S.mapTall ? 1.2 : 1.5), 0.8));
-  flight = {
-    at: now + (first ? 0.9 : 0),
-    duration: first ? (S.mapTall ? 7 : 5.4) : 2.3,
-    from: snapshot(),
-    x: cx,
-    y: cy,
-    z: S.floor,
-  };
-}
 function wait(ms) {
   return new Promise((done) => setTimeout(done, ms));
 }
@@ -686,10 +671,11 @@ async function go(id, opts = {}) {
     travel(...summit(S, 20).slice(0, 2), 1.55, 0.69);
   if (pendingScene && pendingScene.getAttribute('src') !== url) pendingScene.removeAttribute('src');
   const img = new Image();
+  warmRoom(id);
   pendingScene = img;
   img.src = url;
   // Clouds close over the old place, and open once the next one is ready beneath them.
-  const clouds = realm.active && !same && !S.calm && !S.prefs.light;
+  const clouds = id !== 0 && realm.active && !same && !S.calm && !S.prefs.light;
   if (clouds) {
     veilToken = seq;
     realm.close(opts.quick ? 0.42 : old.id === 0 ? 0.72 : 0.5);
@@ -706,7 +692,7 @@ async function go(id, opts = {}) {
             : old.id === 0
               ? 760
               : 530
-          : started && !same && !opts.quick && !S.calm
+          : id !== 0 && started && !same && !opts.quick && !S.calm
             ? old.id === 0
               ? 704
               : 240
@@ -726,7 +712,7 @@ async function go(id, opts = {}) {
     if (seq === token) $('loading').hidden = true;
   }
   if (seq !== token) return false;
-  if (started && !same && !S.calm && !S.prefs.light && !clouds) {
+  if (id && started && !same && !S.calm && !S.prefs.light && !clouds) {
     const b = $('land').getBoundingClientRect();
     old.src = $('land').src;
     old.style =
@@ -770,7 +756,7 @@ async function go(id, opts = {}) {
         : [cx, cy]
       : [resume?.cx ?? cx, resume?.cy ?? cy];
   placeCamera(...target, resume?.z ?? 1);
-  if (!id && !opts.view && !tour) arrive(!historyViews.length && !lastScene);
+  if (!id && !opts.view && !tour) goHome();
   const first = !historyViews.length && !lastScene;
   lastScene = true;
   if (!id || S.prefs.light) realm.hide();
@@ -1255,7 +1241,7 @@ function atlas() {
     .join('');
   page(
     title('atlas'),
-    '<div class="routes"><img src="/return/summits/atlas.webp" alt="">' +
+    '<div class="routes"><img src="/return/summits/atlas.webp?v=19.0.0" alt="">' +
       pins +
       '</div>' +
       choices([
@@ -1580,7 +1566,7 @@ function furnaces() {
       escape(label) +
       '" id="pot" src="/art/kilns/' +
       key +
-      '.webp?v=18.0.0">' +
+      '.webp?v=19.0.0">' +
       picker(
         'model',
         'Lò đan|Furnace',
@@ -1799,7 +1785,7 @@ async function command(k) {
     case 'stop3':
     case 'stop4':
       screen.classList.add('climbed');
-      return travel(836, stops[+k.slice(4)], S.floor, 1.5);
+      return travel(836, stops[+k.slice(4)], S.floor * 1.9, .65);
     case 'labels':
       close();
       screen.classList.toggle('labels');
@@ -1814,8 +1800,7 @@ async function command(k) {
     case 'fit': {
       flight = null;
       if (S.grand) {
-        if (S.calm) goHome();
-        else travel(S.home.cx, S.home.cy, S.floor, 1.6);
+        goHome();
         break;
       }
       const [x, y] = center(S.scene);

@@ -247,16 +247,16 @@ function dome(c, S, t) {
   }
   if (q > 0.95) {
     const a = S.calm ? 0 : max(0, t - max(S.openAt + 1.65, S.orbitStart || 0));
-    c.translate(331, 365);
+    c.translate(428, 288);
     c.rotate(S.orbit * 0.14 - 0.38);
     c.strokeStyle = '#e9be76';
     c.lineWidth = 3;
     c.beginPath();
-    c.ellipse(0, 0, 181, 13 + 134 * Math.abs(cos(a * 0.56)), 0, 0, TAU);
+    c.ellipse(0, 0, 198, 13 + 134 * Math.abs(cos(a * 0.56)), 0, 0, TAU);
     c.stroke();
     for (let i = 0; i < 12; i++) {
       let b = (i * TAU) / 12 + a * 0.42;
-      dot(c, 181 * cos(b), (13 + 134 * Math.abs(cos(a * 0.56))) * sin(b), i ? 2 : 8, '#ffe7a9');
+      dot(c, 198 * cos(b), (13 + 134 * Math.abs(cos(a * 0.56))) * sin(b), i ? 2 : 8, '#ffe7a9');
     }
   }
   c.restore();

@@ -33,7 +33,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
   // or lacks the graphics, keeps the still picture.
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let wanted = 0;
-  async function enliven() {
+  async function enliven(pulse = false) {
     const host = dialog.open ? preview.firstElementChild : clock;
     const turn = ++wanted;
     const lively =
@@ -41,10 +41,13 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
     const awake = host && lively && host.dataset.style === 'kiln';
     if (!awake && !clock.dataset.stirred) return;
     try {
-      const module = await import('./living.js?v=18.0.0');
+      const module = await import('./living.js?v=19.0.0');
       if (turn !== wanted) return;
       clock.dataset.stirred = '1';
-      if (awake) await module.enter(host, host.dataset.kiln);
+      if (awake) {
+        await module.enter(host, host.dataset.kiln);
+        if (turn === wanted && pulse === true) module.touch();
+      }
       else module.leave();
     } catch {
       // The painted face is already in place.
@@ -59,7 +62,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
       element.toggleAttribute('data-furnace', options.get(kiln)?.dataset.kind === 'kiln');
       element.toggleAttribute('data-legendary', 'legendary' in (options.get(kiln)?.dataset || {}));
       element.toggleAttribute('data-ring', 'ring' in (options.get(kiln)?.dataset || {}));
-      element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp?v=18.0.0';
+      element.querySelector('.kiln').src = '/art/' + kiln + '-clock.webp?v=19.0.0';
     }
   }
 
@@ -92,7 +95,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
     caption.textContent = name(id);
     apply.disabled = id === current();
     apply.textContent = apply.disabled ? tr('Đang dùng') : tr('Áp dụng');
-    if (dialog.open) enliven();
+    if (dialog.open) enliven(true);
   }
 
   function reportError(message) {

@@ -1,7 +1,8 @@
-import { summitLife } from './summit-life.js?v=17.1.0';
+import { interiors } from './interiors.js?v=20.0.0';
+import { summitLife } from './summit-life.js?v=19.0.0';
 import { celestial } from './celestial.js?v=16.0.0';
 import { caravan } from './caravan.js?v=16.0.0';
-import { craft } from './craft.js?v=16.0.0';
+import { craft } from './craft.js?v=20.0.0';
 import { discharge, tempest, plume } from './ether.js?v=16.0.0';
 import { converge, flight } from './blades.js?v=16.0.0';
 import { kiln, forge } from './furnace.js?v=16.0.0';
@@ -10,9 +11,9 @@ import { drawGarden } from './garden.js?v=16.0.0';
 import { scenery, atmosphere, branches } from './panorama.js?v=17.1.0';
 import { stir } from './stir.js?v=16.0.0';
 import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=16.0.0';
-import { aura } from './aura.js?v=16.0.0';
+import { aura } from './aura.js?v=20.0.0';
 import { through } from './vista.js?v=16.0.0';
-import { relief, reliefKey } from './relief.js?v=16.0.0';
+import { relief, reliefKey } from './relief.js?v=20.0.0';
 import { behavior, journey } from './life.js?v=16.0.0';
 import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=16.0.0';
 import { mist, dot, spirit, hues, texture } from './spirit.js?v=16.0.0';
@@ -908,7 +909,7 @@ function animal(c, S, t) {
 function climate(c, S, t) {
   const { prefs: p, scene: id } = S;
   const cl = S.climate;
-  if ([5, 13, 18].includes(id)) return;
+  if ([5, 7, 13, 18].includes(id)) return;
   c.save();
   if ([16, 1, 9, 4, 11, 19, 12, 8, 13].includes(id)) {
     if (id === 16 && p.door) {
@@ -1021,6 +1022,7 @@ export function render(canvas, S, t) {
   if (!S.grand) {
     aura(c, S, time);
     world(c, S, time);
+    interiors(c, S, time, { flame, ripple });
   }
   if (S.scene === 0) drawGarden(c, S, time);
   // The outer sky has its own traffic. Close to the lake the old, smaller life remains.

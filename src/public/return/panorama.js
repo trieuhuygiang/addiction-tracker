@@ -523,28 +523,35 @@ function aurora(c, t) {
   c.restore();
 }
 function meteors(c, t) {
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 36; i++) {
     const [a, b, d, f] = seeds[i];
-    const z = wrap(t * 0.96 + d * 4.7, 4.7);
+    // Stagger the leading cluster to keep a bright trail in view on small screens.
+    const z = i < 6 ? wrap(t*.82+i*.38,2.28) : wrap(t * (.74 + .65*f) + d * 4.1, 4.1);
     if (z >= 1) continue;
-    const x = 200 + a * 1560 - z * 240,
-      y = b * 59 + z * 98 - 26;
+    const x = (i < 6 ? 380+i*236 : 160+a*1620) - z * 350,
+      y = b * 91 + z * 169 - 30;
     c.save();
     c.translate(x, y);
-    c.rotate(-0.39);
+    c.rotate(-0.45);
+    if (i<6) c.scale(1.36,1.44);
     c.globalAlpha *= sin(z * PI);
-    const length = 50 + 118 * f;
+    const length = 92 + 179 * f;
     const g = c.createLinearGradient(0, 0, length, 0);
     g.addColorStop(0, '#fffffb');
-    g.addColorStop(0.3, '#97ddffab');
+    g.addColorStop(0.3, '#97ddffed');
     g.addColorStop(1, '#7dbbff00');
     c.fillStyle = g;
     c.beginPath();
-    c.moveTo(0, -1.4);
+    c.moveTo(0, -2.7);
     c.lineTo(length, 0);
-    c.lineTo(0, 1.4);
+    c.lineTo(0, 2.7);
     c.fill();
-    mist(c, 0, 0, 14, '#91dfff', 0.85, 1);
+    mist(c, 0, 0, 36, '#4ca6ff', .85, .68);
+    mist(c, 0, 0, 11, '#dcffff', 1, 1);
+    for(let j=1;j<13;j++) {
+      const q = j/13;
+      dot(c, q*length*.74, 11*q*sin(19*j+13*t+i), (1-q)*1.9, '#d2f9ff');
+    }
     dot(c, 0, 0, 2, '#fffefa');
     c.restore();
   }
@@ -587,6 +594,99 @@ function lightning(c, t) {
   discharge(c, x, -3, x + 51, 131, 51 + seq, 0.81, Math.min(1, z * 11), true);
   c.restore();
 }
+// Sky phenomena occupy the upper part of the actual painting. Precipitation
+// is drawn separately at camera scale, so a falling flake never grows with zoom.
+export function mountainSky(c, S, t, box) {
+  const cl = S.climate;
+  const tall = S.mapTall;
+  const H = tall ? 1882 : 941;
+  c.save();
+  c.translate(box.x, box.y);
+  c.scale(box.w/1672, box.h/H);
+  if (S.hour === 4 && ![1,3,5].includes(cl)) {
+    for (let i=0;i<104;i++) {
+      const [x,y,speed] = seeds[i];
+      const a = .5+.5*sin(t*(1.3+speed)+i);
+      const px = x*1672, py = y*(tall ? 141 : 79);
+      dot(c,px,py,.5+a*1.1,'#daefff');
+      if (a>.8 && i%5===0) mist(c,px,py,10,'#77bfff',a*.6,1);
+    }
+  }
+  if (cl===9) {
+    c.save();
+    c.scale(1, tall ? 2.55 : 1.63);
+    c.translate(0,31);
+    mist(c,810,29,745,'#2efaac',.31,.14);
+    aurora(c,t);
+    c.restore();
+  }
+  if (cl===8) {
+    c.save();
+    c.scale(1,tall ? 2.2 : 1.35);
+    meteors(c,t);
+    c.restore();
+  }
+  if (cl===10) {
+    // A pale secondary bow appears just beyond the main arc.
+    c.save();
+    c.translate(836,tall ? 528 : 358);
+    c.scale(1,tall ? .83 : .56);
+    arc(c,0,0,574,28,.7);
+    arc(c,0,0,623,14,.15);
+    c.restore();
+    mist(c,332,H*.315,157,'#fff5c7',.45,.48);
+  }
+  if (cl===6 || cl===10) sun(c,S,t,cl===6 ? 1 : .36);
+  if (cl===5) {
+    // A flash expands inside the cloud first, then travels down a fork.
+    const phase = (t+6.15)%7.4, cycle = floor((t+6.15)/7.4);
+    const x = cycle%2 ? 340 : 1280;
+    const power = S.calm || S.prefs.quiet ? 0 : Math.exp(-((phase-.31)**2)*23);
+    plume(c,x,54,560,128,'#293960',.45);
+    if (power>.01) {
+      mist(c,x,42,491,'#bcaaff',power*.93,.58);
+      discharge(c,x,0,x-106,H*.236,cycle+31,power,Math.min(1,phase*6),S.prefs.light);
+      mist(c,x-106,H*.236,190,'#b7e5ff',power*.53,.58);
+    }
+  }
+  if (cl===2 || cl===1 || cl===5 || S.hour===1) {
+    const fog = cl===2, storm = cl===5;
+    const tone = S.hour===4 ? '#9bb5e3' : storm ? '#687e9e' : S.hour===3 ? '#ffd8bb' : '#e2f4ff';
+    const layers = tall ? [.16,.245,.362,.49,.61,.782] : [.205,.31,.489,.56,.793];
+    for (let i=0;i<(fog ? layers.length : 3);i++) {
+      for (let j=0;j<(S.prefs.light ? 3 : 6);j++) {
+        const phase = j*19+i*113;
+        const x = wrap(random(phase)*2110+t*(storm ? -48 : 13+i*3),2110)-210;
+        const y = H*(layers[i]+.013*sin(phase+t*.32));
+        const r = 290+random(phase+45)*350;
+        plume(c,x,y,r,r*(fog ? .16 : .1),tone,fog ? .73 : storm ? .36 : .23,.035*sin(phase));
+      }
+    }
+  }
+  if (cl===11) {
+    for (let i=0;i<(S.prefs.light ? 29 : 64);i++) {
+      const [a,b,d] = seeds[i];
+      const u = (b+t*(.036+.035*d))%1;
+      c.save();
+      c.translate(55+a*1550+28*sin(i+t*.58),H*(.96-u));
+      c.globalAlpha *= min(1,u*10,(1-u)*7);
+      const r = (.56+d*1.75)*(1-.49*u)*(tall ? 1.74 : 1.18);
+      c.scale(r,r);
+      c.rotate(.12*sin(i+t));
+      mist(c,0,0,46,'#ff7123',.59,1.16);
+      const silk = c.createLinearGradient(0,-13,0,10);
+      silk.addColorStop(0,'#dd3216'); silk.addColorStop(.75,'#ffae38'); silk.addColorStop(1,'#fff7a4');
+      c.fillStyle = silk;
+      c.beginPath(); c.moveTo(-6,9); c.lineTo(-10,-10);
+      c.quadraticCurveTo(0,-16,10,-10); c.lineTo(6,9); c.fill();
+      dot(c,0,9,6,'#8b2d13',.32);
+      dot(c,0,8,3,'#fffac6',1.32);
+      c.restore();
+    }
+  }
+  c.restore();
+}
+
 function skyLayer(c, S, t, cl) {
   c.save();
   if (S.mapTall) {
@@ -683,13 +783,15 @@ function shower(c, S, t, cl) {
   const count = rain ? (cl === 5 ? 585 : 350) : snow ? 288 : leaves ? 86 : 125;
   const gust = sin(t * 0.74) + 0.48 * sin(t * 1.29);
   const wind = cl === 5 ? -0.32 + gust * 0.056 : -0.13;
-  const n = S.prefs.light ? floor(count * 0.34) : count;
+  const n = S.prefs.light ? floor(count * 0.56) : count;
+  const portrait = S.grand && S.mapTall;
   for (let i = 0; i < n; i++) {
     const [a, b, d, f, j] = seeds[i],
       depth = 0.32 + 0.77 * d;
     const y = wrap(1040 * b + t * (rain ? 990 : snow ? 84 : 62) * depth, 1040) - 37;
-    const x =
+    const rawX =
       wrap(1840 * a + (rain ? y * wind : t * (14 + 39 * d) + 44 * sin(t * 0.72 + i) + gust * 15 * d), 1840) - 74;
+    const x = portrait ? 836 + (rawX-836)*.42 : rawX;
     if (rain) {
       c.strokeStyle = d > 0.77 ? '#d9efffa3' : '#cee5ff69';
       c.lineWidth = depth * 1.1;
@@ -699,8 +801,17 @@ function shower(c, S, t, cl) {
       c.lineTo(x + wind * dy, y + dy);
       c.stroke();
     } else if (snow) {
-      dot(c, x, y, 0.6 + 3.15 * d * d, f > 0.5 ? '#feffffe0' : '#dff4ffba');
-      if (d > 0.94) mist(c, x, y, 8, '#ffffff', 0.4, 1);
+      dot(c, x, y, 0.65 + 4.1 * d * d, f > 0.5 ? '#feffffe0' : '#dff4ffba');
+      if (d > .94) {
+        mist(c,x,y,10,'#ffffff',.45,1);
+        c.save(); c.translate(x,y); c.rotate(i+t*.65); c.strokeStyle='#f5ffffdf'; c.lineWidth=1.4;
+        c.beginPath();
+        for (let arm=0;arm<6;arm++) {
+          c.rotate(PI/3); c.moveTo(0,0); c.lineTo(8,0);
+          c.moveTo(6,-2); c.lineTo(4,0); c.lineTo(6,2);
+        }
+        c.stroke(); c.restore();
+      }
     } else {
       c.save();
       c.translate(x, y);
@@ -710,11 +821,16 @@ function shower(c, S, t, cl) {
       c.fill(leaves ? maple : petal);
       c.restore();
     }
+
   }
 }
 export function atmosphere(c, S, t, cl, cloud) {
   const { scene, hour, prefs: p } = S;
-  if (!scene) skyLayer(c, S, t, cl);
+  if (scene===4 && hour===4 && ![1,3,5].includes(cl)) {
+    mist(c,1353,241,112,'#adcbff',.45,.98);
+    mist(c,1353,244,36,'#eafcff',.68,1);
+  }
+  if (!scene && !S.grand) skyLayer(c, S, t, cl);
   if (!scene && !S.realm && !S.grand) {
     // Drift through valleys and behind the gate; leave the middle of the stairs readable.
     const banks = [
@@ -738,13 +854,28 @@ export function atmosphere(c, S, t, cl, cloud) {
     }
   }
   if ([1, 3, 4, 5, 7].includes(cl)) shower(c, S, t, cl);
-  if (cl === 11 && !scene) {
+  if (cl === 11 && !scene && !S.grand) {
     c.save();
     if (S.mapTall) {
       c.translate(marginTall, 0);
       c.scale(unit, unit);
     }
     lanterns(c, S, t);
+    c.restore();
+  }
+  if (scene && cl === 2) {
+    for (let i=0; i<9; i++)
+      plume(c, wrap(t*18+random(i)*2050,2050)-180, 287+174*sin(i*4)+15*sin(i+t*.25),
+        455,92,hour===4 ? '#93b4de' : '#e4f5ff',.7,.04*sin(i));
+  }
+  if (scene && cl===5 && !S.calm && !p.quiet) lightning(c,t);
+  if (scene && cl===8) meteors(c,t);
+  if (scene && cl===9) aurora(c,t);
+  if (scene && cl===10) arc(c,680,490,427,24,.55);
+  if (scene && cl===11) {
+    c.save();
+    if (S.narrow) { c.translate(615,0); c.scale(.27,.68); }
+    lanterns(c,S,t);
     c.restore();
   }
   if (cl === 6 && scene && ![1, 4, 9, 16].includes(scene)) sun(c, S, t, 0.34);

@@ -1,3 +1,4 @@
+import { mountainSky } from './panorama.js?v=24.0.0';
 import { bounds, surveyMap } from './summits.js?v=19.0.0';
 import { mist, dot, texture } from './spirit.js?v=16.0.0';
 
@@ -86,6 +87,72 @@ const channels = [
   [[.33,.65,.078,.043],[.66,.776,.105,.05],[.39,.85,.046,.026],[.762,.82,.07,.046],[.18,.84,.04,.03]],
   [[.33,.64,.05,.024],[.67,.64,.05,.022],[.34,.765,.07,.027],[.66,.765,.07,.027],[.5,.9,.19,.024]],
 ];
+// Open-water areas between the islands. Projected reflections broaden
+// toward the camera and break up into short facets in the crosswind.
+const pools = [
+  [[.145,.82,.049,.044],[.349,.622,.045,.059],[.366,.877,.043,.039],
+   [.632,.852,.058,.084],[.719,.82,.054,.047],[.895,.636,.04,.047],[.501,.662,.049,.033]],
+  [[.31,.637,.056,.036],[.679,.64,.047,.03],[.34,.752,.043,.059],
+   [.68,.759,.042,.06],[.494,.905,.142,.028],[.51,.741,.055,.033]],
+];
+export function lakeWeather(c,S,t,box) {
+  const {climate:cl,hour} = S;
+  const wet = cl===1 || cl===5;
+  const few = S.prefs.light || S.distantLite;
+  const tall = S.mapTall ? 1 : 0;
+  const width = box.w, height = box.h, unit = width/(tall ? 760 : 1672);
+  const gold = hour===4 || hour===3 || cl===11;
+  c.save();
+  c.translate(box.x,box.y);
+  c.lineCap='round';
+  for (const [j,[cx,cy,rx,ry]] of pools[tall].entries()) {
+    const color = cl===9 ? (j%2 ? '#80ffdc' : '#c79bff') :
+      gold && j!==0 ? '#ffb64e' : (hour===1 ? '#ffddaa' : '#b3eeff');
+    for (let i=0;i<(few ? 10 : wet ? 30 : 35);i++) {
+      const seed = i+73*j;
+      const u = (t*(wet ? 1.28 : .45)+rnd(seed))%1;
+      const v = rnd(seed+31)*2-1;
+      const a = rnd(seed+445)*2-1;
+      const focus = Math.sqrt(1-v*v);
+      const x = (cx+a*focus*rx)*width, y=(cy+v*ry)*height;
+      if (wet) {
+        const size = (1+u*10)*unit;
+        c.strokeStyle='#c3e7ff';
+        c.globalAlpha = .66*(1-u)**2;
+        c.lineWidth = unit;
+        c.beginPath();
+        c.ellipse(x,y,size,size*.31,0,0,tau);
+        c.stroke();
+        if (u<.2) dot(c,x,y-unit*35*u,unit*1.4,'#e4f6ff');
+        if (cl===5 && i%2===0) {
+          c.globalAlpha = .42*sin(u*PI);
+          dot(c,x-u*unit*27,y,unit*10,'#b4d7e3',.095);
+        }
+      } else if ((cl===4 || cl===7) && i%4===0) {
+        c.globalAlpha = sin(u*PI);
+        dot(c,x+u*unit*11,y,unit*(2+rnd(i)*2),cl===4 ? '#ffcde0' : '#fa7731',.49);
+      } else {
+        const flicker = sin(u*PI)**3;
+        const beam = Math.exp(-7*a*a);
+        c.globalAlpha = flicker*(.12+beam*.72);
+        dot(c,x+unit*3*sin(t+i),y,unit*(1+6*beam+2*v*v),color,.14);
+      }
+    }
+    if (cl===11) {
+      const x = width*cx+unit*10*sin(j+t*.34), y = height*cy+unit*sin(j+t*1.65);
+      c.globalAlpha=1;
+      mist(c,x,y,unit*23,'#ff7616',.68,1.36);
+      dot(c,x,y,unit*8,'#ffc865',.42);
+      dot(c,x,y-unit*3,unit*3,'#fff9dd',1.68);
+      for(let p=0;p<7;p++) {
+        c.globalAlpha = (1-p/7)*.84;
+        dot(c,x+unit*sin(t*3+p),y+(p*3+5)*unit,unit*(6+sin(t*2+p)*3),'#ffb545',.17);
+      }
+    }
+  }
+  c.restore();
+}
+
 function currents(c,S,t,ripple) {
   if (S.calm) return;
   const tall = +S.mapTall, box = bounds(S.mapTall);
@@ -170,15 +237,18 @@ function river(c, S, t, ripple) {
 
 export function summitLife(c, S, t, { flame, cloud, procession, ripple }) {
   const sites = charts[+S.mapTall];
-  const night = S.hour === 4;
+  const night = S.hour === 4 || S.climate === 11;
   const few = S.prefs.light || S.distantLite;
-  currents(c,S,t,ripple);
+  const box = bounds(S.mapTall);
+  mountainSky(c,S,t,box);
+  currents(c,S,S.climate===3 ? t*.23 : t,ripple);
+  lakeWeather(c,S,t,box);
   river(c,S,t,ripple);
   if (!few && !S.calm) ascent(c,sites,t,night);
   const haze = [1,0,.48,1.65][S.prefs.haze] ?? 1;
   for (const [key, {x,y,w}] of Object.entries(sites)) {
     const id = +key;
-    const X = S.x + S.k*x, Y = S.y + S.k*y, margin = w*S.k;
+    const X = S.x + (S.kx ?? S.k)*x, Y = S.y + S.k*y, margin = w*S.k;
     if (X < -margin || X > innerWidth+margin || Y < -margin || Y > innerHeight+margin) continue;
     c.save();
     c.translate(x,y);

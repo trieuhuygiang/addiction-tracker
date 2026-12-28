@@ -1,8 +1,9 @@
+import { sunStrength } from './daylight.js?v=24.0.0';
 // Vân Hải. The painting itself becomes a relief scene: every plate has a map that
 // stores depth, water, foliage and mist. Smoke is computed at a low resolution, then
 // hidden by the full-resolution depth, so it passes behind a pagoda and over the lake.
 // Nothing here is required. Without WebGL 2 the original canvas scene is used.
-import { relief, toneFor, reliefKey } from './relief.js?v=20.0.0';
+import { relief, toneFor, reliefKey } from './relief.js?v=24.0.0';
 import { gather, paint, cells, reach } from './vista.js?v=16.0.0';
 import { createGrand, spread } from './grand.js?v=16.0.0';
 const { min, max, sin, exp, floor } = Math;
@@ -330,7 +331,7 @@ export function createRealm(canvas) {
   function surface(w, h, { data = null, mip = false, repeat = false, mirror = false } = {}) {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    if (data instanceof HTMLImageElement || data instanceof ImageBitmap)
+    if (data instanceof HTMLImageElement || data instanceof HTMLCanvasElement || data instanceof ImageBitmap)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, data);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     const edge = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
@@ -658,7 +659,7 @@ export function createRealm(canvas) {
     plumes.forEach((e, i) => (wide[i] = e[4]));
     gl.uniform1fv(U(p, 'uPlumeW'), wide);
     const sun = tone.sun || conf.sun;
-    gl.uniform4f(U(p, 'uSun'), ...(sun && !S.calm ? [sun[0], sun[1], sun[2] * tone.ray, sun[3]] : [0, 0, 0, 1]));
+    gl.uniform4f(U(p, 'uSun'), ...(sun && !S.calm ? [sun[0], sun[1], sun[2] * tone.ray * sunStrength(S), sun[3]] : [0, 0, 0, 1]));
     gl.uniform1f(U(p, 'uOpen'), sun?.[4] || 0.17);
     gl.uniform4fv(
       U(p, 'uTrail'),
@@ -750,7 +751,7 @@ export function createRealm(canvas) {
     gl.uniform4f(U(p, 'uBeast'), ...(guest?.box || [0, 0, 1, 1]));
     gl.uniform4f(U(p, 'uBeastB'), ...(guest?.look || [0, 1, 0, 0]));
     const halo = conf.halo;
-    const breath = halo ? tone.halo * (halo[4] ?? 1) * (0.9 + 0.1 * sin(clock * 0.41)) * (big ? 0.24 : 1) : 0;
+    const breath = halo ? sunStrength(S) * tone.halo * (halo[4] ?? 1) * (0.9 + 0.1 * sin(clock * 0.41)) * (big ? 0.24 : 1) : 0;
     gl.uniform4f(U(p, 'uHalo'), ...(halo ? halo.slice(0, 3) : [0, 0, 1]), breath);
     gl.uniform3fv(U(p, 'uHaloC'), tone.aura);
     gl.uniform2f(U(p, 'uHorizon'), halo?.[3] || 0.2, conf.visitor?.depth || 0.17);
@@ -762,7 +763,7 @@ export function createRealm(canvas) {
   }
   // Matches the bolt drawn on the weather canvas, so the clouds light from within.
   function flash(S) {
-    if (S.scene || S.climate !== 5 || S.calm || S.prefs.quiet) return 0;
+    if ([5,7,13,18].includes(S.scene) || S.climate !== 5 || S.calm || S.prefs.quiet) return 0;
     const z = (api.now + 6) % 12;
     return z > 0.52 ? 0 : 0.42 * sin((z / 0.52) * Math.PI) ** 2;
   }

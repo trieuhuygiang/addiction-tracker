@@ -602,6 +602,15 @@ export function toneFor(S, key) {
   if (S.scene) {
     const conf = relief[key],
       base = { ...tones[conf.tone || 'day'], ...conf.mood, sun: conf.sun };
+    if (![4,5,10,12,13,15,18,22].includes(S.scene)) {
+      const name = cl === 3 ? 'snow' : [1,5].includes(cl) ? 'storm' : ['day','dawn','day','dusk','night'][hour];
+      const outdoors = tones[name];
+      Object.assign(base, { shade: outdoors.shade, lit: outdoors.lit, lamp: outdoors.lamp,
+        beam: outdoors.beam, glint: outdoors.glint, ray: outdoors.ray });
+      if (hour === 4) Object.assign(base, {shade: tones.night.shade, lamp: .82, ray: 0});
+      if (cl === 6) base.ray *= 1.9;
+      if (cl === 9) base.lit = rgb('#81ffd9');
+    }
     if (cl === 2) base.amount *= 1.35;
     if (cl === 5) base.wind *= 1.7;
     return base;

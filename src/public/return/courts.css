@@ -1,13 +1,19 @@
 /* Exterior paintings and the illustrated directory share the existing map typography. */
-#valley.mainMap #paint #land {
+#relit {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+#paint.portrait #relit { left:613px; width:446px; }
+#valley.mainMap #paint :is(#land,#relit,.previousSky) {
   inset: var(--map-y) auto auto var(--map-x);
   width: var(--map-w);
   height: var(--map-h);
   max-width: none;
   max-height: none;
-  transition: filter 1.2s;
 }
-#valley.mainMap.calm #land { transition: none; }
 #valley.tallMap #objects .underHeader:not(:focus-visible) {
   opacity: 0;
   pointer-events: none;
@@ -16,26 +22,6 @@
 #valley.mainMap #objects [data-c='site1'] span {
   transform: translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(-30px);
 }
-.mainMap[data-light="1"] #land { filter: sepia(.15) saturate(1.16) brightness(1.03); }
-.mainMap[data-light="3"] #land { filter: sepia(.36) saturate(1.42) brightness(.86); }
-.mainMap[data-light="4"] #land { filter: brightness(.61) saturate(1.04) contrast(1.16); }
-.mainMap[data-light="rain"] #land { filter: brightness(.73) saturate(.7); }
-.mainMap[data-light="snow"] #land { filter: saturate(.55) brightness(1.13); }
-.mainMap #paint::after {
-  content: '';
-  position: absolute;
-  top: var(--map-y);
-  left: var(--map-x);
-  width: var(--map-w);
-  height: var(--map-h);
-  pointer-events: none;
-}
-.mainMap[data-light="4"] #paint::after {
-  background: linear-gradient(#06123bac, #05225d55 38%, #0a24552b);
-}
-.mainMap[data-light="3"] #paint::after { background: linear-gradient(#ff674044, #76234922); }
-.mainMap[data-light="rain"] #paint::after { background: linear-gradient(#102a50bb, #0f385022); }
-.mainMap[data-light="snow"] #paint::after { background: linear-gradient(#e7faff80, #bfeaff22); }
 #sheet.exploring {
   margin: auto;
   width: min(1090px, 96vw);
@@ -364,4 +350,40 @@
   #valley.mainMap.grandView #objects .spot[data-c=site1] span {
     transform:translate(-50%,-50%) scale(var(--size-x),var(--size)) translateY(-49px);
   }
+}
+
+.skySample {
+  margin:0 auto 14px;
+  isolation:isolate;
+  position:relative;
+  max-width:min(100%,57dvh);
+  border:1px solid #cfac6a88;
+  border-radius:12px;
+  overflow:hidden;
+}
+.skySample canvas { width:100%; height:auto; display:block; }
+.skySample figcaption {
+  position:absolute;
+  inset:auto 0 0;
+  padding:30px 14px 9px;
+  background:linear-gradient(transparent,#051725e6);
+  font:600 17px/1.3 var(--type);
+  text-align:center;
+  color:#fff2c5;
+}
+.skyFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
+#body .skyFields label { display:grid; grid-template-columns:minmax(0,1fr); margin:0; gap:4px; min-width:0; }
+#body .skyFields select { max-width:none; width:100%; min-width:0; margin:0; }
+@media(max-width:700px){
+  #sheet:has(.skySample) { max-height:92dvh; }
+  #body .skyFields select { font-size:13px; padding:8px 5px; }
+}
+
+#skyNote:not(:empty) { display:block; margin-top:12px; }
+#body #skyNote + .choices { margin:14px 0 0; }
+#body [data-c=saveSky] { width:100%; border-radius:8px; font-weight:600; }
+
+@media (min-width:701px) and (max-width:940px) and (min-height:541px) {
+  #valley.mainMap #guide { bottom:14px; right:9px; }
+  #valley.mainMap #guide button { width:36px; min-height:36px; }
 }

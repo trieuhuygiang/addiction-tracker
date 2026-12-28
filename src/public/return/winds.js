@@ -1,5 +1,5 @@
 import { interiors } from './interiors.js?v=21.0.0';
-import { summitLife } from './summit-life.js?v=19.0.0';
+import { summitLife, lakeWeather } from './summit-life.js?v=24.0.0';
 import { celestial } from './celestial.js?v=16.0.0';
 import { caravan } from './caravan.js?v=16.0.0';
 import { craft } from './craft.js?v=20.0.0';
@@ -8,10 +8,10 @@ import { converge, flight } from './blades.js?v=16.0.0';
 import { kiln, forge } from './furnace.js?v=21.0.0';
 import { portents } from './portents.js?v=16.0.0';
 import { drawGarden } from './garden.js?v=16.0.0';
-import { scenery, atmosphere, branches } from './panorama.js?v=17.1.0';
+import { scenery, atmosphere, branches, mountainSky } from './panorama.js?v=24.0.0';
 import { stir } from './stir.js?v=16.0.0';
 import { gatehouse, behindGate, throughArch, seatPoint } from './gate.js?v=16.0.0';
-import { aura } from './aura.js?v=20.0.0';
+import { aura } from './aura.js?v=24.0.0';
 import { through } from './vista.js?v=16.0.0';
 import { relief, reliefKey } from './relief.js?v=20.0.0';
 import { behavior, journey } from './life.js?v=16.0.0';
@@ -944,10 +944,7 @@ function climate(c, S, t) {
     else c.rect(543, 0, 1129, 724);
     c.clip();
   }
-  if (id && ![1, 4, 9, 16].includes(id) && (cl === 1 || cl === 5)) {
-    c.fillStyle = cl === 5 ? '#07182839' : '#061a3418';
-    c.fillRect(0, 0, 1672, 941);
-  }
+
   if (S.front && !S.calm && !p.light && t - S.front.at < 2) {
     const progress = clamp((t - S.front.at) / 2, 0, 1);
     c.globalAlpha = 1 - progress;
@@ -1047,4 +1044,16 @@ export function render(canvas, S, t) {
   } else climate(c, S, time);
   if (!S.scene && !S.grand) branches(c, S, time);
   if (S.hover && !S.hidden) mist(c, S.hover[0], S.hover[1], 84, '#ffd16b', 0.26, 0.8);
+}
+
+export function forecast(canvas, art, S, t) {
+  const c = canvas.getContext('2d');
+  c.save();
+  c.scale(canvas.width / 1672, canvas.height / 941);
+  c.drawImage(art, 0, 0, 1672, 941);
+  const box = { x:0, y:0, w:1672, h:941 };
+  mountainSky(c,S,t,box);
+  lakeWeather(c,S,t,box);
+  atmosphere(c,S,t,S.climate,cloud);
+  c.restore();
 }

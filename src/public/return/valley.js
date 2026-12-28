@@ -1,3 +1,4 @@
+import { skyArt, illuminate, lightingKey } from './daylight.js?v=24.0.0';
 import { overview, mapOffset } from './framing.js?v=23.0.0';
 import { warmRoom } from './interiors.js?v=21.0.0';
 import { pillars } from './craft.js?v=20.0.0';
@@ -30,12 +31,12 @@ import {
   lampTitles,
   lights,
 } from './places.js?v=21.0.0';
-import { render } from './winds.js?v=23.0.0';
+import { render, forecast } from './winds.js?v=24.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
-import { createRealm } from './realm.js?v=20.0.0';
+import { createRealm } from './realm.js?v=24.0.0';
 import { reliefKey } from './relief.js?v=20.0.0';
-import { bounds, surveyMap, target, mapImage } from './summits.js?v=19.0.0';
+import { bounds, surveyMap, target } from './summits.js?v=19.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -187,7 +188,6 @@ function prefs() {
     S.front = { from: S.climate, at: now };
   S.hour = sky.hour;
   S.climate = sky.climate;
-  screen.dataset.light = [1, 5].includes(S.climate) ? 'rain' : S.climate === 3 ? 'snow' : String(S.hour);
   screen.classList.toggle('calm', S.calm);
   S.retinue = (p.guard === -1 ? data.shared.retinue : p.retinue) || [];
   S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
@@ -201,21 +201,48 @@ function prefs() {
     near: [0, 6, 9, 13, 16, 19].includes(S.scene),
   });
   $('time').textContent = tr(hours[S.hour]) + ' · ' + tr(weather[S.climate]);
-  if (started && !flight && !tour && $('land').getAttribute('src') !== landscape(S.scene)) changeArt();
+  if (started && $('land').getAttribute('src') !== landscape(S.scene)) changeArt();
 }
+// A single plate feeds both the HTML fallback and the WebGL water/foliage
+// pass. Keep the previous sky visible until its replacement has decoded.
+function setPlate(img, url, fade = false) {
+  const land = $('land');
+  const old = $('relit');
+  const lit = illuminate(img, S);
+  paint.querySelector('.previousSky')?.remove();
+  if (fade && S.grand && !S.calm && !S.prefs.light && land.complete && land.naturalWidth) {
+    const curtain = old || land.cloneNode();
+    curtain.removeAttribute('id');
+    curtain.className = 'previousSky';
+    curtain.setAttribute('aria-hidden','true');
+    paint.append(curtain);
+    const anim = curtain.animate([{opacity:1},{opacity:0}], { duration:730, easing:'ease-in-out' });
+    anim.onfinish = () => curtain.remove();
+  } else old?.remove();
+  land.src = url;
+  if (lit !== img) {
+    lit.id = 'relit';
+    lit.setAttribute('aria-hidden','true');
+    land.after(lit);
+  }
+  return lit;
+}
+
 async function changeArt() {
+  const scene = S.scene;
   const url = landscape(S.scene),
     img = new Image();
   img.src = url;
   try {
     await img.decode();
-    if (url !== landscape(S.scene) || url === $('land').getAttribute('src')) return;
+    if (S.scene !== scene || url !== landscape(S.scene) || url === $('land').getAttribute('src')) return;
     if (S.scene && !S.prefs.light) {
       await realm.prepare(reliefKey(S), S);
       if (url !== landscape(S.scene)) return;
-      realm.show(img, url, S);
-    } else realm.hide();
-    $('land').src = url;
+    }
+    const plate = setPlate(img, url, true);
+    if (S.scene && !S.prefs.light) realm.show(plate, url, S);
+    else realm.hide();
   } catch {
     say(tr('Chưa tải được tranh|Cannot load artwork'));
   }
@@ -240,7 +267,7 @@ function relight() {
     url = landscape(S.scene);
   realm.prepare(reliefKey(S), S).then((ok) => {
     if (!ok || S.prefs.light || land.getAttribute('src') !== url || !land.complete) return;
-    realm.show(land, url, S);
+    realm.show($('relit') || land, url, S);
   });
 }
 $('realm').addEventListener('webglcontextrestored', () => setTimeout(relight));
@@ -392,7 +419,7 @@ function placeCamera(cx, cy, z) {
   S.cy = (H / 2 - S.y) / S.k;
   const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.kx + ',' + S.k + ')';
   paint.style.transform = targets.style.transform = transform;
-  targets.style.setProperty('--size-x', 1 / S.kx);
+  targets.style.setProperty('--size-x', S.grand ? 1 / S.kx : '1');
   targets.style.setProperty('--size', 1 / S.k);
   markClimb();
   if (started && !S.scene && targets.dataset.map !== mapName()) build();
@@ -425,7 +452,9 @@ function markClimb() {
 }
 const mapName = () => (S.scene ? '' : (S.grand ? 'grand' : 'lake') + (S.mapTall ? '-tall' : ''));
 function landscape(id) {
-  return id === 0 ? mapImage(isTall()) + "?v=19.0.0" : sceneArt(id, S.hour, S.climate, isTall()) + '?v=21.0.0';
+  const src = id ? sceneArt(id, S.hour, S.climate, isTall()) : skyArt(isTall(), S.hour, S.climate);
+  const key = lightingKey(id, S.hour, S.climate);
+  return src + '?v=24.0.0' + (key ? '#' + key : '');
 }
 function shape() {
   S.mapTall = S.scene === 0 && isTall();
@@ -773,7 +802,7 @@ async function go(id, opts = {}) {
   shape();
   S.fx = '';
   started = true;
-  $('land').src = url;
+  const plate = setPlate(img, url);
   $('land').alt = id === 18 ? E[2].title : id === 19 ? E[16].title : id >= 20 ? siteName(id) : E[id].title;
   const [cx, cy] = center(id),
     resume = opts.view;
@@ -788,7 +817,7 @@ async function go(id, opts = {}) {
   const first = !historyViews.length && !lastScene;
   lastScene = true;
   if (!id || S.prefs.light) realm.hide();
-  else realm.show(img, url, S);
+  else realm.show(plate, url, S);
   veilToken = 0;
   if (realm.active && !S.calm && !same) realm.open(first ? 3.1 : opts.quick ? 0.95 : 1.7, 1);
   else realm.open(0.4, 0);
@@ -1289,27 +1318,51 @@ function sky() {
   const p = { ...defaults, ...data.prefs };
   page(
     title('sky'),
-    picker('hour', 'Ánh sáng|Light', hours, p.hour) +
+    '<figure class="skySample"><canvas id="skyCanvas" width="720" height="405" aria-hidden="true"></canvas>' +
+      '<figcaption id="skyTitle" aria-live="polite"></figcaption></figure><div class="skyFields">' +
+      picker('hour', 'Thời gian|Time', hours, p.hour) +
       picker('climate', 'Thời tiết|Weather', weather, p.climate) +
       picker('season', 'Mùa|Season', seasons, p.season) +
-      picker('haze', 'Mây khói|Drifting mist', hazes, p.haze) +
-      '<p>' +
-      tr(
-        'Tự động đổi thời tiết mỗi 3 phút theo mùa và buổi trong ngày. Bạn cũng có thể chọn riêng một cảnh.|The seasonal cycle changes every 3 minutes with the season and time of day. Choose a single scene to keep it.',
-      ) +
-      '</p>' +
+      picker('haze', 'Mây khói|Drifting mist', hazes, p.haze) + '</div>' +
       '<small id="skyNote"></small>' +
       choices([button('saveSky', title('save'), 'class="gold"')]),
   );
-  const describe = () => {
+  const sample = $('skyCanvas');
+  let request = 0;
+  const describe = async () => {
+    const id = ++request;
     const cl = +$('climate').value;
-    $('skyNote').textContent = [8, 9, 11].includes(cl)
+    const sky = currentSky(+$('hour').value || formatTime(), +$('season').value || S.prefs.season, cl, Date.now());
+    const state = { ...sky, prefs: { light:true, quiet:S.prefs.quiet }, scene:0, mapTall:false, grand:true, calm:S.calm };
+    const caption = $('skyTitle');
+    caption.textContent = tr('Đang mở cảnh…|Loading…');
+    const img = new Image();
+    img.src = skyArt(false,sky.hour,sky.climate) + '?v=24.0.0';
+    $('skyNote').textContent = cl === 12
+      ? tr('Thời tiết đổi mỗi 3 phút theo mùa và giờ trong ngày.|Weather changes every 3 minutes with the season and hour.')
+      : [8, 9, 11].includes(cl)
       ? tr('Cảnh này dùng bầu trời đêm.|This scene uses the night sky.')
       : [6, 10].includes(cl)
         ? tr('Cảnh này dùng ánh sáng ban ngày.|This scene uses daylight.')
         : '';
+    try {
+      await img.decode();
+      if (id !== request || !sample.isConnected || !sheet.open) return;
+      const art = illuminate(img,state);
+      caption.textContent = tr(hours[sky.hour]) + ' · ' + tr(weather[sky.climate]);
+      let lastDraw = -1;
+      const draw = t => {
+        if (t-lastDraw < .05) return;
+        forecast(sample,art,state,t);
+        lastDraw = t;
+      };
+      draw(S.calm ? 1 : now);
+      preview = S.calm ? null : draw;
+    } catch {
+      if (id === request) caption.textContent = tr('Chưa tải được cảnh|Preview unavailable');
+    }
   };
-  $('climate').onchange = describe;
+  $('hour').onchange = $('season').onchange = $('climate').onchange = describe;
   describe();
 }
 const life = {

@@ -1,3 +1,4 @@
+import { sunStrength } from './daylight.js?v=24.0.0';
 // The light of the sect for devices without the relief layer. It is painted once per place,
 // cut out by the same depth map, then only breathes. Roofs and near peaks stay in front.
 import { relief, reliefKey } from './relief.js?v=20.0.0';
@@ -57,7 +58,7 @@ function compose(img, halo, W) {
   return el;
 }
 export function aura(c, S, t) {
-  if (S.realm) return;
+  if (S.realm || !sunStrength(S)) return;
   const key = reliefKey(S),
     halo = relief[key]?.halo;
   if (!halo) return;
@@ -73,7 +74,7 @@ export function aura(c, S, t) {
   const [left, span] = S.mapTall ? [marginTall, spanTall] : S.narrow ? [613, 446] : [0, 1672];
   c.save();
   c.globalCompositeOperation = 'screen';
-  c.globalAlpha = ([1, 5].includes(S.climate) && !S.scene ? 0.5 : 0.9) + 0.08 * sin(t * 0.41);
+  c.globalAlpha = sunStrength(S) * (.9 + .08 * sin(t * .41));
   c.drawImage(light, left, 0, span, 941);
   c.restore();
 }

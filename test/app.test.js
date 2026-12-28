@@ -330,6 +330,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       face: 'kiln',
       kiln: 'chu-tuoc',
       color: 'ancient',
+      font: 'be-vietnam',
       tier: 0,
     };
     assert.deepEqual(await read(), fallback);
@@ -381,6 +382,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
         face: before.counter_face,
         kiln: before.counter_kiln,
         color: before.counter_theme,
+        font: before.counter_font,
         tier: 28,
       });
       assert.equal(setCookie, '');
@@ -396,6 +398,35 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     await send(route, { account: 1, theme: 'classic' }, 200);
     assert.deepEqual(await db.one('SELECT * FROM users WHERE id=1'), before);
   });
+  await t.test('Kiểu số: phông và màu lưu theo tài khoản, bỏ trống thì giữ nguyên', async () => {
+    const save = async (body, status = 200) => {
+      const text = await send('/api/clock-digits', { account: 1, ...body }, status);
+      return status === 200 ? JSON.parse(text) : text;
+    };
+    const { themes, digitFonts } = require('../src/app').locals;
+    const css = fs.readFileSync(path.join(__dirname, '../src/public/css/digits.css'), 'utf8');
+    for (const font of Object.keys(digitFonts)) {
+      assert.equal((await save({ font })).font, font);
+      assert.ok(css.includes(`[data-font='${font}']`));
+      if (font !== 'be-vietnam')
+        assert.ok(fs.existsSync(path.join(__dirname, '../src/public/digits', font + '.woff2')));
+    }
+    for (const theme of Object.keys(themes)) {
+      assert.deepEqual(await save({ theme }), { account: 1, color: theme, font: 'zcool-kuaile' });
+      if (theme !== 'ancient') assert.ok(css.includes(`[data-tint='${theme}']`));
+    }
+    for (const designs of [require('../src/kilns.json'), require('../src/frames.json')])
+      for (const id of Object.keys(designs)) assert.match(css, new RegExp(`\\[data-kiln='${id}'\\] \\{ --so-1`));
+    await save({ theme: 'rainbow' });
+    const page = await send('/dashboard');
+    assert.match(page, /class="timer" data-tint="rainbow" data-font="zcool-kuaile"/);
+    assert.match(page, /rel="preload"[^>]+\/digits\/zcool-kuaile\.woff2/);
+    await save({}, 400);
+    await save({ font: '__proto__' }, 400);
+    await save({ theme: 'constructor' }, 400);
+    await save({ account: 2, font: 'cinzel' }, 409);
+    await save({ theme: 'ancient', font: 'be-vietnam' });
+  });
   await t.test('Đồng bộ diện mạo bằng phiên đăng nhập đang dùng, không ghi đè màu từ thẻ cũ', async () => {
     const read = async () => JSON.parse(await send('/api/appearance'));
     const original = await read();
@@ -410,6 +441,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
       face: 'kiln',
       kiln: 'tu-diep',
       color: 'ocean',
+      font: 'be-vietnam',
       tier: 28,
       theme: 'snow',
     });

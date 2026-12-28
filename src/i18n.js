@@ -52,6 +52,7 @@ function localize(res, language) {
   const locale = getLanguage(language);
   Object.assign(res.locals, locale, {
     themes: locale.tr(res.app.locals.themes),
+    digitFonts: locale.tr(res.app.locals.digitFonts),
     clientText: common,
   });
   res.set('Content-Language', locale.language);

@@ -1550,24 +1550,6 @@ progress::-webkit-progress-value {
   isolation: isolate;
   min-width: 0;
 }
-.timer.modern {
-  color: white;
-}
-.timer.neon {
-  color: #e7bcff;
-}
-.timer.minimal {
-  color: #c6d5e4;
-}
-.timer.ocean {
-  color: #83dcff;
-}
-.timer.forest {
-  color: #92f4cc;
-}
-.timer.fire {
-  color: #ffa17a;
-}
 .kiln {
   position: absolute;
   inset: 0;
@@ -2433,9 +2415,6 @@ progress::-webkit-progress-value {
 [data-kiln='bang-phach'] { --dial-x: 50.54688%; --dial-y: 52.02%; --diameter: 53.16%; --aura: #38a6ff; }
 
 /* Lò luyện đan v7.1 */
-.timer.ancient[data-style='kiln'] {
-  color: var(--kiln-light, #ffda91);
-}
 [data-kiln='thanh-long'] { --dial-x: 49.84375%; --dial-y: 55.905%; --diameter: 45.39%; --aura: #0cd974; }
 [data-kiln='cuu-vi'] { --dial-x: 49.375%; --dial-y: 56.6%; --diameter: 44%; --aura: #ff4fa3; }
 [data-kiln='phuong-hoang'] { --dial-x: 49.92188%; --dial-y: 53.20313%; --diameter: 44%; --aura: #ff5627; }

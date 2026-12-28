@@ -46,8 +46,20 @@ Object.assign(app.locals, require('./utils/progress'), {
   // Existing clients use counter_kiln as the identifier for any illustrated clock.
   living: new Set(require('./living.json')),
   designs: { ...require('./frames.json'), ...require('./kilns.json') },
+  digitFonts: require('./digit-fonts.json'),
   themes: {
-    ancient: 'Kim quang',
+    ancient: 'Theo mặt đồng hồ',
+    golden: 'Kim quang',
+    sunset: 'Tà dương',
+    sakura: 'Đào hoa',
+    blood: 'Huyết nguyệt',
+    emberfox: 'Hỏa ngọc',
+    spirit: 'Linh hỏa',
+    peacock: 'Khổng tước',
+    frost: 'Huyền băng',
+    aurora: 'Cực quang',
+    galaxy: 'Ngân hà',
+    rainbow: 'Thất sắc',
     modern: 'Bạch ngọc',
     neon: 'Tử điện',
     minimal: 'Ngân sương',
@@ -63,7 +75,7 @@ app.get('/api/appearance', async (req, res) => {
   req.session = null; // unset: keep leaves the authenticated session in the store.
   if (!userId) return res.sendStatus(401);
   const row = await db.one(
-    `SELECT id, is_admin, clock_start, site_theme, counter_face, counter_kiln, counter_theme FROM users
+    `SELECT id, is_admin, clock_start, site_theme, counter_face, counter_kiln, counter_theme, counter_font FROM users
      WHERE id=$1 AND auth_version=$2`,
     [userId, version],
   );
@@ -75,6 +87,7 @@ app.get('/api/appearance', async (req, res) => {
     face: u.counter_face,
     kiln: u.counter_kiln,
     color: u.counter_theme,
+    font: u.counter_font,
     tier: u.tier,
   });
 });
@@ -115,7 +128,7 @@ app.use(async (req, res, next) => {
   };
   if (req.session.userId) {
     const u = await db.one(
-      `SELECT id,username,is_admin,clock_start,counter_theme,counter_face,counter_kiln,
+      `SELECT id,username,is_admin,clock_start,counter_theme,counter_font,counter_face,counter_kiln,
               auth_version,time_zone,language,site_theme FROM users WHERE id=$1`,
       [req.session.userId],
     );

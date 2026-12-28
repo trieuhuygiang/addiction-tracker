@@ -1,0 +1,352 @@
+/* Số đồng hồ: phông chữ và màu.
+   --so-1 → --so-2: số ngày, từ đỉnh xuống chân; --so-3: giờ, phút, giây;
+   --khac: vòng khắc và kim giây; --chu: chữ nhỏ.
+   Màu "ancient" (Theo mặt đồng hồ) lấy bộ màu riêng của từng mặt; màu khác thay cả bộ.
+   Các tệp phông chỉ chứa chữ số, đã chỉnh cùng chiều cao và cùng độ rộng. */
+@font-face { font-family: 'So cinzel'; src: url(/digits/cinzel.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So playfair-display'; src: url(/digits/playfair-display.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So zcool-xiaowei'; src: url(/digits/zcool-xiaowei.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So ma-shan-zheng'; src: url(/digits/ma-shan-zheng.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So kaushan-script'; src: url(/digits/kaushan-script.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So dancing-script'; src: url(/digits/dancing-script.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So medievalsharp'; src: url(/digits/medievalsharp.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So new-rocker'; src: url(/digits/new-rocker.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So rakkas'; src: url(/digits/rakkas.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So limelight'; src: url(/digits/limelight.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So orbitron'; src: url(/digits/orbitron.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So bebas-neue'; src: url(/digits/bebas-neue.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So share-tech-mono'; src: url(/digits/share-tech-mono.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So almendra'; src: url(/digits/almendra.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'So zcool-kuaile'; src: url(/digits/zcool-kuaile.woff2?v=1) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+[data-font='be-vietnam'] { --phong: 'Be Vietnam Pro'; }
+[data-font='cinzel'] { --phong: 'So cinzel', 'Be Vietnam Pro'; }
+[data-font='playfair-display'] { --phong: 'So playfair-display', 'Be Vietnam Pro'; }
+[data-font='zcool-xiaowei'] { --phong: 'So zcool-xiaowei', 'Be Vietnam Pro'; }
+[data-font='ma-shan-zheng'] { --phong: 'So ma-shan-zheng', 'Be Vietnam Pro'; }
+[data-font='kaushan-script'] { --phong: 'So kaushan-script', 'Be Vietnam Pro'; }
+[data-font='dancing-script'] { --phong: 'So dancing-script', 'Be Vietnam Pro'; }
+[data-font='medievalsharp'] { --phong: 'So medievalsharp', 'Be Vietnam Pro'; }
+[data-font='new-rocker'] { --phong: 'So new-rocker', 'Be Vietnam Pro'; }
+[data-font='rakkas'] { --phong: 'So rakkas', 'Be Vietnam Pro'; }
+[data-font='limelight'] { --phong: 'So limelight', 'Be Vietnam Pro'; }
+[data-font='orbitron'] { --phong: 'So orbitron', 'Be Vietnam Pro'; }
+[data-font='bebas-neue'] { --phong: 'So bebas-neue', 'Be Vietnam Pro'; }
+[data-font='share-tech-mono'] { --phong: 'So share-tech-mono', 'Be Vietnam Pro'; }
+[data-font='almendra'] { --phong: 'So almendra', 'Be Vietnam Pro'; }
+[data-font='zcool-kuaile'] { --phong: 'So zcool-kuaile', 'Be Vietnam Pro'; }
+
+.timer,
+.digit-tile {
+  --so-1: #fff1c9;
+  --so-2: #ffc766;
+  --so-3: #fff3d6;
+  --khac: #ffda91;
+  --chu: #ffda91;
+}
+.timer {
+  color: var(--khac);
+}
+.timer .unit b,
+.digit-sample {
+  font-family: var(--phong, 'Be Vietnam Pro'), sans-serif;
+}
+.timer .days b,
+.digit-sample {
+  padding-inline: 0.06em;
+  color: transparent;
+  background: var(--so-nen, linear-gradient(var(--so-1) 24%, var(--so-2) 80%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+}
+.timer .days b {
+  filter: drop-shadow(0 0 2.4cqw color-mix(in srgb, var(--so-2) 42%, transparent));
+}
+.timer .days small {
+  color: var(--chu);
+}
+.timer .hms b {
+  color: var(--so-3);
+}
+.timer .hms small {
+  color: color-mix(in srgb, var(--chu) 55%, #e6edf4);
+}
+@media (forced-colors: active) {
+  .timer .days b,
+  .digit-sample {
+    color: CanvasText;
+    background: none;
+    filter: none;
+  }
+}
+
+/* Màu riêng của từng mặt đồng hồ. */
+[data-kiln='chu-tuoc'] { --so-1: #fee4a3; --so-2: #fe552e; --so-3: #fed6a6; --khac: #ff9f6d; --chu: #fdb2a0; }
+[data-kiln='thanh-lien'] { --so-1: #e9f7ba; --so-2: #1dd28d; --so-3: #f4de8c; --khac: #76d38c; --chu: #90dab3; }
+[data-kiln='bang-phach'] { --so-1: #cff7fe; --so-2: #49aaf8; --so-3: #a7ebfc; --khac: #5dc9f5; --chu: #9ccdf9; }
+[data-kiln='tu-loi'] { --so-1: #fde6fe; --so-2: #b884fe; --so-3: #e3d6ff; --khac: #da9efe; --chu: #d3b8fe; }
+[data-kiln='bach-ho'] { --so-1: #dff2fe; --so-2: #71a4ef; --so-3: #ffd897; --khac: #89c0f8; --chu: #acc9f4; }
+[data-kiln='huyen-vu'] { --so-1: #f0f3c5; --so-2: #5bcaaa; --so-3: #fed98b; --khac: #86cda7; --chu: #9ed5c3; }
+[data-kiln='thanh-long'] { --so-1: #f8e88c; --so-2: #20d475; --so-3: #86f2fe; --khac: #69d685; --chu: #91dca7; }
+[data-kiln='kim-o'] { --so-1: #f8e88c; --so-2: #fe9517; --so-3: #f6db9d; --khac: #edae3c; --chu: #f6b983; }
+[data-kiln='huyet-nguyet'] { --so-1: #feeae3; --so-2: #fe5d62; --so-3: #ffd897; --khac: #fe9b93; --chu: #feb0ac; }
+[data-kiln='tinh-ha'] { --so-1: #f4eafd; --so-2: #8b99fe; --so-3: #fed98b; --khac: #b3b1fd; --chu: #b8c3fe; }
+[data-kiln='van-kiem'] { --so-1: #e0f1ff; --so-2: #74a0fe; --so-3: #fed98b; --khac: #96bbfe; --chu: #adc7fd; }
+[data-kiln='cuu-vi'] { --so-1: #fee9e8; --so-2: #fe85b9; --so-3: #ffcee4; --khac: #fe96b7; --chu: #ffaacc; }
+[data-kiln='phuong-hoang'] { --so-1: #f8e88c; --so-2: #fe752f; --so-3: #f4de8c; --khac: #fea24f; --chu: #ffb392; }
+[data-kiln='ky-lan'] { --so-1: #fee68a; --so-2: #39cf9b; --so-3: #ffd897; --khac: #71d2a1; --chu: #95d8ba; }
+[data-kiln='con-bang'] { --so-1: #d9f4ff; --so-2: #60a4ff; --so-3: #ffd897; --khac: #80c1fd; --chu: #a3caff; }
+[data-kiln='dao-hoa'] { --so-1: #fdebdc; --so-2: #fe86a5; --so-3: #fdd1d6; --khac: #fd9aa2; --chu: #fcaebf; }
+[data-kiln='thanh-truc'] { --so-1: #eff5b6; --so-2: #62d047; --so-3: #eee08d; --khac: #84d267; --chu: #a0d994; }
+[data-kiln='kim-quyen'] { --so-1: #f3ea8d; --so-2: #e9a402; --so-3: #eddf9e; --khac: #e6b239; --chu: #ebc07c; }
+[data-kiln='tuyet-mai'] { --so-1: #fee1bb; --so-2: #ff5d62; --so-3: #fed6aa; --khac: #fe9c94; --chu: #ffafac; }
+[data-kiln='dia-hoa'] { --so-1: #ffe3aa; --so-2: #fe632e; --so-3: #fed6aa; --khac: #fe9f73; --chu: #feb29a; }
+[data-kiln='hai-chau'] { --so-1: #b7fff5; --so-2: #12c8e0; --so-3: #fdd3cb; --khac: #58d1ca; --chu: #8cd5e2; }
+[data-kiln='phong-van'] { --so-1: #d4f5fe; --so-2: #65bef0; --so-3: #fed98b; --khac: #7bc6e9; --chu: #a1ceeb; }
+[data-kiln='thien-thach'] { --so-1: #fee1bb; --so-2: #fe752f; --so-3: #bae5ff; --khac: #6ec4ff; --chu: #ffb392; }
+[data-kiln='ngoc-diep'] { --so-1: #bfffe7; --so-2: #c886d7; --so-3: #98f5cd; --khac: #d5a5ea; --chu: #ddb8e6; }
+[data-kiln='bach-hac'] { --so-1: #ffe49c; --so-2: #f26644; --so-3: #fed98b; --khac: #f5a844; --chu: #ffb19d; }
+[data-kiln='khong-tuoc'] { --so-1: #c9fed3; --so-2: #41c0ff; --so-3: #9ef4c6; --khac: #2fd2da; --chu: #8ed1f8; }
+[data-kiln='than-loc'] { --so-1: #ffe3aa; --so-2: #fe6f2f; --so-3: #fed7a2; --khac: #fea256; --chu: #fdb396; }
+[data-kiln='tu-ngoc'] { --so-1: #fde7f3; --so-2: #cc77fc; --so-3: #ffd897; --khac: #e597fd; --chu: #e0b2fc; }
+[data-kiln='co-chung'] { --so-1: #feedc4; --so-2: #e2a560; --so-3: #83f5ed; --khac: #dcb378; --chu: #e3c09d; }
+[data-kiln='hao-nguyet'] { --so-1: #e3f0fe; --so-2: #82a1ea; --so-3: #f4de8c; --khac: #9bbbf5; --chu: #b4c7f1; }
+[data-kiln='thien-cung'] { --so-1: #ffe49c; --so-2: #fc5034; --so-3: #fbda8b; --khac: #ffa401; --chu: #feb1a1; }
+[data-kiln='xich-long'] { --so-1: #ffe49c; --so-2: #fe632e; --so-3: #fed98b; --khac: #ffa064; --chu: #feb29a; }
+[data-kiln='bich-lien'] { --so-1: #ecf6b8; --so-2: #37d455; --so-3: #e8e28f; --khac: #71d66d; --chu: #94dc99; }
+[data-kiln='han-lang'] { --so-1: #c8f9ff; --so-2: #57bdff; --so-3: #b6e6fe; --khac: #69c6fb; --chu: #97cff7; }
+[data-kiln='thien-kiep'] { --so-1: #ffe5fc; --so-2: #b188fd; --so-3: #fed7a2; --khac: #cda5ff; --chu: #cebbfd; }
+[data-kiln='thai-duong'] { --so-1: #f5e98d; --so-2: #eea111; --so-3: #efde9d; --khac: #ebaf3b; --chu: #eebe7d; }
+[data-kiln='giao-long'] { --so-1: #c0ffe2; --so-2: #11ccc8; --so-3: #fed98b; --khac: #4cd3c6; --chu: #86d8d5; }
+[data-kiln='dao-tien'] { --so-1: #ffeade; --so-2: #fe87b2; --so-3: #fed7a2; --khac: #ff98a8; --chu: #fdacc7; }
+[data-kiln='ma-nguyet'] { --so-1: #feeadd; --so-2: #fe6875; --so-3: #fed3c4; --khac: #ff9a97; --chu: #ffafb0; }
+[data-kiln='kiem-tam'] { --so-1: #e4f0fd; --so-2: #a3b7da; --so-3: #f3dba9; --khac: #dbb64c; --chu: #bcc8dc; }
+[data-kiln='truc-linh'] { --so-1: #e9f7ba; --so-2: #76cd43; --so-3: #e1e4a2; --khac: #91d065; --chu: #a8d792; }
+[data-kiln='hac-viem'] { --so-1: #fee2b4; --so-2: #fe7030; --so-3: #fdd5b6; --khac: #fda073; --chu: #feb295; }
+[data-kiln='tinh-tu'] { --so-1: #ddf2ff; --so-2: #74a0fe; --so-3: #fed98b; --khac: #90bcfe; --chu: #acc7ff; }
+[data-kiln='van-hac'] { --so-1: #fbecd4; --so-2: #e7bc9a; --so-3: #f0d9c7; --khac: #d3b496; --chu: #dac2b0; }
+[data-kiln='kim-ho'] { --so-1: #fae78b; --so-2: #fe952a; --so-3: #f6db9d; --khac: #f6a834; --chu: #fab780; }
+[data-kiln='u-nguyet'] { --so-1: #eeecfe; --so-2: #9398f5; --so-3: #fed7a2; --khac: #b2b1fe; --chu: #bdc3f8; }
+[data-kiln='than-quy'] { --so-1: #eff5b6; --so-2: #4bd07b; --so-3: #fbda8b; --khac: #76d38c; --chu: #99d9aa; }
+[data-kiln='de-thien'] { --so-1: #f3ea8d; --so-2: #e3a70f; --so-3: #ebe09e; --khac: #e3b338; --chu: #e8c17b; }
+[data-kiln='tu-ho'] { --so-1: #fee7f5; --so-2: #cc77fc; --so-3: #f0d1fe; --khac: #e299fe; --chu: #e0b2fc; }
+[data-kiln='niet-ban'] { --so-1: #fae78b; --so-2: #ff5b2c; --so-3: #f7dc8b; --khac: #fea06a; --chu: #ffb19c; }
+[data-kiln='thien-bang'] { --so-1: #b6fff9; --so-2: #13c4f8; --so-3: #9aeff4; --khac: #29cff4; --chu: #82d4f6; }
+[data-kiln='van-khuyet'] { --so-1: #fee68a; --so-2: #f8703d; --so-3: #98f5cd; --khac: #ebaf3b; --chu: #fdb398; }
+[data-kiln='linh-trach'] { --so-1: #e3f6d1; --so-2: #73c79f; --so-3: #f4de8c; --khac: #8ecba7; --chu: #a8d3bc; }
+[data-kiln='thuy-vu'] { --so-1: #e2f9be; --so-2: #0ed38c; --so-3: #f9db8b; --khac: #5bd697; --chu: #8cdcb1; }
+[data-kiln='tuyet-ho'] { --so-1: #dcf3fe; --so-2: #68a5f6; --so-3: #bce5fd; --khac: #84c0fd; --chu: #a8caf8; }
+[data-kiln='hai-nguyet'] { --so-1: #c2fcf4; --so-2: #65c9a1; --so-3: #fdd2ce; --khac: #78ceb7; --chu: #a2d5bd; }
+[data-kiln='da-huynh'] { --so-1: #eff5b6; --so-2: #94c70b; --so-3: #e6e2a0; --khac: #a9cb38; --chu: #b4d57f; }
+[data-kiln='dang-hoa'] { --so-1: #ffe595; --so-2: #fe632e; --so-3: #f9db8b; --khac: #ffa24d; --chu: #feb29a; }
+[data-kiln='tu-diep'] { --so-1: #fde7f3; --so-2: #cb7ee9; --so-3: #f6ceff; --khac: #e19df0; --chu: #dfb5f1; }
+[data-kiln='van-kinh'] { --so-1: #c0fbfe; --so-2: #3daafe; --so-3: #a0ecff; --khac: #6ac5fe; --chu: #97cefe; }
+[data-kiln='tinh-khai'] { --so-1: #e2f1fe; --so-2: #789ffe; --so-3: #fbda8b; --khac: #dbb64c; --chu: #aec7ff; }
+[data-kiln='kim-que'] { --so-1: #f8e88c; --so-2: #fe961a; --so-3: #efde9d; --khac: #ebaf28; --chu: #f9b87e; }
+[data-kiln='ngoc-long'] { --so-1: #c9fed3; --so-2: #07d0ac; --so-3: #f7dc8b; --khac: #59d4ab; --chu: #89dac3; }
+[data-kiln='tuyet-lang'] { --so-1: #d7f4fe; --so-2: #74a7e0; --so-3: #c1e3fc; --khac: #8fc1ec; --chu: #aecaeb; }
+[data-kiln='ho-ly'] { --so-1: #ffe1bf; --so-2: #fe524d; --so-3: #fdd5b6; --khac: #fd9d8a; --chu: #ffb0a8; }
+[data-kiln='thuy-dieu'] { --so-1: #bcffec; --so-2: #4fbeff; --so-3: #f4de8c; --khac: #43cdf2; --chu: #91d0f9; }
+[data-kiln='anh-dao'] { --so-1: #fee9e8; --so-2: #ff84ba; --so-3: #fed0dc; --khac: #fe95b7; --chu: #f8aecb; }
+[data-kiln='tu-lien'] { --so-1: #fee7f1; --so-2: #cd79f5; --so-3: #fccbfd; --khac: #e399fa; --chu: #e0b3f8; }
+[data-kiln='truc-lam'] { --so-1: #ecf6b8; --so-2: #87ca14; --so-3: #dce5a4; --khac: #9cce52; --chu: #afd688; }
+[data-kiln='hong-phong'] { --so-1: #fee2b8; --so-2: #fe552e; --so-3: #ffd5ae; --khac: #fd9f7a; --chu: #fdb2a0; }
+[data-kiln='tinh-van'] { --so-1: #ffe5fc; --so-2: #b586fe; --so-3: #ddd9fd; --khac: #cda5ff; --chu: #d1b9fe; }
+[data-kiln='nhat-thuc'] { --so-1: #f3ea8d; --so-2: #ff9431; --so-3: #f2dd9d; --khac: #f7a81c; --chu: #feb57d; }
+[data-kiln='nguyet-khuyet'] { --so-1: #e9eefc; --so-2: #9fb7e2; --so-3: #f0dda9; --khac: #a8bbde; --chu: #bac8e0; }
+[data-kiln='thien-nghi'] { --so-1: #feeebd; --so-2: #e1a651; --so-3: #b8e6fd; --khac: #dcb46f; --chu: #e2c196; }
+[data-kiln='tien-son'] { --so-1: #d3fcca; --so-2: #50ce8e; --so-3: #fed7a2; --khac: #81d092; --chu: #9bd8b4; }
+[data-kiln='long-mon'] { --so-1: #b3fffe; --so-2: #1bc5f1; --so-3: #fdd4c2; --khac: #49cfe4; --chu: #8bd4ed; }
+[data-kiln='bang-son'] { --so-1: #d7f4fe; --so-2: #54a8fa; --so-3: #b1e8fe; --khac: #75c3fd; --chu: #a0ccfa; }
+[data-kiln='dung-nham'] { --so-1: #fee68a; --so-2: #fe7531; --so-3: #fed7a2; --khac: #fea06a; --chu: #ffb392; }
+[data-kiln='kiem-tran'] { --so-1: #ddf2ff; --so-2: #73a5e8; --so-3: #fed98b; --khac: #89c1f1; --chu: #adcaf0; }
+[data-kiln='hong-phien'] { --so-1: #fee2b1; --so-2: #fe4c41; --so-3: #fed98b; --khac: #fe9e7d; --chu: #feb1a6; }
+[data-kiln='ngoc-bich'] { --so-1: #dafaca; --so-2: #61cc8e; --so-3: #c0ebc7; --khac: #84cf98; --chu: #a0d6b3; }
+[data-kiln='thanh-long-dao'] { --so-1: #cefdce; --so-2: #19d292; --so-3: #a6f0d6; --khac: #5bd5a0; --chu: #8edbb5; }
+[data-kiln='bach-ho-kich'] { --so-1: #e1f1fd; --so-2: #97b9e0; --so-3: #cce1f4; --khac: #a1bedd; --chu: #b6c9df; }
+[data-kiln='chu-tuoc-phien'] { --so-1: #ffe3aa; --so-2: #fe632e; --so-3: #ffd5ae; --khac: #fe9f72; --chu: #feb29a; }
+[data-kiln='huyen-vu-thuan'] { --so-1: #bdffec; --so-2: #11ccc8; --so-3: #a8eee4; --khac: #49d2cb; --chu: #86d8d5; }
+[data-kiln='ky-lan-nhu-y'] { --so-1: #e9f7ba; --so-2: #61d056; --so-3: #cceaae; --khac: #83d271; --chu: #a0d999; }
+[data-kiln='phuong-vu-cung'] { --so-1: #ffe595; --so-2: #ff8f38; --so-3: #fcd89d; --khac: #fea33f; --chu: #feb483; }
+[data-kiln='con-bang-kich'] { --so-1: #d9f4ff; --so-2: #5ba6fe; --so-3: #bae5ff; --khac: #80c1fd; --chu: #a1cbfe; }
+[data-kiln='kim-o-luan'] { --so-1: #f1eb8e; --so-2: #e1a807; --so-3: #ecdfa0; --khac: #dfb546; --chu: #e4c380; }
+[data-kiln='cuu-vi-tan'] { --so-1: #fee8eb; --so-2: #fe86b2; --so-3: #ffcee4; --khac: #fc97b7; --chu: #f7b0c7; }
+[data-kiln='ung-long-chuy'] { --so-1: #e3f0fe; --so-2: #879aff; --so-3: #f4de8c; --khac: #a1b8fd; --chu: #b7c4fd; }
+[data-kiln='bach-trach-kinh'] { --so-1: #c8f9ff; --so-2: #6fbdea; --so-3: #bce6f7; --khac: #83c5e5; --chu: #a5cee7; }
+[data-kiln='de-thinh-chung'] { --so-1: #ffe5fc; --so-2: #bd81ff; --so-3: #ebd3ff; --khac: #d0a4fe; --chu: #d6b7ff; }
+[data-kiln='than-loc-truong'] { --so-1: #e9f7ba; --so-2: #84c952; --so-3: #d7e7a9; --khac: #9acd6e; --chu: #afd597; }
+[data-kiln='ty-huu-dinh'] { --so-1: #fde68a; --so-2: #f19f04; --so-3: #f6db9d; --khac: #edae3c; --chu: #f0bd7e; }
+[data-kiln='tien-hac-tieu'] { --so-1: #e3f3ed; --so-2: #aecdca; --so-3: #c6e6df; --khac: #a9c1bb; --chu: #bacbca; }
+[data-kiln='thien-lang-nhan'] { --so-1: #e4f0ff; --so-2: #78a1f7; --so-3: #cddffd; --khac: #96bbfe; --chu: #afc8f9; }
+[data-kiln='tu-tuong-kiem'] { --so-1: #feeadb; --so-2: #39cf9b; --so-3: #fdd4c2; --khac: #71d2a1; --chu: #95d8ba; }
+[data-kiln='long-phung-kiem'] { --so-1: #c2ffe3; --so-2: #ff622d; --so-3: #98f5cd; --khac: #5ad5a6; --chu: #feb29a; }
+[data-kiln='nhat-nguyet-thap'] { --so-1: #fdefb8; --so-2: #74a2f7; --so-3: #fbda8b; --khac: #d8b84d; --chu: #adc8f9; }
+[data-kiln='hong-hoang-ho'] { --so-1: #ffe6f8; --so-2: #c07ffe; --so-3: #e3d6ff; --khac: #d3a2fe; --chu: #d8b6fe; }
+[data-kiln='son-thuy'] { --so-1: #feedc6; --so-2: #dfa66b; --so-3: #f0dbba; --khac: #dab380; --chu: #e1c1a2; }
+.timer[data-style='circle'][data-tint='ancient'] {
+  --so-1: #fff1c9;
+  --so-2: #ffc766;
+  --so-3: #fff3d6;
+  --khac: #ffda91;
+  --chu: #ffda91;
+}
+
+/* Màu chọn cho mọi mặt. */
+[data-tint='golden'] { --so-1: #fff2c4; --so-2: #f3ae35; --so-3: #ffe9b0; --khac: #ffd27a; --chu: #ffdf9f; }
+[data-tint='modern'] { --so-1: #ffffff; --so-2: #c9d8ea; --so-3: #ffffff; --khac: #dbe6f2; --chu: #e4ecf5; }
+[data-tint='minimal'] { --so-1: #eef4fb; --so-2: #8fa6c0; --so-3: #dfe9f4; --khac: #b4c5d8; --chu: #c3d0de; }
+[data-tint='ocean'] { --so-1: #c9f4ff; --so-2: #2fa8f5; --so-3: #c2ecff; --khac: #7fd3ff; --chu: #a5dcff; }
+[data-tint='forest'] { --so-1: #e2ffc9; --so-2: #35cf86; --so-3: #cbf7dc; --khac: #86e6b4; --chu: #a8ecc8; }
+[data-tint='fire'] { --so-1: #ffe08a; --so-2: #ff5a2a; --so-3: #ffd9a8; --khac: #ff9c66; --chu: #ffb78f; }
+[data-tint='neon'] { --so-1: #f6d4ff; --so-2: #a865ff; --so-3: #e8cfff; --khac: #c795ff; --chu: #d7b5ff; }
+[data-tint='sunset'] { --so-1: #ffd98c; --so-2: #ff5f88; --so-3: #ffcfb0; --khac: #ff9d86; --chu: #ffb3a6; }
+[data-tint='sakura'] { --so-1: #fff0f5; --so-2: #ff78a9; --so-3: #ffd9e5; --khac: #ffa6c6; --chu: #ffbfd5; }
+[data-tint='blood'] { --so-1: #ffb8a2; --so-2: #fb3b45; --so-3: #ffc4b8; --khac: #ff7d76; --chu: #ff9f98; }
+[data-tint='emberfox'] { --so-1: #ffe9a6; --so-2: #ff7a3d; --so-3: #9df2da; --khac: #7fe3c8; --chu: #ffc49f; }
+[data-tint='spirit'] { --so-1: #f3ff9e; --so-2: #2fdc6f; --so-3: #dcffb8; --khac: #8bea8a; --chu: #b1f0a9; }
+[data-tint='peacock'] { --so-1: #8affd2; --so-2: #2f8fff; --so-3: #a6f3ff; --khac: #5fd0f0; --chu: #93dcf5; }
+[data-tint='frost'] { --so-1: #ffffff; --so-2: #5cb8ff; --so-3: #e2f4ff; --khac: #9bd6ff; --chu: #bfe3ff; }
+[data-tint='aurora'] { --so-1: #9dffce; --so-2: #8a78ff; --so-3: #a9f6ff; --khac: #8fd9e8; --chu: #b9c6ff; }
+[data-tint='galaxy'] { --so-1: #ffc0ee; --so-2: #6c86ff; --so-3: #d9ccff; --khac: #a9a5ff; --chu: #c3bdff; }
+[data-tint='rainbow'] { --so-1: #ffe08a; --so-2: #8fb4ff; --so-3: #ffd98a; --khac: #a9d6ff; --chu: #ffe3a8; }
+[data-tint='rainbow'] {
+  --so-nen: linear-gradient(100deg, #ff8f8f 4%, #ffd46e 28%, #8ff0a4 50%, #6fcbff 73%, #cda2ff 96%);
+}
+.timer[data-tint='rainbow'] .hms .unit:nth-child(2) b {
+  color: #a4f3bd;
+}
+.timer[data-tint='rainbow'] .hms .unit:nth-child(3) b {
+  color: #a5d3ff;
+}
+
+/* Bảng chọn kiểu số. */
+#choose-digits {
+  color: var(--gold);
+  font-weight: 600;
+  padding: 9px 2px;
+  white-space: nowrap;
+}
+#choose-digits:hover {
+  color: var(--paper);
+}
+#digits {
+  width: min(94vw, 880px);
+  max-height: 94dvh;
+  padding: clamp(18px, 2.2vw, 30px);
+}
+#digits > small {
+  display: block;
+  margin-top: 6px;
+}
+.digit-layout {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: clamp(15px, 2.4vw, 32px);
+  align-items: start;
+}
+.digit-showcase {
+  position: sticky;
+  top: 0;
+  text-align: center;
+}
+#digit-preview .timer {
+  margin: 0;
+}
+#digit-preview .timer::after {
+  display: none;
+}
+#digit-error {
+  color: #ffb7a9;
+  margin-top: 8px;
+}
+#digits h3 {
+  font-size: 19px;
+  margin: 0 0 10px;
+}
+.digit-tiles + h3 {
+  margin-top: 22px !important;
+}
+.digit-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 8px;
+}
+.digit-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 4px 9px;
+  border: 1px solid #45617a80;
+  border-radius: 10px;
+  background: #071424;
+  color: #dbe5ef;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+@media (hover: hover) {
+  .digit-tile:hover:not(:disabled) {
+    border-color: #eac787;
+  }
+}
+.digit-tile[aria-pressed='true'] {
+  border-color: #ffd58d;
+  box-shadow: 0 0 0 1px #ffd58d;
+  color: #ffdea1;
+}
+.digit-tile:disabled {
+  opacity: 0.45;
+}
+.digit-sample {
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.digit-tile .gate-day {
+  display: none;
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+}
+.digit-tile:disabled .gate-day {
+  display: block;
+}
+@media (max-width: 700px) {
+  #digits {
+    padding: 16px 12px;
+  }
+  .digit-layout {
+    display: block;
+  }
+  .digit-showcase {
+    z-index: 2;
+    top: -16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 9px;
+    margin: 0 -12px 14px;
+    padding: 8px 12px;
+    background: linear-gradient(#0c1e2f 88%, transparent);
+  }
+  #digit-preview {
+    width: min(56%, 28dvh, 220px);
+  }
+  .digit-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+}
+@media (min-width: 701px) {
+  #apply-digits {
+    margin-top: 14px;
+  }
+}
+.digit-tile .gate-day::before {
+  content: none;
+}

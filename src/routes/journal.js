@@ -211,6 +211,21 @@ router.post('/api/counter-theme', async (req, res) => {
   if (req.is('json')) return res.json({ success: true, counterTheme: theme });
   res.go('/dashboard');
 });
+router.post('/api/clock-digits', async (req, res) => {
+  const { account, theme, font } = req.body || {};
+  if (String(account) !== String(req.user.id))
+    return res
+      .status(409)
+      .json({ error: res.locals.tr('Tài khoản đã thay đổi. Hãy tải lại trang.') });
+  const { themes, digitFonts } = req.app.locals;
+  const known = (list, id) => id === undefined || (typeof id === 'string' && Object.hasOwn(list, id));
+  if ((theme === undefined && font === undefined) || !known(themes, theme) || !known(digitFonts, font))
+    return res.status(400).json({ error: res.locals.tr('Kiểu số không hợp lệ.') });
+  const result = await access.save(req.user, 'digits', theme, font);
+  if (result.status !== 200) return res.status(result.status).json({ required: result.required });
+  const { id, counter_theme: color, counter_font: saved } = result.user;
+  res.json({ account: id, color, font: saved });
+});
 router.get('/api/counter-theme', (req, res) =>
   res.json({ success: true, counterTheme: req.user.counter_theme }),
 );

@@ -17,6 +17,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS language VARCHAR(2) NOT NULL DEFAULT 
   CHECK (language IN ('vi','en'));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS site_theme VARCHAR(32) NOT NULL DEFAULT 'classic';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS counter_theme VARCHAR(50) DEFAULT 'ancient';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS counter_font VARCHAR(32) NOT NULL DEFAULT 'be-vietnam';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS counter_face VARCHAR(10) NOT NULL DEFAULT 'kiln';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS counter_kiln VARCHAR(32) NOT NULL DEFAULT 'chu-tuoc';
 -- v7.1 replaces the retired furnace without changing the clock face or start time.

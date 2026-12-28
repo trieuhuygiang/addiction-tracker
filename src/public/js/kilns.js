@@ -180,15 +180,6 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
     };
   }
 
-  const colorForm = document.querySelector('#clock select[name=theme]');
-  function syncColor(color) {
-    if (!colorForm || !Array.from(colorForm.options).some((o) => o.value === color)) return;
-    if (!clock.classList.contains(color)) {
-      for (const o of colorForm.options) clock.classList.toggle(o.value, o.value === color);
-    }
-    if (!colorForm.closest('dialog').open || colorForm.selectedOptions[0]?.disabled)
-      colorForm.value = color;
-  }
   window.addEventListener('appearance:read', ({ detail }) => {
     if (saving) return;
     if (Number.isInteger(detail.tier)) {
@@ -198,15 +189,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
         if (!tile.disabled) count++;
       }
       document.getElementById('clock-count').textContent = count;
-      for (const option of colorForm.options) {
-        const blocked = Number(option.dataset.realm) > detail.tier;
-        if (blocked !== option.disabled) {
-          option.disabled = blocked;
-          option.textContent = option.dataset.name + (blocked ? option.dataset.requirement : '');
-        }
-      }
     }
-    syncColor(detail.color);
     const changed = clock.dataset.style !== detail.face || clock.dataset.kiln !== detail.kiln;
     if (changed) reflect(detail);
     if (dialog.open && options.get(selected)?.disabled) {

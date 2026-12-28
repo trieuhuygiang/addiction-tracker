@@ -3,9 +3,9 @@
 // the visitor asks for calm, the still picture underneath stays.
 import { rings, RIM } from './living-scenes.js?v=16.0.0';
 import { paintings } from './living-paintings.js?v=21.0.0';
-import { pieces } from './living-pieces.js?v=21.0.0';
-import { life } from './living-life.js?v=19.0.0';
-import { light } from './living-light.js?v=22.0.0';
+import { pieces } from './living-pieces.js?v=31.0.0';
+import { life } from './living-life.js?v=31.0.0';
+import { light } from './living-light.js?v=31.0.0';
 import { createWorld } from './living-world.js?v=22.0.0';
 import {
   VIEW,
@@ -132,12 +132,12 @@ async function load(id) {
   const files = own(rings, id)
     ? ['/art/living/' + rings[id].art + '-vanh.webp?v=16.0.0']
     : [
-        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=22.0.0',
+        life[id]?.bare ? '/art/living/' + id + '-nen.webp?v=16.0.0' : '/art/' + id + '-clock.webp?v=31.0.0',
         // Free flames and particle effects need no painted clipping mask.
         // They carry a map of what shines by itself instead.
-        '/art/living/' + id + (paintings[id].unmasked ? '-sang.webp?v=22.0.0' : '-net.webp?v=16.0.0'),
+        '/art/living/' + id + (paintings[id].unmasked ? '-sang.webp?v=31.0.0' : '-net.webp?v=16.0.0'),
       ];
-  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=22.0.0');
+  if (own(pieces, id)) files.push('/art/living/' + id + '-treo.webp?v=31.0.0');
   const [images] = await Promise.all([Promise.all(files.map(get)), paintings[id]?.brazier ? stoke() : null]);
   if (!gl) throw new Error('context');
   // A map is read as it is; the loose pieces of a ring-less face always come last.

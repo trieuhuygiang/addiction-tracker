@@ -101,5 +101,5 @@ test('Chạm lò làm vật treo lắc rồi dịu dần hoặc kích hoạt hi�
     advance(3);
     list.forEach((_, i) => assert.ok(Math.abs(touched.pose[i*3] - idle.pose[i*3]) < .05, id));
   }
-  assert.deepEqual([pairs, drops], [24, 64]);
+  assert.deepEqual([pairs, drops], [24, 66]);
 });

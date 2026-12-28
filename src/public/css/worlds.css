@@ -33,6 +33,12 @@ html[data-world]:not([data-world='classic']) {
 html:not([data-world='classic']) body.inner:before,
 html:not([data-world='classic']) body.inner:has(.realms):before {
   position: fixed;
+  /* A phone's address bar slides away while scrolling. Sized to the tallest screen from the
+     start, the painting keeps its scale and place instead of being fitted again. */
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  will-change: transform;
   opacity: 1;
   z-index: -2;
   background:
@@ -221,7 +227,9 @@ html:not([data-world='classic']) #viewer #save {
 /* Atmospheric layer. Only the selected landscape loads at full resolution. */
 .world-weather {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;

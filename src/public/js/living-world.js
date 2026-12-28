@@ -73,8 +73,50 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
   const at = (x, y) => [x * 2 - 1, 1 - y * 2];
   const [dx, dy, R] = dial;
   let t = 0,
+    lastTouch = -10,
     surge = 0,
     flash = 0;
+  // A touch launches an elemental burst from the shoulders, leaving the dial clear.
+  const reactions = [];
+  function respond(kind) {
+    const sprite = {
+      petals: PETAL, leaves: LEAF, autumn: MAPLE, feathers: FEATHER, frost: SNOW,
+      water: BUBBLE, stars: GLINT, blades: WIND, flame: SPARK, thunder: GLINT,
+    }[kind];
+    const flying = [PETAL, LEAF, MAPLE, FEATHER, SNOW].includes(sprite);
+    const rising = sprite === BUBBLE;
+    const blade = sprite === WIND;
+    const count = blade ? 9 : flying ? 16 : 24;
+    const points = Array.from({length: count}, (_, i) => ({
+      side: i%2 ? 1 : -1, speed: span(.45, 1.05), drift: span(.03, .3),
+      size: span(.66, 1.26), phase: span(0, TAU), delay: span(0, .14),
+      angle: (i/(count-1) - .5)*2.2,
+    }));
+    let start = -10;
+    reactions.push(() => { start = t; });
+    drawn.push(() => {
+      const age = t - start;
+      if (age > 2) return;
+      for (const p of points) {
+        const u = (age - p.delay) / (flying ? 1.65 : rising ? 1.4 : blade ? .64 : .96);
+        if (u <= 0 || u >= 1) continue;
+        const a = min(1, u*10) * (1-u*u);
+        const v = u*(2-u);
+        const x = blade ? sin(p.angle)*(.56+.62*v)
+          : p.side * (.52 + p.drift + .26*v) + .06*sin(p.phase+u*7);
+        const y = blade ? .04+cos(p.angle)*(.52+.59*v)
+          : rising ? -.52+1.58*u*p.speed
+          : .16+.25*sin(p.phase)+p.speed*(1.54*v-(flying?1.67:.7)*u*u);
+        const w = p.size * (blade ? .019 : flying ? .045 : rising ? .034 : sprite===GLINT ? .092 : .028);
+        const turn = blade ? -p.angle : p.phase+u*5;
+        const frame = sprite===LEAF ? 4.7 : sprite===MAPLE ? 8.7 : .87;
+        front.put(sprite, x, y, w, blade ? .19 : sprite===FEATHER ? w*1.9 : w,
+          turn, frame, a, mid, hot);
+        if (blade) front.put(GLINT, x, y, .085, .085, turn, 0, a, mid, hot);
+      }
+    });
+  }
+
   const steps = [],
     lamps = [],
     drawn = [];
@@ -367,7 +409,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
       return pts;
     };
     steps.push((dt) => {
-      if (t > b.next) {
+      if (t > b.next || (face?.brazier && lastTouch >= t-dt)) {
         b.paths = [];
         const [ax, ay, bx, by] = typeof x0 === 'function' ? x0() : [x0, y0, x1, y1],
           l = hypot(bx - ax, by - ay);
@@ -633,6 +675,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
     return {
       way,
       amount,
+      pin: p[8], length: p[3],
       a: 0,
       v: 0,
       rate: 5.2 / sqrt(max(0.05, p[3]) * 2.1),
@@ -656,7 +699,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
       } else if (q.way === 0) {
         const pull = -q.rate * q.rate * sin(q.a - wind.x * q.amount * 0.7),
           kick = (sin(t * 2.7 + q.k) + sin(t * 4.3 + q.k * 2)) * q.amount * 2.2 * (0.3 + abs(wind.x));
-        q.v += (pull + kick - q.v * 0.55) * dt;
+        q.v += (pull + kick - q.v * (face?.brazier ? 1.94 : .55)) * dt;
         q.a += q.v * dt;
       }
     }
@@ -667,6 +710,7 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
   if (face) {
     [mid, hot] = face.tones.map(bytes);
     if (face.brazier) {
+      if (face.response) respond(face.response);
       // The painted feet occlude the fire. Only its reflected light reaches the metal.
       const core = blend(hot, WHITE, .35);
       for (let i = -4; i <= 4; i++) {
@@ -1268,9 +1312,22 @@ export function createWorld({ ring, face, life = {}, pieces = [], dial, seed = 1
     },
     /** A touch: the wind jumps, fires flare, hanging things are struck. */
     poke() {
-      if (surge > 0.25) return;
+      if (face?.brazier) {
+        if (t - lastTouch < .16) return;
+        lastTouch = t;
+        for (const react of reactions) react();
+        for (const q of hung) {
+          // Mirror the impulse, so both pendants swing outward on the first beat.
+          const side = q.pin < .5 ? -1 : 1;
+          const kick = q.rate * (q.length < .13 ? .39 : .48);
+          q.v = q.v*.15 + side*kick;
+        }
+      } else {
+        if (surge > .25) return;
+        for (const q of hung) if (q.way === 0)
+          q.v += (rnd() < .5 ? -1 : 1) * q.rate * min(.22, q.amount*2.4+.05);
+      }
       surge = 1;
-      for (const q of hung) if (q.way === 0) q.v += (rnd() < 0.5 ? -1 : 1) * q.rate * min(0.22, q.amount * 2.4 + 0.05);
     },
     step(dt) {
       // Fixed small steps: the same world on a slow phone and a fast one.

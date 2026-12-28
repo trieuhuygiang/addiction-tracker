@@ -1,4 +1,4 @@
-import { warmRoom } from './interiors.js?v=20.0.0';
+import { warmRoom } from './interiors.js?v=21.0.0';
 import { pillars } from './craft.js?v=20.0.0';
 import { directory, landmarks, exterior, destination } from './guide.js?v=19.0.0';
 import { precincts, excursions, projectSite } from './precincts.js?v=16.0.0';
@@ -28,8 +28,8 @@ import {
   seasons,
   lampTitles,
   lights,
-} from './places.js?v=20.0.0';
-import { render } from './winds.js?v=20.0.0';
+} from './places.js?v=21.0.0';
+import { render } from './winds.js?v=21.0.0';
 import { spirit } from './spirit.js?v=16.0.0';
 import { createSound } from './sound.js?v=16.0.0';
 import { createRealm } from './realm.js?v=20.0.0';
@@ -138,7 +138,9 @@ function view(off) {
   screen.classList.toggle('off', off);
   wake();
 }
+let livingPot;
 function page(h, html) {
+  livingPot?.leave();
   clearInterval(minute);
   minute = 0;
   preview = null;
@@ -160,6 +162,7 @@ function close() {
 }
 sheet.addEventListener('close', () => {
   if (sheet.open) return;
+  livingPot?.leave();
   clearInterval(minute);
   preview = null;
   wake();
@@ -410,7 +413,7 @@ function markClimb() {
 }
 const mapName = () => (S.scene ? '' : (S.grand ? 'grand' : 'lake') + (S.mapTall ? '-tall' : ''));
 function landscape(id) {
-  return id === 0 ? mapImage(isTall()) + "?v=19.0.0" : sceneArt(id, S.hour, S.climate, isTall()) + '?v=20.0.0';
+  return id === 0 ? mapImage(isTall()) + "?v=19.0.0" : sceneArt(id, S.hour, S.climate, isTall()) + '?v=21.0.0';
 }
 function shape() {
   S.mapTall = S.scene === 0 && isTall();
@@ -1562,11 +1565,10 @@ function furnaces() {
   const [key, label] = list[kiln];
   page(
     title('kilns'),
-    '<img alt="' +
-      escape(label) +
-      '" id="pot" src="/art/kilns/' +
+    '<button type="button" id="pot" aria-label="' + escape(label) +
+      '"><img class="kiln" alt="" src="/art/kilns/' +
       key +
-      '.webp?v=19.0.0">' +
+      '.webp?v=19.0.0"><time></time></button>' +
       picker(
         'model',
         'Lò đan|Furnace',
@@ -1580,6 +1582,25 @@ function furnaces() {
         button('equip'),
       ]),
   );
+  const pot = $('pot');
+  const time = pot.querySelector('time');
+  const tick = () => { time.textContent = new Date().toTimeString().slice(0, 5); };
+  tick();
+  minute = setInterval(tick, 1000);
+  pot.onclick = e => {
+    if (!e.detail) livingPot?.touch(); // keyboard activation
+    if (!S.calm && !pot.classList.contains('alive'))
+      pot.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], 400);
+  };
+  if (!S.calm) Promise.all([import('/js/living.js?v=21.0.0'), import('/js/living-paintings.js?v=21.0.0')])
+    .then(([module, { paintings }]) => {
+      if (!sheet.open || !pot.isConnected || !paintings[key]) return;
+      const [x, y] = paintings[key].dial;
+      time.style.left = (50 + 50*x) + '%';
+      time.style.top = (50 - 50*y) + '%';
+      livingPot = module;
+      return module.enter(pot, key);
+    }).catch(() => {}); // keep the static illustration if WebGL is unavailable
   $('model').onchange = () => {
     kiln = +$('model').value;
     furnaces();
@@ -1876,7 +1897,7 @@ async function command(k) {
     case 'dashboard':
       return leave('/dashboard');
     case 'fire':
-      travel(461, 453, Math.min(1.35, S.zoom), 0.58);
+      travel(462, 575, Math.min(1.35, S.zoom), 0.58);
       effect('fire', 6);
       break;
     case 'kilns':
@@ -1888,6 +1909,7 @@ async function command(k) {
       return furnaces();
     }
     case 'spin':
+      livingPot?.touch();
       if (!S.calm)
         $('pot').animate(
           [{ transform: 'rotate(-10deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0deg)' }],

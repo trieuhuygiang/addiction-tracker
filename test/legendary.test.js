@@ -65,3 +65,39 @@ test('51 lò có lửa dưới đáy, giữ đúng tâm đồng hồ và chuyể
   }
   assert.equal(signatures.size, 31);
 });
+
+test('Chạm lò làm vật treo lắc rồi dịu dần hoặc kích hoạt hiệu ứng thuộc tính', async () => {
+  const { paintings } = await load('living-paintings');
+  const { pieces } = await load('living-pieces');
+  const { life } = await load('living-life');
+  const { createWorld } = await load('living-world');
+  let pairs = 0, drops = 0;
+  for (const id of Object.keys(kilns)) {
+    const face = paintings[id], list = pieces[id]?.list || [];
+    assert.notEqual(Boolean(list.length), Boolean(face.response), id);
+    const make = () => createWorld({ face, pieces: list, life: life[id], dial: face.dial });
+    const idle = make(), touched = make();
+    const advance = dt => {
+      for (const world of [idle, touched]) {
+        world.step(dt);
+        world.emit();
+      }
+    };
+    advance(1);
+    touched.poke();
+    advance(.13);
+    if (!list.length) {
+      assert.ok(touched.front.count > idle.front.count, id);
+      continue;
+    }
+    pairs++;
+    drops += list.length;
+    list.forEach((p, i) => {
+      const change = touched.pose[i*3] - idle.pose[i*3];
+      assert.ok(change * (p[8] < .5 ? -1 : 1) > .17, id + ' ' + change);
+    });
+    advance(3);
+    list.forEach((_, i) => assert.ok(Math.abs(touched.pose[i*3] - idle.pose[i*3]) < .05, id));
+  }
+  assert.deepEqual([pairs, drops], [24, 64]);
+});

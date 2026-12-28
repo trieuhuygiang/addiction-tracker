@@ -107,7 +107,7 @@ function pellet(c, u, t) {
   c.restore();
 }
 // Geometry measured on the actual lid, vents, rim and feet of painting 4.
-const legs = new Path2D('M411 698Q435 704 459 704L460 724L451 741H409Z M491 705L535 699L542 744H504L501 720Z');
+const legs = new Path2D('M408 700Q436 706 460 705L457 732L461 751H405Z M493 704L536 699L543 751H488L495 728Z');
 const openings = new Path2D(
   'M375 475L409 461L401 473Z M405 474Q416 460 430 468L417 475Z M428 474Q437 462 456 470L451 475Z M450 458L463 454L478 457L474 460Z M466 472Q474 463 487 469L481 475Z M491 475L497 466Q513 462 519 474Z M527 475L521 466L545 475Z',
 );
@@ -133,6 +133,12 @@ export function kiln(c, S, t) {
       0.62 * sin(6 * z + t),
     );
   }
+  c.save();
+  c.clip(legs);
+  burn(c, 433, 751, 75, 68, t + .72, .93);
+  burn(c, 515, 751, 75, 61, t + 1.52, .92);
+  c.restore();
+  mist(c, 472, 743, 98, '#ff7914', .23 + .05 * sin(8*t), .22);
   if (!heat) return;
   mist(c, 456, 488, 414, '#ff872b', 0.24 * k, 0.79);
   shine(c, 458, 467, 206, '#ff7c14', k * 0.42, 0.18);

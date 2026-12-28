@@ -1645,3 +1645,38 @@ h3 {
     padding: 5px 13px 6px;
   }
 }
+
+#body #pot {
+  position: relative;
+  display: block;
+  width: min(86%, 36vh, 340px);
+  aspect-ratio: 1;
+  padding: 0;
+  margin: 1rem auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  container-type: inline-size;
+  touch-action: manipulation;
+}
+#pot .living, #body #pot img {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  max-height: none;
+  max-width: none;
+  pointer-events: none;
+}
+#pot.alive img { visibility: hidden; }
+#pot time {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: bold 11cqw Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  color: #ffebba;
+  text-shadow: 0 2px 5px #080d1d;
+  pointer-events: none;
+}

@@ -18,7 +18,7 @@ async function loadRooms() {
   return import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
 }
 
-function draw(interiors, scene, time, narrow = false) {
+function draw(interiors, scene, time, narrow = false, options = {}) {
   const ops = [];
   let depth = 0;
   const context = new Proxy({
@@ -34,7 +34,7 @@ function draw(interiors, scene, time, narrow = false) {
       };
     },
   });
-  const state = { scene, narrow, prefs: {}, fx: '', u: 0 };
+  const state = { scene, narrow, prefs: {}, fx: '', u: 0, ...options };
   interiors(context, state, time, { flame: (c,...a) => c.flame(...a), ripple: (c,...a) => c.ripple(...a) });
   assert.equal(depth, 0, scene);
   return ops;
@@ -54,9 +54,22 @@ test('22 nội cảnh có chuyển động riêng và đủ hình trang trí', a
     }
   }
   assert.equal(effects.size, 22);
-  assert.equal(files.size, 24);
+  assert.equal(files.size, 25);
+  assert.ok(files.has('/return/interiors/jade-pair.webp'));
   for (const file of files)
     assert.equal(fs.readFileSync(path.join(root, file)).toString('ascii', 8, 12), 'WEBP', file);
   assert.notDeepEqual(draw(interiors, 16, 2, true), draw(interiors, 16, 2));
   assert.deepEqual(draw(interiors, 0, 1), []);
+});
+
+test('Đôi ngọc trên quai đỉnh lắc đối xứng khi nhóm lửa và đứng yên ở chế độ tĩnh', async () => {
+  const { interiors } = await loadRooms();
+  const angles = options => draw(interiors, 4, 1, false, options)
+    .filter(([op]) => op === 'rotate').map(([, a]) => a);
+  const fire = { fx: 'fire', u: .025 };
+  const idle = angles({});
+  const shaken = angles(fire);
+  assert.ok(shaken.some((a, i) => a - idle[i] > .4));
+  assert.ok(shaken.some((a, i) => a - idle[i] < -.4));
+  assert.deepEqual(angles({ ...fire, calm: true }), angles({ calm: true }));
 });

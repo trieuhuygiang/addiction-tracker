@@ -147,7 +147,7 @@ export const scenes = [
     ['return', 1353, 411, 121, 110],
   ],
   [['sit', 523, 572, 330, 180], ['rest'], ['dashboard']],
-  [['fire', 432, 486, 310, 291], ['kilns', 870, 650, 230, 120], ['equip']],
+  [['fire', 462, 575, 433, 373], ['kilns', 870, 650, 230, 120], ['equip']],
   [
     ['books', 263, 416, 300, 370],
     ['resume', 806, 754, 491, 124],
@@ -304,7 +304,7 @@ export const title = (k) => tr(names[k] || k);
 export const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
 export const sceneArt = (id, hour, climate, tall = false) => {
   let key;
-  if ([1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22].includes(id))
+  if (id >= 1 && id <= 22 && id !== 16)
     return '/return/arch/' + id + '.webp';
   if (id === 0) {
     if (climate === 3) key = 'snow';

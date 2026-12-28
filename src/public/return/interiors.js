@@ -35,6 +35,7 @@ const set = {
 const path = name => '/return/interiors/' + name + '.webp?v=20.0.0';
 export function warmRoom(id) {
   for (const [name] of set[id] || []) texture(path(name));
+  if (id === 4) texture(path('jade-pair'));
   if (id === 12) texture(path('silk'));
   if (id === 22) texture(path('lotus'));
 }
@@ -189,6 +190,7 @@ export function interiors(c,S,t,{flame,ripple}) {
       break;
     }
     case 4: // Luyện Đan Các
+      jadeDrops(c,t,S);
       current(c,t,[456,303],[626,182],[733,404],jade,n);
       for(let i=0;i<3;i++) sparkle(c,1385+i*78,743,12,['#85efbb',gold,ice][i],(.5+.5*sin(t*2+i*2))**3);
       break;
@@ -321,6 +323,24 @@ export function interiors(c,S,t,{flame,ripple}) {
         ripple(c,x,y,w*.64,.37);
       }
       break;
+  }
+  c.restore();
+}
+
+// The pivots lie on the bronze handles. Convert from the 2048px painting to room units.
+function jadeDrops(c, t, S) {
+  const pair = texture(path('jade-pair'));
+  if (!pair) return;
+  const seconds = S.fx === 'fire' ? S.u * 6 : 0;
+  const kick = .57 * sin(11 * seconds) * Math.exp(-1.45 * seconds);
+  c.save();
+  c.scale(1672 / 2048, 941 / 1152);
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(side < 0 ? 354 : 779, side < 0 ? 688 : 687);
+    if (!S.calm && !S.prefs.quiet) c.rotate(.038 * sin(2.3*t + side) - side * kick);
+    c.drawImage(pair, side < 0 ? 0 : 48, 0, 48, 112, -24, 0, 48, 112);
+    c.restore();
   }
   c.restore();
 }

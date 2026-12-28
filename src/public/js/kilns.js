@@ -41,7 +41,7 @@ import { bindKilnSearch } from './kiln-search.js?v=16.1.0';
     const awake = host && lively && host.dataset.style === 'kiln';
     if (!awake && !clock.dataset.stirred) return;
     try {
-      const module = await import('./living.js?v=19.0.0');
+      const module = await import('./living.js?v=21.0.0');
       if (turn !== wanted) return;
       clock.dataset.stirred = '1';
       if (awake) {

@@ -1,3 +1,4 @@
+import { overview, mapOffset } from './framing.js?v=22.0.0';
 import { warmRoom } from './interiors.js?v=21.0.0';
 import { pillars } from './craft.js?v=20.0.0';
 import { directory, landmarks, exterior, destination } from './guide.js?v=19.0.0';
@@ -336,7 +337,14 @@ for (let e of ['pointerdown', 'keydown'])
     },
     { passive: true },
   );
-const homeHeight = () => (S.mapTall ? 470 : 320);
+const compact = matchMedia('(max-width: 700px), (max-height: 540px)');
+let mapTop = 0, mapBottom = 0;
+function measureBars() {
+  const bottom = $('bottom').getBoundingClientRect();
+  const header = document.querySelector('header').getBoundingClientRect();
+  mapTop = compact.matches ? Math.max(0, header.top - 10) : 0;
+  mapBottom = compact.matches ? Math.max(0, innerHeight - bottom.top + 4) : 0;
+}
 const surveys = [false, true].map(tall => surveyMap(bounds(tall), tall));
 const charts = surveys.map(map => [null, ...Array.from({length:17}, (_, i) => target(map[i+1]))]);
 const sites = s => charts[Number(s.mapTall)];
@@ -345,8 +353,8 @@ const summit = (s, id) => target(surveys[Number(s.mapTall)][id]);
 let coast = null;
 const atHome = () => (S.grand && (S.zoom <= S.floor * 1.002 || flight?.z === S.floor));
 const goHome = () => {
-  placeCamera(836, 470, S.floor || 1);
-  if (S.grand) placeCamera(S.home.cx, S.home.cy, S.floor);
+  flight = coast = null;
+  placeCamera(836, 470, 0);
 };
 const snapshot = () => ({
   id: S.scene,
@@ -354,6 +362,7 @@ const snapshot = () => ({
   cx: S.cx,
   cy: S.cy,
   z: S.zoom,
+  overview: atHome(),
   focus: document.activeElement?.dataset?.c,
 });
 function placeCamera(cx, cy, z) {
@@ -364,19 +373,15 @@ function placeCamera(cx, cy, z) {
   const base = Math.max(W / span, H / 941);
   S.grand = S.scene === 0;
   const G = S.grand ? bounds(S.mapTall) : { x: edge, y: 0, w: span, h: 941 };
-  S.floor = S.grand ? Math.min(W / G.w, H / G.h) / base : 1;
-  S.home = {
-    k: base * S.floor,
-    cx: G.x + G.w / 2,
-    cy: S.grand ? clamp(homeHeight(), G.y + H / 2 / (base * S.floor), G.y + G.h - H / 2 / (base * S.floor)) : 470,
-  };
+  S.home = overview(G, W, H, mapTop, mapBottom, S.mapTall);
+  S.floor = S.grand ? S.home.k / base : 1;
   S.zoom = clamp(z, S.floor, 3);
   screen.classList.toggle('enlarged', S.zoom > 1.1);
   screen.classList.toggle('grand', S.grand);
-  screen.classList.toggle('grandView', S.grand && S.zoom < Math.min(0.86, S.floor * 1.35));
+  screen.classList.toggle('grandView', S.grand && S.zoom <= S.floor * 1.04);
   S.k = base * S.zoom;
   S.x = G.w * S.k <= W ? (W - G.w * S.k) / 2 - G.x * S.k : clamp(W / 2 - cx * S.k, W - (G.x + G.w) * S.k, -G.x * S.k);
-  S.y = G.h * S.k <= H ? (H - G.h * S.k) / 2 - G.y * S.k : clamp(H / 2 - cy * S.k, H - (G.y + G.h) * S.k, -G.y * S.k);
+  S.y = S.grand ? mapOffset(G, H, S.k, cy, S.home) : G.h * S.k <= H ? (H - G.h * S.k) / 2 - G.y * S.k : clamp(H / 2 - cy * S.k, H - (G.y + G.h) * S.k, -G.y * S.k);
   S.cx = (W / 2 - S.x) / S.k;
   S.cy = (H / 2 - S.y) / S.k;
   const transform = 'translate3d(' + S.x + 'px,' + S.y + 'px,0) scale(' + S.k + ')';
@@ -429,6 +434,8 @@ function shape() {
   paint.classList.toggle('portrait', S.narrow);
 }
 function resize() {
+  measureBars();
+  coast = null;
   const prior = S.narrow || S.mapTall,
     wasHome = atHome();
   const oldSites = sites(S);
@@ -458,14 +465,26 @@ function resize() {
   updateGuardianMarker();
   placeCamera(S.cx ?? 836, S.cy ?? 470, S.zoom);
   if (wasHome) goHome();
+  else if (S.scene && S.zoom === 1 && compact.matches) placeCamera(...center(S.scene), 1);
 }
 window.addEventListener('resize', resize);
-function scale(amount, x = innerWidth / 2, y = innerHeight / 2) {
-  flight = null;
+new ResizeObserver(() => {
+  const home = atHome();
+  measureBars();
+  if (!started || !S.grand) return;
+  if (home) goHome();
+  else placeCamera(S.cx, S.cy, S.zoom);
+}).observe($('bottom'));
+function scale(amount, x = innerWidth / 2, y = innerHeight / 2, dx = 0, dy = 0) {
+  flight = coast = null;
   const ratio = clamp(S.zoom * amount, S.floor || 1, 3) / S.zoom;
+  if (!S.grand && compact.matches && amount < 1 && S.zoom * ratio <= 1.00001) {
+    placeCamera(...center(S.scene), 1);
+    return;
+  }
   placeCamera(
-    S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio)) / S.k,
-    S.cy + ((y - innerHeight / 2) * (1 - 1 / ratio)) / S.k,
+    S.cx + ((x - innerWidth / 2) * (1 - 1 / ratio) - dx) / S.k,
+    S.cy + ((y - innerHeight / 2) * (1 - 1 / ratio) - dy) / S.k,
     S.zoom * ratio,
   );
 }
@@ -759,7 +778,7 @@ async function go(id, opts = {}) {
         : [cx, cy]
       : [resume?.cx ?? cx, resume?.cy ?? cy];
   placeCamera(...target, resume?.z ?? 1);
-  if (!id && !opts.view && !tour) goHome();
+  if (!id && !tour && (!opts.view || resume.overview)) goHome();
   const first = !historyViews.length && !lastScene;
   lastScene = true;
   if (!id || S.prefs.light) realm.hide();
@@ -1108,7 +1127,7 @@ window.addEventListener('pointermove', (e) => {
   if (pointers.size === 2) {
     const [[a, b], [j, k]] = [...pointers.values()],
       d = distance();
-    if (drag.n) scale(d / drag.n, (a + j) / 2, (b + k) / 2);
+    if (drag.n) scale(d / drag.n, (a + j) / 2, (b + k) / 2, (e.clientX - x) / 2, (e.clientY - y) / 2);
     drag.n = d;
     return;
   }
@@ -1819,7 +1838,7 @@ async function command(k) {
       scale(0.8);
       break;
     case 'fit': {
-      flight = null;
+      flight = coast = null;
       if (S.grand) {
         goHome();
         break;

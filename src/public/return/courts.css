@@ -230,3 +230,120 @@
 #valley.tallMap #objects .spot[data-c='site1'] span {
   transform: translate(-50%,-50%) scale(var(--size)) translateY(17px);
 }
+
+/* Keep focus navigation from scrolling the transformed map inside its viewport. */
+#world { overflow: clip; }
+@media (max-width:700px), (max-height:540px) {
+  #valley { height:100dvh; }
+  #valley header {
+    top:max(7px, env(safe-area-inset-top));
+    left:max(9px, env(safe-area-inset-left));
+    gap:6px;
+  }
+  #valley header img { width:32px; }
+  #valley header small {
+    display:block;
+    font:600 11px/1.25 'Be Vietnam Pro',sans-serif;
+    letter-spacing:.04em;
+    max-width:46vw;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #valley:not(.mainMap) header small { display:none; }
+  #valley #name { font-size:clamp(16px,4.6vw,21px); max-width:48vw; }
+  #valley #sky {
+    top:max(9px,env(safe-area-inset-top));
+    right:max(9px,env(safe-area-inset-right));
+    max-width:39vw;
+    border-radius:18px;
+  }
+  #valley #time { font:500 11px/1.2 'Be Vietnam Pro',sans-serif; min-height:34px; padding:4px 9px; }
+  #valley #view { display:none; }
+  #valley #bottom {
+    bottom:max(7px, env(safe-area-inset-bottom));
+    gap:6px;
+    width:calc(100% - 16px);
+    grid-template-columns:minmax(0,1fr);
+  }
+  #bottom nav { width:100%; border-radius:16px; padding:3px; }
+  #bottom nav::before, #bottom nav::after { display:none; }
+  #valley #bottom nav button {
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-size:clamp(10px,2.75vw,12px);
+    min-height:50px;
+    white-space:normal;
+  }
+  #bottom #actions:not(:empty) {
+    max-width:100%;
+    flex-wrap:nowrap;
+    justify-content:safe center;
+    scrollbar-width:none;
+    gap:5px;
+  }
+  #bottom #actions button {
+    flex:none;
+    min-height:38px;
+    font:600 12px/1.2 'Be Vietnam Pro',sans-serif;
+    padding:6px 10px;
+  }
+  #valley.mainMap #objects .spot span {
+    font-size:clamp(10px,2.95vw,13px);
+    padding:3px 5px;
+    line-height:1.25;
+    border-radius:6px;
+  }
+  #valley.mainMap #objects .spot[data-side='b'] span {
+    transform:translate(-50%,-50%) scale(var(--size)) translateY(19px);
+  }
+  #valley.mainMap.grandView #climb { display:none; }
+  #valley #guide {
+    top:calc(max(9px,env(safe-area-inset-top)) + 48px);
+    right:max(9px,env(safe-area-inset-right));
+    bottom:auto;
+    gap:1px;
+    border-radius:15px;
+    overflow:hidden;
+    border:1px solid #edd09a88;
+  }
+  #valley #guide button { width:40px; min-height:40px; border:none; box-shadow:none; }
+  #valley #guide [data-c=fit] { font-size:13px; }
+  #valley #paths { bottom:calc(max(7px,env(safe-area-inset-bottom)) + 115px); border-radius:18px; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  #valley #bottom {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  #valley #bottom nav { width:auto; flex:none; gap:0; }
+  #valley #bottom nav button {
+    display:flex; font-size:clamp(10px,1.55vw,13px); min-height:38px;
+    white-space:nowrap; min-width:0; padding:4px .85vw;
+  }
+  #valley #bottom nav button::before { display:none; }
+  #valley #bottom #actions { min-width:0; }
+  #valley #bottom #actions button { font-size:clamp(10px,1.55vw,13px); padding:5px .95vw; }
+  #valley.mainMap #objects .spot span { font-size:clamp(9px,2.75vh,12px); padding:2px 4px; }
+  #valley.mainMap #objects .spot[data-side='b'] span {
+    transform:translate(-50%,-50%) scale(var(--size)) translateY(14px);
+  }
+  #valley #guide { display:grid; }
+  #valley.mainMap.grandView #guide { display:none; }
+  #valley #paths { left:max(8px,env(safe-area-inset-left)); bottom:62px; }
+}
+
+@media (max-width:700px) and (orientation:portrait) {
+  #valley.mainMap.tallMap:not(.grandView) #guide { display:grid; }
+  #valley.mainMap.tallMap #objects .spot:is([data-c=site2],[data-c=site9],[data-c=site11]) span {
+    transform:translate(-50%,-50%) scale(var(--size)) translateY(31px);
+  }
+  #valley #sky { max-width:43vw; }
+  #valley #time { padding-inline:6px; }
+}
+@media (max-height:660px) and (orientation:portrait) {
+  #valley.mainMap.tallMap #objects .spot:is([data-c=site2],[data-c=site9],[data-c=site11]) span {
+    transform:translate(-50%,-50%) scale(var(--size)) translateY(35px);
+  }
+}

@@ -54,3 +54,29 @@ test('Tông Môn có đủ 20 ngoại cảnh, tên song ngữ và đường vào
   assert.equal(simplify(paintings(false)[4].place), 'luyen dan cac');
   assert.equal(simplify('  ĐỌC   sách '), 'doc sach');
 });
+
+test('Thu nhỏ trên điện thoại giữ đủ điểm đến ở trên thanh điều khiển', async () => {
+  const load = name => import('data:text/javascript;base64,' +
+    fs.readFileSync(path.join(root, 'return', name + '.js')).toString('base64'));
+  const { bounds, surveyMap, target } = await load('summits');
+  const { overview, mapOffset } = await load('framing');
+  for (const [width,height,top,bottom] of [
+    [320,568,0,112], [375,667,0,112], [390,844,37,140],
+    [430,932,49,140], [568,320,0,57], [844,390,0,72],
+  ]) {
+    const tall = width < height;
+    const box = bounds(tall);
+    const home = overview(box, width, height, top, bottom, tall);
+    const x = width / 2 - home.cx * home.k;
+    const y = mapOffset(box, height, home.k, home.cy, home);
+    for (const cy of [-5000,5000]) {
+      assert.equal(mapOffset(box, height, home.k, cy, home), y);
+    }
+    for (const site of Object.values(surveyMap(box, tall))) {
+      const [cx,cy,w,h] = target(site);
+      assert.ok(x + (cx-w/2)*home.k >= 0 && x + (cx+w/2)*home.k <= width);
+      assert.ok(y + (cy-h/2)*home.k >= top);
+      assert.ok(y + cy*home.k + (tall ? 30 : 25) <= height-bottom);
+    }
+  }
+});

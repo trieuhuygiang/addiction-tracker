@@ -18,7 +18,7 @@
 ## Đăng Thiên
 
 - **Tông Môn trên điện thoại dựng lại thành một ngọn núi dọc.** Dưới chân là Đại Sơn Môn và Tiên Hồ, lên tới Tông Chủ Đại Điện, các linh phong trên biển mây, trên cùng là Cửu Trùng Thiên tỏa hào quang. Vuốt để đi, thả tay cảnh còn trôi theo đà. Dải mốc bên phải đưa bạn tới từng tầng. Bảng tên chữ lớn hơn, ba nơi chính là bảng vàng, thanh dưới có biểu tượng.
-- **Thần thú cử động bằng khớp xương thật.** Cả 48 hình được tách thành đầu, cánh, từng chân, từng đuôi và thân. Hổ, kỳ lân, sói, hươu phi nước đại rồi lướt; phượng, hạc, kim ô đập cánh có chiều sâu; rồng uốn mình; huyền vũ bơi. Nét vẽ trên thân không còn bị kéo méo. Ngoài trời chúng bay thành hành trình, khuất vào mây rồi trở lại theo hướng khác.
+- **Thần thú cử động bằng khớp xương thật.** Cả 48 hình được tách thành đầu, cánh, từng chân, từng đuôi và thân. Hổ, kỳ lân, sói, hươu phi nước đại rồi lướt; đại bàng, phượng, hạc, kim ô, sư tử có cánh đập cánh có chiều sâu; huyền vũ bơi. Nét vẽ trên thân không còn bị kéo méo. Ngoài trời chúng bay thành hành trình, khuất vào mây rồi trở lại theo hướng khác.
 - **62 mặt đồng hồ tranh thôi gợn sóng.** Bức tranh giữ nguyên nét. Ánh đèn đi quanh khung làm vàng và ngọc bắt sáng, lửa bốc thành ngọn, sợi sáng chạy dọc dòng nước. Đèn lồng, chuông, tua rua, cánh bướm, cá chép là 89 mảnh cắt rời, đung đưa nguyên khối. Cả 82 mặt có thêm dải lụa sáng quấn vòng trước và sau khung.
 
 
@@ -70,7 +70,7 @@
 ## Hộ Sơn Linh Môn
 
 - **Sơn môn mới.** Trên toàn cảnh, cổng có lầu ba tầng và hai lầu phụ, vẽ lại cho cả 12 tranh ngang, dọc và lớp cận cảnh. Có dây đèn lồng, cờ lụa, lửa đuốc, đệ tử canh gác, kết giới gợn sóng trong vòm cổng và bụi vàng cuộn quanh mái.
-- **Bên trong Sơn Môn** dùng bức cửa đồng chạm rồng. Chày và đèn lồng đung đưa thật, bấm **Gióng chuông** để chày đánh vào chuông. Rồng trên cửa thỉnh thoảng sáng mắt.
+- **Bên trong Sơn Môn** dùng bức cửa đồng chạm đại bàng. Chày và đèn lồng đung đưa thật, bấm **Gióng chuông** để chày đánh vào chuông. Đại bàng trên cửa thỉnh thoảng sáng mắt.
 - **Thần thú ngoài cửa sổ.** Từ Động Phủ và hiên nhà, bạn thấy đúng đội hình đang triệu hồi, từ một đến bốn con, đúng hình thái. Núi, mây, lan can và cành hoa che chúng theo tầng xa gần. Chạm vào từng con để nghe tiếng và xem phản ứng. Chọn **Ẩn thú** thì cửa sổ trống. Chúng cũng xuất hiện ở Sơn Môn, Đại Điện, Tu Luyện Phong, Thiên Cơ Các, Trường Minh Điện, Hộ Sơn Đại Trận, Vạn Tiên Đài, Cầu Ngọc và Vọng Sơn.
 - **Bỏ vòng bát quái.** Mái vàng ánh lên khi có nắng lướt qua, đèn cửa sổ lung linh.
 
@@ -224,9 +224,9 @@ Quyền sử dụng theo cảnh giới hiện tại do máy chủ tính từ m�
 
 | Cảnh giới | Ngày | Giao diện web mới | Đồng hồ mới | Màu mới |
 |---|---:|---|---|---|
-| Luyện Khí - Tầng 1 | 0 | Nguyên bản, Trúc Lâm Thính Vũ | Lò Chu Tước, Lò Thanh Trúc, Sơn Thủy, Trúc Ảnh, Mặt tròn, Lò Xích Long, Lò Đào Tiên | Kim quang, Thanh trúc |
+| Luyện Khí - Tầng 1 | 0 | Nguyên bản, Trúc Lâm Thính Vũ | Lò Chu Tước, Lò Thanh Trúc, Sơn Thủy, Trúc Ảnh, Mặt tròn, Lò Xích Sư, Lò Đào Tiên | Kim quang, Thanh trúc |
 | Luyện Khí - Tầng 2 | 2 | — | Lò Thanh Liên, Ngọc Bích, Lò Bích Liên | — |
-| Luyện Khí - Tầng 3 | 4 | Dao Trì Xuân Sắc | Lò Đào Hoa, Anh Đào, **Tiên Hạc Vân Du**, Lò Giao Long | — |
+| Luyện Khí - Tầng 3 | 4 | Dao Trì Xuân Sắc | Lò Đào Hoa, Anh Đào, **Tiên Hạc Vân Du**, Lò Hải Ưng | — |
 | Luyện Khí - Tầng 4 | 7 | — | Lò Phong Vân, Hồng Phong, **Thần Lộc Sinh Cơ**, Lò Hàn Lang | Bạch ngọc |
 | Luyện Khí - Tầng 5 | 10 | Vạn Đăng Dạ Nguyệt | Lò Địa Hỏa, Đăng Hoa, Lò Trúc Linh | — |
 | Luyện Khí - Tầng 6 | 14 | — | Lò Hải Châu, Cẩm Lý, **Bạch Trạch Băng Tâm**, Lò Thái Dương | Bích hải |
@@ -245,12 +245,12 @@ Quyền sử dụng theo cảnh giới hiện tại do máy chủ tính từ m�
 | Hóa Thần - Sơ Kỳ | 240 | — | Lò Thần Lộc, Tiên Sơn, **Côn Bằng Định Hải** | — |
 | Hóa Thần - Trung Kỳ | 270 | Chu Tước Phần Thiên | Lò Huyết Nguyệt, Hồng Phiến | — |
 | Hóa Thần - Hậu Kỳ | 300 | — | Lò Cổ Chung, Nguyệt Khuyết, **Phượng Hoàng Niết Bàn** | — |
-| Luyện Hư | 330 | Côn Bằng Du Thiên | Lò Côn Bằng, Vân Kình, **Ứng Long Thiên Lôi** | — |
-| Hợp Thể | 365 | Tinh Hà Lưu Quang | Lò Tinh Hà, Tinh Vân, **Thanh Long Bích Vân**, Lò Đế Thiên | — |
+| Luyện Hư | 330 | Côn Bằng Du Thiên | Lò Côn Bằng, Vân Kình, **Sư Vương Thiên Lôi** | — |
+| Hợp Thể | 365 | Tinh Hà Lưu Quang | Lò Tinh Hà, Tinh Vân, **Thanh Ưng Bích Vân**, Lò Đế Thiên | — |
 | Đại Thừa | 420 | — | Lò Kỳ Lân, Tử Liên | — |
 | Độ Kiếp - Nhất Trọng | 500 | Cửu Thiên Lôi Đình | Lò Tử Lôi, Dung Nham, **Hồng Hoang Tinh Hải** | — |
 | Độ Kiếp - Nhị Trọng | 600 | — | Lò Thiên Thạch, Thiên Nghi, **Nhật Nguyệt Đồng Huy** | — |
-| Độ Kiếp - Tam Trọng | 730 | Thanh Long Vân Hải | Lò Thanh Long, Ngọc Long, **Long Phụng Trình Tường** | — |
+| Độ Kiếp - Tam Trọng | 730 | Thanh Ưng Vân Hải | Lò Thanh Ưng, Ngọc Ưng, **Ưng Phụng Trình Tường** | — |
 | Tiên Vương | 850 | — | Lò Vạn Kiếm, Kiếm Trận | — |
 | Tiên Đế | 1000 | Kim Phượng Triều Dương | Lò Phượng Hoàng, Lò Thiên Cung, Vân Khuyết, Tinh Khải, **Tứ Linh Quy Nguyên** | — |
 

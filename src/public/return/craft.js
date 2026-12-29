@@ -79,13 +79,13 @@ function porch(c, S, t) {
   c.globalCompositeOperation = 'lighter';
   mist(c, 0, 104, 96, '#ffbe62', 0.34 + 0.05 * sin(t * 2.3), 1.05);
   c.restore();
-  // Gilded dragons on the doors wake now and then. Their eyes catch the light first.
+  // Gilded eagles on the doors wake now and then. Their eyes catch the light first.
   if (S.calm) return;
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (const [x, y, k] of [
-    [205, 251, 0],
-    [1466, 252, 1.4],
+    [223, 259, 0],
+    [1449, 261, 1.4],
   ]) {
     const v = max(0, sin(t * 0.5 + k)) ** 3;
     mist(c, x, y, 26, '#ffcf5a', 0.75 * v, 0.8);

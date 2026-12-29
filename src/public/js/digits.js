@@ -21,12 +21,18 @@ function mark() {
   apply.textContent = saving ? tr('Đang lưu…') : same ? tr('Đang dùng') : tr('Áp dụng');
 }
 // "Theo mặt đồng hồ" shows the colours of the face in use.
+const chooser = document.getElementById('choose-digits');
+const sample = chooser.querySelector('.digit-sample');
 function follow() {
-  const own = tints.find((tile) => tile.dataset.tint === 'ancient');
-  if (clock.dataset.style === 'kiln') own.dataset.kiln = clock.dataset.kiln;
-  else delete own.dataset.kiln;
+  for (const own of [tints.find((tile) => tile.dataset.tint === 'ancient'), sample]) {
+    if (clock.dataset.style === 'kiln') own.dataset.kiln = clock.dataset.kiln;
+    else delete own.dataset.kiln;
+  }
+  Object.assign(sample.dataset, { font: clock.dataset.font, tint: clock.dataset.tint });
 }
-document.getElementById('choose-digits').onclick = () => {
+// The clock may have changed since the page was drawn, here or on another device.
+document.querySelector('[data-open="clock"]').addEventListener('click', follow);
+chooser.onclick = () => {
   const copy = clock.cloneNode(true);
   copy.removeAttribute('role');
   copy.classList.remove('alive');
@@ -39,7 +45,10 @@ document.getElementById('choose-digits').onclick = () => {
   dialog.showModal();
   dialog.scrollTop = 0;
 };
-dialog.addEventListener('close', () => preview.replaceChildren());
+dialog.addEventListener('close', () => {
+  preview.replaceChildren();
+  follow(); // back in "Chỉnh bộ đếm", which is still open behind
+});
 board.addEventListener('click', ({ target }) => {
   const tile = target.closest('.digit-tile');
   if (!tile || tile.disabled || saving) return;

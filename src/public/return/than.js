@@ -210,7 +210,7 @@ export function stance(data, i, f, t, mood = {}) {
         upper = 0.2 * sin(s);
         lower = 0.24 * sin(s - 1.1);
       } else {
-        // Talons trail behind the beat; dragons paddle lightly.
+        // Talons trail behind the beat; the winged lion paddles lightly.
         const s = a - 1.1 - (far ? 0.7 : 0) - (n[0] === 'h' ? 0.8 : 0),
           k = kind === 'wyrm' ? 0.17 : 0.085;
         upper = k * sin(s) * (0.35 + 0.65 * active) + 0.02 * sin(c * 1.1);
@@ -456,8 +456,8 @@ function makeRenderer() {
     ],
     [
       gl.FRAGMENT_SHADER,
-      `precision mediump float;varying vec2 uv;varying float light;uniform sampler2D skin;
-      void main(){vec4 c=texture2D(skin,uv);gl_FragColor=vec4(min(c.rgb*light,c.a),c.a);}`,
+      `precision mediump float;varying vec2 uv;varying float light;uniform sampler2D skin;uniform vec3 shadow;
+      void main(){vec4 c=texture2D(skin,uv);vec3 k=light<1.?pow(vec3(light),shadow):vec3(light);gl_FragColor=vec4(min(c.rgb*k,c.a),c.a);}`,
     ],
   ]) {
     const shader = gl.createShader(type);
@@ -480,7 +480,8 @@ function makeRenderer() {
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, size, gl.FLOAT, false, 20, offset);
   }
-  const frame = gl.getUniformLocation(program, 'frame');
+  const frame = gl.getUniformLocation(program, 'frame'),
+    shadow = gl.getUniformLocation(program, 'shadow');
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -515,7 +516,7 @@ function makeRenderer() {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(list), gl.STATIC_DRAW);
     return { texture, order, count: list.length };
   }
-  return (ctx, s, body, d) => {
+  return (ctx, s, body, d, warm) => {
     if (gl.isContextLost() || refused.has(s)) return false;
     let r = ready.get(s);
     const fresh = !r;
@@ -544,6 +545,8 @@ function makeRenderer() {
     gl.scissor(0, 0, vw + 4, vh + 4);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    // Gold in shade turns to amber. Darkening all three colours alike would make it olive.
+    gl.uniform3f(shadow, 1, warm ? 1.45 : 1, warm ? 1.9 : 1);
     gl.uniform4f(frame, x0 - 0.005, y0 - 0.005, 1 / bw, 1 / bh);
     gl.bufferData(gl.ARRAY_BUFFER, body.mesh.subarray(0, body.total * 5), gl.STREAM_DRAW);
     gl.drawElements(gl.TRIANGLES, r.count, gl.UNSIGNED_SHORT, 0);
@@ -565,7 +568,7 @@ export function drawBody(ctx, i, f, t, d, mood) {
     if (!renderer) return null;
     const pose = stance(s.data, i, f, t, mood),
       body = skin(s.data, pose, i);
-    if (!renderer(ctx, s, body, d)) return null;
+    if (!renderer(ctx, s, body, d, [5, 7, 9].includes(i))) return null;
     pose.w = s.data.w;
     pose.h = s.data.h;
     pose.box = body.box;

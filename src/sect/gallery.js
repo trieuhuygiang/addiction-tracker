@@ -50,7 +50,7 @@ const gallery = [
     'One lamp keeps watch over ten thousand scrolls.',
   ],
   [
-    'Long Ẩn Vân Hải',
+    'Lang Ẩn Vân Hải',
     'Eyes in the Mist',
     'Linh Thú Sơn',
     'Guardian Peak',
@@ -154,12 +154,12 @@ const gallery = [
     'Violet mist crosses the bridge and the lotus wakes.',
   ],
   [
-    'Thanh Long',
-    'Azure Dragon',
+    'Thanh Ưng',
+    'Azure Eagle',
     'Mưa trên đỉnh núi',
     'Rain on the Peaks',
-    'Rồng qua một dải non xanh, mưa theo về nguồn.',
-    'Rain follows the dragon back to its mountain spring.',
+    'Đại bàng qua một dải non xanh, mưa theo về nguồn.',
+    'Rain follows the eagle back to its mountain spring.',
   ],
   [
     'Bạch Hổ',
@@ -226,8 +226,8 @@ const gallery = [
     'Petals fall softly enough to leave the dream intact.',
   ],
   [
-    'Ứng Long',
-    'Winged Dragon',
+    'Kim Dực Sư',
+    'Winged Lion',
     'Giữa hai tầng mây',
     'Between Storms',
     'Hai cánh mở ra một lối trời trong.',

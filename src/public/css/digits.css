@@ -37,7 +37,8 @@
 [data-font='zcool-kuaile'] { --phong: 'So zcool-kuaile', 'Be Vietnam Pro'; }
 
 .timer,
-.digit-tile {
+.digit-tile,
+.digit-now {
   --so-1: #fff1c9;
   --so-2: #ffc766;
   --so-3: #fff3d6;
@@ -222,13 +223,31 @@
 
 /* Bảng chọn kiểu số. */
 #choose-digits {
-  color: var(--gold);
-  font-weight: 600;
-  padding: 9px 2px;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: left;
+  color: #edf3fa;
+  background: #071424;
+  border: 1px solid #45617a80;
+  border-radius: 10px;
 }
 #choose-digits:hover {
-  color: var(--paper);
+  border-color: #eac787;
+}
+#choose-digits b,
+#choose-digits small {
+  display: block;
+}
+#choose-digits b {
+  font-weight: 600;
+}
+#choose-digits small {
+  margin-top: 3px;
+  font-weight: 400;
 }
 #digits {
   width: min(94vw, 880px);

@@ -730,7 +730,7 @@ test('Khởi tạo, nhật ký, lịch, bộ đếm, phân quyền, lưu trữ',
     const dashboard = await send('/dashboard');
     assert.match(dashboard, /Clock designs/);
     assert.match(dashboard, /Enchanted · 51/);
-    assert.match(dashboard, /Jade Dragon/);
+    assert.match(dashboard, /Jade Eagle/);
     assert.match(dashboard, /Ink Landscape/);
     assert.match(await send('/tong-mon'), /Violet Mists from the East/);
     assert.match(await send('/canh-gioi'), /Immortal Emperor/);

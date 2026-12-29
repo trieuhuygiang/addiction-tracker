@@ -264,7 +264,7 @@ function ward(c, S, t, night) {
   mist(c, 834, 706, 34, '#ffd577', 0.42 + 0.16 * sin(t * 1.3), 0.86);
   c.restore();
 }
-// Two streams of golden dust leave the ridge dragons, wind around the storeys and meet at the finial.
+// Two streams of golden dust leave the ridge ends, wind around the storeys and meet at the finial.
 export function currents(c, t, power) {
   c.save();
   c.globalCompositeOperation = 'lighter';

@@ -22,7 +22,6 @@
           <button type="button" data-face="circle" aria-pressed="<%=user.counter_face==='circle'%>"><%=tr("Mặt tròn")%></button>
         </div>
         <button type="button" id="choose-kiln" aria-haspopup="dialog" aria-controls="kiln-gallery"><%=tr("Đổi mẫu")%></button>
-        <button type="button" id="choose-digits" aria-haspopup="dialog" aria-controls="digits"><%=tr("Kiểu số")%></button>
         <small id="appearance-error" role="alert" hidden></small>
       </div>
       <a class="stage-track" href="/canh-gioi#bac-<%=idx+1%>">
@@ -81,6 +80,10 @@
     <button class="gold"><%=tr("Lưu thời gian")%></button>
   </form>
   <% }else{ %><p><%=tr("Hãy bắt đầu đếm để chỉnh thời gian.")%></p><% } %>
+  <button type="button" id="choose-digits" aria-haspopup="dialog" aria-controls="digits">
+    <span><b><%=tr("Kiểu số")%></b><small><%=tr("Phông và màu số")%></small></span>
+    <span class="digit-sample digit-now" data-kiln="<%=user.counter_face==='kiln'?user.counter_kiln:''%>" data-tint="<%=user.counter_theme%>" data-font="<%=user.counter_font%>" aria-hidden="true">1368</span>
+  </button>
   <% if(running){ %>
   <form class="stack" method="post" action="/clock/reset" data-confirm="<%=tr("Lưu lượt hiện tại, dừng bộ đếm và ghi hôm nay là Thất thủ?")%>">
     <small><%=tr("Đặt lại sẽ lưu thời gian vào lịch sử và đổi trạng thái hôm nay thành Thất thủ.")%></small>

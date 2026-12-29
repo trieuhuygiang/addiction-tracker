@@ -1,7 +1,7 @@
 // How each guardian moves. Everything is sampled from elapsed time, so a paused tab never has to catch up.
 // kind, seconds for one stride or wingbeat, how many in a row, seconds of gliding afterwards
 const gaits = [
-  ['serpent', 2.9, 4, 0.9], // Azure Dragon
+  ['bird', 1.42, 4, 2], // Azure Eagle
   ['run', 0.92, 6, 1.25], // White Tiger
   ['bird', 1.28, 4, 1.5], // Vermilion Bird
   ['shell', 2.7, 5, 0.8], // Black Tortoise
@@ -10,7 +10,7 @@ const gaits = [
   ['whale', 3.6, 4, 0.9], // Kunpeng
   ['bird', 1.16, 5, 1.6], // Golden Crow
   ['run', 0.82, 7, 1.1], // Nine-tailed Fox
-  ['wyrm', 1.5, 4, 1.7], // Winged Dragon
+  ['wyrm', 1.5, 4, 1.7], // Winged Lion
   ['run', 0.94, 6, 1.3], // Baize
   ['run', 0.86, 6, 1.1], // Diting
   ['run', 0.96, 5, 1.55], // Jade Stag

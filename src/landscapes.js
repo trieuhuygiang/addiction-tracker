@@ -24,8 +24,8 @@ const worlds = [
     '88efed',
     '50b4d6',
     'mist',
-    'Thanh Long Vân Hải',
-    'Azure Dragon',
+    'Thanh Ưng Vân Hải',
+    'Azure Eagle',
   ],
   [
     'fox',

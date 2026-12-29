@@ -1,4 +1,4 @@
-const progress = require('./utils/progress');
+const progress = require('./utils/progressMath');
 const brands = require('./config/brand');
 const kilns = require('./kilns.json');
 const legendary = new Set(Object.keys(require('./legendary.json')));

@@ -103,7 +103,7 @@ export function illuminate(img, S) {
   const daylight = S.hour === 2;
   const mask = S.scene && outsideMask(S,w,h);
   const lowLight = [4,5,8,10,12,13,15,18,22].includes(S.scene);
-  const solarX = dusk || [4,5,8,13].includes(S.scene) ? .83 : .16;
+  const solarX = (dusk && S.scene) || [4,5,8,13].includes(S.scene) ? .83 : .16;
   const wash = new Float32Array(w);
   for (let x=0; x<w; x++) wash[x] = Math.exp(-7*(x/w-solarX)**2);
   // Keep the red and gold light of candles and furnaces distinct from

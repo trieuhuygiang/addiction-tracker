@@ -9,6 +9,8 @@
   "scripts": {
     "setup": "npm ci --no-audit --no-fund && node src/server.js",
     "start": "node src/server.js",
+    "offline": "node src/offline/serve.js",
+    "build:offline": "node src/offline/serve.js --build",
     "admin": "node scripts/account.js admin",
     "recover": "node scripts/account.js recover",
     "test": "node --test"

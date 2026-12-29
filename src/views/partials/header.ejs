@@ -37,7 +37,9 @@
         </button>
       <% } %>
       <%- include('language') %>
-      <% if(user){ %>
+      <% if(typeof offline !== 'undefined' && offline){ %>
+        <button class="outline local-data" type="button" data-open="device"><%=en?'Device':'Dữ liệu'%></button>
+      <% }else if(user){ %>
         <form action="/logout" method="post"><button class="outline"><%=tr("Đăng xuất")%></button></form>
       <% }else{ %>
         <a class="outline" href="<%=route==='/login'?'/signup':'/login'%>"><%=route==='/login'?tr('Đăng ký'):tr('Đăng nhập')%></a>

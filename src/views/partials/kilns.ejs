@@ -1,7 +1,7 @@
 <dialog id="kiln-gallery" aria-labelledby="kiln-title" aria-describedby="kiln-help">
   <button type="button" class="close" aria-label="<%=tr("Đóng")%>">×</button>
   <h2 id="kiln-title"><%=tr("Giao diện đồng hồ")%></h2>
-  <small id="kiln-help"><strong class="unlock-count"><%=en?'Unlocked':'Đã mở'%> <span id="clock-count"><%=Object.values(gates.clock).filter(i=>i<=user.tier).length%></span>/<%=Object.keys(gates.clock).length%></strong> · <%=tr("Mẫu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%></small>
+  <small id="kiln-help"><strong class="unlock-count"><%=en?'Unlocked':'Đã mở'%> <span id="clock-count"><%=Object.values(gates.clock).filter(i=>i<=user.tier).length%></span>/<%=Object.keys(gates.clock).length%></strong> · <% if(typeof offline !== 'undefined' && offline){ %><%=en?'Saved on this device only.':'Mẫu đã chọn chỉ lưu trên thiết bị này.'%><% }else{ %><%=tr("Mẫu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%><% } %></small>
   <div class="kiln-layout">
     <div class="kiln-showcase">
       <div id="kiln-preview" aria-hidden="true"></div>

@@ -1,0 +1,13 @@
+#boot {display:grid; place-content:center; justify-items:center; min-height:85vh; gap:18px; font:600 24px Georgia,serif}
+#device {width:min(450px,92vw);max-height:88dvh;padding:24px;overscroll-behavior:contain}
+#device h2 {margin:6px 0 8px}
+#device > small {letter-spacing:.18em;color:var(--accent,#f8d89e)}
+#device section {border-top:1px solid #cfb67a54;margin-top:18px;padding-top:18px}
+#device p {font-size:14px;line-height:1.55;margin:7px 0 14px}
+#device progress {width:100%}
+#device .actions {display:flex;gap:10px}
+#device [hidden], #pack-note[hidden]{display:none!important}
+#pack-note {display:block; margin:12px auto 0; font-size:13px; border:1px solid #cba66788; background:#0e2934; color:#f7da9f; border-radius:22px; padding:6px 18px}
+body.inner >header {padding-top:env(safe-area-inset-top)}
+body.inner >footer {padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(max-width:540px){.account .local-data{padding:7px 9px;font-size:12px;white-space:nowrap}}

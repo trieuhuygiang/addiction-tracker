@@ -477,9 +477,12 @@ export function scenery(c, S, t) {
 const horizon = new Path2D(
   'M0 0H1672V91 L1590 110 1498 108 1408 117 1287 110 1269 92 1246 112 1175 106 1095 81 1086 72 1045 70 1020 80 995 24 970 77 929 67 924 38 879 36 845 1 807 34 758 41 749 72 713 73 692 32 664 81 630 69 600 91 577 71 544 100 433 108 413 82 398 102 263 93 201 104 158 43 113 91 0 98Z',
 );
-// The far ranges of the mountain painting: stars and meteors stay behind them.
-const ridge = new Path2D('M0 0H896L842 22 790 44 744 58 706 74 640 82 604 66 560 84 470 92 392 74 330 88 262 70 210 84 0 130ZM966 0L1008 34 1060 40 1096 30 1140 44 1158 34 1230 62 1290 74 1352 62 1428 34 1476 56 1530 60 1584 38 1672 66V0Z');
-const tallRidge = new Path2D('M0 0H820L760 44 690 66 630 104 560 78 470 48 372 78 250 92 120 68 0 110ZM1090 0L1140 60 1240 52 1330 82 1440 62 1536 22 1672 74V0Z');
+// The open sky of the two paintings, down to the far ranges. The palace, the floating islands,
+// the eagles and the boughs stand in front of stars, bows and lightning.
+const ridge = new Path2D('M335 0 1672 0 1672 150 1640 112 1600 128 1560 145 1500 150 1450 170 1400 152 1370 155 1310 180 1280 172 1230 190 1195 192 1150 175 1126 182 1124 150 1110 122 1095 117 1077 120 1070 150 1050 176 1032 172 1010 140 987 113 974 140 956 86 944 110 930 122 918 70 910 100 894 80 884 55 876 90 862 78 852 45 838 5 825 45 814 78 796 92 788 54 779 92 764 110 754 70 748 120 728 128 718 86 708 125 700 142 688 112 680 142 664 134 650 158 625 175 612 150 598 120 588 138 572 118 558 122 546 150 530 160 503 126 472 162 456 190 430 165 395 180 340 155 290 180 225 170 160 150 110 165 94 150 60 112 108 75 62 32 175 56 232 50 290 24ZM228 104 262 72 300 85 328 115 310 140 285 165 262 140 238 120ZM398 82 430 60 462 46 485 62 512 85 495 110 492 160 478 160 478 90 465 110 458 140 434 138 418 110ZM545 110 562 86 596 112 585 130 560 138ZM1105 90 1140 60 1175 45 1210 65 1232 88 1215 100 1212 186 1194 186 1190 110 1168 156 1145 130 1122 110ZM1290 105 1320 90 1336 70 1358 92 1390 100 1372 125 1328 168 1305 135Z');
+const tallRidge = new Path2D('M684 0 1672 0 1672 292 1621 268 1543 297 1484 287 1436 268 1428 251 1397 210 1367 201 1344 230 1320 246 1289 220 1250 203 1231 227 1205 174 1188 210 1172 205 1133 145 1113 186 1074 162 1059 129 1041 164 1008 143 982 113 967 154 938 133 920 102 893 72 879 51 863 77 838 102 809 128 787 154 773 111 756 154 727 169 701 127 682 179 647 184 625 143 606 195 578 200 555 172 539 220 504 198 486 230 465 218 441 241 400 251 371 220 342 201 313 205 283 241 287 268 234 279 176 271 117 287 59 268 0 282 0 148 98 135 78 108 176 82 156 56 215 47 293 61 434 63 449 36 596 33ZM94 186 172 154 215 174 250 189 238 205 238 254 221 254 215 200 180 233 137 210ZM352 143 439 111 504 143 484 154 482 195 469 195 465 159 434 189 387 169ZM1197 138 1279 105 1344 133 1324 148 1324 225 1305 225 1301 143 1277 180 1240 159ZM1442 167 1520 135 1592 162 1563 184 1510 219 1469 193Z');
+// The great moon behind the summit, as an ellipse of the drawing space: no star shines through it.
+const moons = [[838,125,136,136],[875,205,308,164]];
 function arc(c, x, y, r, w, alpha) {
   const g = c.createRadialGradient(x, y, r - w, x, y, r + w);
   for (const [i, col] of [
@@ -563,9 +566,9 @@ function sun(c, S, t, strength) {
   c.save();
   c.globalCompositeOperation = 'screen';
   c.globalAlpha *= strength;
-  const x = S.hour === 1 ? 320 : 1480;
+  const x = S.scene ? (S.hour === 1 ? 320 : 1480) : 150;
   c.translate(x, -40);
-  c.rotate(S.hour === 1 ? -0.48 : 0.61);
+  c.rotate(!S.scene || S.hour === 1 ? -0.48 : 0.61);
   const g = c.createLinearGradient(0, 0, 0, 840);
   g.addColorStop(0, '#fffbd9de');
   g.addColorStop(0.5, '#ffe6a73d');
@@ -608,11 +611,12 @@ export function mountainSky(c, S, t, box) {
   c.scale(box.w/1672, box.h/H);
   if (S.hour === 4 && ![1,3,5].includes(cl)) {
     c.save();
-    c.clip(tall ? tallRidge : ridge);
+    c.clip(tall ? tallRidge : ridge,'evenodd');
     for (let i=0;i<104;i++) {
       const [x,y,speed] = seeds[i];
       const a = .5+.5*sin(t*(1.3+speed)+i);
-      const px = x*1672, py = y*(tall ? 141 : 79);
+      const px = x*1672, py = y*(tall ? 250 : 150), m = moons[+!!tall];
+      if (((px-m[0])/m[2])**2+((py-m[1])/m[3])**2 < 1.06) continue;
       dot(c,px,py,.5+a*1.1,'#daefff');
       if (a>.8 && i%5===0) mist(c,px,py,10,'#77bfff',a*.6,1);
     }
@@ -620,6 +624,7 @@ export function mountainSky(c, S, t, box) {
   }
   if (cl===9) {
     c.save();
+    c.clip(tall ? tallRidge : ridge,'evenodd');
     c.scale(1, tall ? 2.55 : 1.63);
     c.translate(0,31);
     mist(c,810,29,745,'#2efaac',.31,.14);
@@ -628,7 +633,7 @@ export function mountainSky(c, S, t, box) {
   }
   if (cl===8) {
     c.save();
-    c.clip(tall ? tallRidge : ridge);
+    c.clip(tall ? tallRidge : ridge,'evenodd');
     c.scale(1,tall ? 2.2 : 1.35);
     meteors(c,t);
     c.restore();
@@ -636,6 +641,7 @@ export function mountainSky(c, S, t, box) {
   if (cl===10) {
     // A pale secondary bow appears just beyond the main arc.
     c.save();
+    c.clip(tall ? tallRidge : ridge,'evenodd');
     c.translate(836,tall ? 528 : 358);
     c.scale(1,tall ? .83 : .56);
     arc(c,0,0,574,28,.7);
@@ -647,13 +653,13 @@ export function mountainSky(c, S, t, box) {
   if (cl===5) {
     // A flash expands inside the cloud first, then travels down a fork.
     const phase = (t+6.15)%7.4, cycle = floor((t+6.15)/7.4);
-    const x = cycle%2 ? 340 : 1280;
+    const [x,foot] = (tall ? [[290,250],[1405,232]] : [[352,172],[1530,140]])[cycle%2];
     const power = S.calm || S.prefs.quiet ? 0 : Math.exp(-((phase-.31)**2)*23);
     plume(c,x,54,560,128,'#293960',.45);
     if (power>.01) {
       mist(c,x,42,491,'#bcaaff',power*.93,.58);
-      discharge(c,x,0,x-106,H*.236,cycle+31,power,Math.min(1,phase*6),S.prefs.light);
-      mist(c,x-106,H*.236,190,'#b7e5ff',power*.53,.58);
+      discharge(c,x,0,x-24,foot,cycle+31,power,Math.min(1,phase*6),S.prefs.light);
+      mist(c,x-24,foot,190,'#b7e5ff',power*.53,.58);
     }
   }
   if (cl===2 || cl===1 || cl===5 || S.hour===1) {

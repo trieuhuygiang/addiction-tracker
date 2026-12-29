@@ -1,7 +1,7 @@
 <dialog id="digits" aria-labelledby="digits-title">
   <button type="button" class="close" aria-label="<%=tr("Đóng")%>">×</button>
   <h2 id="digits-title"><%=tr("Phông và màu số")%></h2>
-  <small><%=tr("Xem trước trên đồng hồ của bạn. Kiểu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%></small>
+  <small><% if(typeof offline !== 'undefined' && offline){ %><%=en?'Saved on this device only.':'Kiểu số đã chọn chỉ lưu trên thiết bị này.'%><% }else{ %><%=tr("Xem trước trên đồng hồ của bạn. Kiểu đã áp dụng sẽ theo tài khoản trên mọi thiết bị.")%><% } %></small>
   <div class="digit-layout">
     <div class="digit-showcase">
       <div id="digit-preview" aria-hidden="true"></div>

@@ -4,9 +4,9 @@
 import { bounds } from './summits.js?v=26.0.0';
 import { waters } from './waters.js?v=27.0.0';
 
-const sizes = [[1671,941],[880,1892]];
+const sizes = [[1672,941],[856,1838]];
 // Size of the waves in painted pixels, and the far and near shores.
-const scale = [[1,476,640],[1.75,1040,1240]];
+const scale = [[1,556,745],[1.6,1000,1450]];
 const VERTEX = `#version 300 es
 in vec2 corner;uniform vec4 box,view;out vec2 uv;
 void main(){uv=mix(box.xy,box.zw,corner);vec2 p=view.xy+uv*view.zw;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}`;

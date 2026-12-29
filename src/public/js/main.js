@@ -19,7 +19,7 @@ if (entryForm) {
   });
 }
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-if (zone) {
+if (zone && !window.localJourney) {
   const encoded = encodeURIComponent(zone);
   const old = document.cookie.split('; ').find((s) => s.startsWith('timezone='));
   if (old !== 'timezone=' + encoded) {
@@ -49,7 +49,10 @@ for (const btn of all('.close')) btn.onclick = () => btn.closest('dialog').close
 for (const form of all('[data-confirm]')) form.onsubmit = () => confirm(form.dataset.confirm);
 for (const picker of all('[data-day]'))
   picker.onchange = () => {
-    if (picker.value && picker.validity.valid) location.href = '/entries/' + picker.value;
+    if (picker.value && picker.validity.valid) {
+      const path = '/entries/' + picker.value;
+      location.href = window.localJourney?.url(path) ?? path;
+    }
   };
 const scenery = find('.scenery');
 if (scenery) {

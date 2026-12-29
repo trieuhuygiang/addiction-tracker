@@ -25,6 +25,7 @@ for (const font of ['eb-garamond', 'be-vietnam-pro']) {
     express.static(path.join(__dirname, '../node_modules/@fontsource', font, 'files')),
   );
 }
+app.use('/offline', require('./offline/serve').middleware);
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(require('cookie-parser')());
@@ -47,26 +48,7 @@ Object.assign(app.locals, require('./utils/progress'), {
   living: new Set(require('./living.json')),
   designs: { ...require('./frames.json'), ...require('./kilns.json') },
   digitFonts: require('./digit-fonts.json'),
-  themes: {
-    ancient: 'Theo mặt đồng hồ',
-    golden: 'Kim quang',
-    sunset: 'Tà dương',
-    sakura: 'Đào hoa',
-    blood: 'Huyết nguyệt',
-    emberfox: 'Hỏa ngọc',
-    spirit: 'Linh hỏa',
-    peacock: 'Khổng tước',
-    frost: 'Huyền băng',
-    aurora: 'Cực quang',
-    galaxy: 'Ngân hà',
-    rainbow: 'Thất sắc',
-    modern: 'Bạch ngọc',
-    neon: 'Tử điện',
-    minimal: 'Ngân sương',
-    ocean: 'Bích hải',
-    forest: 'Thanh trúc',
-    fire: 'Xích diễm',
-  },
+  themes: require('./themes'),
 });
 // Passive reads must not renew an idle session, change its timezone or consume a notice.
 app.get('/api/appearance', async (req, res) => {

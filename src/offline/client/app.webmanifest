@@ -1,0 +1,15 @@
+{
+  "id": "/offline/",
+  "name": "Lưu Tinh Tông · Ngoại tuyến",
+  "short_name": "Lưu Tinh Tông",
+  "lang": "vi",
+  "start_url": "/offline/",
+  "scope": "/offline/",
+  "display": "standalone",
+  "theme_color": "#081c26",
+  "background_color": "#081c26",
+  "icons": [
+    {"src":"icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}

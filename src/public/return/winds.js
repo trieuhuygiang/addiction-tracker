@@ -405,7 +405,7 @@ function world(c, S, t) {
   if ([1, 2, 17, 0, 18].includes(id) && !(S.grand && S.mapTall)) {
     const [x, y] = {
       1: [1311, 262],
-      0: S.mapTall ? tallXY(833, 747) : [1539, 348],
+      0: S.mapTall ? tallXY(833, 747) : [1685, 749],
       2: [1353, 411],
       17: [122, 427],
       18: [1191, 603],
@@ -668,17 +668,17 @@ function anchor(S, move, ratio, time) {
         tall
           ? [
               // Over the lake, the high falls, the pine terrace and the avenue.
-              [836, 622, 200, 300],
-              [836, 45, 150, 300],
-              [836, 298, 172, 300],
-              [836, 945, 210, 300],
+              [836, 640, 190, 300],
+              [836, 92, 150, 300],
+              [836, 345, 160, 300],
+              [836, 985, 210, 300],
             ]
           : [
               // The open sky on both sides of the summit, then the meadows before the wall.
-              [1490, -395, 360, 230],
-              [110, -425, 330, 190],
-              [1690, 960, 330],
-              [40, 975, 330],
+              [2060, -270, 300, 170],
+              [-90, -330, 270, 130],
+              [1300, 1050, 300],
+              [380, 1060, 300],
             ]
       )[j % 4];
       const way = journey(j, time, S.calm),

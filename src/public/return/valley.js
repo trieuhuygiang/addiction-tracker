@@ -313,7 +313,7 @@ function save(changes, shared = false, notify = true) {
       if (!r.ok || r.redirected) throw Error(r.status === 409 ? 'conflict' : 'save');
       const updated = await r.json();
       consume(updated);
-      if (notify) say(tr('Đã lưu cho tài khoản này.|Saved to this account.'));
+      if (notify) say(tr(window.localJourney ? 'Đã lưu trên máy.|Saved on this device.' : 'Đã lưu cho tài khoản này.|Saved to this account.'));
       return true;
     } catch (err) {
       failure = { queue: [[changes, shared, notify]] };
@@ -1794,7 +1794,7 @@ async function calendar(delta = 0) {
 }
 async function leave(path) {
   await writes;
-  if (!failure) location.assign(path);
+  if (!failure) location.assign(window.localJourney?.url(path) ?? path);
 }
 
 async function command(k) {

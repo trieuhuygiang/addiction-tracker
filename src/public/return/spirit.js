@@ -1,4 +1,4 @@
-import { drawBody } from './than.js?v=16.0.0';
+import { drawBody, inInk } from './than.js?v=16.0.0';
 import { behavior } from './life.js?v=16.0.0';
 import { gait, TAU } from './gait.js?v=16.0.0';
 export const hues = [
@@ -276,7 +276,7 @@ export function spirit(c, i, f, x, y, d, t, react = 0, dir = 1, focus = null, li
   // Beyond a window the open valley lies below, so there is no ground to shade.
   if (!action && !life.air) mist(c, 0, h * 0.46, w * (0.5 - 0.1 * life.leap), '#04192a', 0.4 - 0.2 * life.leap, 0.11);
   c.rotate(life.bank);
-  mist(c, 0, 0, d * 0.64, hues[i], 0.14 + 0.2 * p.attention, 0.8);
+  mist(c, 0, 0, d * 0.64, hues[i], (inInk() ? 0.04 : 0.14) + 0.2 * p.attention, 0.8);
   c.save();
   const pose = light ? null : drawBody(c, i, f, t, d, { ...life, react, dx: p.dx, dy: p.dy });
   if (!pose) {

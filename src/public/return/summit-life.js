@@ -1,5 +1,5 @@
 import { mountainSky } from './panorama.js?v=26.0.0';
-import { bounds, surveyMap } from './summits.js?v=26.0.0';
+import { bounds, onPaper, surveyMap } from './summits.js?v=26.0.0';
 import { mist, dot, texture } from './spirit.js?v=16.0.0';
 import { ferry, sail } from './ferry.js?v=27.0.0';
 import { plume } from './ether.js?v=16.0.0';
@@ -20,7 +20,7 @@ const marks = [{
   ring: { 22:[838,102,96], 14:[418,683,88] },
   sphere: [1497,338,44],
   storm: [1489,245,190],
-  fires: [[115,647,15],[225,657,13],[171,641,7]],
+  fires: [[124,650,16],[232,659,13],[171,641,7]],
   stacks: [[169,544],[227,545],[257,557]],
   steam: [435,580],
   embers: { 8:[170,640,130], 4:[435,590,60], 13:[1215,440,70], 7:[1467,505,150], 17:[1207,285,150] },
@@ -36,8 +36,8 @@ const marks = [{
   ring: { 22:[450,140,112], 14:[105,1368,94] },
   sphere: [713,600,50],
   storm: [725,440,200],
-  fires: [[92,1272,14],[188,1278,12],[140,1256,6]],
-  stacks: [[138,1182],[187,1182],[214,1193]],
+  fires: [[93,1278,15],[188,1277,12],[140,1262,7]],
+  stacks: [[139,1173],[187,1173],[214,1186]],
   steam: [132,1066],
   embers: { 8:[140,1265,130], 4:[132,1080,60], 13:[760,880,90], 7:[745,1030,160], 17:[435,480,170] },
   wishes: [748,1375,200],
@@ -96,9 +96,9 @@ function altar(c, t) {
 }
 // Thin comet trails follow the climb from the gate to the palace. Distances
 // are in world units, so the tail has the same apparent speed on each leg.
-function ascent(c, sites, t, night) {
+function ascent(c, sites, t, night, paper) {
   c.save();
-  c.globalCompositeOperation = 'lighter';
+  if (!paper) c.globalCompositeOperation = 'lighter';
   for (const [a,b] of [[1,20],[20,2],[2,22]]) {
     const start = sites[a], end = sites[b];
     const reach = Math.abs(end.y-start.y);
@@ -112,9 +112,9 @@ function ascent(c, sites, t, night) {
         const f = sin(q*PI);
         const x = start.x + (end.x-start.x)*q + side*span*(.17 + .3*f + .09*sin(q*tau));
         const y = start.y - reach*q;
-        c.globalAlpha = f*(1-i/22)**2*(night ? .82 : .63);
-        dot(c,x,y,span*.007,side>0?'#ffc773':'#83ecff',1.7);
-        if (!i) mist(c,x,y,span*.058,side>0?'#ff9c36':'#56ffec',.88,1);
+        c.globalAlpha = f*(1-i/22)**2*(night ? .82 : paper ? .4 : .63);
+        dot(c,x,y,span*.007,side>0?(paper?'#a8752c':'#ffc773'):paper?'#2f6f77':'#83ecff',1.7);
+        if (!i && !paper) mist(c,x,y,span*.058,side>0?'#ff9c36':'#56ffec',.88,1);
       }
     }
   }
@@ -122,10 +122,10 @@ function ascent(c, sites, t, night) {
 }
 // Ribbons accelerate down the cliff and break into spray at its foot: from, to, width.
 const falls = [
-  [[485,82,484,152,10],[1199,82,1202,184,12],[748,232,744,288,24],[931,232,933,288,22],[1155,333,1120,386,34],
-   [585,428,590,520,60],[1104,432,1082,528,44],[1337,384,1340,436,24],[50,340,52,368,14]],
-  [[117,180,118,246,9],[243,137,244,188,7],[672,130,673,218,10],[440,316,434,390,70],[349,316,358,386,24],[539,316,526,386,24],
-   [386,536,376,580,34],[292,574,274,618,30],[244,882,246,946,28],[646,884,640,944,36],[30,666,30,694,24]],
+  [[484,82,484,150,10],[1198,84,1202,180,12],[745,222,750,283,26],[918,224,916,283,24],[1157,340,1138,392,40],
+   [590,432,592,515,50],[1096,437,1090,518,46],[1332,389,1350,438,34]],
+  [[118,180,119,243,8],[244,138,246,212,7],[672,132,675,222,10],[444,317,437,385,80],[350,305,357,380,24],[545,306,540,380,26],
+   [410,533,388,568,44],[450,533,452,551,28],[254,882,248,924,28],[648,883,640,934,38]],
 ];
 // Rapids and the open lake, as ellipses of moving light.
 const channels = [
@@ -254,7 +254,7 @@ function river(c, S, t, ripple) {
 export function summitLife(c, S, t, { flame, cloud, procession, ripple }) {
   const tall = +S.mapTall, sites = charts[tall], m = marks[tall];
   const box = bounds(S.mapTall), [at,u] = pin(tall, box);
-  const night = S.hour === 4 || S.climate === 11;
+  const night = S.hour === 4 || S.climate === 11, paper = onPaper(S);
   const dim = night ? 1 : S.hour === 3 || [1,3,5].includes(S.climate) ? .62 : 0;
   const few = S.prefs.light || S.distantLite;
   // Draw in fractions of `size` pixels around a mark, if it is on the screen.
@@ -287,13 +287,13 @@ export function summitLife(c, S, t, { flame, cloud, procession, ripple }) {
       for (let j=0;j<(few ? 5 : 14);j++) {
         const v = (t*(n===last ? .15 : .1)+j/(few ? 5 : 14)+n*.37)%1, g = n===last ? .5 : 1;
         const [X,Y] = at(x + g*storm*((17+9*n)*v*v + (2+5*v)*sin(v*(5+n)+t*.7+n*2.4)), y - g*(48+13*((n*2)%3))*v);
-        plume(c,X,Y,u*g*(6+31*v),u*g*(6+24*v),n===last ? '#eef2ee' : night ? '#9aa6bf' : '#e3e6e7',sin(v*PI)*(n===last ? .8 : .88)*(1-.6*v),-.3);
+        plume(c,X,Y,u*g*(6+31*v),u*g*(6+24*v),n===last ? (paper ? '#a4abad' : '#eef2ee') : night ? '#9aa6bf' : paper ? '#666f75' : '#e3e6e7',sin(v*PI)*(n===last ? .8 : paper ? .6 : .88)*(1-.6*v),-.3);
       }
   }
   if (S.prefs.pilgrims !== false)
     for (const [path,n,s0,s1,lap] of m.walks)
       procession(c,t,path.map(p => at(...p)),few ? Math.ceil(n/2) : n,s0,s1,lap);
-  if (!few && !S.calm) ascent(c,sites,t,night);
+  if (!few && !S.calm) ascent(c,sites,t,night,paper);
   if (dim) {
     for (const [j,[x,y,r]] of m.lamps.entries())
       near(x,y,r,() => mist(c,0,0,1,'#ffb347',dim*(.36+.07*sin(2*t+j)+.04*sin(5.3*t+j*2)),.8));

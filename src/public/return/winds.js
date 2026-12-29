@@ -17,6 +17,8 @@ import { through } from './vista.js?v=16.0.0';
 import { relief, reliefKey } from './relief.js?v=25.0.0';
 import { behavior, journey } from './life.js?v=16.0.0';
 import { tallXY, unit, marginTall, clamp, lights } from './places.js?v=25.0.0';
+import { paintInInk } from './than.js?v=16.0.0';
+import { onPaper } from './summits.js?v=26.0.0';
 import { mist, dot, spirit, hues, texture } from './spirit.js?v=16.0.0';
 const { sin, cos, PI, max, min, abs } = Math,
   tau = PI * 2;
@@ -152,6 +154,7 @@ function procession(c, t, path, n, s0, s1, duration) {
   }
   c.restore();
 }
+let paper = false;
 function rider(c, x, y, s, k, t) {
   const flying = k < 6,
     step = sin(t * 6.7 + k),
@@ -161,11 +164,11 @@ function rider(c, x, y, s, k, t) {
   c.scale(s, s);
   if (flying) {
     const tail = c.createLinearGradient(-90, 0, 21, 0);
-    tail.addColorStop(0, '#8efcff00');
-    tail.addColorStop(1, '#aaffffda');
+    tail.addColorStop(0, paper ? '#2b5b6300' : '#8efcff00');
+    tail.addColorStop(1, paper ? '#2b5b63b8' : '#aaffffda');
     line(c, [-90, 1, 21, 0], tail, 1.75);
-    line(c, [-12, 0, 21, 0], '#fffac4', 1.55);
-    mist(c, -23, 0, 46, '#7ffaff', 0.45, 0.04);
+    line(c, [-12, 0, 21, 0], paper ? '#33434b' : '#fffac4', 1.55);
+    if (!paper) mist(c, -23, 0, 46, '#7ffaff', 0.45, 0.04);
   } else {
     dot(c, 0, 0, 6, '#301e3a64', 0.32);
     c.translate(0, -abs(step) * 0.85);
@@ -809,7 +812,7 @@ function animal(c, S, t) {
   }
   const tint = hues[i];
   c.save();
-  if (!hero) mist(c, x + 54, y + d * 0.57, d * 0.72, '#0d1b36', 0.26, 0.17);
+  if (!hero && !(S.grand && air)) mist(c, x + 54, y + d * 0.57, d * 0.72, '#0d1b36', 0.26, 0.17);
   if (!air) {
     cloud(c, x + sin(t * 0.64) * d * 0.065, feet, d * 1.34, 0.44);
     mist(c, x, feet, d * (0.38 - 0.12 * move.leap), '#31506e', 0.2 - 0.14 * move.leap, 0.13);
@@ -985,6 +988,8 @@ export function render(canvas, S, t) {
   c.translate(S.x, S.y);
   c.scale(S.kx ?? S.k, S.k);
   const time = S.calm ? 1 : t;
+  paper = onPaper(S);
+  paintInInk(!!S.grand && !S.scene);
   if (!S.grand) {
     aura(c, S, time);
     world(c, S, time);

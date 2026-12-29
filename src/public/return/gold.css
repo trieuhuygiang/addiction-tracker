@@ -1680,3 +1680,9 @@ h3 {
   text-shadow: 0 2px 5px #080d1d;
   pointer-events: none;
 }
+
+/* The overview by day is pale paper: only a light veil under the controls, and the name in ink. */
+#valley.paper #shade { background:linear-gradient(180deg,#22343a2e,transparent 9%,transparent 88%,#1b2c334d); }
+#valley.paper header { text-shadow:none; }
+#valley.paper header small { color:#22363c; text-shadow:none; padding:3px 9px; border-radius:9px; background:#f7f4ecd9; box-shadow:0 0 0 1px #22363c2e; }
+#shade { transition:background .5s,opacity .5s; }

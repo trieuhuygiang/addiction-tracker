@@ -40,3 +40,6 @@ export function surveyMap(box, tall) {
 export function target({ x, y, w }) {
   return [x, y + w * .08, w * .76, w * .48, 'b'];
 }
+
+// By day the overview is ink on pale paper: light needs a darker brush to be seen there.
+export const onPaper = S => !!S.grand && !S.scene && S.hour !== 4 && S.climate !== 5;

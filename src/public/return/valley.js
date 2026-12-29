@@ -39,7 +39,7 @@ import { createWater } from './water.js?v=27.0.0';
 import { sail } from './ferry.js?v=27.0.0';
 import { createRealm } from './realm.js?v=25.0.0';
 import { reliefKey } from './relief.js?v=25.0.0';
-import { bounds, surveyMap, target } from './summits.js?v=26.0.0';
+import { bounds, onPaper, surveyMap, target } from './summits.js?v=26.0.0';
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($('art-data').textContent),
   E = D.works;
@@ -192,6 +192,7 @@ function prefs() {
     S.front = { from: S.climate, at: now };
   S.hour = sky.hour;
   S.climate = sky.climate;
+  screen.classList.toggle('paper', onPaper(S));
   screen.classList.toggle('calm', S.calm);
   S.retinue = (p.guard === -1 ? data.shared.retinue : p.retinue) || [];
   S.species = p.guard === -1 ? (data.shared.species ?? 0) : p.guard;
@@ -409,6 +410,7 @@ function placeCamera(cx, cy, z) {
   S.zoom = clamp(z, S.floor, 3);
   screen.classList.toggle('enlarged', S.zoom > 1.1);
   screen.classList.toggle('grand', S.grand);
+  screen.classList.toggle('paper', onPaper(S));
   screen.classList.toggle('grandView', S.grand && S.zoom <= S.floor * 1.04);
   S.k = base * S.zoom;
   S.kx = S.grand ? S.k * S.home.kx / S.home.k : S.k;

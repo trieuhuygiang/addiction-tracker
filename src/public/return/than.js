@@ -456,8 +456,11 @@ function makeRenderer() {
     ],
     [
       gl.FRAGMENT_SHADER,
-      `precision mediump float;varying vec2 uv;varying float light;uniform sampler2D skin;uniform vec3 shadow;
-      void main(){vec4 c=texture2D(skin,uv);vec3 k=light<1.?pow(vec3(light),shadow):vec3(light);gl_FragColor=vec4(min(c.rgb*k,c.a),c.a);}`,
+      `precision mediump float;varying vec2 uv;varying float light;uniform sampler2D skin;uniform vec3 shadow;uniform float ink;
+      void main(){vec4 c=texture2D(skin,uv);vec3 k=light<1.?pow(vec3(light),shadow):vec3(light);vec3 p=min(c.rgb*k,c.a);
+      // On the ink painting the coat becomes a thin wash and its shadows turn to ink.
+      float g=dot(p,vec3(.3,.59,.11))/max(c.a,.001),w=smoothstep(.10,.86,g);vec3 wash=mix(vec3(.08,.11,.13),vec3(.90,.89,.85),w)*c.a;
+      gl_FragColor=vec4(mix(p,mix(p,wash,.46),ink),c.a);}`,
     ],
   ]) {
     const shader = gl.createShader(type);
@@ -481,7 +484,8 @@ function makeRenderer() {
     gl.vertexAttribPointer(at, size, gl.FLOAT, false, 20, offset);
   }
   const frame = gl.getUniformLocation(program, 'frame'),
-    shadow = gl.getUniformLocation(program, 'shadow');
+    shadow = gl.getUniformLocation(program, 'shadow'),
+    ink = gl.getUniformLocation(program, 'ink');
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -547,6 +551,7 @@ function makeRenderer() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     // Gold in shade turns to amber. Darkening all three colours alike would make it olive.
     gl.uniform3f(shadow, 1, warm ? 1.45 : 1, warm ? 1.9 : 1);
+    gl.uniform1f(ink, inked ? 1 : 0);
     gl.uniform4f(frame, x0 - 0.005, y0 - 0.005, 1 / bw, 1 / bh);
     gl.bufferData(gl.ARRAY_BUFFER, body.mesh.subarray(0, body.total * 5), gl.STREAM_DRAW);
     gl.drawElements(gl.TRIANGLES, r.count, gl.UNSIGNED_SHORT, 0);
@@ -559,6 +564,9 @@ function makeRenderer() {
     return true;
   };
 }
+let inked = false;
+export const paintInInk = on => (inked = on);
+export const inInk = () => inked;
 /** Draws the living body centred on the origin. Returns the pose, or null when only the still painting can be shown. */
 export function drawBody(ctx, i, f, t, d, mood) {
   const s = pieces(i, f);

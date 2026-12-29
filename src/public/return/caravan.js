@@ -1,5 +1,6 @@
 // Life in the air of the grand vista: skeins of white cranes and companies of sword riders.
 // Everything is drawn in world units on the overlay, small, sharp and always in motion.
+import { onPaper } from './summits.js?v=26.0.0';
 const { sin, cos, min, max, abs, PI, floor } = Math;
 const rnd = (k) => abs(sin(k * 127.1 + 3.7) * 43758.5) % 1;
 const smooth = (x) => ((x = min(1, max(0, x))), x * x * (3 - 2 * x));
@@ -102,14 +103,17 @@ export function caravan(c, S, t, rider, alpha = 1) {
   const side = S.mapTall ? 'tall' : 'wide',
     storm = S.climate === 5,
     night = S.hour === 4,
-    few = S.prefs.light;
+    few = S.prefs.light,
+    paper = onPaper(S);
   c.save();
   if (S.prefs.cranes !== false && ![1, 5].includes(S.climate)) {
     const tone = night
       ? { white: '#cfdcf5', shade: '#92a5cc', dark: '#1d2745' }
       : S.hour === 3
         ? { white: '#fff0dc', shade: '#d9b0a2', dark: '#3a2230' }
-        : { white: '#ffffff', shade: '#cddae8', dark: '#232a3a' };
+        : paper
+          ? { white: '#fdfcf8', shade: '#a9b4b8', dark: '#20262b' }
+          : { white: '#ffffff', shade: '#cddae8', dark: '#232a3a' };
     for (const [n, r] of cranes[side].entries()) {
       const u = (t / r[5] + r[6]) % 1.25;
       const count = few ? 3 : r[7],
@@ -156,10 +160,11 @@ export function caravan(c, S, t, rider, alpha = 1) {
         // The path of the blade stays in the air as a ribbon of light.
         const long = side === 'tall' ? 0.16 : 0.085,
           tail = at(r, max(0, v - long));
+        const hue = paper ? '#2f6a72' : r[9];
         const g = c.createLinearGradient(tail[0], tail[1] + off, x, y + off);
-        g.addColorStop(0, r[9] + '00');
-        g.addColorStop(0.7, r[9] + '66');
-        g.addColorStop(1, r[9] + 'f2');
+        g.addColorStop(0, hue + '00');
+        g.addColorStop(0.7, hue + (paper ? '3a' : '66'));
+        g.addColorStop(1, hue + (paper ? 'a0' : 'f2'));
         c.globalAlpha = show;
         c.fillStyle = g;
         c.beginPath();

@@ -50,9 +50,9 @@ void main(){
     vec3 stay=kind(p+vec2(n.x*2.4,n.y*3.1)*s*edge*power);c=mix(base,c,smoothstep(.4,.9,stay.r));
     // Faces of the waves turn toward or away from the light.
     float face=a.y*.45+b.y*.55+f.y*.35,light=dot(base,vec3(.3,.55,.15));
-    c*=1.+face*.24*power*(.35+.65*edge);
+    c*=1.+face*.19*power*(.35+.65*edge);
     float spark=smoothstep(.34,.86,b.y*.75+f.y*.6+a.y*.35)*breeze*(1.-.45*wind);
-    c+=sky*spark*(.035+.30*light)*(1.-.5*frost)*(.3+.7*edge)*(1.+.6*wind);
+    c+=sky*spark*(.03+.13*light)*(1.-.5*frost)*(.3+.7*edge)*(1.+.6*wind);
     c+=sky*trail*(.10+.30*light);
   }else{
     float falls=step(m.g,m.b);vec2 d=normalize(g.rg*2.-1.+1e-4);
